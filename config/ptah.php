@@ -452,6 +452,15 @@ return [
          */
         'modal_draggable' => env('PTAH_MODAL_DRAGGABLE', true),
 
+        /*
+         | Where a listing's row actions go (1.64.0): 'merged' (default) puts
+         | the custom actions (colsTipo 'action') in the fixed actions column,
+         | before edit / duplicate / delete — always in view, as the cards do;
+         | past 4 icons they move to a "⋯" menu. 'columns' keeps one column
+         | per custom action, as before. Livewire, React and Vue.
+         */
+        'row_actions' => env('PTAH_CRUD_ROW_ACTIONS', 'merged'),
+
         'cache_enabled' => true,
         'cache_ttl' => 3600,
         'per_page' => 25,

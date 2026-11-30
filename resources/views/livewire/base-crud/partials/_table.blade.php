@@ -15,7 +15,19 @@
         @if(! ($crudConfig['uiPreferences']['stickyHeader'] ?? true)) ptah-no-sticky-head @endif
         @if(! ($crudConfig['uiPreferences']['highlightOnHover'] ?? true)) ptah-no-row-hover @endif">
 
-        @php $masterDetails = $crudConfig['masterDetail'] ?? []; @endphp
+        @php
+            $masterDetails = $crudConfig['masterDetail'] ?? [];
+            // Row actions (1.64.0): merged = the custom actions go in the fixed
+            // column, before the default buttons; columns = one column each.
+            $raMerged = $this->rowActionsMerged();
+            $raCustom = $raMerged ? $this->customRowActions() : [];
+            $raHasDefaults = $effectivePerms['canUpdate'] || $effectivePerms['canDelete'] || ($effectivePerms['canCreate'] && ! $showTrashed);
+            // The fixed column: the default buttons, or (merged) a custom action
+            // for a user without them — a read-only user lost the column.
+            $raShowCol = $raHasDefaults || $raCustom !== [];
+            // An action without an icon only fits in the "⋯" menu, with its label.
+            $raAllIcons = collect($raCustom)->every(fn ($c) => \Ptah\Support\IconClass::normalize((string) (($c['actionIcon'] ?? '') ?: ($c['actionIcone'] ?? ''))) !== '');
+        @endphp
         <thead class="{{ $crudConfig['theadClass'] ?? 'ptah-c-thead' }}">
             <tr id="ptah-thead-row-{{ $crudTitle }}">
                 @if (!empty($masterDetails))
@@ -89,8 +101,8 @@
                     @endif
                 @endforeach
 
-                {{-- Colunas action --}}
-                @foreach ($visibleCols as $col)
+                {{-- Colunas action (so no modo `columns`; no `merged` vao para a coluna fixa) --}}
+                @foreach ($raMerged ? [] : $visibleCols as $col)
                     @if (($col['colsTipo'] ?? '') === 'action')
                         <th class="px-3 py-3 text-xs font-semibold tracking-wider text-center uppercase whitespace-nowrap ptah-c-th_text" style="width:1%">
                             {{ $col['colsNomeLogico'] ?? __('ptah::ui.col_default_action') }}
@@ -98,10 +110,28 @@
                     @endif
                 @endforeach
 
-                {{-- Coluna de ações padrão (sticky: stays visible on horizontal scroll) --}}
-                @if ($effectivePerms['canUpdate'] || $effectivePerms['canDelete'] || ($effectivePerms['canCreate'] && ! $showTrashed))
+                {{-- Coluna de ações (sticky: stays visible on horizontal scroll). No lugar do
+                     titulo, o botao que a recolhe numa faixa (1.64.0, tecla `a`). --}}
+                @if ($raShowCol)
                     {{-- width:1% + nowrap = shrink-to-fit dos ícones, sem sobra --}}
-                    <th class="sticky right-0 z-[1] px-3 py-3 text-xs font-semibold tracking-wider text-center uppercase whitespace-nowrap ptah-c-th_text ptah-c-sticky_th ptah-no-print" style="width:1%">{{ __('ptah::ui.col_actions') }}</th>
+                    <th class="sticky right-0 z-[1] px-3 py-3 text-xs font-semibold tracking-wider text-center uppercase whitespace-nowrap ptah-c-th_text ptah-c-sticky_th ptah-no-print ptah-actions-th {{ $actionsCollapsed ? 'ptah-actions-folded' : '' }}"
+                        :class="_actionsCollapsed && 'ptah-actions-folded'" style="width:1%">
+                        <button type="button" @click="_toggleActions()" data-ptah-actions-toggle
+                            class="ptah-actions-toggle inline-flex items-center justify-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                            :aria-expanded="(! _actionsCollapsed).toString()" aria-expanded="{{ $actionsCollapsed ? 'false' : 'true' }}"
+                            aria-controls="ptah-table-wrap-{{ $crudTitle }}" aria-label="{{ __('ptah::ui.row_actions') }}"
+                            :title="_actionsCollapsed ? @js(__('ptah::ui.row_actions_show').' (a)') : @js(__('ptah::ui.row_actions_hide').' (a)')"
+                            title="{{ __($actionsCollapsed ? 'ptah::ui.row_actions_show' : 'ptah::ui.row_actions_hide') }} (a)">
+                            <svg x-show="! _actionsCollapsed" @if ($actionsCollapsed) style="display:none" @endif class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 3v18M17.5 8h1.5M17.5 12h1.5M17.5 16h1.5"/>
+                            </svg>
+                            <svg x-show="_actionsCollapsed" @unless ($actionsCollapsed) style="display:none" @endunless class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 3v18M11 9l-3 3 3 3"/>
+                            </svg>
+                        </button>
+                    </th>
                 @endif
             </tr>
         </thead>
@@ -237,8 +267,8 @@
                         @endif
                     @endforeach
 
-                    {{-- Colunas action --}}
-                    @foreach ($visibleCols as $col)
+                    {{-- Colunas action (so no modo `columns`) --}}
+                    @foreach ($raMerged ? [] : $visibleCols as $col)
                         @if (($col['colsTipo'] ?? '') === 'action')
                             <td class="px-3 py-(--ptah-row-py) text-center whitespace-nowrap">
                                 {{-- Shared with the card view: see
@@ -252,9 +282,32 @@
                     {{-- Botões de ação padrão (sticky column; p-2 gives each a 32x32 touch target,
                          no negative margin — that used to make adjacent buttons overlap and eat
                          into the cell's own padding) --}}
-                    @if ($effectivePerms['canUpdate'] || $effectivePerms['canDelete'] || ($effectivePerms['canCreate'] && ! $showTrashed))
-                        <td class="sticky right-0 z-[1] px-3 py-(--ptah-row-py) text-center whitespace-nowrap ptah-c-sticky_cell ptah-no-print" style="width:1%">
-                            <div class="ptah-row-btns flex items-center justify-center gap-1">
+                    @if ($raShowCol)
+                        <td class="sticky right-0 z-[1] px-3 py-(--ptah-row-py) text-center whitespace-nowrap ptah-c-sticky_cell ptah-no-print ptah-actions-td {{ $actionsCollapsed ? 'ptah-actions-folded' : '' }}"
+                            :class="_actionsCollapsed && 'ptah-actions-folded'" :aria-hidden="_actionsCollapsed ? 'true' : null" style="width:1%">
+                            {{-- Recolhida: a celula fica, vazia; os botoes saem da tela e do Tab. --}}
+                            <div class="ptah-row-btns flex items-center justify-center gap-1" x-show="! _actionsCollapsed" @if ($actionsCollapsed) style="display:none" @endif>
+                                @if ($raCustom !== [])
+                                    @php
+                                        $raTrashed = $showTrashed && method_exists($row, 'trashed') && $row->trashed();
+                                        $raDefaults = $raTrashed
+                                            ? ($effectivePerms['canRestore'] ? 1 : 0)
+                                            : (($effectivePerms['canUpdate'] ? 1 : 0) + ($effectivePerms['canCreate'] ? 1 : 0) + ($effectivePerms['canDelete'] ? 1 : 0));
+                                        // Up to 4 icons in the cell; past that (or an action without
+                                        // an icon) every custom action goes into the "⋯" menu.
+                                        $raOverflow = ! $raAllIcons || count($raCustom) + $raDefaults > 4;
+                                    @endphp
+                                    @if ($raOverflow)
+                                        @include('ptah::livewire.base-crud.partials._row-actions-menu', ['actions' => $raCustom, 'row' => $row])
+                                    @else
+                                        @foreach ($raCustom as $raCol)
+                                            @include('ptah::livewire.base-crud.partials._row-action', ['col' => $raCol, 'row' => $row, 'mode' => 'cell'])
+                                        @endforeach
+                                    @endif
+                                    @if ($raDefaults > 0)
+                                        <span class="ptah-c-act_divider" aria-hidden="true"></span>
+                                    @endif
+                                @endif
 
                                 {{-- Editar --}}
                                 @if ($effectivePerms['canUpdate'] && !$showTrashed)
@@ -411,7 +464,9 @@
                             </td>
                         @endif
                     @endforeach
-                    <td></td>
+                    @if ($raShowCol)
+                        <td class="ptah-no-print"></td>
+                    @endif
                 </tr>
             </tfoot>
         @endif

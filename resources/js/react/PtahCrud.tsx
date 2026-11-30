@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { CrudController, debounce, words } from '../core';
 import type { ControllerOptions, CrudState, Row, RowAction, Words } from '../core';
@@ -10,11 +10,16 @@ import {
     actionColumns,
     activeFilterCount,
     aggregateLabel,
+    defaultButtonCount,
     fillWords,
+    hasActionsColumn,
     isFiltered,
+    nextMenuIndex,
     pageElements,
     perPageChoices,
     remeasureToolbar,
+    rowActionsMerged,
+    rowActionsOverflow,
     rowStyle,
     screenWords,
     shortcutOf,
@@ -33,6 +38,7 @@ import { useDialogDrag } from './drag';
 import { modalButton } from '../core/crud/form';
 import { PtahCrudImport, PtahCrudImportButton } from './crud/import';
 import { PtahCrudAttachments, PtahCrudHistory } from './crud/records';
+import { useFloating } from './float';
 import { Icon } from './icons';
 
 /** The create/edit modal (kept under its old name; it lives in ./crud/form). */
@@ -99,6 +105,8 @@ export function PtahCrud({ screen, locale, title, toolbar, controller, ...option
     const [showFilters, setShowFilters] = useState(false);
     const [showKeys, setShowKeys] = useState(false);
     const searchRef = useRef<HTMLInputElement>(null);
+    const viewRef = useRef(view);
+    viewRef.current = view;
     const nested = crud.screen.includes('..');
 
     useEffect(() => {
@@ -114,7 +122,7 @@ export function PtahCrud({ screen, locale, title, toolbar, controller, ...option
     // "Copy" and "Filter by this value" over the cell the mouse rests on.
     useEffect(() => installCellActions(crud, { words: cellActionWords(locale), enabled: () => crud.features.copyCell }), [crud, locale]);
 
-    // The shortcuts of the Livewire screen (`_hotkeys`): ? f v r / n. A detail grid has none.
+    // The shortcuts of the Livewire screen (`_hotkeys`): ? f v r / n a. A detail grid has none.
     useEffect(() => {
         if (nested) {
             return;
@@ -132,6 +140,12 @@ export function PtahCrud({ screen, locale, title, toolbar, controller, ...option
                 setShowFilters((open) => !open);
             } else if (action === 'view') {
                 void crud.savePreferences({ view_mode: nextViewMode(now.preferences?.view_mode) });
+            } else if (action === 'actions') {
+                // Folds the fixed actions column: only in the table, and when it exists.
+                const schema = now.schema;
+                if (schema && viewRef.current === 'table' && hasActionsColumn(rowActionsMerged(schema.features), showsRowButtons(schema.permissions, now.list.trashed), now.rows)) {
+                    void crud.setActionsCollapsed(!now.preferences?.actions_collapsed);
+                }
             } else if (action === 'refresh') {
                 void crud.reload();
             } else if (action === 'search') {
@@ -441,10 +455,15 @@ function Table({ crud, state, t, w, locale, options }: PartProps & { options: Co
     const { permissions, features } = schema;
     const trashed = state.list.trashed;
     const rowButtons = showsRowButtons(permissions, trashed);
-    const actions = actionColumns(state.rows);
+    // Merged (default): the custom actions live in the fixed column, no middle columns.
+    const merged = rowActionsMerged(features);
+    const column = hasActionsColumn(merged, rowButtons, state.rows);
+    const collapsed = column && state.preferences?.actions_collapsed === true;
+    const actions = merged ? [] : actionColumns(state.rows);
+    const wrapId = useId();
     const allSelected = state.rows.length > 0 && state.rows.every((row) => state.selection.includes(String(row.id)));
     const detail = features.masterDetail;
-    const span = schema.columns.length + (schema.selectable ? 1 : 0) + (rowButtons ? 1 : 0) + (detail ? 1 : 0) + actions.length;
+    const span = schema.columns.length + (schema.selectable ? 1 : 0) + (column ? 1 : 0) + (detail ? 1 : 0) + actions.length;
     const widths = state.preferences?.column_widths ?? {};
     const widthOf = (field: string) => (widths[field] ? { width: `${widths[field]}px`, minWidth: 60 } : undefined);
     const [dragged, setDragged] = useState<string | null>(null);
@@ -472,12 +491,12 @@ function Table({ crud, state, t, w, locale, options }: PartProps & { options: Co
             {actions.map((label) => (
                 <td key={label} />
             ))}
-            {rowButtons && <td />}
+            {column && <td />}
         </tr>
     );
 
     return (
-        <div className="pc-grid-wrap" aria-busy={state.busy}>
+        <div className="pc-grid-wrap" id={wrapId} aria-busy={state.busy}>
             <table className="pc-grid">
                 <thead>
                     <tr>
@@ -529,7 +548,21 @@ function Table({ crud, state, t, w, locale, options }: PartProps & { options: Co
                                 {label || w.action}
                             </th>
                         ))}
-                        {rowButtons && <th className="pc-sticky">{w.actions}</th>}
+                        {column && (
+                            <th className={collapsed ? 'pc-sticky pc-sticky--folded' : 'pc-sticky'}>
+                                <button
+                                    type="button"
+                                    className="pc-th-fold"
+                                    aria-expanded={!collapsed}
+                                    aria-controls={wrapId}
+                                    aria-label={w.rowActions}
+                                    title={`${collapsed ? w.rowActionsShow : w.rowActionsHide} (a)`}
+                                    onClick={() => void crud.setActionsCollapsed(!collapsed)}
+                                >
+                                    <Icon name={collapsed ? 'actionsClosed' : 'actionsOpen'} />
+                                </button>
+                            </th>
+                        )}
                     </tr>
                 </thead>
                 <tbody>
@@ -596,11 +629,14 @@ function Table({ crud, state, t, w, locale, options }: PartProps & { options: Co
                                             </td>
                                         );
                                     })}
-                                    {rowButtons && (
-                                        <td className="pc-sticky">
-                                            <RowButtons crud={crud} state={state} t={t} w={w} row={row} />
-                                        </td>
-                                    )}
+                                    {column &&
+                                        (collapsed ? (
+                                            <td className="pc-sticky pc-sticky--folded" aria-hidden="true" />
+                                        ) : (
+                                            <td className="pc-sticky">
+                                                <RowButtons crud={crud} state={state} t={t} w={w} row={row} merged={merged} />
+                                            </td>
+                                        ))}
                                 </tr>
                                 {end && subtotalRow(end)}
                                 {detail && (
@@ -646,7 +682,7 @@ function Table({ crud, state, t, w, locale, options }: PartProps & { options: Co
                             {actions.map((label) => (
                                 <td key={label} />
                             ))}
-                            {rowButtons && <td />}
+                            {column && <td />}
                         </tr>
                     </tfoot>
                 )}
@@ -756,18 +792,145 @@ function ActionButton({ crud, row, action, w }: { crud: CrudController; row: Row
 }
 
 /**
+ * The custom actions of a row behind one "⋯" button (1.64.0): a menu placed
+ * fixed under it, so the table's overflow does not cut it on the last rows.
+ */
+function RowActionsMenu({ crud, row, actions, w }: { crud: CrudController; row: Row; actions: RowAction[]; w: ScreenWords }) {
+    const [open, setOpen] = useState(false);
+    const [pending, setPending] = useState<RowAction | null>(null);
+    const id = useId();
+    const button = useRef<HTMLButtonElement>(null);
+    const wrap = useRef<HTMLSpanElement>(null);
+    const panel = useFloating<HTMLDivElement>(button, open, false, { menu: true });
+    const items = () => Array.from(panel.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+
+    useEffect(() => {
+        if (open) {
+            items()[0]?.focus();
+        }
+    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        if (!open) {
+            return undefined;
+        }
+        const outside = (event: MouseEvent) => {
+            if (!wrap.current?.contains(event.target as Node)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', outside);
+
+        return () => document.removeEventListener('mousedown', outside);
+    }, [open]);
+
+    const run = (action: RowAction) => {
+        setOpen(false);
+        if (action.confirm) {
+            setPending(action);
+        } else {
+            crud.runAction(row, action);
+        }
+    };
+    const onKeyDown = (event: React.KeyboardEvent) => {
+        if (event.key === 'Escape' && open) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+            button.current?.focus();
+
+            return;
+        }
+        const list = items();
+        const at = list.indexOf(document.activeElement as HTMLElement);
+        const to = open ? nextMenuIndex(event.key, at, list.length) : null;
+        if (to !== null) {
+            event.preventDefault();
+            list[to]?.focus();
+        } else if (event.key === 'Tab') {
+            setOpen(false);
+        } else if (event.key === 'ArrowDown' && !open) {
+            event.preventDefault();
+            setOpen(true);
+        }
+    };
+    const content = (action: RowAction) => (
+        <>
+            {action.icon && <i className={action.icon} aria-hidden="true" />}
+            {action.label || (action.type === 'link' ? '→' : '▶')}
+        </>
+    );
+
+    return (
+        <span ref={wrap} className="pc-row-more" data-ptah-row-more onKeyDown={onKeyDown} onClick={(event) => event.stopPropagation()}>
+            <button ref={button} type="button" className="pc-act pc-act--more" aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={w.rowActionsMore} title={w.rowActionsMore} onClick={() => setOpen(!open)}>
+                <Icon name="dots" />
+            </button>
+            {open && (
+                <div ref={panel} id={id} className="pc-dd pc-row-menu" role="menu" aria-label={w.rowActionsMore}>
+                    {actions.map((action, index) =>
+                        action.type === 'link' ? (
+                            <a
+                                key={index}
+                                className="pc-dd-item"
+                                role="menuitem"
+                                tabIndex={-1}
+                                href={action.value}
+                                onClick={(event) => {
+                                    if (action.confirm && !window.confirm(action.confirm)) {
+                                        event.preventDefault();
+                                    }
+                                    setOpen(false);
+                                }}
+                            >
+                                {content(action)}
+                            </a>
+                        ) : (
+                            <button key={index} type="button" className="pc-dd-item" role="menuitem" tabIndex={-1} onClick={() => run(action)}>
+                                {content(action)}
+                            </button>
+                        ),
+                    )}
+                </div>
+            )}
+            {pending && (
+                <PtahConfirmDialog
+                    text={pending.confirm ?? ''}
+                    confirm={w.confirm}
+                    cancel={w.cancel}
+                    onCancel={() => setPending(null)}
+                    onConfirm={() => {
+                        crud.runAction(row, pending);
+                        setPending(null);
+                    }}
+                />
+            )}
+        </span>
+    );
+}
+
+/**
  * Edit, duplicate, delete / restore as icon buttons — the sticky column of
  * the table (faded until the row is hovered) or the footer of a card, which
- * also carries the configured actions first.
+ * also carries the configured actions first. In the table the configured
+ * actions come first too (merged mode, 1.64.0): inline, or behind "⋯" when
+ * there are too many, then a divider.
  */
-function RowButtons({ crud, state, w, row, card }: PartProps & { row: Row; card?: boolean }) {
+function RowButtons({ crud, state, w, row, card, merged }: PartProps & { row: Row; card?: boolean; merged?: boolean }) {
     const { permissions } = state.schema!;
     const trashed = state.list.trashed;
     const stop = (event: React.MouseEvent) => event.stopPropagation();
+    const customs = card || merged ? row.actions : [];
+    const defaults = defaultButtonCount(permissions, trashed, row);
 
     return (
         <div className={card ? 'pc-card-btns' : 'pc-row-btns'}>
-            {card && row.actions.map((action, index) => <ActionButton key={index} crud={crud} row={row} action={action} w={w} />)}
+            {!card && rowActionsOverflow(customs, defaults) ? (
+                <RowActionsMenu crud={crud} row={row} actions={customs} w={w} />
+            ) : (
+                customs.map((action, index) => <ActionButton key={index} crud={crud} row={row} action={action} w={w} />)
+            )}
+            {!card && customs.length > 0 && defaults > 0 && <span className="pc-row-sep" aria-hidden="true" />}
             {permissions.canUpdate && !trashed && (
                 <button type="button" className="pc-act pc-act--edit" title={w.edit} aria-label={w.edit} onPointerEnter={() => crud.intendEdit(row.id)} onPointerLeave={() => crud.leaveEdit()} onFocus={() => crud.intendEdit(row.id)} onBlur={() => crud.leaveEdit()} onClick={(event) => (stop(event), void crud.openEdit(row.id))}>
                     <Icon name="edit" />
@@ -1012,6 +1175,7 @@ function Shortcuts({ w, canCreate, onClose }: { w: ScreenWords; canCreate: boole
         ...(canCreate ? ([[w.shortcutsNew, 'n']] as [string, string][]) : []),
         [w.shortcutsFilters, 'f'],
         [w.shortcutsView, 'v'],
+        [w.shortcutsRowActions, 'a'],
         [w.shortcutsRefresh, 'r'],
         [w.shortcutsSidebar, 'Ctrl+B'],
         [w.shortcutsHelp, '?'],

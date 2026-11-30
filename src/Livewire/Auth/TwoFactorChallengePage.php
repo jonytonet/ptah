@@ -24,10 +24,29 @@ class TwoFactorChallengePage extends Component
 
     public string $errorMsg = '';
 
+    /** 'email' or 'totp' (1.64.0): the text, and "resend" only for e-mail. */
+    public string $method = 'totp';
+
+    /** The sign-in's own notice (code sent / could not send), shown once. */
+    public string $notice = '';
+
+    public bool $noticeOk = true;
+
     public function mount(): void
     {
         if (! Session::has('ptah.2fa.user_id')) {
             $this->redirect(route('ptah.auth.login'), navigate: true);
+
+            return;
+        }
+
+        $user = PtahGuard::findUser(Session::get('ptah.2fa.user_id'));
+        $this->method = $user?->getAttribute('two_factor_type') === 'email' ? 'email' : 'totp';
+
+        $notice = Session::pull('ptah.2fa.notice');
+        if (is_array($notice)) {
+            $this->notice = (string) ($notice['text'] ?? '');
+            $this->noticeOk = (bool) ($notice['ok'] ?? true);
         }
     }
 
@@ -83,7 +102,7 @@ class TwoFactorChallengePage extends Component
 
         RateLimiter::clear($throttleKey);
         RateLimiter::clear($userKey);
-        Session::forget('ptah.2fa.user_id');
+        Session::forget(['ptah.2fa.user_id', 'ptah.2fa.notice']);
         // login() fires the Login event itself, with the right guard name —
         // the manual event(new Login('web', …)) fired it twice, always as 'web'.
         PtahGuard::guard()->login($user);

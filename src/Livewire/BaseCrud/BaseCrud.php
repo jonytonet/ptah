@@ -410,6 +410,9 @@ class BaseCrud extends Component
 
     public string $viewDensity = 'global'; // global (segue o perfil) | compact | comfortable | spacious
 
+    /** The fixed actions column folded to a strip (1.64.0) — per user and screen. */
+    public bool $actionsCollapsed = false;
+
     /**
      * 'auto' | 'table' | 'cards'.
      *

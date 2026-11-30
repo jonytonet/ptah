@@ -81,6 +81,8 @@ export interface Preferences {
     view_density: string;
     saved_filters: Record<string, Record<string, unknown>>;
     search_history: string[];
+    /** The fixed actions column folded to a strip (1.64.0). */
+    actions_collapsed?: boolean;
 }
 
 export interface Schema {
@@ -126,6 +128,8 @@ export interface Features {
     undoDelete?: boolean;
     /** `ptah.crud.filter_panel` = 'modal': the filters open in a dialog (1.62.0). */
     filterModal?: boolean;
+    /** PTAH_CRUD_ROW_ACTIONS (1.64.0): the custom actions go in the fixed actions column (default). */
+    rowActionsMerged?: boolean;
 }
 
 export const NO_FEATURES: Features = {
@@ -332,6 +336,10 @@ export interface AuthConfig {
     urls: { login: string | null; forgot: string | null; two_factor: string | null };
     signed_in: boolean;
     two_factor_pending: boolean;
+    /** How the waiting sign-in confirms (1.64.0): 'email' sends the code at sign-in; null when none waits. */
+    two_factor_method?: 'email' | 'totp' | null;
+    /** The sign-in's own notice, handed once: the code was sent (ok) or could not be. */
+    two_factor_notice?: { ok: boolean; text: string } | null;
     status: string | null;
 }
 

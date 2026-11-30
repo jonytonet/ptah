@@ -362,6 +362,8 @@ final class CrudRuntime extends BaseCrud
             'column_widths' => (object) array_intersect_key($this->columnWidths, $known),
             'view_mode' => $this->viewMode,
             'view_density' => $this->viewDensity,
+            // The fixed actions column folded to a strip (1.64.0).
+            'actions_collapsed' => $this->actionsCollapsed,
             'saved_filters' => (object) $this->savedFilters,
             'search_history' => array_values($this->searchHistory),
         ];
@@ -410,6 +412,10 @@ final class CrudRuntime extends BaseCrud
 
             if (is_string($input['view_mode'] ?? null)) {
                 $this->setViewMode($input['view_mode']);
+            }
+
+            if (is_bool($input['actions_collapsed'] ?? null)) {
+                $this->actionsCollapsed = $input['actions_collapsed'];
             }
 
             if (($input['clear_search_history'] ?? false) === true) {
@@ -591,6 +597,8 @@ final class CrudRuntime extends BaseCrud
             'undoDelete' => $this->deleteIsUndoable(),
             // ptah.crud.filter_panel = 'modal': the filters open in a dialog.
             'filterModal' => $this->filterPanelIsModal(),
+            // PTAH_CRUD_ROW_ACTIONS (1.64.0): custom actions in the fixed column.
+            'rowActionsMerged' => $this->rowActionsMerged(),
         ];
     }
 

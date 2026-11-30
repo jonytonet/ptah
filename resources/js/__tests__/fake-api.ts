@@ -1,6 +1,6 @@
 import { PtahApi } from '../core/api';
 import { NO_FEATURES } from '../core/types';
-import type { Listing, ListState, Row, Schema } from '../core/types';
+import type { Listing, ListState, Row, RowAction, Schema } from '../core/types';
 
 export interface Call {
     method: string;
@@ -63,7 +63,7 @@ export const schema: Schema = {
     features: NO_FEATURES,
 };
 
-function toRow(item: (typeof rowsSeed)[number]): Row {
+function toRow(item: (typeof rowsSeed)[number], actions: RowAction[]): Row {
     return {
         id: item.id,
         cells: {
@@ -72,7 +72,7 @@ function toRow(item: (typeof rowsSeed)[number]): Row {
             status: { value: item.status, html: item.status === 'active' ? 'Ativo' : 'Arquivado' },
         },
         style: null,
-        actions: [],
+        actions,
         trashed: false,
     };
 }
@@ -90,7 +90,7 @@ function parseQuery(url: string): Record<string, string> {
  * A stand-in for the server: the same routes and shapes as the real API, over
  * three rows in memory. Records every call.
  */
-export function fakeApi() {
+export function fakeApi(rowActions: RowAction[] = []) {
     const calls: Call[] = [];
     let items = rowsSeed.map((item) => ({ ...item }));
     let remembered: Record<string, string> = {};
@@ -131,7 +131,7 @@ export function fakeApi() {
         };
 
         return {
-            data: found.slice((page - 1) * perPage, page * perPage).map(toRow),
+            data: found.slice((page - 1) * perPage, page * perPage).map((item) => toRow(item, rowActions)),
             meta: { page, per_page: perPage, total: found.length, last_page: lastPage, sort, direction, search: state.search, trashed: false },
             state,
             totals: [],

@@ -6,11 +6,18 @@
         <p class="text-sm ptah-c-phdr_sub mt-1">
             @if ($usingRecovery)
                 {{ __('ptah::ui.two_fa_recovery_subtitle') }}
+            @elseif ($method === 'email')
+                {{ __('ptah::ui.two_fa_email_subtitle') }}
             @else
-                {{ __('ptah::ui.two_fa_auth_subtitle') }}
+                {{ __('ptah::ui.two_fa_totp_subtitle') }}
             @endif
         </p>
     </div>
+
+    {{-- O aviso do proprio login (1.64.0): codigo enviado, ou nao foi possivel enviar. --}}
+    @if ($notice !== '' && ! session('code_sent'))
+        <x-forge-alert :type="$noticeOk ? 'success' : 'warning'" class="mb-4">{{ $notice }}</x-forge-alert>
+    @endif
 
     @if (session('code_sent'))
         <x-forge-alert type="success" class="mb-4">{{ session('code_sent') }}</x-forge-alert>
@@ -46,19 +53,23 @@
             class="text-primary hover:underline font-medium"
         >
             @if ($usingRecovery)
-                {{ __('ptah::ui.two_fa_use_authenticator') }}
+                {{ $method === 'email' ? __('ptah::ui.two_fa_use_email_code') : __('ptah::ui.two_fa_use_authenticator') }}
             @else
                 {{ __('ptah::ui.two_fa_use_recovery_code') }}
             @endif
         </button>
 
-        <button
-            type="button"
-            wire:click="sendEmailCode"
-            class="ptah-c-muted_link hover:underline"
-        >
-            {{ __('ptah::ui.two_fa_resend_email') }}
-        </button>
+        {{-- So para quem usa e-mail (1.64.0): quem usa o aplicativo recebia um codigo
+             por e-mail que esta tela recusava (ela confere o do aplicativo). --}}
+        @if ($method === 'email')
+            <button
+                type="button"
+                wire:click="sendEmailCode"
+                class="ptah-c-muted_link hover:underline"
+            >
+                {{ __('ptah::ui.two_fa_resend_email') }}
+            </button>
+        @endif
 
         <a href="{{ route('ptah.auth.login') }}" class="ptah-c-muted_link hover:underline">
                 {{ __('ptah::ui.two_fa_back_login') }}

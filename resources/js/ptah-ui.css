@@ -1479,6 +1479,26 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-act[data-color='danger'] { color: var(--pc-danger); }
 .pc-act[data-color='warn'], .pc-act[data-color='warning'] { color: var(--pc-warn); }
 .pc-act[data-color='dark'] { color: var(--pc-text-strong); }
+.pc-act[data-color='info'] { color: var(--color-info, #0369a1); }
+/* Row actions in the fixed column (1.64.0): custom icons as big as the default ones, a divider, the "⋯" menu. */
+.pc-row-btns .pc-act--custom { min-width: 2rem; min-height: 2rem; padding: .5rem; }
+.pc-row-btns .pc-act--custom i { line-height: 1; }
+.pc-act--more { color: var(--pc-text-muted); }
+.pc-act--more:hover, .pc-act--more[aria-expanded='true'] { color: var(--pc-accent-ink); }
+.pc-row-sep { flex: none; width: 1px; height: 1rem; background: var(--pc-line); }
+.pc-row-more { display: inline-flex; }
+.pc-row-btns:has(.pc-row-menu) { opacity: 1; }
+.pc-grid td.pc-sticky:has(.pc-row-menu) { z-index: 30; }
+.pc-row-menu { z-index: 60; max-width: 20rem; text-align: left; white-space: nowrap; }
+.pc-row-menu .pc-dd-item { text-decoration: none; }
+.pc-row-menu .pc-dd-item i { flex: none; width: 1rem; font-size: 1rem; line-height: 1; }
+/* Fold / unfold the column: the header button, and the 1.75rem strip that stays. */
+.pc-th-fold { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: .375rem; background: transparent; color: var(--pc-text-muted); cursor: pointer; }
+.pc-th-fold:hover { background: var(--pc-menu-hover); color: var(--pc-accent-ink); }
+.pc-th-fold:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 1px; }
+.pc-grid .pc-sticky--folded { width: 1.75rem; min-width: 1.75rem; max-width: 1.75rem; padding-inline: .125rem; }
+@keyframes pc-fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .pc-row-btns { animation: pc-fade-in .12s ease-out; } }
 /* Group break header / subtotal, master-detail row (.ptah-c-break_*, .ptah-c-detail_td). */
 .pc-break td { padding: .5rem 1rem; background: var(--pc-on-bg-2); color: var(--pc-on-ink); border-bottom: 1px solid var(--pc-on-line); font-size: .75rem; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; }
 .pc-break-key { opacity: .6; }

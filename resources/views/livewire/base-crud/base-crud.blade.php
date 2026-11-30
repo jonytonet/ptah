@@ -14,6 +14,13 @@
      x-data="{
          _bulkConfirm: null,
          _showShortcuts: false,
+         {{-- A coluna fixa de acoes recolhida (1.64.0): troca na hora aqui e o
+              servidor so guarda a escolha (setActionsCollapsed, sem render). --}}
+         _actionsCollapsed: @js((bool) $actionsCollapsed),
+         _toggleActions() {
+             this._actionsCollapsed = ! this._actionsCollapsed;
+             this.$wire.setActionsCollapsed(this._actionsCollapsed);
+         },
          _anyDialogOpen() {
              /* getComputedStyle(el).display NAO vira none quando quem esconde e
                 um ANCESTRAL: os confirms ad-hoc e este proprio overlay poem o
@@ -39,13 +46,27 @@
                  return;
              }
              if (this._anyDialogOpen()) return;
-             if (e.key === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+             /* Letra em qualquer caixa (1.64.0): com Caps Lock, f / v / r nao faziam nada. */
+             const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+             @if (empty($lockedFilters))
+             if (k === 'a' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                 /* Recolhe / mostra a coluna fixa de acoes (1.64.0) — so com a
+                    tabela na tela; nunca numa grade aninhada (mestre/detalhe). */
+                 const t = this.$el.querySelector('[data-ptah-actions-toggle]');
+                 if (! t || t.offsetParent === null) return;
+                 e.preventDefault();
+                 this._toggleActions();
+
+                 return;
+             }
+             @endif
+             if (k === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                  e.preventDefault();
                  this.$wire.toggleFilters();
 
                  return;
              }
-             if (e.key === 'v' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+             if (k === 'v' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                  e.preventDefault();
                  /* Cicla auto → table → cards → auto. O ternario anterior
                     (table ? cards : table) engolia o estado 'auto': a primeira
@@ -56,7 +77,7 @@
 
                  return;
              }
-             if (e.key === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+             if (k === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                  e.preventDefault();
                  this.$wire.$refresh();
 
@@ -370,6 +391,10 @@
                 <div class="flex items-center justify-between gap-3">
                     <dt>{{ __('ptah::ui.shortcuts_view_mode') }}</dt>
                     <dd><kbd class="px-1.5 py-0.5 rounded border text-xs font-mono ptah-c-kbd">v</kbd></dd>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <dt>{{ __('ptah::ui.shortcuts_row_actions') }}</dt>
+                    <dd><kbd class="px-1.5 py-0.5 rounded border text-xs font-mono ptah-c-kbd">a</kbd></dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                     <dt>{{ __('ptah::ui.shortcuts_refresh') }}</dt>

@@ -31,6 +31,9 @@ export const icons: Record<string, string | string[]> = {
     refresh: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
     columns: 'M3 10h18M3 14h18M10 6v12M14 6v12',
     dots: 'M6 12h.01M12 12h.01M18 12h.01',
+    // ── The fixed actions column, open / folded (1.64.0): the sidebar toggle's panel, on the right ──
+    actionsOpen: ['M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z', 'M15 3v18', 'M17.5 8h1.5M17.5 12h1.5M17.5 16h1.5'],
+    actionsClosed: ['M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z', 'M15 3v18', 'M11 9l-3 3 3 3'],
     viewAuto: 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
     viewTable: 'M3 10h18M3 14h18M3 6h18M3 18h18',
     viewCards:

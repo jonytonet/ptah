@@ -189,11 +189,14 @@ class CrudCardActionsTest extends TestCase
         foreach ([
             'wire:click="duplicateRecord(1)"',
             'bx bx-printer',
-            'text-info',
             'title="Duplicar"',
         ] as $fragment) {
             $this->assertStringContainsString($fragment, $table, "Ausente na tabela: {$fragment}");
             $this->assertStringContainsString($fragment, $cards, "Ausente nos cards: {$fragment}");
         }
+        // The colour: a class on the cards; on the table (1.64.0, the fixed actions
+        // column) a data-color the tokens read, with the label named for a reader.
+        $this->assertStringContainsString('text-info', $cards);
+        $this->assertStringContainsString('aria-label="Duplicar" data-color="info"', $table);
     }
 }

@@ -647,7 +647,9 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
     opacity: 0.35;
     transition: opacity .12s ease;
 }
-.ptah-base-crud tbody tr.ptah-c-tr:hover .ptah-row-btns {
+.ptah-base-crud tbody tr.ptah-c-tr:hover .ptah-row-btns,
+.ptah-base-crud tbody tr.ptah-c-tr .ptah-row-btns:focus-within {
+    /* Keyboard focus too (1.64.0): Tab landed on a button at 35%. */
     opacity: 1;
 }
 /* Telas tácteis (sem hover): botões sempre visíveis */
@@ -898,6 +900,46 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 .ptah-c-act_del            { color: var(--color-danger); }
 .ptah-c-act_del:hover      { opacity: .8; }
 .ptah-dark .ptah-c-act_del { color: var(--color-danger); }
+
+/* ── The fixed actions column, 1.64.0 ─────────────────────────────────────
+   Custom actions beside the default buttons (same 32x32 target), coloured by
+   data-color through the tokens; the "⋯" menu that takes them past 4 icons;
+   the divider between the two groups; the fold button and the folded strip. */
+.ptah-c-act_custom                       { color: var(--ptah-primary); }
+.ptah-dark .ptah-c-act_custom            { color: var(--ptah-primary-lite); }
+.ptah-c-act_custom[data-color="success"] { color: var(--color-success-dark, #047857); }
+.ptah-dark .ptah-c-act_custom[data-color="success"] { color: var(--color-success); }
+.ptah-c-act_custom[data-color="danger"]  { color: var(--color-danger); }
+.ptah-c-act_custom[data-color="warn"],
+.ptah-c-act_custom[data-color="warning"] { color: var(--color-warn-dark, #b45309); }
+.ptah-dark .ptah-c-act_custom[data-color="warn"],
+.ptah-dark .ptah-c-act_custom[data-color="warning"] { color: var(--color-warn); }
+.ptah-c-act_custom[data-color="dark"]    { color: var(--ptah-text-strong); }
+.ptah-c-act_custom[data-color="info"],
+.ptah-c-act_menuicon[data-color="info"]  { color: var(--color-info, #0369a1); }
+.ptah-c-act_custom:hover                 { opacity: .8; }
+.ptah-c-act_more                         { color: var(--ptah-text-muted); }
+.ptah-c-act_more:hover,
+.ptah-c-act_more[aria-expanded="true"]   { color: var(--ptah-text-strong); background-color: var(--ptah-menu-hover); }
+.ptah-c-act_custom:focus-visible,
+.ptah-c-act_more:focus-visible           { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+.ptah-c-act_divider { display: inline-block; flex-shrink: 0; width: 1px; height: 1rem; margin: 0 .125rem; background-color: var(--ptah-line); }
+.ptah-c-act_menu { min-width: 12rem; }
+.ptah-c-act_menuitem { color: var(--ptah-text); cursor: pointer; text-decoration: none; }
+.ptah-c-act_menuitem:hover,
+.ptah-c-act_menuitem:focus { outline: none; background-color: var(--ptah-menu-hover); color: var(--ptah-text-strong); }
+.ptah-c-act_menuicon { display: inline-flex; flex-shrink: 0; width: 1rem; justify-content: center; color: var(--ptah-primary); }
+.ptah-dark .ptah-c-act_menuicon { color: var(--ptah-primary-lite); }
+.ptah-c-act_menuicon[data-color="success"] { color: var(--color-success-dark, #047857); }
+.ptah-c-act_menuicon[data-color="danger"]  { color: var(--color-danger); }
+.ptah-c-act_menuicon[data-color="warn"],
+.ptah-c-act_menuicon[data-color="warning"] { color: var(--color-warn-dark, #b45309); }
+/* The fold button in the column's header (it replaces the "ACTIONS" title). */
+.ptah-actions-toggle { width: 1.5rem; height: 1.5rem; color: var(--ptah-icon-muted); transition: color .15s, background-color .15s; }
+.ptah-actions-toggle:hover { color: var(--ptah-text-strong); background-color: var(--ptah-menu-hover); }
+/* Folded: the column stays as a 1.75rem strip with its sticky border; the cells are empty. */
+.ptah-actions-th.ptah-actions-folded,
+.ptah-actions-td.ptah-actions-folded { width: 1.75rem !important; min-width: 1.75rem; max-width: 1.75rem; padding-left: 0 !important; padding-right: 0 !important; }
 
 /* ── Empty state ── */
 /* The halo and hairline were literals (#f8fafc66/#e2e8f0, rgba(51,65,85,.25)/#475569):

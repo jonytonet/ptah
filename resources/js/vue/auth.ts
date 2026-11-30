@@ -180,22 +180,42 @@ export const PtahTwoFactor = defineComponent({
         const sendEmail = async () => {
             const answer = await action.run(() => client.twoFactorEmail());
             notice.value = answer.ok ? (answer.message ?? null) : null;
+            noticeOk.value = true;
         };
+        // 1.64.0: by e-mail the code went out with the sign-in; "resend" only then.
+        const noticeOk = ref(true);
+        const method = computed(() => config.value?.two_factor_method ?? null);
+        watch(
+            config,
+            (value) => {
+                if (value?.two_factor_notice?.text) {
+                    notice.value = value.two_factor_notice.text;
+                    noticeOk.value = value.two_factor_notice.ok;
+                }
+            },
+            { immediate: true },
+        );
 
         return () =>
-            card(config.value, t.value, t.value.twoFaTitle, recovery.value ? t.value.twoFaRecoverySubtitle : t.value.twoFaSubtitle, [
-                alert('success', notice.value),
+            card(
+                config.value,
+                t.value,
+                t.value.twoFaTitle,
+                recovery.value ? t.value.twoFaRecoverySubtitle : method.value === 'email' ? t.value.twoFaEmailSubtitle : method.value === 'totp' ? t.value.twoFaTotpSubtitle : t.value.twoFaSubtitle,
+                [
+                alert(noticeOk.value ? 'success' : 'warn', notice.value),
                 alert('danger', action.error.value),
                 submit(send, [
                     field(code, { label: recovery.value ? t.value.recoveryCode : t.value.twoFactorCode, name: 'code', inputmode: recovery.value ? 'text' : 'numeric', autocomplete: 'one-time-code', autofocus: true, required: true, error: action.errors.value.code }),
                     h(ForgeButton, { type: 'submit', class: 'pa-submit', loading: action.busy.value }, () => (action.busy.value ? t.value.twoFaBusy : t.value.verify)),
                 ]),
                 h('div', { class: 'pa-links' }, [
-                    h('button', { type: 'button', class: 'pa-link', onClick: () => (recovery.value = !recovery.value) }, recovery.value ? t.value.twoFaUseAuthenticator : t.value.twoFaUseRecovery),
-                    h('button', { type: 'button', class: 'pa-link pa-link--muted', onClick: () => void sendEmail() }, t.value.twoFaResend),
+                    h('button', { type: 'button', class: 'pa-link', onClick: () => (recovery.value = !recovery.value) }, recovery.value ? (method.value === 'email' ? t.value.twoFaUseEmail : t.value.twoFaUseAuthenticator) : t.value.twoFaUseRecovery),
+                    method.value !== 'totp' ? h('button', { type: 'button', class: 'pa-link pa-link--muted', onClick: () => void sendEmail() }, t.value.twoFaResend) : null,
                     config.value?.urls.login ? h('a', { class: 'pa-link pa-link--muted', href: config.value.urls.login }, t.value.backToLogin) : null,
                 ]),
-            ]);
+                ],
+            );
     },
 });
 

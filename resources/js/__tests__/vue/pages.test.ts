@@ -61,6 +61,19 @@ describe('sign-in pages (Vue)', () => {
         await waitFor(() => expect(go).toHaveBeenLastCalledWith('/dashboard'));
     });
 
+    it('2FA by e-mail: the sign-in notice and the e-mail text; an authenticator user has no "resend" (1.64.0)', async () => {
+        const go = vi.fn();
+        render(PtahTwoFactor, { props: { api: fakeAuth({ twoFactorPending: true, twoFactorMethod: 'email', twoFactorNotice: { ok: true, text: 'Código enviado para ana@example.test' } }).api, onNavigate: go } });
+        expect(await screen.findByText('Código enviado para ana@example.test')).toBeTruthy();
+        expect(screen.getByText(/Enviamos um código de 6 dígitos/)).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Reenviar código por e-mail' })).toBeTruthy();
+        cleanup();
+
+        render(PtahTwoFactor, { props: { api: fakeAuth({ twoFactorPending: true, twoFactorMethod: 'totp' }).api, onNavigate: go } });
+        expect(await screen.findByText(/aplicativo autenticador/)).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Reenviar código por e-mail' })).toBeNull();
+    });
+
     it('a signed-in visitor leaves the login page; a challenge with nothing pending goes back', async () => {
         const go = vi.fn();
         render(PtahLogin, { props: { api: fakeAuth({ signedIn: true }).api, onNavigate: go } });

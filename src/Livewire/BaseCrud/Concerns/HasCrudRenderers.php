@@ -901,6 +901,32 @@ trait HasCrudRenderers
     // ── Row actions (colsTipo = action) ─────────────────────────────────────────
 
     /**
+     * PTAH_CRUD_ROW_ACTIONS (1.64.0): 'merged' (default) — the custom actions
+     * go in the fixed actions column; 'columns' — one column each, as before.
+     */
+    #[ServerOnly]
+    public function rowActionsMerged(): bool
+    {
+        return config('ptah.crud.row_actions', 'merged') !== 'columns';
+    }
+
+    /**
+     * The custom row actions (colsTipo 'action') this user may run, in the
+     * config's order. Read from the config, not from the visible columns:
+     * every action column is keyed 'id', so "hide all columns" hid them all.
+     *
+     * @return list<array<string, mixed>>
+     */
+    #[ServerOnly]
+    public function customRowActions(): array
+    {
+        return array_values(array_filter(
+            $this->crudConfig['cols'] ?? [],
+            fn ($col) => is_array($col) && ($col['colsTipo'] ?? '') === 'action' && $this->rowActionAllowed($col)
+        ));
+    }
+
+    /**
      * Whether the signed-in user may SEE this configured row action.
      *
      * `actionPermission` was written by the CLI, the wizard and the editor —

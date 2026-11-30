@@ -29,7 +29,7 @@ const baseProfile = (): Profile => ({
  * A stand-in for the auth API and the dashboard: the same routes and shapes as
  * the server. The password is `secret-123`; `2fa@example.test` has two-factor.
  */
-export function fakeAuth(options: { signedIn?: boolean; twoFactorPending?: boolean } = {}) {
+export function fakeAuth(options: { signedIn?: boolean; twoFactorPending?: boolean; twoFactorMethod?: 'email' | 'totp'; twoFactorNotice?: { ok: boolean; text: string } } = {}) {
     const calls: AuthCall[] = [];
     let profile = baseProfile();
     let pending = options.twoFactorPending ?? false;
@@ -53,6 +53,8 @@ export function fakeAuth(options: { signedIn?: boolean; twoFactorPending?: boole
                     urls: { login: '/login', forgot: '/forgot-password', two_factor: '/two-factor-challenge' },
                     signed_in: options.signedIn ?? false,
                     two_factor_pending: pending,
+                    two_factor_method: pending ? (options.twoFactorMethod ?? null) : null,
+                    two_factor_notice: options.twoFactorNotice ?? null,
                     status: null,
                 });
             case 'POST /auth/login':

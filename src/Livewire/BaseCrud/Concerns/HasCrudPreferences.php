@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ptah\Livewire\BaseCrud\Concerns;
 
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Renderless;
 use Ptah\Models\UserPreference;
 
 /**
@@ -21,6 +22,18 @@ trait HasCrudPreferences
     private const PREFS_VERSION = '2.3.0';
 
     // ── Save / load ────────────────────────────────────────────────────────────
+
+    /**
+     * Folds or unfolds the fixed actions column (1.64.0, the `a` key and the
+     * button in its header). The browser already switched it; this only keeps
+     * the choice — no render.
+     */
+    #[Renderless]
+    public function setActionsCollapsed(bool $collapsed): void
+    {
+        $this->actionsCollapsed = $collapsed;
+        $this->savePreferences();
+    }
 
     public function savePreferences(): void
     {
@@ -58,7 +71,7 @@ trait HasCrudPreferences
                 'active' => $this->advancedSearchActive,
                 'fields' => $this->advancedSearchFields,
             ],
-            'ui' => null,
+            'ui' => ['actionsCollapsed' => $this->actionsCollapsed],
             'export' => null,
         ];
 
@@ -117,6 +130,9 @@ trait HasCrudPreferences
         if ($savedPage > 1 && ! request()->query->has('page')) {
             $this->paginators['page'] = $savedPage;
         }
+
+        // The fixed actions column folded (1.64.0).
+        $this->actionsCollapsed = (bool) ($prefs['ui']['actionsCollapsed'] ?? false);
 
         // Columns
         $this->columnOrder = $prefs['columnOrder'] ?? [];

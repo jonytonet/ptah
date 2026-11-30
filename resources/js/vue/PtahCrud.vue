@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { CrudController, debounce, words } from '../core';
 import type { ControllerOptions, GroupBreak, PtahApi, Row, RowAction } from '../core';
 import { followRowLink, nextViewMode } from '../core/crud/boards';
@@ -8,6 +8,8 @@ import { cellActionWords, installCellActions } from '../core/crud/cell-actions';
 import { clearAllFilters, filterSession, filtersWords } from '../core/crud/filters';
 import {
     actionColumns,
+    hasActionsColumn,
+    rowActionsMerged,
     activeFilterCount,
     aggregateLabel,
     fillWords,
@@ -91,7 +93,7 @@ const keysPanel = ref<HTMLElement | null>(null);
 const keysDrag = useDialogDrag(keysPanel, () => showKeys.value);
 const searchInput = ref<HTMLInputElement | null>(null);
 
-// The shortcuts of the Livewire screen (`_hotkeys`): ? f v r / n. A detail grid has none.
+// The shortcuts of the Livewire screen (`_hotkeys`): ? f v r / n a. A detail grid has none.
 const onKey = (event: KeyboardEvent) => {
     const now = crud.getState();
     const action = shortcutOf(event, Boolean(now.schema?.permissions.canCreate) && !now.list.trashed);
@@ -105,6 +107,12 @@ const onKey = (event: KeyboardEvent) => {
         showFilters.value = !showFilters.value;
     } else if (action === 'view') {
         void crud.savePreferences({ view_mode: nextViewMode(now.preferences?.view_mode) });
+    } else if (action === 'actions') {
+        // Folds the fixed actions column: only in the table, and when it exists.
+        const schema = now.schema;
+        if (schema && view.value === 'table' && hasActionsColumn(rowActionsMerged(schema.features), showsRowButtons(schema.permissions, now.list.trashed), now.rows)) {
+            void crud.setActionsCollapsed(!now.preferences?.actions_collapsed);
+        }
     } else if (action === 'refresh') {
         void crud.reload();
     } else if (action === 'search') {
@@ -244,10 +252,16 @@ const alignClass = (align: string | null) => (align === 'right' ? 'pc-align-righ
 const isSelected = (row: Row) => state.value.selection.includes(String(row.id));
 const allSelected = computed(() => state.value.rows.length > 0 && state.value.rows.every(isSelected));
 const rowButtons = computed(() => (state.value.schema ? showsRowButtons(state.value.schema.permissions, state.value.list.trashed) : false));
-const actions = computed(() => actionColumns(state.value.rows));
+// Merged (default): the custom actions live in the fixed column, no middle columns.
+const merged = computed(() => rowActionsMerged(state.value.schema?.features));
+const column = computed(() => hasActionsColumn(merged.value, rowButtons.value, state.value.rows));
+const collapsed = computed(() => column.value && state.value.preferences?.actions_collapsed === true);
+const toggleActions = () => void crud.setActionsCollapsed(!collapsed.value);
+const wrapId = useId();
+const actions = computed(() => (merged.value ? [] : actionColumns(state.value.rows)));
 const detail = computed(() => Boolean(state.value.schema?.features?.masterDetail));
 const lead = computed(() => (detail.value ? 1 : 0) + (state.value.schema?.selectable ? 1 : 0));
-const span = computed(() => (state.value.schema?.columns.length ?? 0) + lead.value + (rowButtons.value ? 1 : 0) + actions.value.length);
+const span = computed(() => (state.value.schema?.columns.length ?? 0) + lead.value + (column.value ? 1 : 0) + actions.value.length);
 const widthOf = (field: string) => {
     const width = state.value.preferences?.column_widths?.[field];
 
@@ -312,6 +326,7 @@ const shortcuts = computed(() => [
     ...(state.value.schema?.permissions.canCreate ? [[w.value.shortcutsNew, 'n']] : []),
     [w.value.shortcutsFilters, 'f'],
     [w.value.shortcutsView, 'v'],
+    [w.value.shortcutsRowActions, 'a'],
     [w.value.shortcutsRefresh, 'r'],
     [w.value.shortcutsSidebar, 'Ctrl+B'],
     [w.value.shortcutsHelp, '?'],
@@ -423,7 +438,7 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
         </PtahCrudCards>
 
         <!-- Table (_table.blade.php) -->
-        <div v-else class="pc-grid-wrap" :aria-busy="state.busy">
+        <div v-else :id="wrapId" class="pc-grid-wrap" :aria-busy="state.busy">
             <table class="pc-grid">
                 <thead>
                     <tr>
@@ -460,7 +475,11 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
                             <PtahCrudColumnResizer :crud="crud" :field="column.field" :label="column.label" :locale="locale" />
                         </th>
                         <th v-for="label in actions" :key="`action-${label}`" class="pc-th-action">{{ label || w.action }}</th>
-                        <th v-if="rowButtons" class="pc-sticky">{{ w.actions }}</th>
+                        <th v-if="column" :class="collapsed ? 'pc-sticky pc-sticky--folded' : 'pc-sticky'">
+                            <button type="button" class="pc-th-fold" :aria-expanded="!collapsed" :aria-controls="wrapId" :aria-label="w.rowActions" :title="`${collapsed ? w.rowActionsShow : w.rowActionsHide} (a)`" @click="toggleActions">
+                                <Icon :name="collapsed ? 'actionsClosed' : 'actionsOpen'" />
+                            </button>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -513,8 +532,9 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
                             <td v-for="label in actions" :key="`action-${label}`" class="pc-align-center" @click.stop>
                                 <PtahRowAction v-if="actionOf(row, label)" :action="actionOf(row, label)!" @run="runAction(row, actionOf(row, label)!)" />
                             </td>
-                            <td v-if="rowButtons" class="pc-sticky">
-                                <PtahRowButtons :crud="crud" :row="row" :permissions="state.schema.permissions" :w="w" :trashed="state.list.trashed" @run="runAction(row, $event)" />
+                            <td v-if="column && collapsed" class="pc-sticky pc-sticky--folded" aria-hidden="true" />
+                            <td v-else-if="column" class="pc-sticky">
+                                <PtahRowButtons :crud="crud" :row="row" :permissions="state.schema.permissions" :w="w" :trashed="state.list.trashed" :merged="merged" @run="runAction(row, $event)" />
                             </td>
                         </tr>
                         <tr v-if="breakEndingAt(index)" class="pc-subtotal">
@@ -524,7 +544,7 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
                                 <span v-else-if="columnIndex === 0" class="pc-break-key">{{ fillWords(w.subtotal, { n: breakEndingAt(index)!.count }) }}</span>
                             </td>
                             <td v-for="label in actions" :key="`action-${label}`" />
-                            <td v-if="rowButtons" />
+                            <td v-if="column" />
                         </tr>
                         <PtahCrudDetailRow v-if="detail" :crud="crud" :row="row" :col-span="span" :locale="locale">
                             <!-- The child screen, bound by the server to this row: its own
@@ -547,7 +567,7 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
                             </div>
                         </td>
                         <td v-for="label in actions" :key="`action-${label}`" />
-                        <td v-if="rowButtons" />
+                        <td v-if="column" />
                     </tr>
                 </tfoot>
             </table>

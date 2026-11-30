@@ -15,6 +15,9 @@
     Expects:
       $col   the action column's config
       $row   the current model
+      $mode  (1.64.0) 'inline' (default: its own column, the cards) |
+             'cell' (an icon button of the fixed actions column, 32x32 like the
+             default ones, named by aria-label) | 'menuitem' (a row of the "⋯" menu)
 --}}
 @php
     $actionType = $col['actionType'] ?? 'javascript';
@@ -62,6 +65,25 @@
     // actionPermission / actionConfirm: gravados desde sempre, lidos so a partir
     // da 1.41.1 (antes toda acao aparecia para todos e rodava sem confirmar).
     $actionConfirm = $this->rowActionConfirm($col);
+
+    // How it is drawn (1.64.0).
+    $raMode = $mode ?? 'inline';
+    $raLabel = $actionTitle !== '' ? $actionTitle : __('ptah::ui.col_default_action');
+    $raColor = in_array($actionColor, ['primary', 'success', 'danger', 'warn', 'warning', 'info', 'dark'], true) ? $actionColor : 'primary';
+    $raClass = match ($raMode) {
+        'cell' => 'ptah-c-act_custom p-2 rounded transition-colors',
+        'menuitem' => 'ptah-c-act_menuitem flex w-full items-center gap-2 px-3 py-2 text-sm text-left',
+        default => 'transition-colors text-'.$actionColor.' hover:opacity-75',
+    };
+    $raIconHtml = $actionIcon !== '' ? '<i class="'.e($actionIcon).' text-base" aria-hidden="true"></i>' : '';
+    $raInner = match ($raMode) {
+        'cell' => $raIconHtml !== '' ? $raIconHtml : e($raLabel),
+        'menuitem' => ($raIconHtml !== '' ? '<span class="ptah-c-act_menuicon" data-color="'.e($raColor).'">'.$raIconHtml.'</span>' : '<span class="ptah-c-act_menuicon"></span>').'<span>'.e($raLabel).'</span>',
+        default => $actionIcon !== '' ? '<i class="'.e($actionIcon).' text-base"></i>' : null,
+    };
+    $raAttrs = $raMode === 'inline'
+        ? ''
+        : ($raMode === 'menuitem' ? 'role="menuitem" tabindex="-1"' : 'aria-label="'.e($raLabel).'" data-color="'.e($raColor).'"');
 @endphp
 
 @if ($actionStr && $this->rowActionAllowed($col))
@@ -69,10 +91,10 @@
         <a href="{{ $actionStr }}"
             @click.stop
             @if ($actionConfirm !== null) onclick="return confirm({{ json_encode($actionConfirm) }})" @endif
-            class="transition-colors text-{{ $actionColor }} hover:opacity-75"
+            class="{{ $raClass }}" {!! $raAttrs !!}
             title="{{ $actionTitle }}">
-            @if ($actionIcon)
-                <i class="{{ $actionIcon }} text-base"></i>
+            @if ($raInner !== null)
+                {!! $raInner !!}
             @else
                 {{ $actionTitle ?: '→' }}
             @endif
@@ -81,10 +103,10 @@
         <button wire:click="{{ $actionStr }}"
             @if ($actionConfirm !== null) wire:confirm="{{ $actionConfirm }}" @endif
             @click.stop
-            class="transition-colors text-{{ $actionColor }} hover:opacity-75"
+            class="{{ $raClass }}" {!! $raAttrs !!}
             title="{{ $actionTitle }}">
-            @if ($actionIcon)
-                <i class="{{ $actionIcon }} text-base"></i>
+            @if ($raInner !== null)
+                {!! $raInner !!}
             @else
                 {{ $actionTitle ?: '▶' }}
             @endif
@@ -93,10 +115,10 @@
         {{-- javascript (default) --}}
         <button onclick="{{ $actionConfirm !== null ? 'if (!confirm('.json_encode($actionConfirm).')) return false; ' : '' }}{{ $actionStr }}"
             @click.stop
-            class="transition-colors text-{{ $actionColor }} hover:opacity-75"
+            class="{{ $raClass }}" {!! $raAttrs !!}
             title="{{ $actionTitle }}">
-            @if ($actionIcon)
-                <i class="{{ $actionIcon }} text-base"></i>
+            @if ($raInner !== null)
+                {!! $raInner !!}
             @else
                 {{ $actionTitle ?: '▶' }}
             @endif

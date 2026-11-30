@@ -69,6 +69,20 @@ class LoginPage extends Component
         // 2FA active → redirect to the challenge
         if ($twoFactor->isEnabled($user)) {
             Session::put('ptah.2fa.user_id', $user->getKey());
+            // 2FA by e-mail (1.64.0): the code goes out with the sign-in. Before,
+            // nothing was sent until the user found "resend" on the next screen.
+            // A mail failure does not block the sign-in: the screen says so and
+            // "resend" is there. A session key, not a flash: the React/Vue page
+            // load would eat a flash before the screen asks for it.
+            if ($user->getAttribute('two_factor_type') === 'email') {
+                try {
+                    $twoFactor->sendEmailCode($user);
+                    Session::put('ptah.2fa.notice', ['ok' => true, 'text' => trans('ptah::ui.two_fa_email_sent', ['email' => $user->getAttribute('email')])]);
+                } catch (\Throwable $e) {
+                    report($e);
+                    Session::put('ptah.2fa.notice', ['ok' => false, 'text' => trans('ptah::ui.two_fa_email_send_failed')]);
+                }
+            }
             PtahGuard::guard()->logout();
             $this->redirect(route('ptah.auth.two-factor'));
 

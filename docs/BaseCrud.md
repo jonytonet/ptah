@@ -3353,7 +3353,29 @@ see this list in the app itself.
 | `f` | Toggle the filter panel | — |
 | `v` | Cycle the view: auto → table → cards → auto (board and calendar are picked from the toolbar) | — |
 | `r` | Refresh the listing (`$wire.$refresh()`) | — |
+| `a` | Fold / unfold the fixed actions column (1.64.0; table view only, not in a nested master/detail grid) | the column |
 | `Ctrl+B` / `Cmd+B` | Collapse / expand the sidebar | — |
+
+Letters work in either case (Caps Lock on), since 1.64.0.
+
+---
+
+## Row actions: the fixed actions column (1.64.0)
+
+`PTAH_CRUD_ROW_ACTIONS` (`ptah.crud.row_actions`):
+
+- **`merged` (default):** the custom actions (`colsTipo: action`) sit in the fixed actions column on the right, before edit / duplicate / delete, with a thin divider. The column stays in view when the table scrolls sideways, as the cards already did.
+  - Each action is a 32×32 icon button named by its label (`title` and `aria-label`), coloured by `actionColor`.
+  - **Past 4 icons** in the cell (custom + default), or when an action has no icon, every custom action moves into a **"⋯" menu**. The menu is a `role="menu"`: arrows, Home and End move; Enter or Space run an item; Escape closes it and gives the focus back. It is drawn over the table, so the table's scroll does not cut it. The default buttons never go into the menu.
+  - The column exists when the user has the default buttons **or** a custom action. A read-only user with custom actions keeps it.
+  - The actions are read from the config, not from the visible columns. Before, every action column was keyed `id`, so "hide all columns" hid them all.
+- **`columns`:** one column per custom action, as before.
+
+**Folding the column.** The fixed column's header is a button: the icon replaces the "ACTIONS" title. It folds the column to a 1.75rem strip and unfolds it again; the `a` key does the same.
+- Folded, the cells are empty and no row button is in the Tab order.
+- The choice is kept per user and screen: `ui.actionsCollapsed` in the preferences, `actions_collapsed` in the React/Vue API.
+- The switch is instant: the server only stores it, without rendering the table again or reloading the rows.
+- Livewire, React and Vue.
 | `?` | Show this shortcuts overlay | — |
 
 ---

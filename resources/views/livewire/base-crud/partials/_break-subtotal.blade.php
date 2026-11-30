@@ -26,12 +26,12 @@
             </td>
         @endif
     @endforeach
-    @foreach ($visibleCols as $stCol)
+    @foreach (($raMerged ?? false) ? [] : $visibleCols as $stCol)
         @if (($stCol['colsTipo'] ?? '') === 'action')
             <td></td>
         @endif
     @endforeach
-    @if ($effectivePerms['canUpdate'] || $effectivePerms['canDelete'] || ($effectivePerms['canCreate'] && ! $showTrashed))
+    @if ($raShowCol ?? ($effectivePerms['canUpdate'] || $effectivePerms['canDelete'] || ($effectivePerms['canCreate'] && ! $showTrashed)))
         <td class="ptah-no-print"></td>
     @endif
 </tr>

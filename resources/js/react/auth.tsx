@@ -163,11 +163,20 @@ export function PtahTwoFactor(props: AuthPageProps) {
     const [code, setCode] = useState('');
     const [recovery, setRecovery] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
+    const [noticeOk, setNoticeOk] = useState(true);
+    // 1.64.0: by e-mail the code went out with the sign-in; "resend" only then.
+    const method = config?.two_factor_method ?? null;
+    const subtitle = recovery ? t.twoFaRecoverySubtitle : method === 'email' ? t.twoFaEmailSubtitle : method === 'totp' ? t.twoFaTotpSubtitle : t.twoFaSubtitle;
 
     // No sign-in waiting for a code: back to the start.
     useEffect(() => {
         if (config && !config.two_factor_pending) {
             go(config.signed_in ? config.home : config.urls.login);
+        }
+        // The sign-in's own notice: the code was sent, or could not be.
+        if (config?.two_factor_notice?.text) {
+            setNotice(config.two_factor_notice.text);
+            setNoticeOk(config.two_factor_notice.ok);
         }
     }, [config]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -185,11 +194,12 @@ export function PtahTwoFactor(props: AuthPageProps) {
     const sendEmail = async () => {
         const answer = await action.run(() => client.twoFactorEmail());
         setNotice(answer.ok ? (answer.message ?? null) : null);
+        setNoticeOk(true);
     };
 
     return (
-        <AuthCard config={config} t={t} title={t.twoFaTitle} subtitle={recovery ? t.twoFaRecoverySubtitle : t.twoFaSubtitle}>
-            {notice && <ForgeAlert type="success">{notice}</ForgeAlert>}
+        <AuthCard config={config} t={t} title={t.twoFaTitle} subtitle={subtitle}>
+            {notice && <ForgeAlert type={noticeOk ? 'success' : 'warn'}>{notice}</ForgeAlert>}
             {action.error && <ForgeAlert type="danger">{action.error}</ForgeAlert>}
             <form className="pa-form" onSubmit={submit} noValidate>
                 <ForgeInput
@@ -209,11 +219,13 @@ export function PtahTwoFactor(props: AuthPageProps) {
             </form>
             <div className="pa-links">
                 <button type="button" className="pa-link" onClick={() => setRecovery(!recovery)}>
-                    {recovery ? t.twoFaUseAuthenticator : t.twoFaUseRecovery}
+                    {recovery ? (method === 'email' ? t.twoFaUseEmail : t.twoFaUseAuthenticator) : t.twoFaUseRecovery}
                 </button>
-                <button type="button" className="pa-link pa-link--muted" onClick={() => void sendEmail()}>
-                    {t.twoFaResend}
-                </button>
+                {method !== 'totp' && (
+                    <button type="button" className="pa-link pa-link--muted" onClick={() => void sendEmail()}>
+                        {t.twoFaResend}
+                    </button>
+                )}
                 {config?.urls.login && (
                     <a className="pa-link pa-link--muted" href={config.urls.login}>
                         {t.backToLogin}

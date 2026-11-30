@@ -110,7 +110,7 @@ class CrudFilterPanelModeTest extends TestCase
 
         try {
             $provider = new PtahServiceProvider($this->app);
-            (fn () => $this->fillMissingNestedConfig('crud', ['form_draft', 'filter_panel', 'modal_draggable']))->call($provider);
+            (fn () => $this->fillMissingNestedConfig('crud', ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions']))->call($provider);
         } finally {
             putenv('PTAH_CRUD_FILTER_PANEL');
             unset($_ENV['PTAH_CRUD_FILTER_PANEL'], $_SERVER['PTAH_CRUD_FILTER_PANEL']);
@@ -118,7 +118,7 @@ class CrudFilterPanelModeTest extends TestCase
 
         $this->assertSame('modal', config('ptah.crud.filter_panel'));
         $source = (string) file_get_contents(dirname(__DIR__, 3).'/src/PtahServiceProvider.php');
-        $this->assertStringContainsString("fillMissingNestedConfig('crud', ['form_draft', 'filter_panel', 'modal_draggable'])", $source);
+        $this->assertStringContainsString("fillMissingNestedConfig('crud', ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions'])", $source);
     }
 
     #[Test]

@@ -5,7 +5,7 @@
  * toolbar labels; the markup is in react/PtahCrud.tsx and vue/PtahCrud.vue.
  */
 
-import type { ListState, Permissions, Row } from '../types';
+import type { ListState, Permissions, Row, RowAction } from '../types';
 
 const en = {
     newButton: 'New', // btn_new
@@ -75,6 +75,11 @@ const en = {
     shortcutsFilters: 'Toggle the filter panel', // shortcuts_filters
     shortcutsView: 'Switch table / cards', // shortcuts_view_mode
     shortcutsRefresh: 'Reload the listing', // shortcuts_refresh
+    shortcutsRowActions: 'Show / hide the row actions', // shortcuts_row_actions
+    rowActions: 'Row actions', // row_actions
+    rowActionsHide: 'Hide the row actions', // row_actions_hide
+    rowActionsShow: 'Show the row actions', // row_actions_show
+    rowActionsMore: 'More actions', // row_actions_more
     shortcutsSidebar: 'Collapse / expand the menu', // shortcuts_sidebar
     shortcutsHelp: 'Show this list', // shortcuts_help
 };
@@ -149,6 +154,11 @@ const ptBR: ScreenWords = {
     shortcutsFilters: 'Abrir/fechar filtros',
     shortcutsView: 'Alternar tabela / cards',
     shortcutsRefresh: 'Recarregar a listagem',
+    shortcutsRowActions: 'Mostrar / ocultar as ações das linhas',
+    rowActions: 'Ações das linhas',
+    rowActionsHide: 'Ocultar as ações das linhas',
+    rowActionsShow: 'Mostrar as ações das linhas',
+    rowActionsMore: 'Mais ações',
     shortcutsSidebar: 'Recolher / expandir o menu',
     shortcutsHelp: 'Mostrar esta lista',
 };
@@ -222,6 +232,48 @@ export function toolbarClearable(list: ListLike): boolean {
 /** The sticky actions column: edit, delete, or duplicate outside the trash. */
 export function showsRowButtons(permissions: Pick<Permissions, 'canUpdate' | 'canDelete' | 'canCreate'>, trashed: boolean): boolean {
     return permissions.canUpdate || permissions.canDelete || (permissions.canCreate && !trashed);
+}
+
+/** 1.64.0: more icon buttons than this in one row put the custom actions behind "⋯". */
+export const ROW_ACTIONS_INLINE_MAX = 4;
+
+/** `PTAH_CRUD_ROW_ACTIONS`: undefined counts as the default, `merged`. */
+export function rowActionsMerged(features: { rowActionsMerged?: boolean } | undefined): boolean {
+    return features?.rowActionsMerged !== false;
+}
+
+/** The default buttons of one row: edit, duplicate, delete / restore (what RowButtons draws). */
+export function defaultButtonCount(permissions: Pick<Permissions, 'canUpdate' | 'canDelete' | 'canCreate' | 'canRestore'>, trashed: boolean, row: Pick<Row, 'trashed'>): number {
+    const edit = permissions.canUpdate && !trashed ? 1 : 0;
+    const duplicate = permissions.canCreate && !trashed ? 1 : 0;
+    const last = trashed && row.trashed ? permissions.canRestore : permissions.canDelete;
+
+    return edit + duplicate + (last ? 1 : 0);
+}
+
+/** The fixed actions column exists for the row buttons, or (merged) for a custom action on the page. */
+export function hasActionsColumn(merged: boolean, rowButtons: boolean, rows: Pick<Row, 'actions'>[]): boolean {
+    return rowButtons || (merged && rows.some((row) => row.actions.length > 0));
+}
+
+/** The custom actions of a row go into one "⋯" menu: too many buttons, or one without an icon. Defaults never do. */
+export function rowActionsOverflow(customs: Pick<RowAction, 'icon'>[], defaults: number): boolean {
+    return customs.length > 0 && (customs.length + defaults > ROW_ACTIONS_INLINE_MAX || customs.some((action) => !action.icon));
+}
+
+/** The item a key moves to inside the "⋯" menu (arrows wrap, Home, End), or null when the key is not a movement. */
+export function nextMenuIndex(key: string, index: number, count: number): number | null {
+    if (count === 0) {
+        return null;
+    }
+    if (key === 'ArrowDown') {
+        return (index + 1) % count;
+    }
+    if (key === 'ArrowUp') {
+        return (index - 1 + count) % count;
+    }
+
+    return key === 'Home' ? 0 : key === 'End' ? count - 1 : null;
 }
 
 /** The configured `action` columns of the page, by label, in order: one table column each. */
@@ -326,7 +378,7 @@ export function remeasureToolbar(row: HTMLElement | null, labelsClass = 'pc-tb-r
 
 // ── Keyboard shortcuts (base-crud.blade.php `_hotkeys`) ─────────────────────
 
-export type ShortcutAction = 'help' | 'filters' | 'view' | 'refresh' | 'search' | 'new';
+export type ShortcutAction = 'help' | 'filters' | 'view' | 'refresh' | 'search' | 'new' | 'actions';
 
 /** Some dialog of the page is open (any visible `[aria-modal=true]`). */
 export function anyDialogOpen(): boolean {
@@ -335,7 +387,7 @@ export function anyDialogOpen(): boolean {
     );
 }
 
-/** The shortcut a key press asks for, or null: `?` `f` `v` `r` `/` `n`, never while typing or with a dialog open. */
+/** The shortcut a key press asks for, or null: `?` `f` `v` `r` `/` `n` `a`, never while typing or with a dialog open. */
 export function shortcutOf(event: KeyboardEvent, canCreate: boolean): ShortcutAction | null {
     const target = event.target as HTMLElement | null;
     if (target?.closest?.('input, textarea, select, [contenteditable]') || target?.isContentEditable) {
@@ -344,8 +396,11 @@ export function shortcutOf(event: KeyboardEvent, canCreate: boolean): ShortcutAc
     if (event.ctrlKey || event.metaKey || event.altKey) {
         return null;
     }
-    const map: Record<string, ShortcutAction> = { '?': 'help', f: 'filters', v: 'view', r: 'refresh', '/': 'search' };
-    const action = map[event.key] ?? (canCreate && event.key.toLowerCase() === 'n' ? 'new' : null);
+    // `a` folds the row actions (1.64.0). Letters in either case: with Caps Lock
+    // on, `f`, `v` and `r` did nothing.
+    const map: Record<string, ShortcutAction> = { '?': 'help', f: 'filters', v: 'view', r: 'refresh', '/': 'search', a: 'actions' };
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const action = map[key] ?? (canCreate && key === 'n' ? 'new' : null);
     if (!action || anyDialogOpen()) {
         return null;
     }

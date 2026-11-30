@@ -830,6 +830,26 @@ export class CrudController {
         }
     }
 
+    /**
+     * Folds or unfolds the fixed actions column (1.64.0, the `a` key): at once
+     * here, then kept on the server — no schema, no listing reload (the rows
+     * do not change). A failure puts it back.
+     */
+    async setActionsCollapsed(collapsed: boolean): Promise<void> {
+        const before = this.state.preferences;
+        if (before) {
+            this.set({ preferences: { ...before, actions_collapsed: collapsed } });
+        }
+        try {
+            await this.api.updatePreferences(this.screen, { actions_collapsed: collapsed });
+        } catch (error) {
+            if (before) {
+                this.set({ preferences: before });
+            }
+            this.fail(error);
+        }
+    }
+
     async saveFilter(name: string): Promise<void> {
         try {
             this.set({ preferences: await this.api.saveFilter(this.screen, name, this.state.list.filters) });

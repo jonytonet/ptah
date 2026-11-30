@@ -53,6 +53,10 @@ class AuthApiController extends Controller
             ],
             'signed_in' => PtahGuard::guard()->check(),
             'two_factor_pending' => Session::has('ptah.2fa.user_id'),
+            // 1.64.0: how the waiting sign-in confirms (email | totp) and the
+            // sign-in's own notice (code sent / could not send), handed once.
+            'two_factor_method' => $this->pendingTwoFactorMethod(),
+            'two_factor_notice' => Session::pull('ptah.2fa.notice'),
             'status' => session('status'),
         ]);
     }
@@ -84,6 +88,17 @@ class AuthApiController extends Controller
         $page->run('verify');
 
         return $this->answer($page->errorMsg === '', ['redirect' => $page->redirectTarget(), 'error' => $page->errorMsg ?: null]);
+    }
+
+    /** 'email' | 'totp' for the sign-in waiting for a code, null when none waits. */
+    private function pendingTwoFactorMethod(): ?string
+    {
+        $id = Session::get('ptah.2fa.user_id');
+        if ($id === null) {
+            return null;
+        }
+
+        return PtahGuard::findUser($id)?->getAttribute('two_factor_type') === 'email' ? 'email' : 'totp';
     }
 
     public function twoFactorEmail(): JsonResponse

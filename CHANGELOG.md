@@ -7,9 +7,31 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [1.63.3] - 2026-11-30
+## [1.64.0] - 2026-11-30
+
+### Added
+
+- **The custom row actions sit in the fixed actions column** (`PTAH_CRUD_ROW_ACTIONS`, default `merged`), in Livewire (Tailwind and Bootstrap), React and Vue. Before, each custom action (`colsTipo: action`) was its own column in the middle of the table and scrolled away.
+  - They now come before edit / duplicate / delete, with a thin divider, as the cards already showed them.
+  - Each one is a 32×32 icon button named by its label.
+  - Past 4 icons in the cell, or for an action without an icon, every custom action goes into a **"⋯" menu**. It works from the keyboard (arrows, Home/End, Enter/Space, Escape back to "⋯") and is drawn over the table.
+  - `PTAH_CRUD_ROW_ACTIONS=columns` keeps the old layout. See BaseCrud.md § Row actions.
+- **Fold the fixed actions column:** the column's header is now a button (in place of the "ACTIONS" title), and the **`a`** key does the same. The column folds to a narrow strip.
+  - The choice is kept per user and screen.
+  - The switch is instant: the server only stores it, without rendering again or reloading the rows.
+  - The shortcut is listed under `?`.
 
 ### Fixed
+
+- **Two-factor by e-mail: the code is now sent with the sign-in.** Before, nothing was sent until the user found "resend" on the code screen, and the screen did not say how the code would arrive.
+  - At sign-in, an e-mail 2FA user receives the code, and the screen opens with "Code sent to …".
+  - A mail failure does not block the sign-in: the screen says so and offers "resend".
+  - The text depends on the method: e-mail or authenticator app.
+  - **"Resend code via email" shows only to e-mail users.** An authenticator user who clicked it got an e-mail code that the screen then refused.
+  - All stacks. The React/Vue API config now carries `two_factor_method` and, once, `two_factor_notice`.
+- **Livewire: "Hide all columns" hid every custom action** in the table and the cards. Every action column is keyed `id`, so hiding the `id` column hid them all. The actions are now read from the config, not from the visible columns.
+- **Single-letter shortcuts work with Caps Lock** (`f`, `v`, `r` did nothing).
+- **Keyboard focus on a row's buttons:** they stayed at 35% opacity until the row was hovered (Livewire).
 
 - **A dialog moved by just hovering over its header, after a drag (seen in React).** React delegates events, so the pointer capture landed on the app root instead of the header. The header's `pointerup` then never came, the drag never ended, and any later hover over the header kept moving the dialog. Pointer capture also proved unreliable on its own: a quick move off a short header stopped the drag.
   - While dragging, the window now follows the pointer and ends the drag on any release.
