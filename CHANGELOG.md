@@ -7,6 +7,18 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.64.2] - 2026-11-30
+
+### Changed
+
+- **The filter panel shows one block per filter, and a block lights up when it filters.** This is option D of the layout review and covers the modal and the accordion, in Livewire (Tailwind and Bootstrap), React and Vue.
+  - The column's name is now the block's title, in semibold. It was a small grey caps line that blended into the fields.
+  - The accordion keeps three filters per row.
+  - A filtering block switches to the dialog's surface colour, with an accent border and an accent stripe on the left.
+  - Each active block gets its own **clear** button. It empties the whole field: the value, its operator, a date's range and the label of a searchdropdown, along with the filters that depend on it.
+  - The value select (forge-select) has the same height and font as the other controls. It was taller than them.
+  - New Livewire methods: `filterFieldActive($field)` and `clearFilterField($field)`. React and Vue get the same two as helpers in `core/crud/filters.ts`.
+
 ## [1.64.1] - 2026-11-30
 
 ### Added

@@ -923,6 +923,38 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 .ptah-c-act_more[aria-expanded="true"]   { color: var(--ptah-text-strong); background-color: var(--ptah-menu-hover); }
 .ptah-c-act_custom:focus-visible,
 .ptah-c-act_more:focus-visible           { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+/* ── The filter panel: one block per filter, lit when it filters (1.64.2) ──
+   In the dialog and in the accordion (three per row there, as before). */
+[data-ptah-filter-modal] [data-ptah-filter-stack] { row-gap: .625rem; }
+.ptah-base-crud .ptah-fp-block {
+    padding: .625rem .75rem; border: 1px solid var(--ptah-line); border-radius: .625rem;
+    background-color: var(--ptah-panel); transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+.ptah-base-crud .ptah-fp-block--on {
+    background-color: var(--ptah-surface-raised);
+    border-color: color-mix(in srgb, var(--ptah-primary) 45%, var(--ptah-line));
+    box-shadow: inset 3px 0 0 var(--ptah-primary);
+}
+.ptah-dark .ptah-base-crud .ptah-fp-block--on { box-shadow: inset 3px 0 0 var(--ptah-primary-lite); }
+/* The column's name: the block's title — not a small grey caps line. Beats the
+   panel's `.ptah-base-crud .space-y-4 label:not(.flex)` (0,3,1) by coming later. */
+.ptah-base-crud .ptah-fp-block label.ptah-c-fp_label,
+.ptah-base-crud .ptah-fp-block p.ptah-c-fp_label {
+    margin-bottom: .375rem; color: var(--ptah-text-strong); font-size: .8125rem; font-weight: 600;
+    letter-spacing: 0; text-transform: none;
+}
+/* One height for every control of a block: the value select (forge-select) too. */
+.ptah-base-crud .ptah-fp-block .ptah-select-trigger {
+    height: var(--ptah-control-h); padding-block: 0;
+}
+.ptah-base-crud .ptah-fp-block .ptah-select-trigger > span:first-child { font-size: var(--ptah-control-fs); }
+.ptah-fp-block-clear {
+    position: absolute; top: .5rem; right: .65rem; padding: 0 .25rem; border-radius: .25rem;
+    background: transparent; color: var(--ptah-text-muted); font-size: .75rem; cursor: pointer;
+}
+.ptah-fp-block-clear:hover { color: var(--color-danger); }
+.ptah-fp-block-clear:focus-visible { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+
 .ptah-c-act_divider { display: inline-block; flex-shrink: 0; width: 1px; height: 1rem; margin: 0 .125rem; background-color: var(--ptah-line); }
 .ptah-c-act_menu { min-width: 12rem; }
 .ptah-c-act_menuitem { color: var(--ptah-text); cursor: pointer; text-decoration: none; }

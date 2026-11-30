@@ -916,6 +916,8 @@ Returned by `getRowStyle($row)`, applied via `style="{{ $this->getRowStyle($row)
 ## Filters
 
 > **Accordion or modal** (1.62.0): `PTAH_CRUD_FILTER_PANEL=modal` opens the filter panel in a dialog over the screen instead of unfolding it above the listing — the same filters, clear-all and saved filters. Escape, the backdrop and the ✕ close it. The default, `accordion`, is how every release before behaved. It applies to the Livewire, React and Vue screens.
+>
+> **One block per filter** (1.64.2): in the accordion and the dialog, each filter sits in its own block with the column's name as its title. A block that is filtering lights up, with an accent stripe on its left, and shows a **clear** button that empties that field only. The button clears the value, the operator, the date range and the searchdropdown label, along with the filters that depend on that field. In Livewire the same thing is available as `$this->filterFieldActive('field')` and `clearFilterField('field')`.
 
 ### Form filters (`$filters`)
 

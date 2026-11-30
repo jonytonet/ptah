@@ -101,6 +101,41 @@ class CrudFilterNewOperatorsTest extends TestCase
     }
 
     #[Test]
+    public function in_the_dialog_each_filter_is_a_block_that_lights_up_and_clears_itself(): void
+    {
+        config(['ptah.crud.filter_panel' => 'modal']);
+
+        $c = $this->crud();
+        $c->assertSeeHtml('data-ptah-filter-block="name"')->assertDontSeeHtml('ptah-fp-block--on');
+
+        // A "between" pair lights its block; its "clear" empties the whole field.
+        $c->set('filters.amount', '100')->set('filterOperators.amount', 'BETWEEN')->set('filters.amount.1', '200');
+        $this->assertTrue($c->instance()->filterFieldActive('amount'));
+        $c->assertSeeHtml('ptah-fp-block--on')->assertSeeHtml('clearFilterField(');
+
+        $c->call('clearFilterField', 'amount');
+        $this->assertArrayNotHasKey('amount', $c->get('filters'));
+        $this->assertArrayNotHasKey('amount', $c->get('filterOperators'));
+        $this->assertCount(3, $this->names($c));
+
+        // A date: its range or "is empty" lights it; clear empties both.
+        $c->set('dateRanges.created_at_start', '2026-02-01');
+        $this->assertTrue($c->instance()->filterFieldActive('created_at'));
+        $c->call('clearFilterField', 'created_at');
+        $this->assertFalse($c->instance()->filterFieldActive('created_at'));
+        $this->assertCount(3, $this->names($c));
+    }
+
+    #[Test]
+    public function the_accordion_has_the_same_blocks(): void
+    {
+        $this->crud()->set('filters.name', 'x')
+            ->assertSeeHtml('data-ptah-filter-block="name"')
+            ->assertSeeHtml('ptah-fp-block--on')
+            ->assertSeeHtml('ptah-fp-block-clear');
+    }
+
+    #[Test]
     public function a_date_that_is_empty_or_has_a_value_replaces_its_range(): void
     {
         NewOpsStub::query()->where('name', 'Ração Filhote')->update(['created_at' => null]);

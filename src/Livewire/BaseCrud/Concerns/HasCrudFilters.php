@@ -9,6 +9,7 @@ use Ptah\DTO\FilterDTO;
 use Ptah\Services\Crud\FilterService;
 use Ptah\Support\MoneyInput;
 use Ptah\Support\Scalar;
+use Ptah\Support\ServerOnly;
 
 /**
  * Handles all filter-related functionality: sort, search, date filters,
@@ -418,6 +419,55 @@ trait HasCrudFilters
         }
 
         return $value;
+    }
+
+    /**
+     * Whether a field of the panel is filtering (1.64.2) — a value, a pair of
+     * "between", "is empty / has value", or (a date) one edge of its range.
+     * The filter dialog lights its block up and offers its own "clear".
+     */
+    #[ServerOnly]
+    public function filterFieldActive(string $field): bool
+    {
+        $value = $this->filters[$field] ?? null;
+        if (is_array($value)) {
+            foreach ($value as $v) {
+                if (is_scalar($v) && trim((string) $v) !== '') {
+                    return true;
+                }
+            }
+        } elseif (is_scalar($value) && trim((string) $value) !== '') {
+            return true;
+        }
+        $op = $this->filterOperators[$field] ?? null;
+        if (FilterService::isNullOperator(is_string($op) ? $op : null)) {
+            return true;
+        }
+
+        return trim((string) ($this->dateRanges[$field.'_start'] ?? '')) !== ''
+            || trim((string) ($this->dateRanges[$field.'_end'] ?? '')) !== '';
+    }
+
+    /**
+     * Clears one field of the panel (1.64.2, the "clear" of its block): its
+     * value, operator, date range and searchdropdown label — and the filters
+     * that depend on it.
+     */
+    public function clearFilterField(string $field): void
+    {
+        unset(
+            $this->filters[$field],
+            $this->filterOperators[$field],
+            $this->dateRanges[$field.'_start'],
+            $this->dateRanges[$field.'_end'],
+            $this->dateRangeOperators[$field.'_start'],
+            $this->dateRangeOperators[$field.'_end'],
+            $this->sdFilterLabels[$field],
+        );
+        $this->resetSdFilterDependents($field);
+        $this->buildTextFilter();
+        $this->resetPage();
+        $this->savePreferences();
     }
 
     public function removeTextFilterBadge(string $field): void

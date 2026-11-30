@@ -133,7 +133,17 @@
                             $cfField = $col['colsNomeFisico'];
                             $cfLabel = $col['colsNomeLogico'] ?? $cfField;
                             $cfTipo  = $col['colsTipo'] ?? 'text';
+                            // The date's two columns of the accordion grid go on the block.
+                            $fpWide = $cfTipo === 'date' && ! $fpModal ? 'sm:col-span-2' : '';
                         @endphp
+                        {{-- Cada filtro e um bloco que acende quando filtra, com o seu
+                             proprio "limpar" (1.64.2) — no modal e no acordeao. --}}
+                        @php $fpOn = $this->filterFieldActive((string) $cfField); @endphp
+                        <div class="ptah-fp-block relative {{ $fpOn ? 'ptah-fp-block--on' : '' }} {{ $fpWide ?? '' }}" data-ptah-filter-block="{{ $cfField }}">
+                            @if ($fpOn)
+                                <button type="button" wire:click="clearFilterField({{ \Illuminate\Support\Js::from((string) $cfField) }})"
+                                    class="ptah-fp-block-clear" aria-label="{{ __('ptah::ui.filters_block_clear_aria', ['label' => $cfLabel]) }}">{{ __('ptah::ui.filters_block_clear') }}</button>
+                            @endif
 
                         {{-- Date: mostra De / Até com operador --}}
                         @if ($cfTipo === 'date')
@@ -142,7 +152,7 @@
                                 $dFill = strtoupper((string) ($filterOperators[$cfField] ?? ''));
                                 $dNull = in_array($dFill, ['IS NULL', 'IS NOT NULL'], true);
                             @endphp
-                            <div class="{{ $fpModal ? '' : 'sm:col-span-2' }}">
+                            <div>
                                 <label class="block text-xs font-medium mb-1.5 ptah-c-fp_label">{{ $cfLabel }}</label>
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
@@ -411,6 +421,7 @@
                                 </div>
                             </div>
                         @endif
+                        </div>
 
                     @endforeach
 
@@ -429,6 +440,15 @@
                             }
                         @endphp
                         @if ($cfField)
+                        @php $fpWide = ''; @endphp
+                        {{-- Cada filtro e um bloco que acende quando filtra, com o seu
+                             proprio "limpar" (1.64.2) — no modal e no acordeao. --}}
+                        @php $fpOn = $this->filterFieldActive((string) $cfField); @endphp
+                        <div class="ptah-fp-block relative {{ $fpOn ? 'ptah-fp-block--on' : '' }} {{ $fpWide ?? '' }}" data-ptah-filter-block="{{ $cfField }}">
+                            @if ($fpOn)
+                                <button type="button" wire:click="clearFilterField({{ \Illuminate\Support\Js::from((string) $cfField) }})"
+                                    class="ptah-fp-block-clear" aria-label="{{ __('ptah::ui.filters_block_clear_aria', ['label' => $cfLabel]) }}">{{ __('ptah::ui.filters_block_clear') }}</button>
+                            @endif
                             <div>
                                 <label class="block text-xs font-medium mb-1.5 ptah-c-fp_label">{{ $cfLabel }}</label>
                                 @if ($cfType === 'date')
@@ -463,6 +483,7 @@
                                     />
                                 @endif
                             </div>
+                        </div>
                         @endif
                     @endforeach
 

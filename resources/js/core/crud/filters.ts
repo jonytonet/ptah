@@ -501,6 +501,43 @@ export function toggleSelectValue(crud: CrudController, field: string, value: st
     return setFilterValue(crud, field, values);
 }
 
+/**
+ * Whether a field of the panel is filtering (the block of the filter dialog
+ * lights up): a value, a value of a multiple / BETWEEN pair, an IS NULL /
+ * IS NOT NULL operator, or an edge of a date range.
+ */
+export function filterFieldActive(list: FilterListState, field: string): boolean {
+    const value = list.filters?.[field];
+    const filled = Array.isArray(value) ? value.some((v) => valued(v)) : valued(value);
+
+    return filled || isNullOperator(list.operators?.[field]) || valued(list.date_ranges?.[`${field}_start`]) || valued(list.date_ranges?.[`${field}_end`]);
+}
+
+/**
+ * "Clear" of a block of the filter dialog: the whole field — value, operator,
+ * both edges of a date range and their operators, and for a searchdropdown
+ * its label and dependents — in one list patch.
+ */
+export function clearFilterField(crud: CrudController, session: FilterSession, field: string): Promise<void> {
+    const item = session.getState().meta?.filters.find((one) => one.field === field);
+    if (item?.kind === 'searchdropdown') {
+        return clearDropdown(crud, session, field);
+    }
+    const list = listOf(crud);
+    const filters = { ...list.filters };
+    const operators = { ...list.operators };
+    const date_ranges = { ...list.date_ranges };
+    const date_operators = { ...list.date_operators };
+    delete filters[field];
+    delete operators[field];
+    for (const key of [`${field}_start`, `${field}_end`]) {
+        delete date_ranges[key];
+        delete date_operators[key];
+    }
+
+    return patch(crud, { filters, operators, date_ranges, date_operators, ...dropLinks(list) });
+}
+
 /** "Clear all" of the panel (clearFilters()): the search too, the trash view stays. */
 export async function clearAllFilters(crud: CrudController, session: FilterSession): Promise<void> {
     const list = listOf(crud);
@@ -883,6 +920,9 @@ const en = {
     removeRow: (text: string) => `Remove the condition ${text}`,
     advancedEmpty: 'No condition yet: choose a field, an operator and a value.',
     removeFilter: (label: string) => `Remove the filter ${label}`,
+    /** The "clear" of a block of the filter dialog. */
+    clearField: 'clear',
+    clearFilter: (label: string) => `Clear the filter ${label}`,
     search: 'Search',
     clearSearch: 'Clear search',
     urlActive: 'Filters from link',
@@ -977,6 +1017,8 @@ const ptBR: FiltersWords = {
     removeRow: (text: string) => `Remover a condição ${text}`,
     advancedEmpty: 'Nenhuma condição ainda: escolha um campo, um operador e um valor.',
     removeFilter: (label: string) => `Remover o filtro ${label}`,
+    clearField: 'limpar',
+    clearFilter: (label: string) => `Limpar o filtro ${label}`,
     search: 'Busca',
     clearSearch: 'Limpar busca',
     urlActive: 'Filtros do link',

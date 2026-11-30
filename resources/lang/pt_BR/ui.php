@@ -135,6 +135,8 @@ return [
     'filters_search_label' => 'Buscar :label...',
     'filters_op_contains' => 'contém',
     'filters_op_not_contains' => 'não contém',
+    'filters_block_clear' => 'limpar',
+    'filters_block_clear_aria' => 'Limpar o filtro :label',
     'filters_op_not_starts' => 'não inicia com',
     'filters_op_not_ends' => 'não termina com',
     'filters_op_between' => 'entre',

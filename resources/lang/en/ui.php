@@ -134,6 +134,8 @@ return [
     'filters_search_label' => 'Search :label...',
     'filters_op_contains' => 'contains',
     'filters_op_not_contains' => 'does not contain',
+    'filters_block_clear' => 'clear',
+    'filters_block_clear_aria' => 'Clear the filter :label',
     'filters_op_not_starts' => 'does not start with',
     'filters_op_not_ends' => 'does not end with',
     'filters_op_between' => 'between',

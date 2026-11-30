@@ -22,11 +22,13 @@ import {
     chosenValues,
     clearAllFilters,
     clearDropdown,
+    clearFilterField,
     clearLinkFilters,
     clearSearchHistory,
     advancedKind,
     fetchSearchHistory,
     fetchUrlFilters,
+    filterFieldActive,
     filterSession,
     filtersWords,
     FilterLookup,
@@ -199,7 +201,7 @@ export function PtahCrudFilterPanel({ crud, locale, onClose }: PtahCrudFilterPan
                 {meta.filters.length > 0 && (
                     <div className="pc-fp-grid">
                         {meta.filters.map((item) => (
-                            <FilterControl key={`${item.custom ? 'c' : 'f'}-${item.field}`} crud={crud} session={session} item={item} list={list} labels={filters.labels} meta={meta} t={t} />
+                            <FilterBlock key={`${item.custom ? 'c' : 'f'}-${item.field}`} crud={crud} session={session} item={item} list={list} labels={filters.labels} meta={meta} t={t} />
                         ))}
                     </div>
                 )}
@@ -223,6 +225,26 @@ interface ControlProps {
     labels: Record<string, FilterLabel>;
     meta: FiltersMeta;
     t: FiltersWords;
+}
+
+/**
+ * One filter of the grid as a block that lights up when it filters (the
+ * filter dialog's look; the accordion's CSS ignores it), with its own "clear".
+ */
+function FilterBlock(props: ControlProps) {
+    const { crud, session, item, list, t } = props;
+    const on = filterFieldActive(list, item.field);
+
+    return (
+        <div className={`pc-fp-block${on ? ' pc-fp-block--on' : ''}${item.kind === 'date' && !item.custom ? ' pc-fp-wide' : ''}`} data-ptah-filter-block={item.field}>
+            <FilterControl {...props} />
+            {on && (
+                <button type="button" className="pc-fp-block-clear" aria-label={t.clearFilter(item.label)} onClick={() => void clearFilterField(crud, session, item.field)}>
+                    {t.clearField}
+                </button>
+            )}
+        </div>
+    );
 }
 
 function FilterControl(props: ControlProps) {

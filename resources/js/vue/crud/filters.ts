@@ -23,10 +23,12 @@ import {
     chosenValues,
     clearAllFilters,
     clearDropdown,
+    clearFilterField,
     clearLinkFilters,
     clearSearchHistory,
     fetchSearchHistory,
     fetchUrlFilters,
+    filterFieldActive,
     filterSession,
     filtersWords,
     FilterLookup,
@@ -197,7 +199,7 @@ export const PtahCrudFilterPanel = defineComponent({
                         ? h(
                               'div',
                               { class: 'pc-fp-grid' },
-                              meta.filters.map((item) => h(FilterControl, { key: `${item.custom ? 'c' : 'f'}-${item.field}`, crud, session, item, list, labels: filters.value.labels, meta, t: words })),
+                              meta.filters.map((item) => h(FilterBlock, { key: `${item.custom ? 'c' : 'f'}-${item.field}`, crud, session, item, list, labels: filters.value.labels, meta, t: words })),
                           )
                         : null,
                     advanced ? h(AdvancedSearch, { crud, meta, list, t: words }) : null,
@@ -206,6 +208,30 @@ export const PtahCrudFilterPanel = defineComponent({
                 ]),
                 h(SaveFooter, { crud, t: words }),
             ]);
+        };
+    },
+});
+
+/**
+ * One filter of the grid as a block that lights up when it filters (the
+ * filter dialog's look; the accordion's CSS ignores it), with its own "clear".
+ */
+const FilterBlock = defineComponent({
+    name: 'PtahCrudFilterBlock',
+    props: controlProps,
+    setup(props) {
+        return () => {
+            const { crud, session, item, list, t } = props;
+            const on = filterFieldActive(list, item.field);
+
+            return h(
+                'div',
+                { class: `pc-fp-block${on ? ' pc-fp-block--on' : ''}${item.kind === 'date' && !item.custom ? ' pc-fp-wide' : ''}`, 'data-ptah-filter-block': item.field },
+                [
+                    h(FilterControl, { ...props }),
+                    on ? h('button', { type: 'button', class: 'pc-fp-block-clear', 'aria-label': t.clearFilter(item.label), onClick: () => void clearFilterField(crud, session, item.field) }, t.clearField) : null,
+                ],
+            );
         };
     },
 });

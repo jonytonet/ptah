@@ -1995,6 +1995,15 @@ button.pl-bell-item:disabled { cursor: default; }
 /* In the dialog, one filter per row (1.63.2): easier to read; the accordion keeps the grid. */
 .pc-fm-body > .pc-fp .pc-fp-grid { grid-template-columns: minmax(0, 1fr); }
 .pc-fm-body > .pc-fp .pc-fp-wide { grid-column: auto; }
+/* Each filter is a block that lights up when it filters (1.64.2), in the dialog and in the accordion. */
+.pc-fm-body > .pc-fp .pc-fp-grid { row-gap: .625rem; }
+.pc-fp .pc-fp-block { position: relative; padding: .625rem .75rem; border: 1px solid var(--ptah-line, var(--pc-hairline)); border-radius: .625rem; background: var(--ptah-panel, var(--pc-bg-soft)); }
+.pc-fp .pc-fp-block--on { border-color: color-mix(in srgb, var(--pc-primary) 45%, var(--pc-line)); background: var(--pc-raised); box-shadow: inset 3px 0 0 var(--pc-primary); }
+.pc-fp .pc-fp-block .pc-fp-label { margin-bottom: .375rem; color: var(--pc-text-strong); font-size: .8125rem; font-weight: 600; letter-spacing: normal; text-transform: none; }
+.pc-fp .pc-fp-block input.pc-fp-in, .pc-fp .pc-fp-block select.pc-fp-in { height: var(--pc-control-h, 2.25rem); font-size: .875rem; }
+.pc-fp .pc-fp-block-clear { position: absolute; top: .55rem; right: .65rem; display: inline-block; padding: 0; border: 0; border-radius: .25rem; background: transparent; color: var(--pc-text-muted); font: inherit; font-size: .75rem; cursor: pointer; transition: color .15s; }
+.pc-fp .pc-fp-block-clear:hover { color: var(--pc-accent-ink, var(--pc-primary)); }
+.pc-fp .pc-fp-block-clear:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 2px; }
 .pc-fp-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .875rem 1.25rem; border-bottom: 1px solid var(--pc-hairline, var(--pc-line)); border-radius: .5rem .5rem 0 0; background: var(--ptah-panel, var(--pc-bg-soft)); }
 .ptah-dark .pc-fp-hd, .dark .pc-fp-hd { background: color-mix(in srgb, var(--ptah-panel, var(--pc-bg-soft)) 60%, transparent); }
 .pc-fp-hd-side { display: flex; align-items: center; gap: .5rem; }
