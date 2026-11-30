@@ -55,6 +55,9 @@ class TextFilterStrategy implements FilterStrategyInterface
             $operator === 'LIKE_START' => $query->whereRaw('LOWER('.$col.') LIKE ?', [mb_strtolower($value).'%']),
             $operator === 'LIKE_END' => $query->whereRaw('LOWER('.$col.') LIKE ?', ['%'.mb_strtolower($value)]),
             $operator === 'NOT LIKE' => $query->whereRaw('LOWER('.$col.') NOT LIKE ?', ['%'.mb_strtolower($value).'%']),
+            // 1.64.1: "does not start / end with".
+            $operator === 'NOT_LIKE_START' => $query->whereRaw('LOWER('.$col.') NOT LIKE ?', [mb_strtolower($value).'%']),
+            $operator === 'NOT_LIKE_END' => $query->whereRaw('LOWER('.$col.') NOT LIKE ?', ['%'.mb_strtolower($value)]),
             $operator === 'IS NULL' => $query->whereNull($field),
             $operator === 'IS NOT NULL' => $query->whereNotNull($field),
             default => $query->where($field, $normalized->operator, $value),

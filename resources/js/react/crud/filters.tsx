@@ -30,14 +30,18 @@ import {
     filterSession,
     filtersWords,
     FilterLookup,
+    isBetween,
     isNullOperator,
     limitText,
     linkFilters,
     loadSavedFilter,
     operatorLabel,
+    pairOf,
     removeBadge,
     removeDropdownValue,
+    selectOperatorLabel,
     setAdvancedRows,
+    setBetweenValue,
     setDateOperator,
     setDateValue,
     setFilterOperator,
@@ -266,9 +270,35 @@ function ValueFilter({ crud, item, list, t }: ControlProps) {
     const numeric = item.kind === 'number';
     const cents = item.money_cents === true;
     const nullOp = isNullOperator(op);
+    // BETWEEN (number): the value is a [from, to] pair, two inputs side by side.
+    const between = numeric && !item.custom && isBetween(op);
+    const pairKey = pairOf(value).join('\u0000');
+    const [typedPair, setTypedPair] = useState<[string, string]>(() => pairOf(value));
+    const applyPair = useMemo(() => debounce((next: [string, string]) => void setBetweenValue(crud, item.field, next), 400), [crud, item.field]);
+    const inputType = numeric && !cents ? 'number' : 'text';
 
     useEffect(() => setTyped(text(value)), [value]);
+    useEffect(() => setTypedPair(pairKey.split('\u0000') as [string, string]), [pairKey]);
     useEffect(() => () => apply.cancel(), [apply]);
+    useEffect(() => () => applyPair.cancel(), [applyPair]);
+
+    const side = (index: 0 | 1, title: string) => (
+        <input
+            id={index === 0 ? id : undefined}
+            type={inputType}
+            step={numeric && !cents ? 'any' : undefined}
+            inputMode={cents ? 'decimal' : undefined}
+            className="pc-fp-in pc-fp-grow"
+            aria-label={`${item.label} — ${title}`}
+            placeholder={index === 1 ? t.rangeTo : cents ? '0,00' : undefined}
+            value={typedPair[index]}
+            onChange={(event) => {
+                const next: [string, string] = index === 0 ? [event.target.value, typedPair[1]] : [typedPair[0], event.target.value];
+                setTypedPair(next);
+                applyPair(next);
+            }}
+        />
+    );
 
     return (
         <div>
@@ -285,12 +315,17 @@ function ValueFilter({ crud, item, list, t }: ControlProps) {
                         ))}
                     </select>
                 )}
-                {item.kind === 'date' ? (
+                {between ? (
+                    <div className="pc-fp-between">
+                        {side(0, t.rangeFrom)}
+                        {side(1, t.rangeTo)}
+                    </div>
+                ) : item.kind === 'date' ? (
                     <input id={id} type="date" className="pc-fp-in pc-fp-grow" value={text(value)} onChange={(event) => void setFilterValue(crud, item.field, event.target.value)} />
                 ) : (
                     <input
                         id={id}
-                        type={numeric && !cents ? 'number' : 'text'}
+                        type={inputType}
                         step={numeric && !cents ? 'any' : undefined}
                         inputMode={cents ? 'decimal' : undefined}
                         className="pc-fp-in pc-fp-grow"
@@ -311,6 +346,17 @@ function ValueFilter({ crud, item, list, t }: ControlProps) {
 function SelectFilter({ crud, item, list, meta, t }: ControlProps) {
     const id = useId();
     const value = text(list.filters[item.field]);
+    const op = list.operators[item.field] ?? '';
+    // "is" / "is not" (a custom select filter has no operator).
+    const operator = item.operators.length > 0 && (
+        <select className={`pc-fp-in pc-fp-op${item.multiple ? ' pc-fp-spaced' : ''}`} aria-label={`${item.label} — ${t.operator}`} value={op || item.operators[0]} onChange={(event) => void setFilterOperator(crud, item.field, event.target.value)}>
+            {item.operators.map((option) => (
+                <option key={option} value={option}>
+                    {selectOperatorLabel(t, option)}
+                </option>
+            ))}
+        </select>
+    );
 
     if (item.multiple) {
         // More than one value (1.63.0): each option turns on and off.
@@ -321,6 +367,7 @@ function SelectFilter({ crud, item, list, meta, t }: ControlProps) {
                 <p id={id} className="pc-fp-label">
                     {item.label}
                 </p>
+                {operator}
                 <div className="pc-fp-chips" data-ptah-filter-multi>
                     {(item.options ?? []).map((option) => (
                         <button key={option.value} type="button" className="pc-fp-ql" aria-pressed={on.includes(option.value)} onClick={() => void toggleSelectValue(crud, item.field, option.value)}>
@@ -337,25 +384,32 @@ function SelectFilter({ crud, item, list, meta, t }: ControlProps) {
             <label className="pc-fp-label" htmlFor={id}>
                 {item.label}
             </label>
-            <select id={id} className="pc-fp-in pc-fp-select" value={value} onChange={(event) => void setFilterValue(crud, item.field, event.target.value)}>
-                <option value="">{t.all}</option>
-                {(item.options ?? []).map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-                {!item.custom && (
-                    <>
-                        <option value={meta.sentinels.empty}>({t.isNull})</option>
-                        <option value={meta.sentinels.filled}>({t.isNotNull})</option>
-                    </>
-                )}
-            </select>
+            <div className="pc-fp-row">
+                {operator}
+                <select id={id} className="pc-fp-in pc-fp-select pc-fp-grow" value={value} onChange={(event) => void setFilterValue(crud, item.field, event.target.value)}>
+                    <option value="">{t.all}</option>
+                    {(item.options ?? []).map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                    {!item.custom && (
+                        <>
+                            <option value={meta.sentinels.empty}>({t.isNull})</option>
+                            <option value={meta.sentinels.filled}>({t.isNotNull})</option>
+                        </>
+                    )}
+                </select>
+            </div>
         </div>
     );
 }
 
 function DateRangeFilter({ crud, item, list, t }: ControlProps) {
+    const fillId = useId();
+    const fill = list.operators[item.field] ?? '';
+    // IS NULL / IS NOT NULL filter by the column itself: the dates have nothing to say.
+    const nullOp = isNullOperator(fill);
     const edges = [
         { edge: 'start' as const, title: t.from, ops: item.date_operators?.start ?? ['>=', '>', '='] },
         { edge: 'end' as const, title: t.to, ops: item.date_operators?.end ?? ['<=', '<', '='] },
@@ -374,18 +428,28 @@ function DateRangeFilter({ crud, item, list, t }: ControlProps) {
                                 {title}
                             </p>
                             <div className="pc-fp-row">
-                                <select className="pc-fp-in pc-fp-op pc-fp-op--narrow" aria-label={`${item.label} — ${title} — ${t.operator}`} value={list.date_operators[key] || ops[0]} onChange={(event) => void setDateOperator(crud, key, event.target.value)}>
+                                <select className="pc-fp-in pc-fp-op pc-fp-op--narrow" aria-label={`${item.label} — ${title} — ${t.operator}`} value={list.date_operators[key] || ops[0]} disabled={nullOp} onChange={(event) => void setDateOperator(crud, key, event.target.value)}>
                                     {ops.map((option) => (
                                         <option key={option} value={option}>
                                             {operatorLabel(t, option, true)}
                                         </option>
                                     ))}
                                 </select>
-                                <input type="date" className="pc-fp-in pc-fp-grow" aria-label={`${item.label} — ${title}`} value={list.date_ranges[key] ?? ''} onChange={(event) => void setDateValue(crud, key, event.target.value)} />
+                                <input type="date" className="pc-fp-in pc-fp-grow" aria-label={`${item.label} — ${title}`} disabled={nullOp} value={list.date_ranges[key] ?? ''} onChange={(event) => void setDateValue(crud, key, event.target.value)} />
                             </div>
                         </div>
                     );
                 })}
+            </div>
+            <div className="pc-fp-filled">
+                <label className="pc-fp-muted" htmlFor={fillId}>
+                    {t.fillStatus}
+                </label>
+                <select id={fillId} className="pc-fp-in" value={nullOp ? fill : ''} onChange={(event) => void setFilterOperator(crud, item.field, event.target.value)}>
+                    <option value="">{t.anyValue}</option>
+                    <option value="IS NULL">{t.isNull}</option>
+                    <option value="IS NOT NULL">{t.isNotNull}</option>
+                </select>
             </div>
         </fieldset>
     );

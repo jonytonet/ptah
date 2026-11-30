@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.64.1] - 2026-11-30
+
+### Added
+
+- **New operators in the BaseCrud filter panel**, in Livewire (Tailwind and Bootstrap), React and Vue:
+  - **Text:**
+    - **does not contain** (`NOT LIKE`): the search engine already supported it, but the panel did not offer it;
+    - **does not start with** (`NOT_LIKE_START`) and **does not end with** (`NOT_LIKE_END`).
+  - **Select: is / is not.** "Is not" excludes the chosen value. With several values (`colsFilterMultiple`) the operator reads as any of / none of.
+  - **Number: between.** Two inputs, *from* and *to*, either one optional. On a money column in cents both are typed in reais. The chip reads `100 – 500`, `≥ 100` or `≤ 500`.
+  - **Date: Filled — any / is empty / has a value.** It filters by the date column itself and turns its from/to range off while set.
+- The operators API meta carries the new lists: `select` now offers `['=', '!=']`, `number` offers `BETWEEN`, and `text` offers the three new ones. See BaseCrud.md § The operators of the filter panel.
+
 ## [1.64.0] - 2026-11-30
 
 ### Added

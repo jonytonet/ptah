@@ -305,6 +305,12 @@ trait HasCrudQuery
             function ($key) {
                 $field = (string) preg_replace('/_(start|end|from|to)$/', '', (string) $key);
 
+                // "Empty" / "has a value" on the date itself (1.64.1) replaces
+                // its range: both together would never match.
+                if (FilterService::isNullOperator(is_string($this->filterOperators[$field] ?? null) ? $this->filterOperators[$field] : null)) {
+                    return false;
+                }
+
                 return ! in_array($field, $this->deniedColumns, true) && $this->fieldIsFilterable($field);
             },
             ARRAY_FILTER_USE_KEY
@@ -976,6 +982,38 @@ trait HasCrudQuery
             // these" (IN); with the "different" operator, "none of these".
             // The list comes from the client: scalars only, a bounded count,
             // and only where the column allows it — otherwise its first value.
+            $isBetween = strtoupper((string) $explicitOp) === 'BETWEEN';
+
+            // ── A number "between" (1.64.1): [from, to], either side may be empty ──
+            if ($isBetween) {
+                $pair = is_array($value) ? array_values($value) : [$value, ''];
+                $bound = function ($v) use ($col): int|float|null {
+                    $v = is_scalar($v) ? trim((string) $v) : '';
+                    if ($v === '') {
+                        return null;
+                    }
+                    if ($this->isCentsColumn($col)) {
+                        return MoneyInput::toCents($v, (string) ($col['colsRendererCurrency'] ?? ''));
+                    }
+
+                    return is_numeric($v) ? $v + 0 : null;
+                };
+                $from = $bound($pair[0] ?? null);
+                $to = $bound($pair[1] ?? null);
+                $rangeField = ($col && ! empty($col['colsSource'])) ? (string) $col['colsSource'] : (string) $field;
+                if (($from === null && $to === null) || ($col && empty($col['colsSource']) && ! $this->isRealColumn((string) $field))) {
+                    continue;
+                }
+                if ($from !== null) {
+                    $domainFilters[] = new FilterDTO(field: $rangeField, value: $from, operator: '>=', type: 'number');
+                }
+                if ($to !== null) {
+                    $domainFilters[] = new FilterDTO(field: $rangeField, value: $to, operator: '<=', type: 'number');
+                }
+
+                continue;
+            }
+
             if (is_array($value)) {
                 $list = $this->filterValueList($value);
                 if ($list === []) {

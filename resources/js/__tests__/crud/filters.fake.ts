@@ -19,15 +19,15 @@ const items = [
 
 export const filtersMeta: FiltersMeta = {
     filters: [
-        { field: 'name', label: 'Nome', type: 'text', kind: 'text', custom: false, operators: ['LIKE', '=', '!=', 'LIKE_START', 'LIKE_END', 'IS NULL', 'IS NOT NULL'], date_operators: null, options: null, depends_on: null, placeholder: null, start_list: null },
-        { field: 'amount', label: 'Valor', type: 'number', kind: 'number', custom: false, operators: ['=', '!=', '>', '>=', '<', '<=', 'IS NULL', 'IS NOT NULL'], date_operators: null, options: null, depends_on: null, placeholder: null, start_list: null },
+        { field: 'name', label: 'Nome', type: 'text', kind: 'text', custom: false, operators: ['LIKE', 'NOT LIKE', '=', '!=', 'LIKE_START', 'NOT_LIKE_START', 'LIKE_END', 'NOT_LIKE_END', 'IS NULL', 'IS NOT NULL'], date_operators: null, options: null, depends_on: null, placeholder: null, start_list: null },
+        { field: 'amount', label: 'Valor', type: 'number', kind: 'number', custom: false, operators: ['=', '!=', '>', '>=', '<', '<=', 'BETWEEN', 'IS NULL', 'IS NOT NULL'], date_operators: null, options: null, depends_on: null, placeholder: null, start_list: null },
         {
             field: 'status',
             label: 'Situação',
             type: 'select',
             kind: 'select',
             custom: false,
-            operators: [],
+            operators: ['=', '!='],
             date_operators: null,
             options: [
                 { label: 'Ativo', value: 'active' },

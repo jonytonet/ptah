@@ -2024,6 +2024,11 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-fp-row { display: flex; gap: .25rem; }
 .pc-fp-grow { flex: 1 1 auto; min-width: 0; }
 .pc-fp-spaced { margin-bottom: .375rem; }
+/* BETWEEN: the pair of inputs beside the operator; the "filled" select under a date range. */
+.pc-fp-between { display: flex; flex: 1 1 auto; gap: .25rem; min-width: 0; }
+.pc-fp-filled { margin-top: .5rem; }
+.pc-fp-filled > label { display: block; }
+.pc-fp-filled > select { max-width: 14rem; }
 /* .ptah-c-fp_input + .ptah-c-control */
 .pc-fp-in {
     width: 100%; min-width: 0; height: var(--pc-control-h, 2.25rem); padding: 0 .625rem;

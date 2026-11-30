@@ -139,7 +139,7 @@ class FiltersApiTest extends TestCase
         $this->assertSame(['name', 'status', 'amount', 'category_id', 'owner_id', 'created_at', 'region'], array_column($json['filters'], 'field'));
 
         $this->assertSame('text', $byField['name']['kind']);
-        $this->assertSame(['LIKE', '=', '!=', 'LIKE_START', 'LIKE_END', 'IS NULL', 'IS NOT NULL'], $byField['name']['operators']);
+        $this->assertSame(['LIKE', 'NOT LIKE', '=', '!=', 'LIKE_START', 'NOT_LIKE_START', 'LIKE_END', 'NOT_LIKE_END', 'IS NULL', 'IS NOT NULL'], $byField['name']['operators']);
         $this->assertSame('number', $byField['amount']['kind']);
         $this->assertContains('>=', $byField['amount']['operators']);
         $this->assertSame('select', $byField['status']['kind']);

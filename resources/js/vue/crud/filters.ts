@@ -30,14 +30,18 @@ import {
     filterSession,
     filtersWords,
     FilterLookup,
+    isBetween,
     isNullOperator,
     limitText,
     linkFilters,
     loadSavedFilter,
     operatorLabel,
+    pairOf,
     removeBadge,
     removeDropdownValue,
+    selectOperatorLabel,
     setAdvancedRows,
+    setBetweenValue,
     setDateOperator,
     setDateValue,
     setFilterOperator,
@@ -255,7 +259,20 @@ const ValueFilter = defineComponent({
                 typed.value = text(value);
             },
         );
-        onBeforeUnmount(() => apply.cancel());
+        // BETWEEN (number): the value is a [from, to] pair, two inputs side by side.
+        const typedPair = ref<[string, string]>(pairOf(props.list.filters[props.item.field]));
+        const applyPair = debounce((next: [string, string]) => void setBetweenValue(props.crud, props.item.field, next), 400);
+
+        watch(
+            () => pairOf(props.list.filters[props.item.field]).join(' '),
+            (key) => {
+                typedPair.value = key.split(' ') as [string, string];
+            },
+        );
+        onBeforeUnmount(() => {
+            apply.cancel();
+            applyPair.cancel();
+        });
 
         return () => {
             const { item, list, t, crud } = props;
@@ -263,6 +280,24 @@ const ValueFilter = defineComponent({
             const numeric = item.kind === 'number';
             const cents = item.money_cents === true;
             const nullOp = isNullOperator(op);
+            const between = numeric && !item.custom && isBetween(op);
+            const inputType = numeric && !cents ? 'number' : 'text';
+            const side = (index: 0 | 1, title: string) =>
+                h('input', {
+                    id: index === 0 ? id : undefined,
+                    type: inputType,
+                    step: numeric && !cents ? 'any' : undefined,
+                    inputmode: cents ? 'decimal' : undefined,
+                    class: 'pc-fp-in pc-fp-grow',
+                    'aria-label': `${item.label} — ${title}`,
+                    placeholder: index === 1 ? t.rangeTo : cents ? '0,00' : undefined,
+                    value: typedPair.value[index],
+                    onInput: (event: Event) => {
+                        const next: [string, string] = index === 0 ? [valueOf(event), typedPair.value[1]] : [typedPair.value[0], valueOf(event)];
+                        typedPair.value = next;
+                        applyPair(next);
+                    },
+                });
 
             return h('div', [
                 h('label', { class: 'pc-fp-label', for: id }, item.label),
@@ -274,11 +309,13 @@ const ValueFilter = defineComponent({
                               item.operators.map((o) => option(o, operatorLabel(t, o, numeric))),
                           )
                         : null,
-                    item.kind === 'date'
+                    between
+                        ? h('div', { class: 'pc-fp-between' }, [side(0, t.rangeFrom), side(1, t.rangeTo)])
+                        : item.kind === 'date'
                         ? h('input', { id, type: 'date', class: 'pc-fp-in pc-fp-grow', value: text(list.filters[item.field]), onInput: (event: Event) => void setFilterValue(crud, item.field, valueOf(event)) })
                         : h('input', {
                               id,
-                              type: numeric && !cents ? 'number' : 'text',
+                              type: inputType,
                               step: numeric && !cents ? 'any' : undefined,
                               inputmode: cents ? 'decimal' : undefined,
                               class: 'pc-fp-in pc-fp-grow',
@@ -304,6 +341,21 @@ const SelectFilter = defineComponent({
 
         return () => {
             const { item, list, meta, t, crud } = props;
+            const op = list.operators[item.field] ?? '';
+            // "is" / "is not" (a custom select filter has no operator).
+            const operator =
+                item.operators.length > 0
+                    ? h(
+                          'select',
+                          {
+                              class: `pc-fp-in pc-fp-op${item.multiple ? ' pc-fp-spaced' : ''}`,
+                              'aria-label': `${item.label} — ${t.operator}`,
+                              value: op || item.operators[0],
+                              onChange: (event: Event) => void setFilterOperator(crud, item.field, valueOf(event)),
+                          },
+                          item.operators.map((o) => option(o, selectOperatorLabel(t, o))),
+                      )
+                    : null;
 
             if (item.multiple) {
                 // More than one value (1.63.0): each option turns on and off.
@@ -311,6 +363,7 @@ const SelectFilter = defineComponent({
 
                 return h('div', { role: 'group', 'aria-labelledby': id }, [
                     h('p', { id, class: 'pc-fp-label' }, item.label),
+                    operator,
                     h(
                         'div',
                         { class: 'pc-fp-chips', 'data-ptah-filter-multi': '' },
@@ -323,10 +376,13 @@ const SelectFilter = defineComponent({
 
             return h('div', [
                 h('label', { class: 'pc-fp-label', for: id }, item.label),
-                h('select', { id, class: 'pc-fp-in pc-fp-select', value: text(list.filters[item.field]), onChange: (event: Event) => void setFilterValue(crud, item.field, valueOf(event)) }, [
-                    option('', t.all),
-                    ...(item.options ?? []).map((o) => option(o.value, o.label)),
-                    ...(item.custom ? [] : [option(meta.sentinels.empty, `(${t.isNull})`), option(meta.sentinels.filled, `(${t.isNotNull})`)]),
+                h('div', { class: 'pc-fp-row' }, [
+                    operator,
+                    h('select', { id, class: 'pc-fp-in pc-fp-select pc-fp-grow', value: text(list.filters[item.field]), onChange: (event: Event) => void setFilterValue(crud, item.field, valueOf(event)) }, [
+                        option('', t.all),
+                        ...(item.options ?? []).map((o) => option(o.value, o.label)),
+                        ...(item.custom ? [] : [option(meta.sentinels.empty, `(${t.isNull})`), option(meta.sentinels.filled, `(${t.isNotNull})`)]),
+                    ]),
                 ]),
             ]);
         };
@@ -334,6 +390,10 @@ const SelectFilter = defineComponent({
 });
 
 function dateRange({ crud, item, list, t }: ControlProps) {
+    const fillId = `pc-filter-fill-${item.field}`;
+    const fill = list.operators[item.field] ?? '';
+    // IS NULL / IS NOT NULL filter by the column itself: the dates have nothing to say.
+    const nullOp = isNullOperator(fill);
     const edges = [
         { edge: 'start', title: t.from, ops: item.date_operators?.start ?? ['>=', '>', '='] },
         { edge: 'end', title: t.to, ops: item.date_operators?.end ?? ['<=', '<', '='] },
@@ -352,14 +412,22 @@ function dateRange({ crud, item, list, t }: ControlProps) {
                     h('div', { class: 'pc-fp-row' }, [
                         h(
                             'select',
-                            { class: 'pc-fp-in pc-fp-op pc-fp-op--narrow', 'aria-label': `${item.label} — ${title} — ${t.operator}`, value: list.date_operators[key] || ops[0], onChange: (event: Event) => void setDateOperator(crud, key, valueOf(event)) },
+                            { class: 'pc-fp-in pc-fp-op pc-fp-op--narrow', 'aria-label': `${item.label} — ${title} — ${t.operator}`, value: list.date_operators[key] || ops[0], disabled: nullOp, onChange: (event: Event) => void setDateOperator(crud, key, valueOf(event)) },
                             ops.map((o) => option(o, operatorLabel(t, o, true))),
                         ),
-                        h('input', { type: 'date', class: 'pc-fp-in pc-fp-grow', 'aria-label': `${item.label} — ${title}`, value: list.date_ranges[key] ?? '', onInput: (event: Event) => void setDateValue(crud, key, valueOf(event)) }),
+                        h('input', { type: 'date', class: 'pc-fp-in pc-fp-grow', 'aria-label': `${item.label} — ${title}`, disabled: nullOp, value: list.date_ranges[key] ?? '', onInput: (event: Event) => void setDateValue(crud, key, valueOf(event)) }),
                     ]),
                 ]);
             }),
         ),
+        h('div', { class: 'pc-fp-filled' }, [
+            h('label', { class: 'pc-fp-muted', for: fillId }, t.fillStatus),
+            h('select', { id: fillId, class: 'pc-fp-in', value: nullOp ? fill : '', onChange: (event: Event) => void setFilterOperator(crud, item.field, valueOf(event)) }, [
+                option('', t.anyValue),
+                option('IS NULL', t.isNull),
+                option('IS NOT NULL', t.isNotNull),
+            ]),
+        ]),
     ]);
 }
 

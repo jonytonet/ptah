@@ -137,6 +137,11 @@
 
                         {{-- Date: mostra De / Até com operador --}}
                         @if ($cfTipo === 'date')
+                            @php
+                                // Vazio / tem valor (1.64.1): o operador sem valor da propria coluna.
+                                $dFill = strtoupper((string) ($filterOperators[$cfField] ?? ''));
+                                $dNull = in_array($dFill, ['IS NULL', 'IS NOT NULL'], true);
+                            @endphp
                             <div class="{{ $fpModal ? '' : 'sm:col-span-2' }}">
                                 <label class="block text-xs font-medium mb-1.5 ptah-c-fp_label">{{ $cfLabel }}</label>
                                 <div class="grid grid-cols-2 gap-3">
@@ -144,30 +149,39 @@
                                         <p class="mb-1 text-xs ptah-c-fp_muted">{{ __('ptah::ui.filters_date_from') }}</p>
                                         <div class="flex gap-1">
                                             <select wire:model.live="dateRangeOperators.{{ $cfField }}_start"
-                                                class="text-xs rounded-md px-1.5 py-2 w-[58px] shrink-0 ptah-c-fp_input ptah-c-control">
+                                                class="text-xs rounded-md px-1.5 py-2 w-[58px] shrink-0 ptah-c-fp_input ptah-c-control disabled:opacity-50" @disabled($dNull)>
                                                 <option value=">=">&ge;</option>
                                                 <option value=">">&gt;</option>
                                                 <option value="=">=</option>
                                             </select>
                                             <input type="date"
                                                 wire:model.live="dateRanges.{{ $cfField }}_start"
-                                                class="flex-1 min-w-0 text-sm rounded-md px-2 py-1.5 ptah-c-fp_input ptah-c-control" />
+                                                class="flex-1 min-w-0 text-sm rounded-md px-2 py-1.5 ptah-c-fp_input ptah-c-control disabled:opacity-50" @disabled($dNull) />
                                         </div>
                                     </div>
                                     <div>
                                         <p class="mb-1 text-xs ptah-c-fp_muted">{{ __('ptah::ui.filters_date_to') }}</p>
                                         <div class="flex gap-1">
                                             <select wire:model.live="dateRangeOperators.{{ $cfField }}_end"
-                                                class="text-xs rounded-md px-1.5 py-2 w-[58px] shrink-0 ptah-c-fp_input ptah-c-control">
+                                                class="text-xs rounded-md px-1.5 py-2 w-[58px] shrink-0 ptah-c-fp_input ptah-c-control disabled:opacity-50" @disabled($dNull)>
                                                 <option value="<=">&le;</option>
                                                 <option value="<">&lt;</option>
                                                 <option value="=">=</option>
                                             </select>
                                             <input type="date"
                                                 wire:model.live="dateRanges.{{ $cfField }}_end"
-                                                class="flex-1 min-w-0 text-sm rounded-md px-2 py-1.5 ptah-c-fp_input ptah-c-control" />
+                                                class="flex-1 min-w-0 text-sm rounded-md px-2 py-1.5 ptah-c-fp_input ptah-c-control disabled:opacity-50" @disabled($dNull) />
                                         </div>
                                     </div>
+                                </div>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <span class="text-xs ptah-c-fp_muted">{{ __('ptah::ui.filters_fill') }}</span>
+                                    <select wire:model.live="filterOperators.{{ $cfField }}" aria-label="{{ $cfLabel }} — {{ __('ptah::ui.filters_fill') }}"
+                                        class="text-xs rounded-md px-1.5 py-1 ptah-c-fp_input" data-ptah-date-fill>
+                                        <option value="">{{ __('ptah::ui.filters_fill_any') }}</option>
+                                        <option value="IS NULL">{{ __('ptah::ui.filters_op_is_null') }}</option>
+                                        <option value="IS NOT NULL">{{ __('ptah::ui.filters_op_is_not_null') }}</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -190,7 +204,13 @@
                                 @php $fSelOn = (array) ($filters[$cfField] ?? []); @endphp
                                 <div>
                                     <p class="block text-xs font-medium mb-1.5 ptah-c-fp_label">{{ $cfLabel }}</p>
-                                    <div class="flex flex-wrap gap-1.5" role="group" aria-label="{{ $cfLabel }}" data-ptah-filter-multi="{{ $cfField }}">
+                                    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ $cfLabel }}" data-ptah-filter-multi="{{ $cfField }}">
+                                        {{-- e / nao e (1.64.1): qualquer destes / nenhum destes --}}
+                                        <select wire:model.live="filterOperators.{{ $cfField }}" aria-label="{{ $cfLabel }} — {{ __('ptah::ui.filters_op_is') }}"
+                                            class="text-xs rounded-md px-1.5 py-1 shrink-0 ptah-c-fp_input" data-ptah-select-op>
+                                            <option value="=">{{ __('ptah::ui.filters_op_is') }}</option>
+                                            <option value="!=">{{ __('ptah::ui.filters_op_is_not') }}</option>
+                                        </select>
                                         @foreach ($col['colsSelect'] as $fOptLabel => $fOptValue)
                                             @php $fOn = in_array((string) $fOptValue, array_map('strval', $fSelOn), true); @endphp
                                             <button type="button"
@@ -203,12 +223,24 @@
                                     </div>
                                 </div>
                             @else
-                                <x-forge-select
-                                    wire:model.live="filters.{{ $cfField }}"
-                                    :label="$cfLabel"
-                                    :placeholder="__('ptah::ui.filters_all')"
-                                    :options="$fFilterOpts"
-                                />
+                                <div>
+                                    <label class="block text-xs font-medium mb-1.5 ptah-c-fp_label">{{ $cfLabel }}</label>
+                                    <div class="flex gap-1">
+                                        {{-- e / nao e (1.64.1) --}}
+                                        <select wire:model.live="filterOperators.{{ $cfField }}" aria-label="{{ $cfLabel }} — {{ __('ptah::ui.filters_op_is') }}"
+                                            class="text-xs rounded-md px-1.5 py-2 w-[90px] shrink-0 ptah-c-fp_input ptah-c-control" data-ptah-select-op>
+                                            <option value="=">{{ __('ptah::ui.filters_op_is') }}</option>
+                                            <option value="!=">{{ __('ptah::ui.filters_op_is_not') }}</option>
+                                        </select>
+                                        <div class="flex-1 min-w-0">
+                                            <x-forge-select
+                                                wire:model.live="filters.{{ $cfField }}"
+                                                :placeholder="__('ptah::ui.filters_all')"
+                                                :options="$fFilterOpts"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
                             @endif
 
                         {{-- SearchDropdown no filtro (select2-like) --}}
@@ -325,6 +357,8 @@
                                 // Value input is disabled for the value-less NULL operators.
                                 $cfOp = $filterOperators[$cfField] ?? null;
                                 $isNullOp = in_array(strtoupper((string) $cfOp), ['IS NULL', 'IS NOT NULL'], true);
+                                // "entre" (1.64.1): de / ate, cada lado opcional.
+                                $isBetween = $isNum && strtoupper((string) $cfOp) === 'BETWEEN';
                             @endphp
                             <div>
                                 <label class="block text-xs font-medium mb-1.5 ptah-c-fp_label">{{ $cfLabel }}</label>
@@ -338,23 +372,42 @@
                                             <option value=">=">&ge;</option>
                                             <option value="<">&lt;</option>
                                             <option value="<=">&le;</option>
+                                            <option value="BETWEEN">{{ __('ptah::ui.filters_op_between') }}</option>
                                         @else
                                             <option value="LIKE">{{ __('ptah::ui.filters_op_contains') }}</option>
+                                            <option value="NOT LIKE">{{ __('ptah::ui.filters_op_not_contains') }}</option>
                                             <option value="=">{{ __('ptah::ui.filters_op_equals') }}</option>
                                             <option value="!=">{{ __('ptah::ui.filters_op_not_equals') }}</option>
                                             <option value="LIKE_START">{{ __('ptah::ui.filters_op_starts') }}</option>
+                                            <option value="NOT_LIKE_START">{{ __('ptah::ui.filters_op_not_starts') }}</option>
                                             <option value="LIKE_END">{{ __('ptah::ui.filters_op_ends') }}</option>
+                                            <option value="NOT_LIKE_END">{{ __('ptah::ui.filters_op_not_ends') }}</option>
                                         @endif
                                         {{-- Value-less operators (item 2) --}}
                                         <option value="IS NULL">{{ __('ptah::ui.filters_op_is_null') }}</option>
                                         <option value="IS NOT NULL">{{ __('ptah::ui.filters_op_is_not_null') }}</option>
                                     </select>
+                                    @if ($isBetween)
+                                        <input type="{{ $isCents ? 'text' : 'number' }}"
+                                            wire:model.live.debounce.400ms="filters.{{ $cfField }}.0"
+                                            placeholder="{{ $isCents ? '0,00' : __('ptah::ui.filters_date_from') }}"
+                                            aria-label="{{ $cfLabel }} — {{ __('ptah::ui.filters_date_from') }}"
+                                            @if($isCents) inputmode="decimal" @else step="any" @endif
+                                            class="flex-1 min-w-0 text-sm rounded-md px-2.5 py-2 ptah-c-fp_input ptah-c-control" data-ptah-between-from />
+                                        <input type="{{ $isCents ? 'text' : 'number' }}"
+                                            wire:model.live.debounce.400ms="filters.{{ $cfField }}.1"
+                                            placeholder="{{ $isCents ? '0,00' : __('ptah::ui.filters_between_to') }}"
+                                            aria-label="{{ $cfLabel }} — {{ __('ptah::ui.filters_between_to') }}"
+                                            @if($isCents) inputmode="decimal" @else step="any" @endif
+                                            class="flex-1 min-w-0 text-sm rounded-md px-2.5 py-2 ptah-c-fp_input ptah-c-control" data-ptah-between-to />
+                                    @else
                                     <input type="{{ $isNum && ! $isCents ? 'number' : 'text' }}"
                                         wire:model.live.debounce.400ms="filters.{{ $cfField }}"
                                         placeholder="{{ $isNullOp ? '—' : ($isCents ? '0,00' : $cfLabel.'...') }}"
                                         @if($isCents) inputmode="decimal" @elseif($isNum) step="any" @endif
                                         @disabled($isNullOp)
                                         class="flex-1 min-w-0 text-sm rounded-md px-2.5 py-2 ptah-c-fp_input ptah-c-control disabled:opacity-50 disabled:cursor-not-allowed" />
+                                    @endif
                                 </div>
                             </div>
                         @endif

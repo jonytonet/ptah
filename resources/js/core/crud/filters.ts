@@ -309,16 +309,58 @@ export function setFilterValue(crud: CrudController, field: string, value: unkno
     return patch(crud, { filters, ...dropLinks(list) });
 }
 
-/** A filter's operator (`filterOperators.<field>`). */
+/** BETWEEN (number filter): the value is a pair `[from, to]`. */
+export function isBetween(op: unknown): boolean {
+    return typeof op === 'string' && op.trim().toUpperCase() === 'BETWEEN';
+}
+
+/** A filter value as the `[from, to]` pair of BETWEEN: a scalar becomes `[v, '']`, nothing `['', '']`. */
+export function pairOf(value: unknown): [string, string] {
+    if (Array.isArray(value)) {
+        const side = (v: unknown) => (v === undefined || v === null || typeof v === 'object' ? '' : String(v));
+
+        return [side(value[0]), side(value[1])];
+    }
+
+    return [valued(value) && typeof value !== 'object' ? String(value) : '', ''];
+}
+
+/** The value a filter keeps when its operator changes to or from BETWEEN: `v` ↔ `[v, '']`, `[a, b]` → `a`. */
+export function valueForOperator(value: unknown, op: string): unknown {
+    const [from, to] = pairOf(value);
+
+    return isBetween(op) ? (from === '' && to === '' ? '' : [from, to]) : from;
+}
+
+/** A BETWEEN filter's pair (`filters.<field>`): both sides empty removes it, one side alone still filters. */
+export function setBetweenValue(crud: CrudController, field: string, pair: [string, string]): Promise<void> {
+    return setFilterValue(crud, field, pair[0] === '' && pair[1] === '' ? '' : pair);
+}
+
+/**
+ * A filter's operator (`filterOperators.<field>`). Moving to or from BETWEEN
+ * changes the value's shape with it (scalar ↔ pair), so no stale shape is sent.
+ */
 export function setFilterOperator(crud: CrudController, field: string, op: string): Promise<void> {
-    const operators = { ...listOf(crud).operators };
+    const list = listOf(crud);
+    const operators = { ...list.operators };
     if (op) {
         operators[field] = op;
     } else {
         delete operators[field];
     }
+    if (isBetween(operators[field]) === isBetween(list.operators[field]) || !valued(list.filters[field])) {
+        return patch(crud, { operators });
+    }
+    const filters = { ...list.filters };
+    const next = valueForOperator(filters[field], operators[field] ?? '');
+    if (valued(next)) {
+        filters[field] = next;
+    } else {
+        delete filters[field];
+    }
 
-    return patch(crud, { operators });
+    return patch(crud, { operators, filters, ...dropLinks(list) });
 }
 
 /** One edge of a date range: `key` is `<field>_start` or `<field>_end`. */
@@ -615,6 +657,15 @@ export function isCellFilterable(crud: CrudController, field: string): boolean {
 
 const DATE_KEY = /_(start|end|from|to)$/;
 
+/** The chip text of a BETWEEN filter: `100 – 500`, or `≥ 100` / `≤ 500` with one side only. */
+export function betweenText([from, to]: [string, string]): string {
+    if (from !== '' && to !== '') {
+        return `${from} – ${to}`;
+    }
+
+    return from !== '' ? `≥ ${from}` : to !== '' ? `≤ ${to}` : '';
+}
+
 /** Str::limit() of the toolbar. */
 export function limitText(text: string, length: number): string {
     return text.length > length ? `${text.slice(0, length)}...` : text;
@@ -639,7 +690,12 @@ export function buildBadges(list: FilterListState, meta: FiltersMeta | null, lab
         }
         const item = items.get(field);
         let shown = String(value);
-        if (Array.isArray(value)) {
+        if (isBetween(list.operators?.[field])) {
+            shown = betweenText(pairOf(value));
+            if (shown === '') {
+                continue;
+            }
+        } else if (Array.isArray(value)) {
             // A multiple filter (1.63.0): every value, by its label.
             const texts =
                 item?.kind === 'select'
@@ -740,6 +796,11 @@ export function operatorLabel(t: FiltersWords, op: string, symbols = false): str
     return t.ops[op] ?? op;
 }
 
+/** "is" / "is not": the words of the `=` / `!=` operator of a select filter (elsewhere they keep their labels). */
+export function selectOperatorLabel(t: FiltersWords, op: string): string {
+    return op === '=' ? t.opIs : op === '!=' ? t.opIsNot : operatorLabel(t, op);
+}
+
 // ── Words ───────────────────────────────────────────────────────────────────
 
 const en = {
@@ -765,6 +826,11 @@ const en = {
     showOptions: 'Show options',
     isNull: 'is empty',
     isNotNull: 'has value',
+    opIs: 'is',
+    opIsNot: 'is not',
+    /** The select of a date filter that asks for an empty / filled column. */
+    fillStatus: 'Filled',
+    anyValue: 'any',
     ops: {
         LIKE: 'contains',
         'NOT LIKE': 'does not contain',
@@ -775,7 +841,10 @@ const en = {
         '<': 'less than',
         '<=': 'less or equal',
         LIKE_START: 'starts with',
+        NOT_LIKE_START: 'does not start with',
         LIKE_END: 'ends with',
+        NOT_LIKE_END: 'does not end with',
+        BETWEEN: 'between',
         'IS NULL': 'is empty',
         'IS NOT NULL': 'has value',
     } as Record<string, string>,
@@ -852,6 +921,10 @@ const ptBR: FiltersWords = {
     showOptions: 'Mostrar opções',
     isNull: 'é vazio / sem valor',
     isNotNull: 'tem valor',
+    opIs: 'é',
+    opIsNot: 'não é',
+    fillStatus: 'Preenchimento',
+    anyValue: 'qualquer',
     ops: {
         LIKE: 'contém',
         'NOT LIKE': 'não contém',
@@ -862,7 +935,10 @@ const ptBR: FiltersWords = {
         '<': 'menor que',
         '<=': 'menor ou igual',
         LIKE_START: 'inicia com',
+        NOT_LIKE_START: 'não inicia com',
         LIKE_END: 'termina com',
+        NOT_LIKE_END: 'não termina com',
+        BETWEEN: 'entre',
         'IS NULL': 'é vazio / sem valor',
         'IS NOT NULL': 'tem valor',
     },

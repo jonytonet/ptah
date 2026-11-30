@@ -129,8 +129,22 @@ trait HasCrudFilters
         $this->savePreferences();
     }
 
-    public function updatedFilterOperators(): void
+    public function updatedFilterOperators(mixed $value = null, ?string $key = null): void
     {
+        // "between" (1.64.1) holds a pair [from, to]: switching to it keeps the
+        // value typed as "from"; switching away keeps "from" as the value.
+        if (is_string($key) && $key !== '' && ! str_contains($key, '.')) {
+            $current = $this->filters[$key] ?? null;
+            if (strtoupper((string) $value) === 'BETWEEN') {
+                if (! is_array($current)) {
+                    $this->filters[$key] = [is_scalar($current) ? (string) $current : '', ''];
+                }
+            } elseif (is_array($current) && ! $this->filterAllowsMultiple($this->findColByField($key))) {
+                $first = array_values($current)[0] ?? '';
+                $this->filters[$key] = is_scalar($first) ? (string) $first : '';
+            }
+            $this->buildTextFilter();
+        }
         $this->resetPage();
         $this->savePreferences();
     }
@@ -243,6 +257,10 @@ trait HasCrudFilters
                 self::FILTER_FILLED => trans('ptah::ui.filters_op_is_not_null'),
                 default => $this->filterChipValue((string) $field, $value),
             };
+            // An empty "between" pair (1.64.1) is no filter.
+            if ($shown === '') {
+                continue;
+            }
             $badges[] = ['label' => $label, 'field' => $field, 'value' => $shown];
         }
 
@@ -362,6 +380,20 @@ trait HasCrudFilters
      */
     protected function filterChipValue(string $field, mixed $value): mixed
     {
+        // "entre" (1.64.1): "100 – 500", or one side, "≥ 100" / "≤ 500".
+        if (is_array($value) && strtoupper((string) ($this->filterOperators[$field] ?? '')) === 'BETWEEN') {
+            $pair = array_values($value);
+            $from = is_scalar($pair[0] ?? null) ? trim((string) $pair[0]) : '';
+            $to = is_scalar($pair[1] ?? null) ? trim((string) $pair[1]) : '';
+
+            return match (true) {
+                $from !== '' && $to !== '' => $from.' – '.$to,
+                $from !== '' => '≥ '.$from,
+                $to !== '' => '≤ '.$to,
+                default => '',
+            };
+        }
+
         // Mais de um valor (1.63.0): "Agro Vida, Mundo Animal".
         if (is_array($value)) {
             $labels = is_array($this->sdFilterLabels[$field] ?? null) ? $this->sdFilterLabels[$field] : [];

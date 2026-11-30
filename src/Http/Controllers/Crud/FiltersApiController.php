@@ -35,8 +35,10 @@ class FiltersApiController extends Controller
 
     /** The operator selects of _filter-panel.blade.php, per kind of filter. */
     public const OPERATORS = [
-        'text' => ['LIKE', '=', '!=', 'LIKE_START', 'LIKE_END', 'IS NULL', 'IS NOT NULL'],
-        'number' => ['=', '!=', '>', '>=', '<', '<=', 'IS NULL', 'IS NOT NULL'],
+        'text' => ['LIKE', 'NOT LIKE', '=', '!=', 'LIKE_START', 'NOT_LIKE_START', 'LIKE_END', 'NOT_LIKE_END', 'IS NULL', 'IS NOT NULL'],
+        'number' => ['=', '!=', '>', '>=', '<', '<=', 'BETWEEN', 'IS NULL', 'IS NOT NULL'],
+        // 1.64.1: a select filter is "is" / "is not" (multiple: any of / none of).
+        'select' => ['=', '!='],
         'searchdropdown' => ['=', '!=', 'IS NULL', 'IS NOT NULL'],
     ];
 

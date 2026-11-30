@@ -1147,6 +1147,21 @@ Fields with `logic = 'OR'` are grouped into a separate `WHERE (... OR ...)`.
 - A **text** column is matched with `LIKE` even when the typed value looks like
   a number — part of a CPF, a phone, a barcode.
 
+### The operators of the filter panel
+
+| Filter | Operators |
+|---|---|
+| Text | contains, **does not contain**, equals, different, starts with, **does not start with**, ends with, **does not end with**, is empty, has value |
+| Number | =, ≠, >, ≥, <, ≤, **between**, is empty, has value |
+| Select | **is / is not** (several values: any of / none of), and (empty) / (filled) among the options |
+| Searchdropdown | =, ≠, is empty, has value (several values: any of / none of) |
+| Date | from / to, each with its operator, and **Filled: any / is empty / has a value** |
+
+Bold: 1.64.1. Text comparisons ignore case.
+- **Between** holds a pair `filters[field] = [from, to]`; either side may be empty (≥ from, ≤ to). Switching to it keeps the typed value as "from", and switching back keeps "from". On a money column in cents both sides are typed in reais. The chip reads `100 – 500`.
+- **Is not** on a select excludes the chosen value. Like any SQL `<>`, it does not return the rows where the column is NULL; use "(empty)" for those.
+- **Filled** on a date filters by the column itself (`operators[field] = IS NULL | IS NOT NULL`). While it is set, the from/to range is off and its inputs are disabled.
+
 ### Filtering the empty ones
 
 Text and number filters have **is empty** / **has value** in the operator list;
