@@ -7,7 +7,8 @@
  * is not a drag. Framework-free: the React and Vue dialogs bind these.
  */
 export interface DialogDrag {
-    down(event: PointerEvent): void;
+    /** `handle`: the header — React hands a delegated event, whose currentTarget is not it. */
+    down(event: PointerEvent, handle?: Element | null): void;
     move(event: PointerEvent): void;
     up(): void;
     /** Back to the centre (the dialog closed). */
@@ -26,30 +27,51 @@ export function dialogDrag(panel: () => HTMLElement | null | undefined): DialogD
         }
     };
 
+    const move = (event: PointerEvent) => {
+        if (!from) {
+            return;
+        }
+        // No button held: not a drag, whatever was missed before.
+        if ((event.buttons & 1) === 0) {
+            stop();
+
+            return;
+        }
+        const x = Math.min(Math.max(event.clientX, 0), window.innerWidth);
+        const y = Math.min(Math.max(event.clientY, 0), window.innerHeight - 24);
+        dx = x - from.x;
+        dy = y - from.y;
+        apply();
+    };
+    // While dragging, the window follows the pointer and ends the drag (1.63.3):
+    // pointer capture is not reliable (a quick move left the header and the
+    // drag stopped; a release missed by React's delegation kept a hover dragging).
+    const stop = () => {
+        from = null;
+        window.removeEventListener('pointermove', move, true);
+        window.removeEventListener('pointerup', stop, true);
+        window.removeEventListener('pointercancel', stop, true);
+    };
+
     return {
-        down(event) {
+        down(event, handle) {
             const target = event.target as Element | null;
             if (event.button !== 0 || target?.closest('button, a, input, select, textarea')) {
                 return;
             }
+            stop();
             from = { x: event.clientX - dx, y: event.clientY - dy };
-            (event.currentTarget as Element | null)?.setPointerCapture?.(event.pointerId);
+            ((handle ?? event.currentTarget) as Element | null)?.setPointerCapture?.(event.pointerId);
+            window.addEventListener('pointermove', move, true);
+            window.addEventListener('pointerup', stop, true);
+            window.addEventListener('pointercancel', stop, true);
         },
-        move(event) {
-            if (!from) {
-                return;
-            }
-            const x = Math.min(Math.max(event.clientX, 0), window.innerWidth);
-            const y = Math.min(Math.max(event.clientY, 0), window.innerHeight - 24);
-            dx = x - from.x;
-            dy = y - from.y;
-            apply();
-        },
+        move,
         up() {
-            from = null;
+            stop();
         },
         reset() {
-            from = null;
+            stop();
             dx = 0;
             dy = 0;
             apply();

@@ -30,7 +30,7 @@ export function useDialogDrag(panel: RefObject<HTMLElement | null>, open = true)
 
     return {
         className: 'pc-drag-handle',
-        onPointerDown: (event) => drag.down(event.nativeEvent),
+        onPointerDown: (event) => drag.down(event.nativeEvent, event.currentTarget as Element),
         onPointerMove: (event) => drag.move(event.nativeEvent),
         onPointerUp: () => drag.up(),
         onPointerCancel: () => drag.up(),

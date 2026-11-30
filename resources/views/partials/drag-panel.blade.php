@@ -18,6 +18,7 @@
             },
             _dragMove(e) {
                 if (! this._from) return;
+                if (! (e.buttons & 1)) { this._from = null; return; }
                 const x = Math.min(Math.max(e.clientX, 0), window.innerWidth);
                 const y = Math.min(Math.max(e.clientY, 0), window.innerHeight - 24);
                 this._dx = x - this._from.x;

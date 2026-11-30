@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.63.3] - 2026-11-30
+
+### Fixed
+
+- **A dialog moved by just hovering over its header, after a drag (seen in React).** React delegates events, so the pointer capture landed on the app root instead of the header. The header's `pointerup` then never came, the drag never ended, and any later hover over the header kept moving the dialog. Pointer capture also proved unreliable on its own: a quick move off a short header stopped the drag.
+  - While dragging, the window now follows the pointer and ends the drag on any release.
+  - A move with no button held is never a drag.
+  - This applies to React and Vue (`core/drag.ts`) and to Livewire, Tailwind and Bootstrap (`ptah::partials.drag-panel` / `drag-handle`).
+  - Real-mouse browser tests cover forge-modal, the form and the filter dialog. A core test covers the release missed by delegation.
+
 ## [1.63.2] - 2026-11-27
 
 The last differences between the stacks, after the 1.63.1 review.

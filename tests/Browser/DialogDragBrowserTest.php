@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Tests\Browser;
 
+use Facebook\WebDriver\WebDriverBy;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Foundation\Application;
 use Laravel\Dusk\Browser;
@@ -97,6 +98,51 @@ class DialogDragBrowserTest extends DuskTestCase
             $b->script("window.Livewire.all().find(c => c.name === 'ptah-base-crud').\$wire.\$set('showFilters', true, false);");
             $b->waitUntil("!!document.querySelector('[data-ptah-filter-modal] [role=dialog]')?.offsetParent", 20)->pause(400);
             $this->assertSame('-120px 40px', $this->drag($b));
+        });
+    }
+
+    /**
+     * With a real mouse: press on the header, drag, release; then only hover.
+     * The release ends the drag — a hover never moves the dialog (1.63.3).
+     */
+    private function realDragThenHover(Browser $b): array
+    {
+        $b->script("const p=[...document.querySelectorAll('[data-ptah-draggable]')].find(e => e.offsetParent !== null); document.querySelectorAll('[data-t-head]').forEach(e => e.removeAttribute('data-t-head')); p.querySelector('[style*=\"touch-action\"]').setAttribute('data-t-head', '');");
+        $head = $b->driver->findElement(WebDriverBy::cssSelector('[data-t-head]'));
+        $b->driver->action()->moveToElement($head, 60, 20)->clickAndHold()->moveByOffset(-80, 30)->release()->perform();
+        $b->pause(300);
+        $read = "return [...document.querySelectorAll('[data-ptah-draggable]')].find(e => e.offsetParent !== null).style.translate;";
+        $after = $b->script($read)[0];
+        $b->driver->action()->moveByOffset(60, -10)->perform();
+        $b->driver->action()->moveByOffset(-90, 20)->perform();
+        $b->driver->action()->moveByOffset(40, 5)->perform();
+        $b->pause(300);
+
+        return [$after, $b->script($read)[0]];
+    }
+
+    #[Test]
+    public function after_a_release_a_hover_never_moves_the_dialog(): void
+    {
+        $this->beforeServingApplication('modalMode');
+        $this->browse(function (Browser $b) {
+            $b->visit('/dusk-test/plain-modal')->waitFor('[data-ptah-draggable]')->pause(400);
+            [$after, $hover] = $this->realDragThenHover($b);
+            $this->assertSame('-80px 30px', $after, 'forge-modal: the drag did not follow the mouse.');
+            $this->assertSame($after, $hover, 'forge-modal: a hover after the release moved the dialog.');
+
+            $b->visit('/dusk-test/crud')->waitFor('.ptah-base-crud', 30)->pause(500);
+            $b->script("window.Livewire.all().find(c => c.name === 'ptah-base-crud').\$wire.\$set('showFilters', true, false);");
+            $b->waitUntil("!!document.querySelector('[data-ptah-filter-modal] [role=dialog]')?.offsetParent", 20)->pause(400);
+            [$after, $hover] = $this->realDragThenHover($b);
+            $this->assertSame('-80px 30px', $after, 'filters: the drag did not follow the mouse.');
+            $this->assertSame($after, $hover, 'filters: a hover after the release moved the dialog.');
+
+            $b->visit('/dusk-test/selects')->waitFor('[\@click*="prepareCreate"]')->click('[\@click*="prepareCreate"]');
+            $b->waitUntil("!![...document.querySelectorAll('[data-ptah-draggable]')].find(e => e.offsetParent !== null)", 30)->pause(1200);
+            [$after, $hover] = $this->realDragThenHover($b);
+            $this->assertSame('-80px 30px', $after, 'form: the drag did not follow the mouse.');
+            $this->assertSame($after, $hover, 'form: a hover after the release moved the dialog.');
         });
     }
 
