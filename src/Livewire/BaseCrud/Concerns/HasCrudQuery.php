@@ -27,6 +27,7 @@ use Ptah\Support\PtahMask;
 use Ptah\Support\RelationPath;
 use Ptah\Support\ServerOnly;
 use Ptah\Support\SqlIdentifier;
+use Ptah\Support\TableColumns;
 
 /**
  * Handles data querying: paginated rows, aggregates (totals), joins,
@@ -339,7 +340,7 @@ trait HasCrudQuery
             && ! in_array($quickCol, $this->deniedColumns, true) && ! in_array($quickCol, $this->hiddenModelAttributes(), true)) {
             [$from, $to] = $this->getQuickDateRange($this->quickDateFilter);
             if ($from && $to) {
-                $query->whereBetween($this->quickDateColumn, [$from, $to]);
+                $query->whereBetween(TableColumns::qualify($query->getModel(), $quickCol), [$from, $to]);
             }
         }
 
@@ -416,7 +417,7 @@ trait HasCrudQuery
         // group headers and per-group subtotals. User sort stays secondary.
         if ($breakField = $this->crudConfig['groupBreak'] ?? null) {
             if (SqlIdentifier::isSafe($breakField)) {
-                $query->orderBy($breakField, 'asc');
+                $query->orderBy(TableColumns::qualify($modelInstance, $breakField), 'asc');
             }
         }
 
@@ -445,7 +446,7 @@ trait HasCrudQuery
             $query->orderBy("{$relTable}.{$displayCol}", $this->direction);
         } else {
             $sortCol = $this->resolveSortColumn();
-            $query->orderBy($sortCol, $this->direction);
+            $query->orderBy(TableColumns::qualify($modelInstance, $sortCol), $this->direction);
         }
     }
 

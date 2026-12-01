@@ -13,6 +13,7 @@ use Ptah\Services\Crud\Filters\NumericFilterStrategy;
 use Ptah\Services\Crud\Filters\RelationFilterStrategy;
 use Ptah\Services\Crud\Filters\TextFilterStrategy;
 use Ptah\Support\SqlIdentifier;
+use Ptah\Support\TableColumns;
 
 /**
  * Filter service for BaseCrud.
@@ -115,6 +116,17 @@ class FilterService
      */
     protected function applyFilter(Builder $query, FilterDTO $filter): Builder
     {
+        // A bare column of the screen's own table goes as `table.column`
+        // (1.65.2): with a JOIN (sort by a relation, config `joins`) a column
+        // both tables have was ambiguous and the listing broke (MySQL 1052).
+        // A relation filter keeps its column: it runs inside its own whereHas.
+        if (empty($filter->options['whereHas']) && empty($filter->options['anyOf']) && $filter->type !== 'relation') {
+            $qualified = TableColumns::qualify($query->getModel(), $filter->field);
+            if ($qualified !== $filter->field) {
+                $filter = new FilterDTO(field: $qualified, value: $filter->value, operator: $filter->operator, type: $filter->type, options: $filter->options);
+            }
+        }
+
         // NULL operators are handled here (before any strategy) so they work for
         // every column type and inside both AND and OR groups. The column name is
         // guarded against injection like every dynamic identifier.

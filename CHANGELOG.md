@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.65.2] - 2026-12-01
+
+### Fixed
+
+- **Search and filters on a list sorted by a relation column.** Seen in production (PetPlace, Estoque de Produtos): sorted by Produto, a search for "masti" broke the screen with `SQLSTATE[23000]: 1052 Column 'is_active' in EXISTS subquery is ambiguous`.
+  - **Cause:** sorting by a relation joins its table, while the search and the filters named the screen's own columns without a table (`LOWER(is_active) LIKE ...`). Any column both tables have broke the query: `name`, `is_active`, `status`, `created_at`.
+  - **Fix:** a column of the screen's own table now always goes with its table (`product_stocks.is_active`). This covers the global search, the column filters with every operator, empty / not empty, the date ranges, the quick date filter, the group break and the sort.
+  - **Left as they were:** a column from a joined table (`colsSource`), an already qualified name, and relation filters, which run inside their own `whereHas`. When the schema cannot be read, the name also stays as it was.
+  - The same fix covers the config's `joins`, which had the same problem.
+  - New `Ptah\Support\TableColumns`, which reads the table's columns once per request. New test `CrudAmbiguousColumnTest`.
+
 ## [1.65.1] - 2026-12-01
 
 ### Fixed
