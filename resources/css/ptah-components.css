@@ -1423,6 +1423,16 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 
    Guarded by tests/Unit/Css/FieldSurfaceParityTest.php — extend that fixture
    rather than letting one of the three drift again. */
+/* Density (1.64.3): the BaseCrud form's own fields (inline input, searchdropdown,
+   select trigger) follow --ptah-field-py/-fs like forge-input and forge-select do,
+   so side by side they keep one height in compacta and espacosa too. The doubled
+   class (0,2,0) beats the py-2.5 / text-sm utilities on the element whatever the
+   load order (Tailwind or the Bootstrap dist). */
+.ptah-c-form_in.ptah-c-form_in,
+.ptah-c-form_sel.ptah-c-form_sel {
+    padding-block: var(--ptah-field-py, .625rem);
+    font-size: var(--ptah-field-fs, .875rem);
+}
 .ptah-c-form_in            { background-color: var(--ptah-field); border-color: var(--ptah-line-field); color: var(--ptah-text-field); }
 .ptah-c-form_in:focus      { border-color: var(--ptah-primary); box-shadow: 0 0 0 3px var(--ptah-primary-ring); outline: none; }
 .ptah-c-form_in::placeholder { color: var(--ptah-text-muted); }

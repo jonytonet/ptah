@@ -7,6 +7,14 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.64.3] - 2026-12-01
+
+### Fixed
+
+- **In the BaseCrud form, every field follows the density.** forge-input already followed the profile's density, but the form's own fields stayed at 42px in every density. Those are the inline input (a masked value, a number), the searchdropdown and the select. In compacta and espacosa, fields side by side had different heights. They now use `--ptah-field-py` / `--ptah-field-fs` like forge-input, and keep one height in all three densities.
+  - The fix is one CSS rule and covers every screen, Tailwind and Bootstrap. React and Vue already used the tokens.
+  - A new Dusk test, `FormFieldDensityBrowserTest`, measures the fields side by side in each density.
+
 ## [1.64.2] - 2026-11-30
 
 ### Changed
