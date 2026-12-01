@@ -549,7 +549,7 @@
             {{-- A quebra antes do Sair: a seta mostra o "Organizar menu" (fechado a
                  cada carga; aberto enquanto organiza). Segurar um item continua
                  entrando no modo direto. --}}
-            <div class="ptah-mp-more" x-show="!iconOnly()">
+            <div class="ptah-mp-more" x-show="!iconOnly() && !mpOrg">
                 <button type="button" class="ptah-mp-more-btn"
                     @click="mpMore = !mpMore"
                     :aria-expanded="(mpMore || mpOrg) ? 'true' : 'false'"

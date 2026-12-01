@@ -342,7 +342,7 @@ onBeforeUnmount(() => {
             </nav>
 
             <div v-if="onLogout || pmEnabled" class="pl-foot">
-                <div v-if="pmEnabled && !iconOnly" class="pc-mp-break">
+                <div v-if="pmEnabled && !iconOnly && !pmOrganizing" class="pc-mp-break">
                     <button type="button" class="pc-mp-break-btn" :aria-expanded="more || pmOrganizing" aria-controls="pc-mp-more" :aria-label="t.personalMore" :title="t.personalMore" @click="more = !more">
                         <Icon :name="more || pmOrganizing ? 'chevronDown' : 'chevronUp'" :size="14" />
                     </button>

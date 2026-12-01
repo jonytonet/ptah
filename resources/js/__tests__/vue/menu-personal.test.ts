@@ -168,13 +168,12 @@ describe('the long press (Vue)', () => {
         expect(screen.queryByRole('button', { name: 'Organizar menu' })).toBeNull();
     });
 
-    it('the button stays while organizing, even with the arrow closed', async () => {
+    it('while organizing the arrow steps aside and the button stays', async () => {
         mount();
         await organize();
-        await fireEvent.click(more());
 
         expect(screen.getByRole('button', { name: 'Organizar menu' })).toBeTruthy();
-        expect(more().getAttribute('aria-expanded')).toBe('true');
+        expect(screen.queryByRole('button', { name: 'Mais opções do menu' })).toBeNull();
     });
 });
 

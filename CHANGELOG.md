@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.65.1] - 2026-12-01
+
+### Fixed
+
+- **The personal menu's organize mode fits a deep menu with long labels.** Seen on a real ERP menu in Livewire:
+  - A second-level label does not wrap, and it ran under the star and the grip, past the sidebar's edge. In the mode, every label now ends in "…" before the tools. React and Vue already did.
+  - In a narrow sidebar the bar's **Concluir** was cut off. The bar's buttons now drop to their own line when the title does not leave room.
+  - The footer arrow sat over the last menu item during the mode, where it does nothing. It now hides while organizing, in all three stacks. The **Concluir** button in the footer stays.
+  - A new Dusk test, `with_long_labels_the_mode_fits_the_sidebar`, measures the label, the star and the bar.
+
 ## [1.65.0] - 2026-12-01
 
 ### Added
@@ -21,12 +31,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     - an item that disappears is dropped;
     - an item the admin adds appears after the user's order;
     - the layer never shows an item the user cannot see.
-  - **Cost:** one cached preference read per page. The organize-mode code loads only when the mode starts; in React and Vue it is a separate chunk.
+  - **Cost:** one cached preference read per page. In React and Vue the organize-mode code is a separate chunk that loads only when the mode starts. In Livewire it comes inline with the sidebar and only runs when the mode starts.
   - **API:** new `PUT /ptah/menu/personal` route, `MenuResolver::personal()` and `Ptah\Support\PersonalMenu`. The React/Vue menu payload now carries `personal` (enabled, url, favorites, layer), and every node carries its `ptah_key`.
 
 ### Changed
 
-- **The `RowActionsBrowserTest` focus checks wait for the focus instead of reading it after a fixed pause.** They were flaky under load.
+- **The `RowActionsBrowserTest` focus checks wait for the focus instead of reading it after a fixed pause.** They were flaky under load. Opening the "⋯" menu is also retried up to three times: a Livewire response that lands right after the click redraws the table and takes the focus away. A real bug fails all three tries.
 
 ## [1.64.3] - 2026-12-01
 

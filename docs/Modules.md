@@ -573,7 +573,7 @@ Since 1.65.0 each signed-in user can arrange their own sidebar in Livewire, Reac
   - an item the menu no longer has is dropped;
   - an item the admin adds appears after the user's order;
   - the layer can only reorder what the user already sees, so it never shows an item they cannot.
-- **Cost:** a page reads one cached preference and merges it in memory. The organize-mode code loads only when the mode starts (a separate chunk in React and Vue).
+- **Cost:** a page reads one cached preference and merges it in memory. In React and Vue the organize-mode code is a separate chunk (about 4 KB) that loads only when the mode starts. In Livewire it comes inline with the sidebar (Alpine) and only runs when the mode starts. Switched off, the sidebar carries none of it.
 - **Saving:** `PUT /ptah/menu/personal` (`ptah.menu.personal`, `web` + `auth`) receives `{order, favorites, folders}`. `MenuResolver::personal()` returns the tree in the user's order with their favorites. The jump box and the AI's `find_menu` keep reading the shared menu.
 
 ### Model Menu

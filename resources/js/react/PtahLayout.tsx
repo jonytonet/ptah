@@ -280,7 +280,7 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
 
                 {(logout || personal.enabled) && (
                     <div className="pl-foot">
-                        {personal.enabled && !iconOnly && (
+                        {personal.enabled && !iconOnly && !personal.organizing && (
                             <div className="pc-mp-break">
                                 <button type="button" className="pc-mp-break-btn" aria-expanded={more || personal.organizing} aria-controls="pc-mp-more" aria-label={t.personalMore} title={t.personalMore} onClick={() => setMore(!more)}>
                                     <Icon name={more || personal.organizing ? 'chevronDown' : 'chevronUp'} size={14} />

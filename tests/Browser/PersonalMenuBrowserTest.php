@@ -7,6 +7,7 @@ namespace Ptah\Tests\Browser;
 use Facebook\WebDriver\Interactions\WebDriverActions;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverKeys;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Auth\User as AuthUser;
 use Laravel\Dusk\Browser;
@@ -111,6 +112,45 @@ class PersonalMenuBrowserTest extends DuskTestCase
             $this->assertFalse((bool) $b->script("return document.querySelector('.ptah-mp-grip').getClientRects().length > 0;")[0], 'Out of the mode the grips hide.');
             $b->click('[data-mp-key="u:/dusk-test/other"] > a');
             $b->waitUsing(10, 100, fn () => str_ends_with($b->driver->getCurrentURL(), '/dusk-test/other'), 'After Esc a click navigates again.');
+        });
+    }
+
+    /** A deeper menu with long labels, like a real ERP's. */
+    public function longLabels(\Illuminate\Foundation\Application $app, Repository $config): void
+    {
+        $config->set('ptah.forge.sidebar_items', [
+            ['label' => 'Inicio', 'url' => '/dusk-test/other', 'icon' => 'bx bx-home-alt', 'type' => 'menuLink'],
+            ['label' => 'Agenda e Pacotes', 'icon' => 'bx bx-calendar', 'type' => 'menuGroup', 'children' => [
+                ['label' => 'Calendário de Disponibilidade dos Profissionais', 'url' => '/dusk-test/crud', 'icon' => 'bx bx-calendar'],
+                ['label' => 'Painel de Agendamentos', 'url' => '/dusk-test/crud?a=1', 'icon' => 'bx bx-calendar'],
+            ]],
+        ]);
+    }
+
+    #[Test]
+    public function with_long_labels_the_mode_fits_the_sidebar(): void
+    {
+        $this->beforeServingApplication('longLabels');
+
+        $this->browse(function (Browser $b) {
+            $this->open($b);
+            // The arrow, then Organizar menu.
+            $b->click('.ptah-mp-more-btn')->waitFor('#ptah-mp-organize')->click('#ptah-mp-organize');
+            $b->waitUntil("getComputedStyle(document.querySelector('.ptah-mp-bar')).display !== 'none'", 5)->pause(300);
+
+            [$m] = $b->script(<<<'JS'
+                const side = document.querySelector('.ptah-mp').getBoundingClientRect();
+                const row = document.querySelector('[data-mp-key="u:/dusk-test/crud"]');
+                const label = row.querySelector('.ptah-nav-item > span:last-child').getBoundingClientRect();
+                const star = row.querySelector('.ptah-mp-star').getBoundingClientRect();
+                const done = document.querySelector('.ptah-mp-done').getBoundingClientRect();
+                const more = document.querySelector('.ptah-mp-more');
+                return { labelEnd: label.right, starStart: star.left, doneEnd: done.right, sideEnd: side.right,
+                         arrow: more.getClientRects().length > 0 };
+            JS);
+            $this->assertLessThanOrEqual($m['starStart'], $m['labelEnd'], 'A long label ends before the star.');
+            $this->assertLessThanOrEqual($m['sideEnd'], $m['doneEnd'], '"Concluir" fits the sidebar.');
+            $this->assertFalse($m['arrow'], 'Organizing, the arrow is out of the way.');
         });
     }
 

@@ -2611,9 +2611,10 @@ html { background-color: var(--ptah-canvas); color: var(--ptah-text-strong); }
     flex-shrink: 0; padding: .5rem .625rem; border-bottom: 1px solid var(--ptah-line);
     background-color: var(--ptah-primary-soft); color: var(--ptah-primary-ink, var(--ptah-primary));
 }
-.ptah-sidebar .ptah-mp-bar-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.ptah-sidebar .ptah-mp-bar-title { font-size: .78rem; font-weight: 600; }
-.ptah-sidebar .ptah-mp-bar-actions { display: flex; gap: .25rem; flex-shrink: 0; }
+.ptah-sidebar .ptah-mp-bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; }
+.ptah-sidebar .ptah-mp-bar-title { flex: 1 1 auto; min-width: 0; font-size: .78rem; font-weight: 600; }
+/* A narrow sidebar puts the buttons on their own line instead of cutting "Concluir". */
+.ptah-sidebar .ptah-mp-bar-actions { display: flex; gap: .25rem; flex-shrink: 0; margin-left: auto; }
 .ptah-sidebar .ptah-mp-bar button {
     font-size: .75rem; border-radius: .375rem; padding: .25rem .5rem; cursor: pointer;
 }
@@ -2642,6 +2643,11 @@ html { background-color: var(--ptah-canvas); color: var(--ptah-text-strong); }
 .ptah-sidebar .ptah-mp-org .ptah-mp-tools { display: flex; }
 .ptah-sidebar .ptah-mp-org [data-mp-key] > .ptah-nav-item,
 .ptah-sidebar .ptah-mp-org [data-mp-entry] .ptah-nav-item { padding-right: 3.75rem; }
+/* The label ends before the tools: a level-2 label is nowrap and ran under them. */
+.ptah-sidebar .ptah-mp-org [data-mp-key] > .ptah-nav-item > span:not(:first-child),
+.ptah-sidebar .ptah-mp-org [data-mp-entry] .ptah-nav-item > span:not(:first-child) {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .ptah-sidebar .ptah-mp-tools button {
     display: grid; place-items: center; width: 22px; height: 22px; border-radius: .3rem;
     background: transparent; color: var(--ptah-text-muted); cursor: pointer;
