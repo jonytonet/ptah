@@ -281,6 +281,35 @@ export interface MenuItem {
     /** False for an item switched off in the menu admin. */
     is_active?: boolean | number;
     children?: MenuItem[];
+    /** The handle of this node in the personal layer (`GET /menu` stamps every node). */
+    ptah_key?: string;
+}
+
+/** A personal folder of the favorites: a name and the keys of its links. */
+export interface PersonalFolder {
+    name: string;
+    items: string[];
+}
+
+/**
+ * The user's own layer over the shared menu (1.65.0): `order` maps a parent's
+ * key (`_root` is the top level) to the keys of its children; `favorites` is
+ * `l:<key>` or `f:<folder>`, in order.
+ */
+export interface PersonalLayer {
+    order: Record<string, string[]>;
+    favorites: string[];
+    folders: Record<string, PersonalFolder>;
+}
+
+export type PersonalFavorite = { type: 'link'; key: string; node: MenuItem } | { type: 'folder'; key: string; name: string; items: MenuItem[] };
+
+export interface PersonalMenuInfo {
+    enabled: boolean;
+    /** Where the layer is saved (`PUT`, a web route). */
+    url: string | null;
+    favorites: PersonalFavorite[];
+    layer: PersonalLayer | null;
 }
 
 /** A link of the menu with the trail that leads to it — what the "jump to a screen" search runs over. */
@@ -301,6 +330,8 @@ export interface Shell {
     /** Whether the sidebar offers the search. */
     jump: boolean;
     brand: { name: string; logo: string | null; logo_dark: string | null };
+    /** The user's own order and favorites; absent from an older server. */
+    personal?: PersonalMenuInfo;
     /** What the top bar offers this user (the rules of the Livewire navbar). */
     shell: ShellExtras;
 }

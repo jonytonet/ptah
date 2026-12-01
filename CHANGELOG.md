@@ -7,6 +7,27 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.65.0] - 2026-12-01
+
+### Added
+
+- **Each user organizes their own menu.** Livewire (Tailwind and Bootstrap), React and Vue. Off by default; turn it on with `PTAH_MENU_PERSONAL=true` in the project's `.env`. The switch also reaches a `config/ptah.php` published before it existed.
+  - **Organize mode:** hold any sidebar item for half a second. A short click still navigates.
+  - **Organize button:** the footer has a small arrow on its top border, above **Sair**. It shows the **Organizar menu** button, which stays hidden by default so the footer does not grow.
+  - **Reordering:** in the mode, a grip drags an item among its siblings, and an item never leaves its group. With the keyboard it is Alt + ↑/↓.
+  - **Favorites:** a star pins a link to Favorites at the top of the sidebar.
+  - **Personal folders:** **+ Pasta** creates a folder inside Favorites. **Restaurar padrão** puts the shared menu back.
+  - **Saved per user:** a layer in `user_preferences` (`menu.personal`) holds only the order, the favorites and the folders. It is checked against the menu the user sees:
+    - an item that disappears is dropped;
+    - an item the admin adds appears after the user's order;
+    - the layer never shows an item the user cannot see.
+  - **Cost:** one cached preference read per page. The organize-mode code loads only when the mode starts; in React and Vue it is a separate chunk.
+  - **API:** new `PUT /ptah/menu/personal` route, `MenuResolver::personal()` and `Ptah\Support\PersonalMenu`. The React/Vue menu payload now carries `personal` (enabled, url, favorites, layer), and every node carries its `ptah_key`.
+
+### Changed
+
+- **The `RowActionsBrowserTest` focus checks wait for the focus instead of reading it after a fixed pause.** They were flaky under load.
+
 ## [1.64.3] - 2026-12-01
 
 ### Fixed

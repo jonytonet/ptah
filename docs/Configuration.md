@@ -547,6 +547,7 @@ php artisan vendor:publish --tag=ptah-errors
 | `menu.cache` | — | `true` | [Modules.md — Menu Module](Modules.md#menu-module) |
 | `menu.cache_ttl` | — | `300` | [Modules.md — Menu Module](Modules.md#menu-module) |
 | `menu.max_depth` | — | `4` | [Modules.md — Menu Module](Modules.md#menu-module) |
+| `menu.personal` | `PTAH_MENU_PERSONAL` | `false` | Each user orders their own sidebar: hold an item, favorites, personal folders (1.65.0). [Modules.md — Personal menu](Modules.md#personal-menu) |
 
 ### Company module (`company.*`)
 

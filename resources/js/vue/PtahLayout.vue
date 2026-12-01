@@ -29,6 +29,7 @@ import { PtahAiChat } from './admin/ai';
 import { PtahCompanySwitcher } from './admin/company';
 import { PtahNotificationBell } from './admin/shell';
 import { Icon } from './icons';
+import { usePersonalMenu } from './usePersonalMenu';
 
 const props = defineProps<{
     /** The name next to the logo. Defaults to the app's name. */
@@ -68,6 +69,7 @@ const open = ref(false);
 const md = ref(matches(MEDIA_MD));
 const lg = ref(matches(MEDIA_LG));
 const dark = ref(isDark());
+const more = ref(false);
 const adminOpen = ref(false);
 const accountOpen = ref(false);
 const aside = ref<HTMLElement | null>(null);
@@ -87,6 +89,26 @@ const hasAdmin = computed(() => extras.value.admin.length > 0 || extras.value.co
 const adminLinks = computed(() => adminEntries(extras.value.admin, adminIcons));
 const results = computed<MenuLink[]>(() => searchMenu(shell.value?.flat ?? [], query.value));
 const bellTitle = computed(() => shellWords(lang.value).bellTitle);
+// The personal menu (1.65.0): the user's own order and favorites, and the mode that edits them.
+const {
+    enabled: pmEnabled,
+    organizing: pmOrganizing,
+    tree: pmTree,
+    favorites: pmFavorites,
+    message: pmMessage,
+    ctx: pmCtx,
+    begin: pmBegin,
+    finish: pmFinish,
+    restore: pmRestore,
+} = usePersonalMenu(
+    shell,
+    client,
+    (value) => {
+        shell.value = value;
+    },
+    t,
+    iconOnly,
+);
 
 const collapse = (value: boolean) => {
     collapsed.value = value;
@@ -246,6 +268,19 @@ onBeforeUnmount(() => {
                 </slot>
             </div>
 
+            <div v-if="pmOrganizing" class="pc-mp-bar">
+                <div role="status" class="pc-mp-bar-head">
+                    <span class="pc-mp-bar-title">{{ t.personalOrganizing }}</span>
+                    <span class="pc-mp-bar-actions">
+                        <button type="button" class="pc-mp-bar-btn" @click="pmRestore">{{ t.personalRestore }}</button>
+                        <button type="button" class="pc-mp-bar-btn pc-mp-bar-btn--done" @click="pmFinish">{{ t.personalDone }}</button>
+                    </span>
+                </div>
+                <p class="pc-mp-hint">{{ t.personalHint }}</p>
+                <p v-if="pmMessage === 'failed'" class="pc-mp-msg pc-mp-msg--failed" role="alert">{{ t.personalFailed }}</p>
+                <p v-else-if="pmMessage === 'saved'" class="pc-mp-msg" role="status">{{ t.personalSaved }}</p>
+            </div>
+
             <div v-if="shell?.jump" class="pl-jump">
                 <!-- On the rail there is no room for a field: a magnifier that expands and focuses it. -->
                 <button type="button" class="pl-jump-icon" :aria-label="t.jumpTo" :title="t.jumpTo" @click="focusJump"><i class="bx bx-search" aria-hidden="true" /></button>
@@ -291,13 +326,34 @@ onBeforeUnmount(() => {
                 </div>
             </div>
 
-            <nav class="pl-nav-scroll">
+            <nav class="pl-nav-scroll" data-pm-scope>
                 <!-- Mounted once the menu is here: a group opens when the page is inside it. -->
-                <PtahNav v-if="shell" :items="shell.data" :path="current" :icon-only="iconOnly" :routed="Boolean(onNavigate)" @expand="expand" @follow="follow" />
+                <template v-if="shell">
+                    <section v-if="pmFavorites.length > 0 || pmOrganizing" class="pc-mp-fav" :aria-label="t.personalFavorites">
+                        <div class="pc-mp-head">
+                            <span class="pc-mp-title">{{ t.personalFavorites }}</span>
+                            <button v-if="pmOrganizing && pmCtx" type="button" class="pc-mp-add" @click="pmCtx.act((editor) => editor.addFolder(t.personalNewFolder))">{{ t.personalAddFolder }}</button>
+                        </div>
+                        <PtahNav v-if="pmFavorites.length > 0" :favorites="pmFavorites" :path="current" :icon-only="iconOnly" :routed="Boolean(onNavigate)" :personal="pmCtx" list="@fav" @expand="expand" @follow="follow" />
+                        <p v-else class="pc-mp-empty">{{ t.personalFavoritesEmpty }}</p>
+                    </section>
+                    <PtahNav :items="pmTree" :path="current" :icon-only="iconOnly" :routed="Boolean(onNavigate)" :personal="pmCtx" @expand="expand" @follow="follow" />
+                </template>
             </nav>
 
-            <div v-if="onLogout" class="pl-foot">
-                <button type="button" class="pl-item pl-logout" :title="iconOnly ? t.logOut : undefined" :aria-label="t.logOut" @click="logout">
+            <div v-if="onLogout || pmEnabled" class="pl-foot">
+                <div v-if="pmEnabled && !iconOnly" class="pc-mp-break">
+                    <button type="button" class="pc-mp-break-btn" :aria-expanded="more || pmOrganizing" aria-controls="pc-mp-more" :aria-label="t.personalMore" :title="t.personalMore" @click="more = !more">
+                        <Icon :name="more || pmOrganizing ? 'chevronDown' : 'chevronUp'" :size="14" />
+                    </button>
+                </div>
+                <div v-if="pmEnabled" id="pc-mp-more">
+                    <button v-if="pmOrganizing || (more && !iconOnly)" type="button" class="pl-item pc-mp-organize" :aria-label="t.personalOrganize" :aria-pressed="pmOrganizing" @click="pmOrganizing ? pmFinish() : pmBegin()">
+                        <span class="pl-item-icon" aria-hidden="true"><i class="bx bx-sort-alt-2" /></span>
+                        <span class="pl-item-label">{{ t.personalOrganize }}</span>
+                    </button>
+                </div>
+                <button v-if="onLogout" type="button" class="pl-item pl-logout" :title="iconOnly ? t.logOut : undefined" :aria-label="t.logOut" @click="logout">
                     <span class="pl-item-icon" aria-hidden="true"><i class="bx bx-log-out" /></span>
                     <span class="pl-item-label">{{ t.logOut }}</span>
                 </button>

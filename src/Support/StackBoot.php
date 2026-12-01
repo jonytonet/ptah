@@ -55,9 +55,18 @@ final class StackBoot
             && count($flat) >= 3
             && (count($flat) >= max(2, $min) || $nested);
 
+        // The tree in the user's own order, with their favorites (1.65.0).
+        $mine = MenuResolver::personal();
+
         return [
-            'data' => MenuResolver::tree(),
+            'data' => $mine['tree'],
             'flat' => $flat,
+            'personal' => [
+                'enabled' => $mine['personal'],
+                'url' => $mine['personal'] ? route('ptah.menu.personal', absolute: false) : null,
+                'favorites' => $mine['favorites'],
+                'layer' => $mine['personal'] ? PersonalMenu::layer() : null,
+            ],
             'jump' => (bool) $jump,
             'brand' => [
                 'name' => (string) config('app.name', 'Ptah'),

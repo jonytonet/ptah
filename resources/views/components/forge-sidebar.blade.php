@@ -32,7 +32,11 @@
     // assistente que nao sabe responder — a pessoa segue a instrucao, nao acha
     // a tela, e para de confiar nos dois. Uma segunda implementacao de "o que e
     // o menu" e exatamente como isso acontece.
-    $menuItems = \Ptah\Support\MenuResolver::tree($items);
+    // O menu na ordem do usuario logado, com os favoritos dele (1.65.0). O
+    // atalho de busca abaixo continua lendo o menu de todos (flatLinks).
+    $mpPersonal = \Ptah\Support\MenuResolver::personal($items);
+    $menuItems = $mpPersonal['tree'];
+    $mpOn = $mpPersonal['personal'];
 
     // Os LINKS achatados, com a trilha que leva a cada um. Subproduto da arvore
     // que esta sendo renderizada de qualquer forma, entao o atalho nao custa
@@ -85,6 +89,41 @@
      * Renderiza ícone: aceita classes CSS Boxicons ("bx bx-home") ou FontAwesome ("fas fa-user").
      * Ícones desconhecidos ou vazios fazem fallback para bx bx-circle.
      */
+    // O que o modo organizar precisa no cliente: cada link pela chave, a
+    // camada salva, a rota e as palavras.
+    $mpCfg = ['url' => null, 'csrf' => '', 'links' => (object) [], 'layer' => null, 'words' => (object) []];
+    if ($mpOn) {
+        $mpLinks = [];
+        foreach (\Ptah\Support\PersonalMenu::links($menuItems) as $mpKey => $mpNode) {
+            $mpUrl = \Ptah\Support\SafeUrl::sanitize($mpNode['url'] ?? '#');
+            $mpTarget = $mpNode['target'] ?? '_self';
+            $mpLinks[$mpKey] = [
+                'label' => (string) ($mpNode['label'] ?? ($mpNode['text'] ?? '')),
+                'url' => $mpUrl,
+                'icon' => trim((string) ($mpNode['icon'] ?? '')) !== '' ? (string) $mpNode['icon'] : 'bx bx-circle',
+                'target' => $mpTarget,
+                'spa' => $ptahSpa && \Ptah\Support\SpaNavigation::allows($mpUrl, $mpTarget, ! \Ptah\Support\SpaNavigation::optsOut($mpNode)),
+            ];
+        }
+        $mpCfg = [
+            'url' => route('ptah.menu.personal', absolute: false),
+            'csrf' => csrf_token(),
+            'links' => (object) $mpLinks,
+            'layer' => \Ptah\Support\PersonalMenu::layer(),
+            'words' => [
+                'hint' => __('ptah::ui.menu_personal_hint'),
+                'saved' => __('ptah::ui.menu_personal_saved'),
+                'failed' => __('ptah::ui.menu_personal_failed'),
+                'new_folder' => __('ptah::ui.menu_personal_new_folder'),
+                'pin' => __('ptah::ui.menu_personal_pin'),
+                'unpin' => __('ptah::ui.menu_personal_unpin'),
+                'drag' => __('ptah::ui.menu_personal_drag'),
+                'move_folder' => __('ptah::ui.menu_personal_move_folder'),
+                'delete_folder' => __('ptah::ui.menu_personal_delete_folder'),
+            ],
+        ];
+    }
+
     $renderIcon = function(string $icon): string {
         $cls = (trim($icon) !== '') ? e($icon) : 'bx bx-circle';
         return '<i class="' . $cls . ' text-xl leading-none w-5 h-5 flex-shrink-0 flex items-center justify-center"></i>';
@@ -329,9 +368,40 @@
     </div>
     @endif
 
+    {{-- O menu pessoal (1.65.0) envolve a nav e o rodape: o botao de organizar
+         fica no rodape e o modo vale para os dois. --}}
+    <div x-data="@if ($mpOn)@include('ptah::partials.menu-personal-data', ['mpCfg' => $mpCfg])@else{ mpOrg: false }@endif"
+        class="ptah-mp flex-1 min-h-0 flex flex-col"
+        :class="mpOrg ? 'ptah-mp-org' : ''"
+        @if ($mpOn)
+            @pointerdown="mpDown($event)"
+            @pointermove.window="mpMove($event)"
+            @pointerup.window="mpUp()"
+            @pointercancel.window="mpUp()"
+            @click.capture="mpClick($event)"
+            @contextmenu="if ($event.target.closest('[data-mp-key], [data-mp-entry]')) $event.preventDefault()"
+            @keydown="mpKey($event)"
+        @endif
+    >
+    @if ($mpOn)
+        <div class="ptah-mp-bar" x-show="mpOrg" x-cloak role="status">
+            <div class="ptah-mp-bar-row">
+                <span class="ptah-mp-bar-title">{{ __('ptah::ui.menu_personal_organizing') }}</span>
+                <span class="ptah-mp-bar-actions">
+                    <button type="button" class="ptah-mp-restore" @click="mpRestore()">{{ __('ptah::ui.menu_personal_restore') }}</button>
+                    <button type="button" class="ptah-mp-done" @click="mpStop()">{{ __('ptah::ui.menu_personal_done') }}</button>
+                </span>
+            </div>
+            <p class="ptah-mp-msg" x-text="mpMsg"></p>
+        </div>
+    @endif
+
     {{-- Nav --}}
     <nav class="flex-1 overflow-y-auto overflow-x-hidden py-4 px-2 scrollbar-none">
-        <ul class="space-y-1">
+        @if ($mpOn)
+            @include('ptah::partials.menu-personal-favorites', ['mpFavorites' => $mpPersonal['favorites'], 'renderIcon' => $renderIcon, 'ptahSpa' => $ptahSpa])
+        @endif
+        <ul class="space-y-1" @if ($mpOn) data-mp-list="_root" @endif>
             @foreach($menuItems as $item)
                 @php
                     $itemType   = $item['type'] ?? 'menuLink';
@@ -349,11 +419,15 @@
                     // Um grupo está ativo se a página estiver em qualquer nível
                     // abaixo dele, e não só nos filhos diretos (1.60.1).
                     $groupActive = $hasKids && \Ptah\Support\MenuResolver::isActiveBranch($item);
+                    $mpKey = (string) ($item['ptah_key'] ?? '');
                 @endphp
 
                 {{-- ── menuGroup com filhos → acordeon Alpine ── --}}
                 @if($itemType === 'menuGroup' && $hasKids)
-                    <li x-data="{ open: {{ $groupActive ? 'true' : 'false' }}@if($ptahSpa) || !!(window.ptahSpa && window.ptahSpa.open.indexOf({{ \Illuminate\Support\Js::from($itemLabel) }}) !== -1)@endif }"@if($ptahSpa) data-ptah-group="{{ $itemLabel }}" @endif>
+                    <li x-data="{ open: {{ $groupActive ? 'true' : 'false' }}@if($ptahSpa) || !!(window.ptahSpa && window.ptahSpa.open.indexOf({{ \Illuminate\Support\Js::from($itemLabel) }}) !== -1)@endif }"@if($ptahSpa) data-ptah-group="{{ $itemLabel }}" @endif @if ($mpOn) data-mp-key="{{ $mpKey }}" class="relative" @endif>
+                        @if ($mpOn)
+                            @include('ptah::partials.menu-personal-tools', ['mpKey' => $mpKey, 'mpLabel' => $itemLabel, 'mpIsLink' => false])
+                        @endif
                         {{-- Botão do grupo. Colapsada (iconOnly): expande a sidebar E abre o
                              grupo (decisão documentada no comentário acima do <aside>) em vez
                              de apenas alternar `open` — sem isso o grupo abriria escondido
@@ -394,7 +468,7 @@
                         {{-- Sub-itens. So desenha quando o rotulo do grupo tambem esta visivel
                              — colapsada (iconOnly), a lista fica fora do fluxo em vez de render
                              estreito com o trilho (border-l/ml-3/pl-3) cortado pelos 4rem. --}}
-                        <ul x-show="open && !iconOnly()" x-collapse class="mt-1 ml-3 pl-3 border-l space-y-0.5 ptah-c-sidebar_subnav">
+                        <ul x-show="{{ $mpOn ? '(open || mpOrg)' : 'open' }} && !iconOnly()" x-collapse class="mt-1 ml-3 pl-3 border-l space-y-0.5 ptah-c-sidebar_subnav" @if ($mpOn) data-mp-list="{{ $mpKey }}" @endif>
                             {{-- Filhos de um nivel qualquer (1.60.1): um filho com filhos vira
                                  subgrupo que abre e fecha, ate ptah.menu.max_depth. Com dois
                                  niveis o HTML sai igual ao de antes. --}}
@@ -404,13 +478,17 @@
                                 'depth' => 2,
                                 'renderIcon' => $renderIcon,
                                 'ptahSpa' => $ptahSpa,
+                                'mpOn' => $mpOn,
                             ])
                         </ul>
                     </li>
 
                 {{-- ── menuGroup sem filhos → label desabilitado ── --}}
                 @elseif($itemType === 'menuGroup')
-                    <li>
+                    <li @if ($mpOn) data-mp-key="{{ $mpKey }}" class="relative" @endif>
+                        @if ($mpOn)
+                            @include('ptah::partials.menu-personal-tools', ['mpKey' => $mpKey, 'mpLabel' => $itemLabel, 'mpIsLink' => false])
+                        @endif
                         <div
                             :title="iconOnly() ? @js($itemLabel) : null"
                             :class="iconOnly() ? 'justify-center' : ''"
@@ -429,7 +507,10 @@
 
                 {{-- ── menuLink → link normal ── --}}
                 @else
-                    <li>
+                    <li @if ($mpOn) data-mp-key="{{ $mpKey }}" class="relative" @endif>
+                        @if ($mpOn)
+                            @include('ptah::partials.menu-personal-tools', ['mpKey' => $mpKey, 'mpLabel' => $itemLabel, 'mpIsLink' => true])
+                        @endif
                         <a
                             href="{{ $itemUrl }}"
                             target="{{ $itemTarget }}"{!! \Ptah\Support\SpaNavigation::attr($itemUrl, $itemTarget, ! \Ptah\Support\SpaNavigation::optsOut($item)) !!}
@@ -464,6 +545,32 @@
             : (\Illuminate\Support\Facades\Route::has('logout') ? route('logout') : '#'));
     @endphp
     <div class="ptah-sidebar-footer p-2 border-t flex-shrink-0">
+        @if ($mpOn)
+            {{-- A quebra antes do Sair: a seta mostra o "Organizar menu" (fechado a
+                 cada carga; aberto enquanto organiza). Segurar um item continua
+                 entrando no modo direto. --}}
+            <div class="ptah-mp-more" x-show="!iconOnly()">
+                <button type="button" class="ptah-mp-more-btn"
+                    @click="mpMore = !mpMore"
+                    :aria-expanded="(mpMore || mpOrg) ? 'true' : 'false'"
+                    aria-controls="ptah-mp-organize"
+                    aria-label="{{ __('ptah::ui.menu_personal_more') }}"
+                    title="{{ __('ptah::ui.menu_personal_more') }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" :class="(mpMore || mpOrg) ? 'ptah-mp-more-open' : ''"><path d="m6 15 6-6 6 6"/></svg>
+                </button>
+            </div>
+            <button type="button" id="ptah-mp-organize"
+                x-show="!iconOnly() && (mpMore || mpOrg)" x-cloak
+                @click="mpOrg ? mpStop() : mpStart()"
+                class="ptah-mp-organize w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors duration-150"
+                :aria-pressed="mpOrg ? 'true' : 'false'"
+            >
+                <span class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                    <i class="bx bx-sort-alt-2 text-xl leading-none"></i>
+                </span>
+                <span class="whitespace-nowrap text-sm" x-text="mpOrg ? {{ \Illuminate\Support\Js::from(__('ptah::ui.menu_personal_done')) }} : {{ \Illuminate\Support\Js::from(__('ptah::ui.menu_personal_organize')) }}">{{ __('ptah::ui.menu_personal_organize') }}</span>
+            </button>
+        @endif
         <form method="POST" action="{{ $logoutAction }}" onsubmit="try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ptah:draft:')===0)localStorage.removeItem(k)})}catch(e){}">
             @csrf
             <button
@@ -482,5 +589,6 @@
                 </span>
             </button>
         </form>
+    </div>
     </div>
 </aside>

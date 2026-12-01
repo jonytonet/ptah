@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Ptah\Http\Controllers\CrudPrintController;
 use Ptah\Http\Controllers\ExportController;
+use Ptah\Http\Controllers\PersonalMenuController;
 
 /*
 |--------------------------------------------------------------------------
@@ -29,6 +30,11 @@ Route::middleware(['web'])->prefix('ptah')->name('ptah.')->group(function () {
     // Tela de impressão (lê o snapshot em cache gerado pelo BaseCrud::printView)
     Route::get('/print/{token}', [CrudPrintController::class, 'print'])
         ->name('print');
+
+    // O menu pessoal (1.65.0): a ordem, os favoritos e as pastas do usuario logado.
+    Route::put('/menu/personal', [PersonalMenuController::class, 'update'])
+        ->middleware('auth:'.config('ptah.auth.guard', 'web'))
+        ->name('menu.personal');
 
 });
 

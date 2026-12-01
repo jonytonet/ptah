@@ -646,6 +646,10 @@ return [
         'cache' => true,
         'cache_ttl' => 300,
         'max_depth' => 4,
+        // Each user orders their own menu (1.65.0): hold an item to organize,
+        // pin favorites, personal folders. Saved per user. Off until the
+        // project turns it on with PTAH_MENU_PERSONAL=true.
+        'personal' => env('PTAH_MENU_PERSONAL', false),
     ],
 
     /*

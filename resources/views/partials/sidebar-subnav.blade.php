@@ -24,6 +24,8 @@
         $childIcon   = $child['icon'] ?? 'bx bx-circle';
         $childKids   = (array) ($child['children'] ?? []);
         $childDeep   = $depth >= 3;
+        $mpOn        = $mpOn ?? false;
+        $mpKey       = (string) ($child['ptah_key'] ?? '');
     @endphp
 
     @if(! empty($childKids))
@@ -31,7 +33,10 @@
             $subKey    = implode('/', [...$trail, $childLabel]);
             $subActive = \Ptah\Support\MenuResolver::isActiveBranch($child);
         @endphp
-        <li x-data="{ open: {{ $subActive ? 'true' : 'false' }}@if($ptahSpa) || !!(window.ptahSpa && window.ptahSpa.open.indexOf({{ \Illuminate\Support\Js::from($subKey) }}) !== -1)@endif }"@if($ptahSpa) data-ptah-group="{{ $subKey }}" @endif>
+        <li x-data="{ open: {{ $subActive ? 'true' : 'false' }}@if($ptahSpa) || !!(window.ptahSpa && window.ptahSpa.open.indexOf({{ \Illuminate\Support\Js::from($subKey) }}) !== -1)@endif }"@if($ptahSpa) data-ptah-group="{{ $subKey }}" @endif @if ($mpOn) data-mp-key="{{ $mpKey }}" class="relative" @endif>
+            @if ($mpOn)
+                @include('ptah::partials.menu-personal-tools', ['mpKey' => $mpKey, 'mpLabel' => $childLabel, 'mpIsLink' => false])
+            @endif
             <button
                 type="button"
                 @click="open = !open"
@@ -51,13 +56,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </button>
-            <ul x-show="open" x-collapse class="mt-0.5 ml-3 pl-3 border-l space-y-0.5 ptah-c-sidebar_subnav">
+            <ul x-show="{{ $mpOn ? '(open || mpOrg)' : 'open' }}" x-collapse class="mt-0.5 ml-3 pl-3 border-l space-y-0.5 ptah-c-sidebar_subnav" @if ($mpOn) data-mp-list="{{ $mpKey }}" @endif>
                 @include('ptah::partials.sidebar-subnav', [
                     'nodes' => $childKids,
                     'trail' => [...$trail, $childLabel],
                     'depth' => $depth + 1,
                     'renderIcon' => $renderIcon,
                     'ptahSpa' => $ptahSpa,
+                    'mpOn' => $mpOn,
                 ])
             </ul>
         </li>
@@ -71,7 +77,10 @@
             $childMatch  = $child['match'] ?? ltrim($childUrl, '/');
             $childActive = $childMatch ? request()->is($childMatch) : false;
         @endphp
-        <li>
+        <li @if ($mpOn) data-mp-key="{{ $mpKey }}" class="relative" @endif>
+            @if ($mpOn)
+                @include('ptah::partials.menu-personal-tools', ['mpKey' => $mpKey, 'mpLabel' => $childLabel, 'mpIsLink' => true])
+            @endif
             <a
                 href="{{ $childUrl }}"
                 target="{{ $childTarget }}"{!! \Ptah\Support\SpaNavigation::attr($childUrl, $childTarget, ! \Ptah\Support\SpaNavigation::optsOut($child)) !!}

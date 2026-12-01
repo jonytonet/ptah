@@ -2603,6 +2603,89 @@ html { background-color: var(--ptah-canvas); color: var(--ptah-text-strong); }
 .ptah-dark .ptah-sidebar .ptah-sidebar-footer {
     border-color: var(--ptah-line-strong);
 }
+/* ── The personal menu (1.65.0) ─────────────────────────────────────────────
+   Hold a row (or "Organizar menu" in the footer) to organize: a grip to drag
+   among siblings, a star to pin to Favorites, personal folders. The tools are
+   display:none at rest, so they never enter the Tab order. */
+.ptah-sidebar .ptah-mp-bar {
+    flex-shrink: 0; padding: .5rem .625rem; border-bottom: 1px solid var(--ptah-line);
+    background-color: var(--ptah-primary-soft); color: var(--ptah-primary-ink, var(--ptah-primary));
+}
+.ptah-sidebar .ptah-mp-bar-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.ptah-sidebar .ptah-mp-bar-title { font-size: .78rem; font-weight: 600; }
+.ptah-sidebar .ptah-mp-bar-actions { display: flex; gap: .25rem; flex-shrink: 0; }
+.ptah-sidebar .ptah-mp-bar button {
+    font-size: .75rem; border-radius: .375rem; padding: .25rem .5rem; cursor: pointer;
+}
+.ptah-sidebar .ptah-mp-restore { background: transparent; color: inherit; }
+.ptah-sidebar .ptah-mp-restore:hover { text-decoration: underline; }
+.ptah-sidebar .ptah-mp-done { background-color: var(--ptah-primary); color: var(--ptah-on-primary, #fff); }
+.ptah-sidebar .ptah-mp-msg { margin: .25rem 0 0; font-size: .72rem; color: var(--ptah-text-muted); line-height: 1.3; }
+.ptah-sidebar .ptah-mp-favs { margin-bottom: .75rem; padding-bottom: .5rem; border-bottom: 1px solid var(--ptah-line); }
+.ptah-sidebar .ptah-mp-section {
+    display: flex; align-items: center; justify-content: space-between; margin: 0 0 .25rem; padding: 0 .75rem;
+    font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ptah-text-muted);
+}
+.ptah-sidebar .ptah-mp-add {
+    font-size: .75rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ptah-primary);
+    background: transparent; border-radius: .25rem; padding: 0 .25rem; cursor: pointer;
+}
+.ptah-sidebar .ptah-mp-empty { margin: 0; padding: .25rem .75rem .375rem; font-size: .75rem; color: var(--ptah-text-muted); list-style: none; }
+.ptah-sidebar .ptah-mp-folder-name {
+    width: 100%; min-width: 0; padding: .125rem .375rem; border: 1px solid var(--ptah-line-field, var(--ptah-line));
+    border-radius: .25rem; background-color: var(--ptah-field, var(--ptah-surface)); color: var(--ptah-text-field, var(--ptah-text));
+    font-size: .875rem; font-weight: 600;
+}
+.ptah-sidebar .ptah-mp-tools {
+    display: none; position: absolute; top: .3rem; right: .25rem; z-index: 1; gap: .125rem; align-items: center;
+}
+.ptah-sidebar .ptah-mp-org .ptah-mp-tools { display: flex; }
+.ptah-sidebar .ptah-mp-org [data-mp-key] > .ptah-nav-item,
+.ptah-sidebar .ptah-mp-org [data-mp-entry] .ptah-nav-item { padding-right: 3.75rem; }
+.ptah-sidebar .ptah-mp-tools button {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: .3rem;
+    background: transparent; color: var(--ptah-text-muted); cursor: pointer;
+}
+.ptah-sidebar .ptah-mp-tools button:hover { background-color: var(--ptah-primary-soft); color: var(--ptah-primary); }
+.ptah-sidebar .ptah-mp-tools svg { width: 16px; height: 16px; fill: currentColor; }
+.ptah-sidebar .ptah-mp-tools .ptah-mp-star svg,
+.ptah-sidebar .ptah-mp-tools .ptah-mp-fold svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.ptah-sidebar .ptah-mp-tools .ptah-mp-del svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ptah-sidebar .ptah-mp-tools .ptah-mp-star.ptah-mp-on { color: var(--color-warn, #f59e0b); }
+.ptah-sidebar .ptah-mp-tools .ptah-mp-star.ptah-mp-on svg { fill: currentColor; }
+.ptah-sidebar .ptah-mp-grip { cursor: grab; touch-action: none; }
+.ptah-sidebar .ptah-mp-tools button:focus-visible,
+.ptah-sidebar .ptah-mp-bar button:focus-visible,
+.ptah-sidebar .ptah-mp-add:focus-visible { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+/* Organizing: the rows stop looking like links. */
+.ptah-sidebar .ptah-mp-org .ptah-nav-item { cursor: default; }
+.ptah-sidebar .ptah-mp-org [data-mp-key], .ptah-sidebar .ptah-mp-org [data-mp-entry] { border-radius: .5rem; }
+.ptah-sidebar .ptah-mp-dragging {
+    background-color: var(--ptah-surface-raised, var(--ptah-surface));
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--ptah-text-strong, #0f172a) 18%, transparent);
+    z-index: 2;
+}
+/* Holding: a bar fills under the row in half a second. */
+.ptah-sidebar .ptah-mp-pressing { position: relative; }
+.ptah-sidebar .ptah-mp-pressing::after {
+    content: ''; position: absolute; left: .75rem; right: .75rem; bottom: 2px; height: 2px; border-radius: 2px;
+    background-color: var(--ptah-primary); transform-origin: left; animation: ptah-mp-fill .5s linear forwards;
+}
+@keyframes ptah-mp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ptah-sidebar .ptah-mp-organize { color: var(--ptah-text-muted); }
+/* The break before Sair: a small arrow on the footer's border shows "Organizar menu". */
+/* The arrow sits on the footer's own top border: no second line. */
+.ptah-sidebar .ptah-mp-more { display: flex; justify-content: center; margin: calc(-.5rem - 10px) 0 .25rem; }
+.ptah-sidebar .ptah-mp-more-btn {
+    position: relative; display: grid; place-items: center; width: 24px; height: 18px; border-radius: 999px;
+    border: 1px solid var(--ptah-line); background-color: var(--ptah-surface); color: var(--ptah-text-muted); cursor: pointer;
+}
+.ptah-sidebar .ptah-mp-more-btn:hover { color: var(--ptah-primary); border-color: var(--ptah-primary); }
+.ptah-sidebar .ptah-mp-more-btn:focus-visible { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+.ptah-sidebar .ptah-mp-more-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.ptah-sidebar .ptah-mp-more-btn svg.ptah-mp-more-open { transform: rotate(180deg); }
+.ptah-sidebar .ptah-mp-organize:hover { color: var(--ptah-primary); background-color: var(--ptah-primary-soft); }
+
 /* menuGroup sub-item rail — was the fixed `border-gray-200` utility, invisible
    to the user's chosen tone (and to dark mode, which had no override at all). */
 .ptah-sidebar .ptah-c-sidebar_subnav {

@@ -8,6 +8,7 @@ import type {
     LookupItem,
     Me,
     MenuItem,
+    PersonalLayer,
     Preferences,
     Profile,
     RowId,
@@ -91,6 +92,7 @@ export function normalizeShell(raw: Partial<Shell> | null | undefined): Shell {
         flat: value.flat ?? [],
         jump: value.jump ?? false,
         brand: value.brand ?? { name: '', logo: null, logo_dark: null },
+        personal: value.personal,
         shell: value.shell ?? { company_switcher: false, notifications: false, admin: [] },
     };
 }
@@ -159,7 +161,7 @@ export class PtahApi {
         return this.request<T>(method, path, body);
     }
 
-    private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    private async request<T>(method: string, path: string, body?: unknown, absolute = false): Promise<T> {
         if (method === 'GET' && body === undefined) {
             // The page already brought this answer (`preloadAnswers`).
             const known = takePreloaded(path);
@@ -182,7 +184,7 @@ export class PtahApi {
             payload = JSON.stringify(body);
         }
 
-        const response = await this.doFetch(`${this.baseUrl}${path}`, {
+        const response = await this.doFetch(absolute ? path : `${this.baseUrl}${path}`, {
             method,
             headers,
             body: payload,
@@ -299,6 +301,19 @@ export class PtahApi {
     /** The menu with what the sidebar needs around it: the search list and the brand. */
     async shell(): Promise<Shell> {
         return normalizeShell(await this.request<Partial<Shell>>('GET', '/menu'));
+    }
+
+    /**
+     * Saves the user's own menu (`PUT personal.url`, a web route outside the API
+     * prefix); `{}` restores the default. Answers the sanitized layer, the truth.
+     */
+    async savePersonalMenu(url: string, layer: Partial<PersonalLayer>): Promise<unknown> {
+        const answer = await this.request<{ data?: unknown } | null>('PUT', url, layer, true);
+        if (!answer || answer.data === undefined) {
+            throw new ApiError(422, 'HTTP 422', answer);
+        }
+
+        return answer.data;
     }
 
     me(): Promise<Me> {

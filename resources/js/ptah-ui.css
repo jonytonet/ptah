@@ -980,6 +980,62 @@ textarea.pf-control { min-height: 5.25rem; resize: vertical; }
 /* On the rail the group is the only trace of the active page inside it: the active pill. */
 .pl-shell[data-icon-only="true"] .pl-item--group-active { background: var(--pl-active-bg); color: var(--pl-active-ink); }
 
+/* ── Personal menu (1.65.0): the favorites above the menu, and the organize mode ──
+   A long press on a row fills a bar under it; organizing shows the grip, the
+   star and the folder buttons (22px, with a focus ring) around every row. */
+.pl-nav-scroll .pl-item { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pc-mp-fav { margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--pl-rule); }
+.pc-mp-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0.75rem 0.25rem; }
+.pc-mp-title { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pl-faint); }
+.pc-mp-add { padding: 0 0.25rem; border: 0; border-radius: 0.25rem; background: transparent; color: var(--pl-primary); font: inherit; font-size: 0.75rem; cursor: pointer; }
+.pc-mp-empty { margin: 0; padding: 0.25rem 0.75rem 0.5rem; font-size: 0.75rem; color: var(--pl-muted); }
+.pc-mp-add:focus-visible, .pc-mp-bar-btn:focus-visible, .pc-mp-btn:focus-visible, .pc-mp-name:focus-visible { outline: 2px solid var(--pl-primary); outline-offset: 1px; }
+
+.pc-mp-bar { flex-shrink: 0; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pl-rule); background: var(--pl-active-bg); color: var(--pl-active-ink); font-size: 0.8125rem; }
+.pc-mp-bar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pc-mp-bar-title { font-weight: 600; }
+.pc-mp-bar-actions { display: flex; gap: 0.25rem; }
+.pc-mp-bar-btn { padding: 0.25rem 0.5rem; border: 0; border-radius: 0.375rem; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.pc-mp-bar-btn:hover { background: var(--pl-hover); }
+.pc-mp-bar-btn--done, .pc-mp-bar-btn--done:hover { background: var(--pl-primary); color: #ffffff; }
+.pc-mp-hint, .pc-mp-msg { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--pl-muted); }
+.pc-mp-msg--failed { color: var(--pl-danger); }
+
+.pc-mp-row { display: flex; align-items: center; gap: 0.125rem; border-radius: 0.375rem; }
+.pc-mp-row > .pl-item { flex: 1 1 auto; width: auto; min-width: 0; }
+.pc-mp-row--drag { position: relative; z-index: 2; background: var(--pl-raised); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.pc-mp-btn { display: inline-flex; flex: 0 0 1.375rem; align-items: center; justify-content: center; width: 1.375rem; height: 1.375rem; padding: 0; border: 0; border-radius: 0.25rem; background: transparent; color: var(--pl-faint); cursor: pointer; }
+.pc-mp-btn:hover { background: var(--pl-hover); color: var(--pl-strong); }
+.pc-mp-grip { cursor: grab; touch-action: none; }
+.pc-mp-row--drag .pc-mp-grip { cursor: grabbing; }
+.pc-mp-star.is-on { color: var(--pc-warn); }
+.pc-mp-star.is-on svg { fill: currentColor; }
+.pc-mp-folder, .pc-mp-folder:hover { background: transparent; cursor: default; }
+.pc-mp-name { flex: 1 1 auto; min-width: 0; padding: 0.125rem 0.375rem; border: 1px solid var(--pl-field-line); border-radius: 0.25rem; background: var(--pl-field); color: var(--pl-strong); font: inherit; font-size: 0.875rem; font-weight: 600; }
+.pc-mp-organize[aria-pressed="true"] { background: var(--pl-active-bg); color: var(--pl-active-ink); }
+/* The arrow sits on the foot's own top border (the same as Livewire): no second
+   line and no extra height while the organize button is hidden. */
+.pc-mp-break { position: relative; display: flex; justify-content: center; height: 18px; margin: calc(-0.5rem - 10px) 0 0.25rem; }
+.pc-mp-break-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 18px; padding: 0; border: 1px solid var(--pl-rule); border-radius: 9999px; background: var(--pl-surface); color: var(--pl-faint); cursor: pointer; }
+.pc-mp-break-btn:hover { background: var(--pl-hover); color: var(--pl-strong); }
+.pc-mp-break-btn:focus-visible { outline: 2px solid var(--pl-primary); outline-offset: 1px; }
+.pl-foot .pc-mp-organize { margin-bottom: 0.25rem; }
+
+.pl-item.pc-mp-pressing { position: relative; }
+.pl-item.pc-mp-pressing::after { content: ""; position: absolute; right: 0.75rem; bottom: 2px; left: 0.75rem; height: 2px; border-radius: 2px; background: var(--pl-primary); transform-origin: left; animation: pc-mp-fill 0.5s linear forwards; }
+@keyframes pc-mp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+    .pl-item.pc-mp-pressing::after { animation: none; }
+}
+
+/* The rail has no room for any of it. */
+.pl-shell[data-icon-only="true"] .pc-mp-bar,
+.pl-shell[data-icon-only="true"] .pc-mp-break,
+.pl-shell[data-icon-only="true"] .pc-mp-head,
+.pl-shell[data-icon-only="true"] .pc-mp-btn,
+.pl-shell[data-icon-only="true"] .pc-mp-empty,
+.pl-shell[data-icon-only="true"] .pc-mp-name { display: none; }
+
 /* ── Navbar (forge-navbar) ───────────────────────────────────────────────
    Fixed across the top, h-16, three columns: toggle + brand | company
    switcher | actions (col-start-3, so they stay right when the centre hides). */

@@ -78,6 +78,24 @@ final class MenuResolver
     }
 
     /**
+     * The tree in the signed-in user's own order, with their favorites
+     * (PersonalMenu, 1.65.0). What the sidebar of every stack draws; the jump
+     * box and find_menu keep reading tree(), the menu everyone shares.
+     *
+     * @param  array<int, array<string, mixed>>|null  $items
+     * @return array{tree: array<int, array<string, mixed>>, favorites: list<array<string, mixed>>, personal: bool}
+     */
+    public static function personal(?array $items = null): array
+    {
+        $tree = self::tree($items);
+        if (! PersonalMenu::enabled()) {
+            return PersonalMenu::apply($tree, ['order' => [], 'favorites' => [], 'folders' => []]) + ['personal' => false];
+        }
+
+        return PersonalMenu::apply($tree) + ['personal' => true];
+    }
+
+    /**
      * Every reachable LINK in the menu, with the trail that leads to it.
      *
      * Groups are not returned: a `menuGroup` has no url in ptah, so it is not

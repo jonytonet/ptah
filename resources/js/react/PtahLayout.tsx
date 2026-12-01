@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode, RefObject } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
 import {
     adminEntries,
     firstLetter,
@@ -23,13 +23,16 @@ import {
     words,
     writeCollapsed,
 } from '../core';
-import type { Me, MenuItem, MenuLink, PtahBoot, Shell, Words } from '../core';
+import type { Me, MenuItem, MenuLink, PersonalFavorite, PtahBoot, Shell, Words } from '../core';
 import { adminIcons, iconPaths, iconStroke } from '../core/icons';
 import { shellWords } from '../core/admin/shell';
+import { FAVORITES, folderList, keyOf, ROOT } from '../core/menu-personal';
 import { PtahAiChat } from './admin/ai';
 import { PtahCompanySwitcher } from './admin/company';
 import { PtahNotificationBell } from './admin/shell';
 import { Icon } from './icons';
+import { DeleteFolder, FolderName, LinkTools, OrganizeBar, OrganizeRow, usePersonalMenu } from './menu-personal';
+import type { PersonalCtx } from './menu-personal';
 
 export interface PtahLayoutProps {
     children: ReactNode;
@@ -145,6 +148,8 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
     const booted = useRef({ menu: Boolean(boot?.menu), me: Boolean(boot?.me) });
     const [collapsed, setCollapsed] = useState(readCollapsed);
     const [hovered, setHovered] = useState(false);
+    // The "break" above Sair: closed on every load, and kept open while organizing.
+    const [more, setMore] = useState(false);
     const [peek, setPeek] = useState(false);
     const [open, setOpen] = useState(false);
     const md = useMedia(MEDIA_MD);
@@ -156,6 +161,7 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
     const t = words(lang);
     const current = path ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
     const iconOnly = iconOnlyOf({ hovered, peek, open, collapsed, md, lg });
+    const personal = usePersonalMenu(shell, client, setShell, t, iconOnly);
     const extras = shell.shell;
     const hasAdmin = extras.admin.length > 0 || extras.company_switcher;
 
@@ -250,6 +256,8 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
                     <span className="pl-brand-name">{brand ?? name}</span>
                 </div>
 
+                {personal.organizing && <OrganizeBar menu={personal} t={t} />}
+
                 {shell.jump && (
                     <MenuJump
                         links={shell.flat}
@@ -263,18 +271,42 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
                     />
                 )}
 
-                <nav className="pl-nav-scroll">
-                    <MenuList items={shell.data} path={current} iconOnly={iconOnly} onExpand={expand} onFollow={follow} routed={Boolean(onNavigate)} />
+                <nav className="pl-nav-scroll" data-pm-scope>
+                    {(personal.favorites.length > 0 || personal.organizing) && (
+                        <Favorites favorites={personal.favorites} t={t} path={current} iconOnly={iconOnly} onExpand={expand} onFollow={follow} routed={Boolean(onNavigate)} personal={personal.ctx} />
+                    )}
+                    <MenuList items={personal.tree} path={current} iconOnly={iconOnly} onExpand={expand} onFollow={follow} routed={Boolean(onNavigate)} personal={personal.ctx} />
                 </nav>
 
-                {logout && (
+                {(logout || personal.enabled) && (
                     <div className="pl-foot">
-                        <button type="button" className="pl-item pl-logout" title={iconOnly ? t.logOut : undefined} aria-label={t.logOut} onClick={logout}>
-                            <span className="pl-item-icon" aria-hidden="true">
-                                <i className="bx bx-log-out" />
-                            </span>
-                            <span className="pl-item-label">{t.logOut}</span>
-                        </button>
+                        {personal.enabled && !iconOnly && (
+                            <div className="pc-mp-break">
+                                <button type="button" className="pc-mp-break-btn" aria-expanded={more || personal.organizing} aria-controls="pc-mp-more" aria-label={t.personalMore} title={t.personalMore} onClick={() => setMore(!more)}>
+                                    <Icon name={more || personal.organizing ? 'chevronDown' : 'chevronUp'} size={14} />
+                                </button>
+                            </div>
+                        )}
+                        {personal.enabled && (
+                            <div id="pc-mp-more">
+                                {(personal.organizing || (more && !iconOnly)) && (
+                                    <button type="button" className="pl-item pc-mp-organize" aria-label={t.personalOrganize} aria-pressed={personal.organizing} onClick={personal.organizing ? personal.finish : personal.begin}>
+                                        <span className="pl-item-icon" aria-hidden="true">
+                                            <i className="bx bx-sort-alt-2" />
+                                        </span>
+                                        <span className="pl-item-label">{t.personalOrganize}</span>
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                        {logout && (
+                            <button type="button" className="pl-item pl-logout" title={iconOnly ? t.logOut : undefined} aria-label={t.logOut} onClick={logout}>
+                                <span className="pl-item-icon" aria-hidden="true">
+                                    <i className="bx bx-log-out" />
+                                </span>
+                                <span className="pl-item-label">{t.logOut}</span>
+                            </button>
+                        )}
                     </div>
                 )}
             </aside>
@@ -363,19 +395,23 @@ interface MenuProps {
     /** With a router, a plain click is handled in the page; otherwise the link navigates by itself. */
     routed: boolean;
     nested?: boolean;
+    /** The personal menu (1.65.0); absent when it is off for this user. */
+    personal?: PersonalCtx;
+    /** The list these items sit in, for the organize mode: a parent's key, `_root`, or a favorites list. */
+    list?: string;
 }
 
-function MenuList({ items, nested, ...rest }: MenuProps) {
+function MenuList({ items, nested, list = ROOT, ...rest }: MenuProps) {
     return (
         <ul className={nested ? 'pl-nav pl-subnav' : 'pl-nav'}>
             {visible(items).map((item, index) => (
-                <MenuEntry key={`${item.label}-${index}`} item={item} nested={nested} {...rest} />
+                <MenuEntry key={keyOf(item) || `${item.label}-${index}`} item={item} nested={nested} list={list} {...rest} />
             ))}
         </ul>
     );
 }
 
-function MenuEntry({ item, path, iconOnly, onExpand, onFollow, routed, nested }: Omit<MenuProps, 'items'> & { item: MenuItem }) {
+function MenuEntry({ item, path, iconOnly, onExpand, onFollow, routed, nested, personal, list = ROOT, entry }: Omit<MenuProps, 'items'> & { item: MenuItem; entry?: string }) {
     const children = visible(item.children ?? []);
     const groupActive = children.length > 0 && hasActive(item, path);
     const [open, setOpen] = useState(groupActive);
@@ -386,37 +422,57 @@ function MenuEntry({ item, path, iconOnly, onExpand, onFollow, routed, nested }:
         }
     }, [groupActive]);
     const label = item.label || item.text || '';
+    const id = entry ?? keyOf(item);
+    // Organizing: every group is open and the links do not navigate.
+    const organizing = Boolean(personal?.organizing) && id !== '';
+    const rowId = `${list}|${id}`;
+    const hold = personal?.canHold ? { onPointerDown: (event: ReactPointerEvent) => personal.press(event, rowId), onContextMenu: (event: ReactMouseEvent) => event.preventDefault() } : {};
+    const pressing = personal?.pressing === rowId ? ' pc-mp-pressing' : '';
     const icon = (
         <span className="pl-item-icon" aria-hidden="true">
             <i className={item.icon?.trim() ? item.icon : 'bx bx-circle'} />
         </span>
     );
+    const row = (main: ReactNode, tools?: ReactNode) =>
+        organizing && personal ? (
+            <OrganizeRow ctx={personal} list={list} entry={id} label={label} after={tools}>
+                {main}
+            </OrganizeRow>
+        ) : (
+            main
+        );
 
     if (children.length > 0) {
         return (
             <li>
-                <button
-                    type="button"
-                    className={`pl-item${groupActive ? ' pl-item--group-active' : ''}`}
-                    aria-expanded={open}
-                    aria-haspopup="true"
-                    aria-label={label}
-                    title={iconOnly ? label : undefined}
-                    onClick={() => {
-                        // On the rail: expand the sidebar and open the group, in one gesture.
-                        if (iconOnly) {
-                            onExpand();
-                            setOpen(true);
-                        } else {
-                            setOpen(!open);
-                        }
-                    }}
-                >
-                    {icon}
-                    <span className="pl-item-label">{label}</span>
-                    <Icon name="chevronDown" size={14} className="pl-caret" />
-                </button>
-                {open && !iconOnly && <MenuList items={children} path={path} iconOnly={iconOnly} onExpand={onExpand} onFollow={onFollow} routed={routed} nested />}
+                {row(
+                    <button
+                        type="button"
+                        className={`pl-item${groupActive ? ' pl-item--group-active' : ''}${pressing}`}
+                        aria-expanded={open || organizing}
+                        aria-haspopup="true"
+                        aria-label={label}
+                        title={iconOnly ? label : undefined}
+                        onClick={() => {
+                            if (organizing) {
+                                return;
+                            }
+                            // On the rail: expand the sidebar and open the group, in one gesture.
+                            if (iconOnly) {
+                                onExpand();
+                                setOpen(true);
+                            } else {
+                                setOpen(!open);
+                            }
+                        }}
+                        {...hold}
+                    >
+                        {icon}
+                        <span className="pl-item-label">{label}</span>
+                        <Icon name="chevronDown" size={14} className="pl-caret" />
+                    </button>,
+                )}
+                {(open || organizing) && !iconOnly && <MenuList items={children} path={path} iconOnly={iconOnly} onExpand={onExpand} onFollow={onFollow} routed={routed} personal={personal} list={id} nested />}
             </li>
         );
     }
@@ -425,36 +481,135 @@ function MenuEntry({ item, path, iconOnly, onExpand, onFollow, routed, nested }:
     if (item.type === 'menuGroup') {
         return (
             <li>
-                <div className="pl-item pl-item--empty" title={iconOnly ? label : undefined}>
-                    {icon}
-                    <span className="pl-item-label">{label}</span>
-                </div>
+                {row(
+                    <div className="pl-item pl-item--empty" title={iconOnly ? label : undefined}>
+                        {icon}
+                        <span className="pl-item-label">{label}</span>
+                    </div>,
+                )}
             </li>
         );
     }
 
     const active = isActive(item, path);
     const external = Boolean(item.target && item.target !== '_self');
+    const favorite = list === FAVORITES || list.startsWith('@f:');
 
     return (
         <li>
-            <a
-                className={nested ? 'pl-item pl-item--child' : 'pl-item'}
-                href={item.url ?? '#'}
-                title={iconOnly ? label : undefined}
-                target={external ? item.target : undefined}
-                rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-                aria-current={active ? 'page' : undefined}
-                onClick={(event) => {
-                    if (routed && item.url && !external && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
-                        event.preventDefault();
-                        onFollow(item.url);
-                    }
-                }}
-            >
-                {icon}
-                <span className="pl-item-label">{label}</span>
-            </a>
+            {row(
+                <a
+                    className={`${nested ? 'pl-item pl-item--child' : 'pl-item'}${pressing}`}
+                    href={item.url ?? '#'}
+                    title={iconOnly ? label : undefined}
+                    target={external ? item.target : undefined}
+                    rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={(event) => {
+                        if (organizing) {
+                            event.preventDefault();
+                        } else if (routed && item.url && !external && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+                            event.preventDefault();
+                            onFollow(item.url);
+                        }
+                    }}
+                    {...hold}
+                >
+                    {icon}
+                    <span className="pl-item-label">{label}</span>
+                </a>,
+                personal && keyOf(item) !== '' ? <LinkTools ctx={personal} linkKey={keyOf(item)} label={label} favorite={favorite} /> : undefined,
+            )}
+        </li>
+    );
+}
+
+// ── Favorites (the personal menu) ───────────────────────────────────────────
+
+type FavoritesProps = Omit<MenuProps, 'items' | 'nested' | 'list'> & { favorites: PersonalFavorite[]; t: Words };
+
+/** The user's own links and folders, above the menu: shown when there is one, and always while organizing. */
+function Favorites({ favorites, t, personal, ...menu }: FavoritesProps) {
+    return (
+        <section className="pc-mp-fav" aria-label={t.personalFavorites}>
+            <div className="pc-mp-head">
+                <span className="pc-mp-title">{t.personalFavorites}</span>
+                {personal?.organizing && (
+                    <button type="button" className="pc-mp-add" onClick={() => personal.act((editor) => editor.addFolder(t.personalNewFolder))}>
+                        {t.personalAddFolder}
+                    </button>
+                )}
+            </div>
+            {favorites.length === 0 ? (
+                <p className="pc-mp-empty">{t.personalFavoritesEmpty}</p>
+            ) : (
+                <ul className="pl-nav">
+                    {favorites.map((favorite) =>
+                        favorite.type === 'link' ? (
+                            <MenuEntry key={`l:${favorite.key}`} item={favorite.node} list={FAVORITES} entry={`l:${favorite.key}`} personal={personal} {...menu} />
+                        ) : (
+                            <FolderEntry key={`f:${favorite.key}`} id={favorite.key} name={favorite.name} items={favorite.items} t={t} personal={personal} {...menu} />
+                        ),
+                    )}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+/** A personal folder: a collapsible group whose children are links. */
+function FolderEntry({ id, name, items, t, path, iconOnly, onExpand, personal, ...menu }: Omit<FavoritesProps, 'favorites'> & { id: string; name: string; items: MenuItem[] }) {
+    const active = items.some((item) => hasActive(item, path));
+    const [open, setOpen] = useState(active);
+    const organizing = Boolean(personal?.organizing);
+    const entry = `f:${id}`;
+    const rowId = `${FAVORITES}|${entry}`;
+    const hold = personal?.canHold ? { onPointerDown: (event: ReactPointerEvent) => personal.press(event, rowId), onContextMenu: (event: ReactMouseEvent) => event.preventDefault() } : {};
+    const icon = (
+        <span className="pl-item-icon" aria-hidden="true">
+            <Icon name="folder" size={20} />
+        </span>
+    );
+
+    return (
+        <li>
+            {organizing && personal ? (
+                <OrganizeRow ctx={personal} list={FAVORITES} entry={entry} label={name} after={<DeleteFolder ctx={personal} id={id} name={name} />}>
+                    <div className="pl-item pc-mp-folder">
+                        {icon}
+                        <FolderName ctx={personal} id={id} name={name} />
+                    </div>
+                </OrganizeRow>
+            ) : (
+                <button
+                    type="button"
+                    className={`pl-item${active ? ' pl-item--group-active' : ''}${personal?.pressing === rowId ? ' pc-mp-pressing' : ''}`}
+                    aria-expanded={open}
+                    aria-haspopup="true"
+                    aria-label={name}
+                    title={iconOnly ? name : undefined}
+                    onClick={() => {
+                        if (iconOnly) {
+                            onExpand();
+                            setOpen(true);
+                        } else {
+                            setOpen(!open);
+                        }
+                    }}
+                    {...hold}
+                >
+                    {icon}
+                    <span className="pl-item-label">{name}</span>
+                    <Icon name="chevronDown" size={14} className="pl-caret" />
+                </button>
+            )}
+            {(open || organizing) &&
+                !iconOnly &&
+                (items.length > 0 ? (
+                    <MenuList items={items} path={path} iconOnly={iconOnly} onExpand={onExpand} personal={personal} list={folderList(id)} nested {...menu} />
+                ) : (
+                    <p className="pc-mp-empty">{t.personalFolderEmpty}</p>
+                ))}
         </li>
     );
 }

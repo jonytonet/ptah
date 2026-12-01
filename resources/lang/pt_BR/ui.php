@@ -647,6 +647,26 @@ return [
     | Módulo — Menu
     |--------------------------------------------------------------------------
     */
+    // O menu pessoal (1.65.0)
+    'menu_personal_organize' => 'Organizar menu',
+    'menu_personal_more' => 'Mais opções do menu',
+    'menu_personal_organizing' => 'Organizando o seu menu',
+    'menu_personal_restore' => 'Restaurar padrão',
+    'menu_personal_done' => 'Concluir',
+    'menu_personal_favorites' => 'Favoritos',
+    'menu_personal_add_folder' => '+ Pasta',
+    'menu_personal_new_folder' => 'Nova pasta',
+    'menu_personal_folder_empty' => 'Pasta vazia',
+    'menu_personal_favorites_empty' => 'Marque a estrela de um item para fixá-lo aqui.',
+    'menu_personal_pin' => 'Fixar em Favoritos: :label',
+    'menu_personal_unpin' => 'Tirar de Favoritos: :label',
+    'menu_personal_drag' => 'Arrastar :label',
+    'menu_personal_move_folder' => 'Mover :label para outra pasta',
+    'menu_personal_delete_folder' => 'Apagar a pasta :name',
+    'menu_personal_folder_name' => 'Nome da pasta',
+    'menu_personal_hint' => 'Arraste pela alça ou use Alt + setas. A estrela fixa em Favoritos.',
+    'menu_personal_saved' => 'Menu salvo.',
+    'menu_personal_failed' => 'Não foi possível salvar o menu. Tente de novo.',
     'menu_title' => 'Gerenciar Menu',
     'menu_subtitle' => 'Cadastre e organize os itens da barra lateral do sistema.',
     'menu_new_item_btn' => 'Novo Item',

@@ -646,6 +646,26 @@ return [
     | Module pages — Menu
     |--------------------------------------------------------------------------
     */
+    // The personal menu (1.65.0)
+    'menu_personal_organize' => 'Organize menu',
+    'menu_personal_more' => 'More menu options',
+    'menu_personal_organizing' => 'Organizing your menu',
+    'menu_personal_restore' => 'Restore default',
+    'menu_personal_done' => 'Done',
+    'menu_personal_favorites' => 'Favorites',
+    'menu_personal_add_folder' => '+ Folder',
+    'menu_personal_new_folder' => 'New folder',
+    'menu_personal_folder_empty' => 'Empty folder',
+    'menu_personal_favorites_empty' => 'Star an item to pin it here.',
+    'menu_personal_pin' => 'Pin to Favorites: :label',
+    'menu_personal_unpin' => 'Unpin from Favorites: :label',
+    'menu_personal_drag' => 'Drag :label',
+    'menu_personal_move_folder' => 'Move :label to another folder',
+    'menu_personal_delete_folder' => 'Delete the folder :name',
+    'menu_personal_folder_name' => 'Folder name',
+    'menu_personal_hint' => 'Drag by the handle or use Alt + arrows. The star pins to Favorites.',
+    'menu_personal_saved' => 'Menu saved.',
+    'menu_personal_failed' => 'The menu could not be saved. Try again.',
     'menu_title' => 'Manage Menu',
     'menu_subtitle' => 'Register and organize the system sidebar items.',
     'menu_new_item_btn' => 'New Item',

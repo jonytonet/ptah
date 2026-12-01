@@ -166,6 +166,8 @@ class PtahServiceProvider extends ServiceProvider
         // Same trap for PTAH_CRUD_FORM_DRAFT (1.60.3): yelll published its config
         // before the key existed, so the .env switch was ignored.
         $this->fillMissingNestedConfig('crud', ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions']);
+        // And for PTAH_MENU_PERSONAL (1.65.0): the switch of the personal menu.
+        $this->fillMissingNestedConfig('menu', ['personal']);
 
         $this->registerLaravelTranslations();
 

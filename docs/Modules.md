@@ -560,6 +560,22 @@ config('ptah.forge.sidebar_items')
 itens de demo hardcoded
 ```
 
+### Personal menu
+
+Since 1.65.0 each signed-in user can arrange their own sidebar in Livewire, React and Vue. It works with both drivers and is off by default. Turn it on with `PTAH_MENU_PERSONAL=true` in `.env`; this also works with a `config/ptah.php` published before the key existed.
+
+- **Organize:** hold any menu item for half a second, or press **Organize menu** in the sidebar footer. That button stays hidden until the small arrow on the footer's top border is clicked. Each row then shows:
+  - a grip, to drag the item among its siblings. An item never leaves its group. With the keyboard, focus the item and press Alt + ↑/↓;
+  - a star, to pin a link to **Favorites** at the top of the sidebar. The link also stays in its group.
+- **Folders:** **+ Folder** creates a personal folder inside Favorites. The folder button on a favorite moves it between folders.
+- **Leaving the mode:** **Done** or Esc. **Restore default** puts the shared menu back.
+- **Storage:** the change is saved in `user_preferences` (key `menu.personal`) as a layer over the shared menu. The layer holds only the order, the favorites and the folders, never a copy of the menu. It is checked against the menu the user sees:
+  - an item the menu no longer has is dropped;
+  - an item the admin adds appears after the user's order;
+  - the layer can only reorder what the user already sees, so it never shows an item they cannot.
+- **Cost:** a page reads one cached preference and merges it in memory. The organize-mode code loads only when the mode starts (a separate chunk in React and Vue).
+- **Saving:** `PUT /ptah/menu/personal` (`ptah.menu.personal`, `web` + `auth`) receives `{order, favorites, folders}`. `MenuResolver::personal()` returns the tree in the user's order with their favorites. The jump box and the AI's `find_menu` keep reading the shared menu.
+
 ### Model Menu
 
 **Namespace:** `Ptah\Models\Menu`  
