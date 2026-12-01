@@ -87,25 +87,26 @@ class RowActionsBrowserTest extends DuskTestCase
             $this->open($b);
             $b->script("document.querySelector('.ptah-c-act_more').click();");
             // A fixed element has no offsetParent even when shown: its boxes tell.
-            $b->waitUntil("(document.querySelector('.ptah-c-act_menu')?.getClientRects().length ?? 0) > 0", 10)->pause(300);
+            $b->waitUntil("(document.querySelector('.ptah-c-act_menu')?.getClientRects().length ?? 0) > 0", 10);
+            // The focus moves on the next frame (and later under load): wait for it, a fixed pause raced it.
+            $b->waitUsing(10, 100, fn () => (bool) $b->script("const i = document.querySelector('.ptah-c-act_menu [role=menuitem]'); return !!i && document.activeElement === i;")[0], 'Opening the menu focuses its first item.');
 
             [$menu] = $b->script(<<<'JS'
                 const m = document.querySelector('.ptah-c-act_menu');
                 const items = [...m.querySelectorAll('[role=menuitem]')];
                 const last = items[items.length - 1].getBoundingClientRect();
                 const hit = document.elementFromPoint(last.left + last.width / 2, last.top + last.height / 2);
-                return { items: items.map(i => i.textContent.trim()), focus: document.activeElement === items[0], onTop: items[items.length - 1].contains(hit) };
+                return { items: items.map(i => i.textContent.trim()), onTop: items[items.length - 1].contains(hit) };
             JS);
             $this->assertSame(['Imprimir', 'Enviar', 'Ver itens'], $menu['items']);
-            $this->assertTrue($menu['focus'], 'Opening the menu focuses its first item.');
             $this->assertTrue($menu['onTop'], 'The menu is drawn over the table, not cut by it.');
 
             $b->driver->getKeyboard()->sendKeys(WebDriverKeys::ARROW_DOWN);
-            $this->assertSame('Enviar', $b->script('return document.activeElement.textContent.trim();')[0]);
+            $b->waitUsing(10, 100, fn () => $b->script('return document.activeElement.textContent.trim();')[0] === 'Enviar', 'The down arrow moves the focus to the next item.');
 
             $b->driver->getKeyboard()->sendKeys(WebDriverKeys::ESCAPE);
             $b->waitUntil("(document.querySelector('.ptah-c-act_menu')?.getClientRects().length ?? 0) === 0", 10);
-            $this->assertTrue($b->script("return document.activeElement.classList.contains('ptah-c-act_more');")[0], 'Escape gives the focus back to "⋯".');
+            $b->waitUsing(10, 100, fn () => (bool) $b->script("return document.activeElement.classList.contains('ptah-c-act_more');")[0], 'Escape gives the focus back to "⋯".');
         });
     }
 
