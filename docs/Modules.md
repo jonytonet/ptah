@@ -574,7 +574,23 @@ Since 1.65.0 each signed-in user can arrange their own sidebar in Livewire, Reac
   - an item the admin adds appears after the user's order;
   - the layer can only reorder what the user already sees, so it never shows an item they cannot.
 - **Cost:** a page reads one cached preference and merges it in memory. In React and Vue the organize-mode code is a separate chunk (about 4 KB) that loads only when the mode starts. In Livewire it comes inline with the sidebar (Alpine) and only runs when the mode starts. Switched off, the sidebar carries none of it.
-- **Saving:** `PUT /ptah/menu/personal` (`ptah.menu.personal`, `web` + `auth`) receives `{order, favorites, folders}`. `MenuResolver::personal()` returns the tree in the user's order with their favorites. The jump box and the AI's `find_menu` keep reading the shared menu.
+- **Saving:** `PUT /ptah/menu/personal` (`ptah.menu.personal`, `web` + `auth`) receives `{order, favorites, folders}`. `MenuResolver::personal()` returns the tree in the user's order with their favorites. The jump box and the AI's `find_menu` keep reading the shared menu, in its default order.
+
+### Items the user cannot open
+
+Since 1.67.0 the menu **hides** what the signed-in user cannot open, instead of showing it and letting the screen answer 403. It applies to every consumer of the menu at once — the Livewire sidebar, the React/Vue payload (`data-boot` and `GET /ptah/api/menu`), the jump box, the AI's `find_menu` and the personal menu — because it is applied in `MenuResolver::tree()`, per user, **after** the shared tree is built. The cached tree of the `menus` table stays shared and is never filtered in the cache. The menu administration screen (`/ptah-menu`) reads the `menus` table directly and keeps showing everything.
+
+**When it applies:** only where the screens themselves enforce permissions — the `ptah` driver with `ptah.modules.permissions` on, or the `gate` driver (`ptah.permissions.driver`, checked with the same ability a BaseCrud screen uses: `ptah.permissions.gate_ability`). With the module off the menu is exactly what it was. A guest sees the menu unchanged; under the `ptah` driver a MASTER sees everything.
+
+**How a link is tied to a permission** (an explicit key replaces the other two; the route and the CrudConfig both apply when both exist; the check is the screen's own, `read` unless said otherwise):
+
+1. **An explicit `permission` key** on the item (driver `config`): `'permission' => 'reports'` (action `read`) or `'permission' => 'reports,update'` (the parameters of `ptah.can`). It wins over what follows, and on a group it hides the whole group.
+2. **The route of the URL.** The URL is resolved to its route through the router; a `ptah.can:key,action` middleware gives the permission (`read` when the action is omitted), and `ptah.master` hides the link from non-masters. These are the locks that answer 403. Only with the permissions module on.
+3. **The CrudConfig of the URL's path.** A CrudConfig whose `route` equals the path of the link (`products` for `/products`) declares `permissions.permissionIdentifier`, which the BaseCrud screen checks with `read` before drawing. If several configs share the route, the link is hidden only when the user can read none of them.
+
+**What stays visible** (unknown is not forbidden): a link whose URL matches none of the above — no route found, a route without `ptah.can`/`ptah.master`, no route-specific CrudConfig with a `permissionIdentifier` (a screen that uses the global config, route `''`, cannot be tied to its URL) — an external URL, `mailto:`/`tel:`, `#`, and the fixed Dashboard entry of the `database` driver unless its route is locked. A group disappears only when it **lost** all of its children to the filter. Items of the `menus` table have no `permission` column (no migration was added): tie them through the route middleware or the CrudConfig.
+
+**Keeping a link visible** that the filter would hide: give the route no `ptah.can`/`ptah.master`, or move the permission to the explicit key of an item (driver `config`) that names a key the user holds. The permissions are asked once per request (the service memoizes its map) and the filter writes no audit rows; if anything fails while deciding, the menu is shown whole and the error is reported.
 
 ### Model Menu
 

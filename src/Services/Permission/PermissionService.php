@@ -68,6 +68,9 @@ class PermissionService implements PermissionServiceContract
      */
     protected array $requestMemo = [];
 
+    /** True while checkQuietly() runs: check() then neither audits nor warns. */
+    private bool $quiet = false;
+
     /**
      * Memoizes the result of $resolver() for the given key, for the lifetime
      * of this instance. Does NOT itself read/write the generation counters —
@@ -216,7 +219,7 @@ class PermissionService implements PermissionServiceContract
 
         // 1. Short-circuit: MASTER roles pass everything
         if ($this->isMasterById($userId)) {
-            if (config('ptah.permissions.audit') && config('ptah.permissions.audit_master')) {
+            if (config('ptah.permissions.audit') && config('ptah.permissions.audit_master') && ! $this->quiet) {
                 $this->writeAudit($userId, $companyId, $objectKey, strtolower($action), 'granted');
             }
 
@@ -250,19 +253,38 @@ class PermissionService implements PermissionServiceContract
         // Uma chave que nao existe nega para todo nao-master, e quem testa
         // costuma ser master: 47 botoes sumiram assim no PetPlace sem ninguem
         // ver. Em debug, diz no log — uma vez por chave por requisicao.
-        if (! $result && config('app.debug')) {
+        if (! $result && config('app.debug') && ! $this->quiet) {
             $this->warnIfUnknownKey($objectKey);
         }
 
         // 3. Auditoria — grava acessos concedidos quando `audit` está ligado; os
         //    negados só quando `audit_denied` também está (conforme documentado).
-        if (config('ptah.permissions.audit')) {
+        if (config('ptah.permissions.audit') && ! $this->quiet) {
             if ($result || config('ptah.permissions.audit_denied')) {
                 $this->writeAudit($userId, $resolvedCompanyId, $objectKey, $action, $result ? 'granted' : 'denied');
             }
         }
 
         return $result;
+    }
+
+    /**
+     * check() without its side effects: no audit row, no unknown-key warning.
+     * For callers that ask many questions to decide what to DRAW — the
+     * navigation menu asks once per link, on every page — and would otherwise
+     * flood the audit trail with questions nobody acted on. The answer is
+     * check()'s own (a subclass that overrides check() is honoured), and so
+     * is the MASTER bypass.
+     */
+    public function checkQuietly(mixed $user, string $objectKey, string $action, ?int $companyId = null): bool
+    {
+        $this->quiet = true;
+
+        try {
+            return $this->check($user, $objectKey, $action, $companyId);
+        } finally {
+            $this->quiet = false;
+        }
     }
 
     /**

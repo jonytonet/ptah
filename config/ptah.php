@@ -301,6 +301,11 @@ return [
             // ['label' => 'Users',     'url' => '/users',     'icon' => 'bx bx-user',       'match' => 'users*'],
             // ['label' => 'Products',  'url' => '/products',  'icon' => 'bx bx-cube',       'match' => 'products*'],
             // ['label' => 'Settings',  'url' => '/settings',  'icon' => 'bx bx-cog',        'match' => 'settings*'],
+            //
+            // With the permissions module on, an item is hidden from whoever cannot open
+            // it (1.67.0). The permission is read from the URL's route (ptah.can) or its
+            // CrudConfig; to name it yourself: 'permission' => 'reports' (action read) or
+            // 'permission' => 'reports,update'. See docs/Modules.md.
         ],
     ],
 

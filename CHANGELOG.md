@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.67.0] - 2026-12-02
+
+### Changed
+
+- **The menu now hides the items the signed-in user cannot open.** Until now it showed every item and the screen answered 403 when clicked. Ported from `laravel-ptah` (Rust), which already behaved this way. **This changes what users see**: a user whose role lacks `read` on a screen no longer finds its link.
+  - **When:** only where the screens themselves enforce permissions — the `ptah` driver with `ptah.modules.permissions` on, or the `gate` driver (the same ability a BaseCrud screen checks, `ptah.permissions.gate_ability`). With the module off nothing changes. A guest sees the menu unchanged; a MASTER sees everything.
+  - **How a link is tied to a permission:** (1) an explicit `permission` key on the item — `'reports'` (action `read`) or `'reports,update'`, the parameters of `ptah.can`; (2) the `ptah.can:key,action` and `ptah.master` middleware of the route the link's URL resolves to; (3) the `permissions.permissionIdentifier` of the CrudConfig whose `route` is the URL's path (`read`). A link tied to none of them, an external URL, `mailto:` and `#` **stay visible** — unknown is not forbidden. A group disappears only when it lost all of its children to the filter.
+  - **Where:** one place, `MenuResolver::tree()`, so the Livewire sidebar, the React/Vue payload (`data-boot` and `GET /ptah/api/menu`), the jump box, the AI's `find_menu` and the personal menu agree (a favorite of a link the user can no longer open is dropped). The shared tree stays cached once and is filtered per user afterwards, so one user's menu never reaches another. The menu administration screen still lists everything.
+  - **Cost:** one query for the CrudConfig rows of the menu's links and one route match per link, once per request; the permission map is the one the service already memoizes. If deciding fails (e.g. the permission tables are missing) the menu is shown whole and the error is reported.
+  - **Keeping a link visible** for a host that wants it: the link is hidden only because its route (`ptah.can`/`ptah.master`) or its CrudConfig (`permissionIdentifier`) demands a permission the user lacks. Remove the lock, grant the permission, or — in the `config` driver — put a `permission` key on the item naming a key the user holds. Items of the `menus` table have no `permission` column (no migration was added); a screen on the global CrudConfig (route `''`) cannot be tied to its URL and stays visible.
+- **Added:** `PermissionService::checkQuietly()` — `check()` without the audit row and the unknown-key warning, for callers that ask many questions to decide what to draw. The menu uses it, so it writes no audit rows.
+- New tests: `MenuHidesForbiddenTest`.
+
 ## [1.66.2] - 2026-12-02
 
 ### Fixed

@@ -74,7 +74,11 @@ final class MenuResolver
             return self::demoTree();
         }
 
-        return $tree;
+        // What this user cannot open is not drawn (1.67.0). Here, and not in
+        // each consumer, so the sidebar, the jump box, find_menu, the React/Vue
+        // payload and the personal menu cannot disagree about it. The shared
+        // tree was cached before this point and is never filtered in the cache.
+        return app(MenuAccess::class)->filter($tree);
     }
 
     /**

@@ -652,6 +652,12 @@ $ok = ptah_can('users.store', 'create');
 
 ---
 
+#### `checkQuietly(mixed $user, string $objectKey, string $action, ?int $companyId = null): bool` — since 1.67.0
+
+`check()` without its side effects: no audit row and no unknown-key warning. The answer is `check()`'s own (MASTER bypass included; a subclass that overrides `check()` is honoured). It exists for callers that ask many questions to decide what to **draw** — the navigation menu asks once per link on every page — and would otherwise flood `ptah_permission_audits` with questions nobody acted on. Authorizing an action still goes through `check()` / `ptah_can()`.
+
+---
+
 #### `isMaster(mixed $user = null): bool`
 
 Checks whether the user has a role with `is_master = true`. Cached at `ptah_is_master:g{g}:u{uv}:{userId}::`.
@@ -959,6 +965,16 @@ The bundled ACL screens (`/ptah-roles`, `/ptah-pages`, `/ptah-users-acl`,
 > above for why it's `read` and not a dedicated verb. To grant it: register a
 > `PageObject` with `obj_key = 'crud.config'` and bind the role with
 > `RoleService::bindPageObject($role, $pageObjectId, ['can_read' => true])`.
+
+---
+
+## The menu hides what the user cannot open
+
+Since 1.67.0, with the permissions module on (`ptah` driver) or with the `gate` driver, the navigation menu — sidebar, React/Vue payload, jump box, AI `find_menu`, personal menu — does not draw the links the signed-in user cannot open. The screen is still the authority (it answers 403 as before); the menu only stops pointing at it. A MASTER sees everything and a guest sees the menu unchanged.
+
+The permission behind a link is read from where it is enforced: an explicit `permission` key on the item (`'reports'` or `'reports,update'`, the parameters of `ptah.can`); the `ptah.can:key,action` / `ptah.master` middleware of the route the URL resolves to; the `permissions.permissionIdentifier` of the CrudConfig whose `route` is the URL's path (`read`) — the explicit key replaces the other two, which both apply when both exist. A link tied to none of them, an external URL and a `#` stay visible — unknown is not forbidden. A group disappears when the filter removed all of its children. The questions are asked through `checkQuietly()` (no audit rows) and, under the `gate` driver, through the same ability a BaseCrud screen uses (`ptah.permissions.gate_ability`).
+
+Details and how to keep a link visible: [Modules.md → Items the user cannot open](Modules.md#items-the-user-cannot-open).
 
 ---
 

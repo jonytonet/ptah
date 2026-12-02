@@ -107,6 +107,7 @@ use Ptah\Services\Permission\RoleService;
 use Ptah\Services\SettingsService;
 use Ptah\Support\AI\ToolSchemaNormalizer;
 use Ptah\Support\GuestRedirect;
+use Ptah\Support\MenuAccess;
 use Ptah\Support\Pdf\PdfDriver;
 use Ptah\Support\PtahPasswordReset;
 use Ptah\Support\SchemaInspector;
@@ -230,6 +231,8 @@ class PtahServiceProvider extends ServiceProvider
         $this->app->singleton(FilterService::class);
         $this->app->singleton(FormValidatorService::class);
         $this->app->singleton(MenuService::class);
+        // Per request (reset by Octane): the lookups of the menu filter that do not depend on the user.
+        $this->app->scoped(MenuAccess::class);
         $this->app->singleton(TwoFactorService::class);
         $this->app->singleton(SessionService::class);
 
