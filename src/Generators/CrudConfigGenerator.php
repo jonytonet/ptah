@@ -81,7 +81,10 @@ class CrudConfigGenerator extends AbstractGenerator
         return [
             'crud' => $crudIdentifier,
             'totalizador' => false,
-            'configLinkLinha' => '/'.$context->entityPlural.'/%id%',
+            // 1.66.2: empty. ptah:forge registers only the listing route (no
+            // record page), so '/{plural}/%id%' made a click on any row a 404.
+            // A host that adds a record page sets the link in the editor.
+            'configLinkLinha' => '',
             'tableClass' => 'table table-hover table-condensed table-sm table-bordered table-nowrap align-middle',
             'theadClass' => '',
             'cols' => $this->buildCols($context),

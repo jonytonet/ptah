@@ -7,6 +7,9 @@ namespace Ptah\Tests\Feature\Seeders;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
+use Ptah\Models\Company;
+use Ptah\Models\Role;
+use Ptah\Models\UserRole;
 use Ptah\Seeders\DefaultAdminSeeder;
 use Ptah\Tests\TestCase;
 
@@ -79,6 +82,29 @@ class DefaultAdminSeederTest extends TestCase
             Hash::check($secret, $admin->password),
             'Seeder must use the password from PTAH_ADMIN_PASSWORD config',
         );
+    }
+
+    #[Test]
+    public function the_master_binding_is_global_and_an_old_scoped_one_becomes_global(): void
+    {
+        // 1.66.2: MASTER ignores company_id, so a binding scoped to the default
+        // company only looked restricted — and ptah:config:doctor flagged it.
+        config(['ptah.permissions.admin_password' => 'stable-password']);
+        (new DefaultAdminSeeder)->run();
+
+        $admin = SeederTestUser::where('email', 'admin@admin.com')->firstOrFail();
+        $master = Role::where('is_master', true)->firstOrFail();
+        $bindings = fn () => UserRole::withTrashed()->where('user_id', $admin->id)->where('role_id', $master->id)->get();
+
+        $this->assertCount(1, $bindings());
+        $this->assertNull($bindings()->first()->company_id);
+
+        // An install seeded by an older version: the binding was scoped.
+        $bindings()->first()->update(['company_id' => Company::query()->value('id')]);
+        (new DefaultAdminSeeder)->run();
+
+        $this->assertCount(1, $bindings(), 'The scoped binding becomes the global one, not a second row.');
+        $this->assertNull($bindings()->first()->company_id);
     }
 
     #[Test]

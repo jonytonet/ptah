@@ -45,6 +45,10 @@ class CrudConfigGeneratorTest extends GeneratorTestCase
         // (the runtime key), never the legacy 'identifier'.
         $this->assertSame('pageWidget', $row->config['permissions']['permissionIdentifier']);
         $this->assertArrayNotHasKey('identifier', $row->config['permissions']);
+
+        // 1.66.2: no row link — ptah:forge registers no record page, so the old
+        // '/widgets/%id%' made a click on any row a 404.
+        $this->assertSame('', $row->config['configLinkLinha']);
     }
 
     #[Test]

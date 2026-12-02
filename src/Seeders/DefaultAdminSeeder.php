@@ -18,7 +18,7 @@ use Ptah\Models\UserRole;
  * Creates the full admin chain:
  *
  *   Default company → Administration Department → MASTER Role
- *   → Admin User → UserRole (admin × MASTER × default company)
+ *   → Admin User → UserRole (admin × MASTER, global: company_id null)
  *
  * Idempotent: uses firstOrCreate on all steps.
  * Credentials are read from config/env, never hard-coded.
@@ -123,18 +123,37 @@ class DefaultAdminSeeder extends Seeder
             $this->line("  <comment>→</comment> Admin user: <comment>{$adminEmail}</comment>");
         }
 
-        // ── 5. UserRole: admin × MASTER × default company ─────────────────────
+        // ── 5. UserRole: admin × MASTER — GLOBAL (company_id null) ─────────────
+        // MASTER ignores company_id (PermissionService::queryIsMaster), so a
+        // binding scoped to the default company only LOOKED restricted, and
+        // ptah:config:doctor reported it as a SECURITY ALERT (1.66.2). A scoped
+        // binding left by an older seed becomes the global one.
+        $scoped = UserRole::withTrashed()
+            ->where('user_id', $admin->id)
+            ->where('role_id', $masterRole->id)
+            ->whereNotNull('company_id')
+            ->first();
+        $hasGlobal = UserRole::withTrashed()
+            ->where('user_id', $admin->id)
+            ->where('role_id', $masterRole->id)
+            ->whereNull('company_id')
+            ->exists();
+        if ($scoped !== null && ! $hasGlobal) {
+            $scoped->company_id = null;
+            $scoped->save();
+        }
+
         $userRole = UserRole::withTrashed()->firstOrCreate(
             [
                 'user_id' => $admin->id,
                 'role_id' => $masterRole->id,
-                'company_id' => $company->id,
+                'company_id' => null,
             ],
             ['is_active' => true]
         );
 
         if ($userRole->wasRecentlyCreated) {
-            $this->line("  <info>✔</info> Binding admin × MASTER × {$company->name} created.");
+            $this->line('  <info>✔</info> Binding admin × MASTER (global) created.');
         } else {
             $this->line('  <comment>→</comment> Binding already exists.');
         }
