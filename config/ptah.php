@@ -522,13 +522,20 @@ return [
     | ttl_hours       : how long a generated file stays downloadable before
     |                   ptah:export-prune considers it expired.
     | async_max_rows : caps the number of ids collected for the queued job
-    |                  (0 = unlimited; PDF still degrades to exportConfig.maxRows).
+    |                  (0 = unlimited). Excel and — with the fpdf driver — PDF
+    |                  follow it; PDF with dompdf stays at exportConfig.maxRows.
+    | pdf_driver     : who draws the PDF: `fpdf` (default, setasign/fpdf — streams
+    |                  the rows, handles thousands of pages) or `dompdf` (the old
+    |                  HTML view, resources/views/exports/pdf.blade.php; deprecated).
+    |                  FPDF's core fonts are Windows-1252: characters outside it
+    |                  (Cyrillic, CJK, emoji) print as `?`.
     */
     'export' => [
         'disk' => env('PTAH_EXPORT_DISK', 'local'),
         'path' => env('PTAH_EXPORT_PATH', 'ptah-exports'),
         'ttl_hours' => (int) env('PTAH_EXPORT_TTL_HOURS', 48),
         'async_max_rows' => (int) env('PTAH_EXPORT_ASYNC_MAX_ROWS', 0),
+        'pdf_driver' => env('PTAH_PDF_DRIVER', 'fpdf'),
     ],
 
     /*

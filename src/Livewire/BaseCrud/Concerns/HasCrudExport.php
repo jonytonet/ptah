@@ -12,6 +12,7 @@ use Ptah\Jobs\GenerateCrudExportJob;
 use Ptah\Models\Export;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\ExportOwner;
+use Ptah\Support\Pdf\PdfDriver;
 use Ptah\Support\ServerOnly;
 
 /**
@@ -225,11 +226,12 @@ trait HasCrudExport
 
         $pk = $modelInstance->getKeyName();
 
-        // PDF stays bounded by exportConfig.maxRows (same cap as the synchronous
-        // print/export); Excel honours ptah.export.async_max_rows (0 = no limit,
-        // since the job streams the workbook via FromQuery instead of loading
-        // everything into memory at once).
-        $maxRows = $format === 'pdf'
+        // The dompdf PDF stays bounded by exportConfig.maxRows (it builds the
+        // whole document in memory). Excel and the FPDF PDF honour
+        // ptah.export.async_max_rows (0 = no limit): the job streams the rows,
+        // so a thousand-page file is the point of the queue. The synchronous
+        // export keeps exportConfig.maxRows either way (request time).
+        $maxRows = $format === 'pdf' && PdfDriver::name() === PdfDriver::DOMPDF
             ? (int) ($exportConfig['maxRows'] ?? 5000)
             : (int) config('ptah.export.async_max_rows', 0);
 

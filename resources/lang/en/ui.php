@@ -334,6 +334,8 @@ return [
     'export_date' => 'Export date',
     'export_total_records' => 'Total records',
     'export_no_data' => 'No records found to export.',
+    'export_page_of' => 'Page :page of :total',
+    'export_pdf_fpdf_missing' => 'The PDF export uses the setasign/fpdf package, which is not installed. Run "composer require setasign/fpdf", or set PTAH_PDF_DRIVER=dompdf in .env to use the dompdf driver.',
     'export_totalizers' => 'Totalizers',
     'export_sum' => 'Sum',
     'export_avg' => 'Average',

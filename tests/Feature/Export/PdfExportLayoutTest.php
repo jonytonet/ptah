@@ -86,6 +86,8 @@ class PdfExportLayoutTest extends TestCase
         $this->assertSame('landscape', Cache::get('ptah:export:'.basename((string) parse_url((string) $url, PHP_URL_PATH)))['orientation']);
 
         $pdf = new OrientationRecordingDompdf;
+        // These tests read what reaches the dompdf view, so they pin that driver.
+        config(['ptah.export.pdf_driver' => 'dompdf']);
         $this->app->instance('dompdf.wrapper', $pdf);
         $this->get((string) $url)->assertOk();
 

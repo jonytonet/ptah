@@ -2,21 +2,24 @@
 
 namespace Ptah\Http\Controllers;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use Ptah\Contracts\PdfRenderer;
+use Ptah\Exceptions\PdfDriverUnavailableException;
 use Ptah\Exports\CrudExport;
 use Ptah\Models\CrudConfig;
 use Ptah\Models\Export;
 use Ptah\Services\Export\ExportAuthorizer;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\CrudJoins;
+use Ptah\Support\ExportIds;
 use Ptah\Support\ExportOwner;
 use Ptah\Support\ModelKey;
+use Ptah\Support\Pdf\PdfDocumentSpec;
 use Ptah\Support\PdfExportLayout;
 use Ptah\Support\SqlIdentifier;
 
@@ -127,7 +130,7 @@ class ExportController
 
         $query = $model::query();
         CrudJoins::apply($query, $model, (array) ($payload['joins'] ?? []));
-        $query->whereIn($model->getTable().'.'.$pk, $ids);
+        ExportIds::constrain($query, $model->getTable().'.'.$pk, $ids);
 
         // Re-apply the listing's primary sort when it is a real column (relation
         // sorts degrade to primary-key order — see docs).
@@ -180,9 +183,7 @@ class ExportController
      */
     protected function exportPdf($query, string $fileName, string $modelName, array $columns = [], ?string $modelClass = null, mixed $userId = null, ?int $companyId = null, ?string $orientation = null)
     {
-        $data = $query->get();
-
-        if ($data->isEmpty()) {
+        if (! (clone $query)->exists()) {
             abort(404, 'Nenhum registro encontrado para exportar');
         }
 
@@ -193,16 +194,18 @@ class ExportController
         // (see getTotalizers()) instead of trusting the raw crud_configs row.
         $totalizers = $this->getTotalizers($query, $modelClass ?? $modelName, $userId, $companyId);
 
-        return Pdf::loadView('ptah::exports.pdf', [
-            'data' => $data,
-            'columns' => $columns,
-            'modelName' => $modelName,
-            'date' => now()->format('d/m/Y H:i:s'),
-            'totalizers' => $totalizers,
-            'fontSize' => PdfExportLayout::fontSize(count($columns)),
-        ])
-            ->setPaper('a4', PdfExportLayout::orientation($orientation, count($columns)))
-            ->download($fileName.'.pdf');
+        try {
+            $renderer = app(PdfRenderer::class);
+        } catch (PdfDriverUnavailableException $e) {
+            abort(500, $e->getMessage());
+        }
+
+        return $renderer->download($query, $fileName.'.pdf', new PdfDocumentSpec(
+            $columns,
+            $modelName,
+            PdfExportLayout::orientation($orientation, count($columns)),
+            $totalizers,
+        ));
     }
 
     /**

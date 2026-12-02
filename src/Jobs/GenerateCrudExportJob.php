@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Ptah\Jobs;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
@@ -14,11 +13,15 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use Ptah\Contracts\PdfRenderer;
+use Ptah\Exceptions\PdfDriverUnavailableException;
 use Ptah\Exports\CrudExport;
 use Ptah\Models\Export;
 use Ptah\Services\Export\ExportAuthorizer;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\CrudJoins;
+use Ptah\Support\ExportIds;
+use Ptah\Support\Pdf\PdfDocumentSpec;
 use Ptah\Support\PdfExportLayout;
 
 /**
@@ -131,7 +134,7 @@ class GenerateCrudExportJob implements ShouldQueue
 
         $query = $modelClass::query();
         CrudJoins::apply($query, $modelInstance, (array) ($payload['joins'] ?? []));
-        $query->whereIn($modelInstance->getTable().'.'.$pk, $ids);
+        ExportIds::constrain($query, $modelInstance->getTable().'.'.$pk, $ids);
 
         // Same primary-sort re-apply as ExportController::download() — a
         // relation sort degrades to whatever order whereIn() returns.
@@ -154,14 +157,19 @@ class GenerateCrudExportJob implements ShouldQueue
         $path = $basePath.'/'.$fileName.'.'.$extension;
 
         if ($format === 'pdf') {
-            Pdf::loadView('ptah::exports.pdf', [
-                'data' => $query->get(),
-                'columns' => $columns,
-                'modelName' => class_basename($modelClass),
-                'date' => now()->format('d/m/Y H:i:s'),
-                'totalizers' => [],
-                'fontSize' => PdfExportLayout::fontSize(count($columns)),
-            ])->setPaper('a4', PdfExportLayout::orientation($payload['orientation'] ?? null, count($columns)))->save($path, $disk);
+            try {
+                $renderer = app(PdfRenderer::class);
+            } catch (PdfDriverUnavailableException $e) {
+                $this->markFailed($export, $e->getMessage());
+
+                return;
+            }
+
+            $renderer->store($query, $path, $disk, new PdfDocumentSpec(
+                $columns,
+                class_basename($modelClass),
+                PdfExportLayout::orientation($payload['orientation'] ?? null, count($columns)),
+            ));
         } else {
             Excel::store(new CrudExport($query, $columns), $path, $disk);
         }

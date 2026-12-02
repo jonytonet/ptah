@@ -249,7 +249,9 @@ class PersonalMenuTest extends TestCase
 
         $this->assertTrue(config('ptah.menu.personal'));
         $source = (string) file_get_contents(dirname(__DIR__, 3).'/src/PtahServiceProvider.php');
-        $this->assertStringContainsString("fillMissingNestedConfig('menu', ['personal'])", $source);
+        // The provider fills every key of FILLED_NESTED_CONFIG (1.66.0: one list).
+        $this->assertStringContainsString('foreach (self::FILLED_NESTED_CONFIG as $block => $keys)', $source);
+        $this->assertContains('personal', PtahServiceProvider::FILLED_NESTED_CONFIG['menu']);
     }
 
     #[Test]

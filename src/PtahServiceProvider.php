@@ -53,6 +53,7 @@ use Ptah\Commands\SpaAuditCommand;
 use Ptah\Commands\UpgradeCheckCommand;
 use Ptah\Commands\WhyEmptyCommand;
 use Ptah\Contracts\CompanyServiceContract;
+use Ptah\Contracts\PdfRenderer;
 use Ptah\Contracts\PermissionServiceContract;
 use Ptah\Crud\CrudScreenRegistry;
 use Ptah\Events\PtahNotificationCreated;
@@ -106,6 +107,7 @@ use Ptah\Services\Permission\RoleService;
 use Ptah\Services\SettingsService;
 use Ptah\Support\AI\ToolSchemaNormalizer;
 use Ptah\Support\GuestRedirect;
+use Ptah\Support\Pdf\PdfDriver;
 use Ptah\Support\PtahPasswordReset;
 use Ptah\Support\SchemaInspector;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -113,6 +115,20 @@ use Throwable;
 
 class PtahServiceProvider extends ServiceProvider
 {
+    /**
+     * Nested keys a host's published config/ptah.php may lack: the provider
+     * fills them from the package defaults (the merge is shallow), so
+     * ptah:upgrade-check does not report them as missing (1.66.0).
+     *
+     * @var array<string, list<string>>
+     */
+    public const FILLED_NESTED_CONFIG = [
+        'forge' => ['spa_navigation', 'spa_navigation_except'],
+        'crud' => ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions'],
+        'menu' => ['personal'],
+        'export' => ['pdf_driver'],
+    ];
+
     /**
      * Exceptions the framework renders ITSELF, which the themed 500 must not take.
      *
@@ -162,12 +178,13 @@ class PtahServiceProvider extends ServiceProvider
         // A switch a host turns on from .env alone must reach a config/ptah.php
         // published before it existed — the merge above is shallow, so it never
         // would (PTAH_SPA_NAVIGATION=true did nothing in such a host).
-        $this->fillMissingNestedConfig('forge', ['spa_navigation', 'spa_navigation_except']);
-        // Same trap for PTAH_CRUD_FORM_DRAFT (1.60.3): yelll published its config
-        // before the key existed, so the .env switch was ignored.
-        $this->fillMissingNestedConfig('crud', ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions']);
-        // And for PTAH_MENU_PERSONAL (1.65.0): the switch of the personal menu.
-        $this->fillMissingNestedConfig('menu', ['personal']);
+        // Same trap for PTAH_CRUD_FORM_DRAFT (1.60.3), PTAH_MENU_PERSONAL (1.65.0)
+        // and PTAH_PDF_DRIVER (1.66.0) — the list is FILLED_NESTED_CONFIG.
+        foreach (self::FILLED_NESTED_CONFIG as $block => $keys) {
+            $this->fillMissingNestedConfig($block, $keys);
+        }
+
+        $this->app->bind(PdfRenderer::class, fn () => PdfDriver::renderer());
 
         $this->registerLaravelTranslations();
 

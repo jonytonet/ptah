@@ -301,6 +301,7 @@ device/browser; it never leaks credentials or any other account data.
 | `export.path` | `PTAH_EXPORT_PATH` | `ptah-exports` | [BaseCrud.md](BaseCrud.md) |
 | `export.ttl_hours` | `PTAH_EXPORT_TTL_HOURS` | `48` | [BaseCrud.md](BaseCrud.md) |
 | `export.async_max_rows` | `PTAH_EXPORT_ASYNC_MAX_ROWS` | `0` (unlimited) | [BaseCrud.md](BaseCrud.md) |
+| `export.pdf_driver` | `PTAH_PDF_DRIVER` | `fpdf` (`dompdf` = the old driver, deprecated) | [BaseCrud.md](BaseCrud.md) |
 
 ### User preferences (`preferences.*`)
 

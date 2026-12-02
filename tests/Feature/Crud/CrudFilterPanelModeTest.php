@@ -118,7 +118,9 @@ class CrudFilterPanelModeTest extends TestCase
 
         $this->assertSame('modal', config('ptah.crud.filter_panel'));
         $source = (string) file_get_contents(dirname(__DIR__, 3).'/src/PtahServiceProvider.php');
-        $this->assertStringContainsString("fillMissingNestedConfig('crud', ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions'])", $source);
+        // The provider fills every key of FILLED_NESTED_CONFIG (1.66.0: one list).
+        $this->assertStringContainsString('foreach (self::FILLED_NESTED_CONFIG as $block => $keys)', $source);
+        $this->assertContains('filter_panel', PtahServiceProvider::FILLED_NESTED_CONFIG['crud']);
     }
 
     #[Test]

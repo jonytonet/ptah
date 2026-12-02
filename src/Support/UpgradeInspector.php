@@ -7,6 +7,8 @@ namespace Ptah\Support;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Schema;
 use Ptah\Commands\PreferencesRealignCommand;
+use Ptah\PtahServiceProvider;
+use Ptah\Support\Pdf\PdfDriver;
 
 /**
  * What a `composer update` of ptah leaves for THIS host to do.
@@ -25,6 +27,9 @@ use Ptah\Commands\PreferencesRealignCommand;
  *  - the user_preferences FK vs the configured identity (1.34.6);
  *  - migrations of the package not yet run;
  *  - the structure editor, closed by default since 1.34.8;
+ *  - the PDF driver, fpdf by default since 1.66.0: a published
+ *    exports/pdf.blade.php is no longer read, and an app that calls dompdf
+ *    itself relies on a package ptah will stop requiring;
  *  - in Bootstrap mode, a published ptah.css older than the installed package.
  *
  * Findings are `level` warn (needs an action) or info, with the action.
@@ -47,9 +52,58 @@ final class UpgradeInspector
             ...self::structureEditor(),
             ...self::boost(),
             ...self::composerConstraint(),
+            ...self::pdfDriver(),
             ...self::stylesheet(),
             ...self::bootstrapViews(),
         ];
+    }
+
+    /**
+     * 1.66.0: the PDF export is drawn by setasign/fpdf by default. Two things a
+     * host may have built on the old driver (dompdf):
+     *
+     *  - a customised exports/pdf.blade.php — only the dompdf driver reads it;
+     *  - its own code calling dompdf (`Barryvdh\DomPDF`, the `Pdf` facade) while
+     *    its composer.json does not declare barryvdh/laravel-dompdf: it works
+     *    today because ptah requires it, and will stop when ptah no longer does.
+     *
+     * @return list<array<string, string>>
+     */
+    public static function pdfDriver(): array
+    {
+        $out = [];
+
+        $view = resource_path('views/vendor/ptah/exports/pdf.blade.php');
+        if (is_file($view) && PdfDriver::name() === PdfDriver::FPDF) {
+            $out[] = [
+                'check' => 'pdf',
+                'level' => 'warn',
+                'message' => 'resources/views/vendor/ptah/exports/pdf.blade.php is published, but the PDF export now uses the fpdf driver (default since 1.66.0), which does not read it: the customisation is ignored',
+                'action' => 'set PTAH_PDF_DRIVER=dompdf in .env to keep the view (dompdf is deprecated and will be removed in a future version), or delete the file and use the built-in FPDF layout',
+            ];
+        }
+
+        $composer = base_path('composer.json');
+        $json = is_file($composer) ? json_decode((string) file_get_contents($composer), true) : null;
+        $declared = is_array($json) && (isset($json['require']['barryvdh/laravel-dompdf']) || isset($json['require-dev']['barryvdh/laravel-dompdf']));
+
+        if (is_array($json) && ! $declared && is_dir(app_path())) {
+            $users = array_values(array_filter(
+                self::files(app_path(), '.php'),
+                fn (string $file): bool => preg_match('/Barryvdh\\\\DomPDF|\b(?:PDF|Pdf)::(?:loadView|loadHTML|loadFile)\b/', (string) file_get_contents(app_path($file))) === 1,
+            ));
+
+            if ($users !== []) {
+                $out[] = [
+                    'check' => 'pdf',
+                    'level' => 'warn',
+                    'message' => 'The app uses dompdf directly ('.self::list($users).') but composer.json does not declare barryvdh/laravel-dompdf: it only works because ptah requires it, and ptah will stop requiring it',
+                    'action' => 'composer require barryvdh/laravel-dompdf:^3.0 in the app, before updating to the ptah version that drops it',
+                ];
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -212,6 +266,14 @@ final class UpgradeInspector
     /**
      * @return list<array<string, string>>
      */
+    /** A nested key the provider fills itself (PtahServiceProvider::FILLED_NESTED_CONFIG): never missing. */
+    private static function filledByProvider(string $path): bool
+    {
+        [$block, $key] = array_pad(explode('.', $path, 2), 2, '');
+
+        return in_array($key, PtahServiceProvider::FILLED_NESTED_CONFIG[$block] ?? [], true);
+    }
+
     public static function config(string $packageRoot): array
     {
         $published = config_path('ptah.php');
@@ -233,6 +295,7 @@ final class UpgradeInspector
             // Chave de primeiro nivel ausente o merge raso ainda preenche; o
             // problema e so o que fica ANINHADO.
             fn (string $path) => str_contains($path, '.') && ! Arr::has($host, $path) && self::parentExists($host, $path)
+                && ! self::filledByProvider($path)
         ));
 
         if ($missing !== []) {

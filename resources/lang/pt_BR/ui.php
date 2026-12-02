@@ -335,6 +335,8 @@ return [
     'export_date' => 'Data de exportação',
     'export_total_records' => 'Total de registros',
     'export_no_data' => 'Nenhum registro encontrado para exportar.',
+    'export_page_of' => 'Página :page de :total',
+    'export_pdf_fpdf_missing' => 'A exportação em PDF usa o pacote setasign/fpdf, que não está instalado. Execute "composer require setasign/fpdf" ou defina PTAH_PDF_DRIVER=dompdf no .env para usar o driver dompdf.',
     'export_totalizers' => 'Totalizadores',
     'export_sum' => 'Soma',
     'export_avg' => 'Média',

@@ -266,6 +266,8 @@ class ColumnPermissionExportTest extends TestCase
         $row = ColumnPermissionExportStub::create(['name' => 'Alpha', 'status' => 'active', 'amount' => self::SENSITIVE_AMOUNT]);
 
         $wrapper = new RecordingDompdfWrapper;
+        // These tests read what reaches the dompdf view, so they pin that driver.
+        config(['ptah.export.pdf_driver' => 'dompdf']);
         $this->app->instance('dompdf.wrapper', $wrapper);
 
         $token = $this->putToken($user->id, [
@@ -309,6 +311,8 @@ class ColumnPermissionExportTest extends TestCase
         $row = ColumnPermissionExportStub::create(['name' => 'Alpha', 'status' => 'active', 'amount' => self::SENSITIVE_AMOUNT]);
 
         $wrapper = new RecordingDompdfWrapper;
+        // These tests read what reaches the dompdf view, so they pin that driver.
+        config(['ptah.export.pdf_driver' => 'dompdf']);
         $this->app->instance('dompdf.wrapper', $wrapper);
 
         $token = $this->putToken($user->id, [
@@ -345,6 +349,8 @@ class ColumnPermissionExportTest extends TestCase
         $row = ColumnPermissionExportStub::create(['name' => 'Alpha', 'status' => 'active', 'amount' => self::SENSITIVE_AMOUNT]);
 
         $wrapper = new RecordingDompdfWrapper;
+        // These tests read what reaches the dompdf view, so they pin that driver.
+        config(['ptah.export.pdf_driver' => 'dompdf']);
         $this->app->instance('dompdf.wrapper', $wrapper);
 
         $token = $this->putToken($user->id, [

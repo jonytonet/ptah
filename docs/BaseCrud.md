@@ -1562,20 +1562,63 @@ BaseCrud includes a complete export system for **Excel** (.xlsx) and **PDF** wit
 
 ### Required Dependencies
 
-The export system requires two packages in your `composer.json`:
+The export system requires these packages in your `composer.json`:
 
 ```json
 {
   "require": {
     "maatwebsite/excel": "^3.1",
+    "setasign/fpdf": "^1.9",
     "barryvdh/laravel-dompdf": "^3.0"
   }
 }
 ```
 
 > **Note:** If you installed Ptah via `composer require jonytonet/ptah`, these dependencies were already installed automatically.
-> 
-> **Why DOMPDF?** `barryvdh/laravel-dompdf` works out-of-the-box on any operating system (Windows, Linux, macOS) without needing to install Chrome/Chromium, making installation simpler and more portable.
+>
+> **No Chrome needed.** Both PDF drivers are pure PHP and work on any operating system (Windows, Linux, macOS).
+
+### PDF driver (`ptah.export.pdf_driver`, since v1.66.0)
+
+| Driver | Package | What it is |
+|---|---|---|
+| `fpdf` (**default**) | `setasign/fpdf` | Draws the table directly and **streams the rows** from the database in chunks. Built for volume: a ~1,200-page stock list (≈59,000 rows) takes ~25 s and ~40 MB. |
+| `dompdf` (deprecated) | `barryvdh/laravel-dompdf` | The old driver: renders the `ptah::exports.pdf` Blade view. Builds the whole document in memory — about 290 MB and 30 s for 1,000 rows, and it runs out of a 1 GB limit at 5,000. |
+
+Choose it with `PTAH_PDF_DRIVER=fpdf|dompdf` in `.env` (any other value is the default, `fpdf`).
+**Going back to the old look:** `PTAH_PDF_DRIVER=dompdf`. A custom
+`resources/views/vendor/ptah/exports/pdf.blade.php` is read **only** by the `dompdf` driver;
+`ptah:upgrade-check` warns when you have one.
+
+The FPDF document shows what the dompdf one did: title, export date and record count, only the exported
+(authorised) columns, the cells formatted the same way (cents as currency, booleans as Sim/Não, long text cut),
+the header row repeated on every page, "Page X of N" in the footer, the screen's orientation
+(`exportConfig.orientation`; more than 6 columns forces landscape) and the totalizers box. Column widths follow the text
+(measured on the first 100 rows); a cell wraps up to 4 lines and then ends in `...`.
+
+> **Accents.** FPDF's built-in fonts are Windows-1252: Portuguese, Spanish, French, German and most Western
+> European text print correctly. Characters outside it (Cyrillic, Greek, CJK, emoji) are dropped or replaced by `?`.
+> Use `dompdf` (DejaVu Sans) if you need them.
+>
+> If `fpdf` is selected but `setasign/fpdf` is not installed (for example it was removed from the app), the export
+> fails with a message telling you to `composer require setasign/fpdf` (and logs it); a queued export is marked *failed* with that message.
+>
+> **Deprecation.** `barryvdh/laravel-dompdf` stays in Ptah's `require` in this version so apps that call it directly keep working,
+> but it is deprecated and a future version will drop it. An app that uses dompdf itself should declare it in its own
+> `composer.json` (`ptah:upgrade-check` reports it).
+
+### Volume: what limits an export
+
+| Limit | Where | Applies to |
+|---|---|---|
+| `exportConfig.maxRows` (default 5000; the generator/editor write 10000) | the screen's config | the **synchronous** export (every format) and the queued **dompdf** PDF |
+| `ptah.export.async_max_rows` (`PTAH_EXPORT_ASYNC_MAX_ROWS`, default `0` = unlimited) | `config/ptah.php` | the **queued** export of Excel and, with the `fpdf` driver, PDF |
+| `exportConfig.asyncExport` (`enabled` + `pdf: true`) and `asyncThreshold` | the screen's config | sends the export to the queue on its own above the threshold |
+| `GenerateCrudExportJob::$timeout` (600 s) | the job | ≈1,200 pages took ~30 s |
+
+So a very large PDF goes through the queue: enable `asyncExport` with `pdf: true` (and an `asyncThreshold`, so the
+button switches by itself), keep `async_max_rows` at `0` or set a ceiling, and use a real queue (`database`, `redis`…).
+`crud.max_per_page` only limits the listing page, not the export.
 
 ### Configuration
 
@@ -1904,11 +1947,12 @@ For custom text, fill in `colsNomeLogico` in the **Columns** tab of the CrudConf
 
 #### PDF returns 500 error
 
-**Common cause:** Blade template with a syntax error or invalid data.
+**Common cause:** with `PTAH_PDF_DRIVER=fpdf` (default), `setasign/fpdf` missing (the message says so);
+with `dompdf`, a Blade template with a syntax error or invalid data.
 
 **Solution:**
 1. Check the Laravel log: `storage/logs/laravel.log`
-2. Test the template in isolation:
+2. With the `dompdf` driver, test the template in isolation:
    ```bash
    php artisan tinker
    >>> Barryvdh\DomPDF\Facade\Pdf::loadView('ptah::exports.pdf', ['data' => collect([]), 'columns' => [], 'modelName' => 'Test', 'date' => now()->format('Y-m-d H:i:s')])->download('test.pdf');
@@ -1924,7 +1968,7 @@ naive filter that ignored search / operators / relations / company scope.
 #### Very large exports
 
 The synchronous export is capped by `exportConfig.maxRows` (default 5000).
-For larger volumes, enable the queued path (`exportConfig.asyncExport`, see
+For larger volumes (see *Volume: what limits an export* above), enable the queued path (`exportConfig.asyncExport`, see
 *Large-volume export*; `queueExport()` / `GenerateCrudExportJob`), refine the filters
 before exporting, or raise `maxRows` (mind the memory cost).
 

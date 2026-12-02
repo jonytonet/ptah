@@ -253,9 +253,9 @@ Use when you need to personalise exported value formatting or add calculated col
 Customise the BaseCrud Excel/PDF export for the Product model in the jonytonet/ptah package.
 
 CONTEXT:
-  - The system uses maatwebsite/excel (Excel) and barryvdh/laravel-dompdf (PDF)
+  - The system uses maatwebsite/excel (Excel) and setasign/fpdf (PDF; barryvdh/laravel-dompdf with PTAH_PDF_DRIVER=dompdf)
   - The CrudExport class (Ptah\Exports\CrudExport) controls formatting
-  - The Blade template (ptah::exports.pdf) controls the PDF layout
+  - The Blade template (ptah::exports.pdf) controls the PDF layout with the dompdf driver; the default fpdf driver draws it in Ptah\Support\Pdf\PtahFpdf
   - Only visible columns are exported (action columns excluded)
 
 REQUESTED CUSTOMISATIONS:

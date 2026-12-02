@@ -7,6 +7,38 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.66.0] - 2026-12-02
+
+### Changed
+
+- **The PDF export is now drawn by `setasign/fpdf` by default, and the look changes for every screen.** Reported from production: a ~1,200-page stock list could not be generated with dompdf, and FPDF produced it quickly.
+  - **Why:** dompdf builds the whole HTML document and DOM in memory. Measured here (6 columns, queued export): 1,000 rows took ~290 MB and ~30 s, and 5,000 rows ran out of a 1 GB limit. FPDF draws each row as it reads it from the database, in chunks of 500: 20,000 rows (409 pages) took ~5 s and ~15 MB, and **59,000 rows (1,205 pages, 3.5 MB file) took ~25 s and ~40 MB**, in the synchronous download and in the queued job alike.
+  - **What it shows** (same as the dompdf view): title, export date and record count, only the exported and authorised columns, cells formatted the same way (cents as currency, Sim/Não, long text cut), the header row on every page, "Page X of N", the screen's orientation and the totalizers box. The typography is Helvetica instead of DejaVu Sans and the table has no cell borders besides the row separators, so **the PDF looks different** from the previous version.
+  - **Going back to the old PDF:** `PTAH_PDF_DRIVER=dompdf` in `.env` (config `ptah.export.pdf_driver`, values `fpdf` | `dompdf`; any other value is the default). A published `resources/views/vendor/ptah/exports/pdf.blade.php` is read only by the `dompdf` driver.
+  - **Accents:** FPDF's built-in fonts are Windows-1252, so Portuguese and other Western European text prints correctly. Characters outside it (Cyrillic, Greek, CJK, emoji) are dropped or replaced by `?`; use the `dompdf` driver for those.
+  - **Missing package:** with `fpdf` selected and `setasign/fpdf` not installed, the download fails with a translated message (`composer require setasign/fpdf`, or `PTAH_PDF_DRIVER=dompdf`) that is also logged; a queued export is marked *failed* with it.
+  - **Deprecation:** `barryvdh/laravel-dompdf` stays in `require` in this version, so an app that calls it directly keeps working, but it is **deprecated** and a future version will stop requiring it. An app that uses dompdf itself should declare it in its own `composer.json`.
+  - `setasign/fpdf` (`^1.9`) is now a `require`. A new `Ptah\Contracts\PdfRenderer` seam (`DompdfRenderer`, `FpdfRenderer`) is resolved from the config in both paths that render PDFs: `ExportController` and `GenerateCrudExportJob`.
+- **Large queued PDFs are no longer cut at `exportConfig.maxRows`.** With the `fpdf` driver, the queued PDF follows `ptah.export.async_max_rows` (default `0`, unlimited), like the queued Excel, because it streams; the dompdf PDF keeps `maxRows`, since it builds everything in memory. The synchronous export is unchanged: it still stops at the screen's `exportConfig.maxRows` (a request has to finish), and so does anyone who runs `dompdf`. To get a thousand-page PDF, enable `exportConfig.asyncExport` with `pdf: true` (and an `asyncThreshold`) on the screen; the generator and the editor write `maxRows: 10000`, and changing it was not the safe way to lift the limit.
+- **Integer ids of an export are inlined in the query** instead of bound one placeholder per id (`ExportIds`). A bound `whereIn` stops at the database's parameter limit (65,535 in MySQL, 2,100 in SQL Server), which a 60,000-row export is close to. Other keys (uuid) stay bound.
+
+### Added
+
+- **`ptah:upgrade-check` reports what the new default breaks in a host:**
+  - a published `resources/views/vendor/ptah/exports/pdf.blade.php` while the driver is `fpdf` (the view is now ignored; set `PTAH_PDF_DRIVER=dompdf` or drop it);
+  - app code that calls dompdf directly (`Barryvdh\DomPDF`, `Pdf::loadView`…) while its `composer.json` does not declare `barryvdh/laravel-dompdf`.
+- Translations `export_page_of` and `export_pdf_fpdf_missing` (en and pt_BR).
+- Config `export.pdf_driver` (`PTAH_PDF_DRIVER`), filled in a host that published `config/ptah.php` before it existed.
+
+### Fixed
+
+- **`ptah:upgrade-check` no longer reports keys the provider fills itself.** A host that published `config/ptah.php` before `export.pdf_driver`, `menu.personal`, `crud.form_draft` (and the other keys of `PtahServiceProvider::FILLED_NESTED_CONFIG`) existed was told to copy them, although the provider already fills them from the package defaults. The provider and the check now read the same list.
+
+### Tests
+
+- The tests that read what reaches the dompdf view (`ColumnPermissionExportTest`, `PdfExportLayoutTest`) now pin `ptah.export.pdf_driver` to `dompdf`, since the default changed.
+- New `FpdfPdfDriverTest`, `UpgradeCheckCommandTest` cases.
+
 ## [1.65.4] - 2026-12-02
 
 ### Documentation

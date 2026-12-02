@@ -7,6 +7,7 @@ namespace Ptah\Tests\Feature\Commands;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\Test;
+use Ptah\PtahServiceProvider;
 use Ptah\Support\UpgradeInspector;
 use Ptah\Tests\TestCase;
 
@@ -74,6 +75,29 @@ class UpgradeCheckCommandTest extends TestCase
         $this->assertCount(1, $config);
         $this->assertSame('warn', $config[0]['level']);
         $this->assertStringContainsString('preferences.foreign_key', $config[0]['message']);
+    }
+
+    #[Test]
+    public function a_nested_key_the_provider_fills_itself_is_not_reported(): void
+    {
+        // 1.66.0: export.pdf_driver (and menu.personal, crud.form_draft...) is
+        // filled by the provider for a config published before it existed —
+        // telling every host to copy it would be a false alarm.
+        $this->publishConfig(function (array &$c) {
+            foreach (PtahServiceProvider::FILLED_NESTED_CONFIG as $block => $keys) {
+                foreach ($keys as $key) {
+                    Arr::forget($c, $block.'.'.$key);
+                }
+            }
+            Arr::forget($c, 'preferences.foreign_key');
+        });
+
+        $config = $this->checks('config');
+
+        $this->assertCount(1, $config, 'Only the key nobody fills is reported.');
+        $this->assertStringContainsString('preferences.foreign_key', $config[0]['message']);
+        $this->assertStringNotContainsString('pdf_driver', $config[0]['message']);
+        $this->assertStringNotContainsString('menu.personal', $config[0]['message']);
     }
 
     #[Test]
@@ -179,5 +203,92 @@ class UpgradeCheckCommandTest extends TestCase
         $this->artisan('ptah:upgrade-check', ['--json' => true])
             ->expectsOutputToContain('"findings":')
             ->assertExitCode(0);
+    }
+
+    // ── 1.66.0: the PDF driver is fpdf by default ────────────────────────────
+
+    private function publishPdfView(): void
+    {
+        $this->files->ensureDirectoryExists($this->tmp.'/resources/views/vendor/ptah/exports');
+        $this->files->put($this->tmp.'/resources/views/vendor/ptah/exports/pdf.blade.php', '<html>custom</html>');
+    }
+
+    private function appFile(string $path, string $code): void
+    {
+        $this->files->ensureDirectoryExists(dirname($this->tmp.'/app/'.$path));
+        $this->files->put($this->tmp.'/app/'.$path, $code);
+    }
+
+    private function composerJson(array $require): void
+    {
+        $this->files->put($this->tmp.'/composer.json', (string) json_encode(['require' => $require]));
+    }
+
+    #[Test]
+    public function a_published_pdf_view_is_reported_as_ignored_under_the_fpdf_driver(): void
+    {
+        $this->publishPdfView();
+
+        $found = $this->checks('pdf');
+
+        $this->assertCount(1, $found);
+        $this->assertSame('warn', $found[0]['level']);
+        $this->assertStringContainsString('exports/pdf.blade.php', $found[0]['message']);
+        $this->assertStringContainsString('PTAH_PDF_DRIVER=dompdf', $found[0]['action']);
+    }
+
+    #[Test]
+    public function a_published_pdf_view_is_fine_under_the_dompdf_driver(): void
+    {
+        config(['ptah.export.pdf_driver' => 'dompdf']);
+        $this->publishPdfView();
+
+        $this->assertSame([], $this->checks('pdf'));
+    }
+
+    #[Test]
+    public function app_code_calling_dompdf_without_declaring_it_is_reported(): void
+    {
+        $this->composerJson(['php' => '^8.2']);
+        $this->appFile('Reports/Invoice.php', "<?php
+use Barryvdh\DomPDF\Facade\Pdf;
+");
+        $this->appFile('Reports/Sheet.php', "<?php
+\PDF::loadView('x');
+");
+        $this->appFile('Reports/Other.php', '<?php
+class Other {}
+');
+
+        $found = $this->checks('pdf');
+
+        $this->assertCount(1, $found);
+        $this->assertSame('warn', $found[0]['level']);
+        $this->assertStringContainsString('Reports/Invoice.php', $found[0]['message']);
+        $this->assertStringContainsString('Reports/Sheet.php', $found[0]['message']);
+        $this->assertStringNotContainsString('Other.php', $found[0]['message']);
+        $this->assertStringContainsString('composer require barryvdh/laravel-dompdf', $found[0]['action']);
+    }
+
+    #[Test]
+    public function app_code_calling_dompdf_is_fine_when_the_app_declares_it(): void
+    {
+        $this->composerJson(['barryvdh/laravel-dompdf' => '^3.0']);
+        $this->appFile('Reports/Invoice.php', "<?php
+use Barryvdh\DomPDF\Facade\Pdf;
+");
+
+        $this->assertSame([], $this->checks('pdf'));
+    }
+
+    #[Test]
+    public function an_app_that_does_not_use_dompdf_has_nothing_to_report(): void
+    {
+        $this->composerJson(['php' => '^8.2']);
+        $this->appFile('Models/User.php', '<?php
+class User {}
+');
+
+        $this->assertSame([], $this->checks('pdf'));
     }
 }
