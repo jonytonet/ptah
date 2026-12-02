@@ -17,6 +17,7 @@ use Ptah\Crud\Concerns\FiltersRuntime;
 use Ptah\Livewire\BaseCrud\BaseCrud;
 use Ptah\Models\Attachment;
 use Ptah\Support\BroadcastListener;
+use Ptah\Support\GroupSubtotal;
 use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
 use Ptah\Support\SafeUrl;
@@ -1052,7 +1053,7 @@ final class CrudRuntime extends BaseCrud
         $cols = array_column($this->crudConfig['cols'] ?? [], null, 'colsNomeFisico');
         $breakCol = $cols[$field] ?? null;
         $label = (string) ($breakCol['colsNomeLogico'] ?? $field);
-        $totalled = array_keys(self::totalsByField($this->totalizadoresItems()));
+        $subtotal = new GroupSubtotal(GroupSubtotal::aggregates($this->totalizadoresItems()));
 
         $groups = [];
         $previous = null;
@@ -1080,24 +1081,23 @@ final class CrudRuntime extends BaseCrud
                     'count' => 0,
                     'label' => $label,
                     'title' => $title !== null ? e(Str::ucfirst($title)) : ($breakCol ? $this->formatCell($breakCol, $row) : e((string) Scalar::of($current))),
-                    'sums' => [],
+                    'acc' => $subtotal->fresh(),
                 ];
                 $first = false;
             }
             $previous = $current;
             $last = count($groups) - 1;
             $groups[$last]['count']++;
-            foreach ($totalled as $total) {
-                $groups[$last]['sums'][$total] = ($groups[$last]['sums'][$total] ?? 0) + (float) data_get($row, $total);
-            }
+            $groups[$last]['acc']->add($row);
         }
 
         return array_map(function (array $group) use ($cols) {
             $subtotals = [];
-            foreach ($group['sums'] as $total => $sum) {
-                $subtotals[$total] = $this->totalText($cols[$total] ?? [], $sum, true, true);
+            // Each subtotal by its totalizer's aggregate; a count is never money (1.66.1).
+            foreach ($group['acc']->values() as $total => $value) {
+                $subtotals[$total] = $this->totalText($cols[$total] ?? [], $value, $group['acc']->aggregateOf($total) !== 'count', true);
             }
-            unset($group['sums']);
+            unset($group['acc']);
 
             return $group + ['subtotals' => $subtotals];
         }, $groups);

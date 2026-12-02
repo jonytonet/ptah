@@ -36,6 +36,7 @@ use Ptah\Services\Crud\FormValidatorService;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\BroadcastListener;
 use Ptah\Support\CrudPermission;
+use Ptah\Support\GroupSubtotal;
 use Ptah\Support\ServerOnly;
 
 /**
@@ -590,6 +591,7 @@ class BaseCrud extends Component
             // por campo (subtotal da quebra, views do host) saem da mesma lista.
             'totItems' => $totItems = $this->totalizadoresItems(),
             'totData' => self::totalsByField($totItems),
+            'totAggs' => GroupSubtotal::aggregates($totItems),
             'crudTitle' => $this->crudConfig['displayName']
                                     ?? $this->crudConfig['crud']
                                     ?? class_basename(str_replace('/', '\\', $this->model)),

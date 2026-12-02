@@ -194,6 +194,27 @@ class CrudApiTest extends TestCase
     }
 
     #[Test]
+    public function each_break_subtotal_uses_its_totalizers_aggregate(): void
+    {
+        // 1.66.1: a `count` of id printed the SUM of the ids of the group, an
+        // `avg` printed the sum. Now each subtotal follows its aggregate, and a
+        // count is never money.
+        $config = CrudConfig::where('model', ApiItem::class)->where('route', '')->firstOrFail();
+        $config->update(['config' => [
+            'groupBreak' => 'status',
+            'totalizadores' => ['enabled' => true, 'columns' => [
+                ['field' => 'id', 'aggregate' => 'count'],
+                ['field' => 'amount', 'aggregate' => 'avg'],
+            ]],
+        ] + $config->config]);
+
+        $json = $this->getJson('/ptah/api/crud/items?sort=status&direction=asc')->assertOk()->json();
+
+        $this->assertSame(['id' => '2', 'amount' => 'R$ 20,00'], $json['breaks'][0]['subtotals']);
+        $this->assertSame(['id' => '1', 'amount' => 'R$ 500,00'], $json['breaks'][1]['subtotals']);
+    }
+
+    #[Test]
     public function the_listing_is_stateless(): void
     {
         $this->getJson('/ptah/api/crud/items?search=bet&sort=name&direction=asc')->assertOk();

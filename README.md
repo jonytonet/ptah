@@ -25,7 +25,7 @@
 |---|---|
 | **Ptah Forge** | 31 Blade components (`<x-forge-*>`) with Tailwind v4 + Alpine.js — layout, sidebar, navbar, modal, table, forms and much more |
 | **ptah:forge** | SOLID scaffolding generator: an entire entity in seconds, with layered architecture and customisable stubs |
-| **BaseCrud** | Fully generated Livewire screen — filters, create/edit modal, soft delete, export and per-user preferences, all configurable via the database |
+| **BaseCrud** | Fully generated Livewire screen — filters, create/edit modal, soft delete, export, rows grouped under headers with subtotals ([grouping](docs/BaseCrud.md#grouping-rows-in-the-table)) and per-user preferences, all configurable via the database |
 | **Stacks** | The same screens in **Livewire** (default), **React** or **Vue** — chosen at install, over one engine: a screen configured once works in all three ([Stacks](docs/Stacks.md)) |
 
 ---

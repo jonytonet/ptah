@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.66.1] - 2026-12-02
+
+### Fixed
+
+- **A group-break subtotal used the column's sum whatever the totalizer asked.** With `{ "field": "id", "aggregate": "count" }` the subtotal of a group printed the sum of its ids (2 + 6 + 10… = 72 for a group of six rows); an `avg`, `min` or `max` printed the sum too.
+  - Each subtotal now follows its totalizer's own aggregate (sum, count, avg, min, max), with the footer's rules: a NULL or empty value is ignored, and a count is never formatted as money.
+  - Livewire (Tailwind and Bootstrap), React, Vue and the headless API (`breaks[].subtotals`), through one accumulator: `Ptah\Support\GroupSubtotal`.
+  - New tests: `GroupSubtotalTest` and `CrudApiTest::each_break_subtotal_uses_its_totalizers_aggregate`.
+
+### Documentation
+
+- **"Grouping rows in the table"**, a section of its own in `docs/BaseCrud.md` (and in its table of contents): the two ways to group — `groupBreak` (every row under a group header, with subtotals and the grand total) and `groupBy` (one row per group with aggregates) — when to use each, an example, the editor fields, and what the print screen and the exports do. The README's BaseCrud line links to it.
+
 ## [1.66.0] - 2026-12-02
 
 ### Changed

@@ -147,7 +147,8 @@
                     ? $crudConfig['groupBreakPeriod'] : null;
                 $breakCol    = $breakField ? collect($crudConfig['cols'] ?? [])->firstWhere('colsNomeFisico', $breakField) : null;
                 $breakLabel  = $breakCol['colsNomeLogico'] ?? $breakField;
-                $breakTotCols = ($breakField && !empty($totData)) ? array_keys($totData) : [];
+                // 1.66.1: each subtotal by its totalizer's own aggregate (a count was a sum of the ids).
+                $breakAcc    = ($breakField && !empty($totData)) ? new \Ptah\Support\GroupSubtotal($totAggs ?? []) : null;
                 $prevBreak   = '__ptah_init__';
                 $breakSums   = [];
                 $breakCount  = 0;
@@ -174,8 +175,9 @@
 
                     {{-- Subtotal do grupo anterior --}}
                     @if ($prevBreak !== '__ptah_init__' && $curBreak !== $prevBreak)
+                        @php $breakSums = $breakAcc?->values() ?? []; @endphp
                         @include('ptah::livewire.base-crud.partials._break-subtotal')
-                        @php $breakSums = []; $breakCount = 0; @endphp
+                        @php $breakSums = []; $breakCount = 0; $breakAcc = $breakAcc?->fresh(); @endphp
                     @endif
 
                     {{-- Cabeçalho do grupo --}}
@@ -195,9 +197,7 @@
                     @php
                         $prevBreak = $curBreak;
                         $breakCount++;
-                        foreach ($breakTotCols as $btc) {
-                            $breakSums[$btc] = ($breakSums[$btc] ?? 0) + (float) data_get($row, $btc);
-                        }
+                        $breakAcc?->add($row);
                     @endphp
                 @endif
                 @php
@@ -429,6 +429,7 @@
 
             {{-- Subtotal do último grupo da página --}}
             @if ($breakField && $prevBreak !== '__ptah_init__')
+                @php $breakSums = $breakAcc?->values() ?? []; @endphp
                 @include('ptah::livewire.base-crud.partials._break-subtotal')
             @endif
         </tbody>

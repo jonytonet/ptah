@@ -28,7 +28,7 @@
 9. [Cell Formatting Helpers](#cell-formatting-helpers)
 10. [Renderer DSL](#renderer-dsl)
 11. [Conditional Row Styles](#conditional-row-styles)
-12. [Filters](#filters)
+12. [Filters](#filters) · **[Grouping rows in the table](#grouping-rows-in-the-table)** (group headers, subtotals, one row per group)
 13. [Quick Date Filters](#quick-date-filters)
 14. [Advanced Search](#advanced-search)
 15. [Column Visibility](#column-visibility)
@@ -1369,6 +1369,67 @@ Configure it in the CrudConfig modal: column editor → **SearchDropdown** tab �
 
 ---
 
+## Grouping rows in the table
+
+A listing can group its rows, with **no code and no SQL view** — two keys of
+the screen's config, in the CrudConfig editor (General tab) or in the JSON.
+There are two ways, for two different questions:
+
+| You want | Use | What the table shows |
+|---|---|---|
+| Every row, **grouped under a header**, with a subtotal per group and the grand total at the end | [`groupBreak`](#group-break-quebra-with-subtotals) | All rows; a header row per group ("Situação: Cancelado"); a subtotal row after each group; the footer total |
+| **One row per group** (distinct values) with the group's sum, count, average… | [`groupBy`](#configgroupby--record-grouping) + `groupByAggregates` | One line per group, the aggregates in their columns |
+
+### Example: orders grouped by status, with subtotals
+
+```json
+{
+  "groupBreak": "status",
+  "totalizadores": {
+    "enabled": true,
+    "columns": [
+      { "field": "total", "aggregate": "sum" },
+      { "field": "id",    "aggregate": "count" }
+    ]
+  }
+}
+```
+
+```
+SITUAÇÃO: CANCELADO
+   2  PED-002  Mundo Animal   R$ 246,90
+   6  PED-006  Maria Silva    R$ 740,70
+  10  PED-010  Zeta Rações    R$ 1.234,50
+   3 (count)                  R$ 2.222,10   ← subtotal of the group
+SITUAÇÃO: ATRASADO
+   3  PED-003  Pet Feliz      R$ 370,35
+   …
+  24 (count)                  R$ 37.035,00  ← grand total (footer)
+```
+
+- The break field becomes the **first sort** (the user's sort stays second), so
+  a group's rows are always together. It is a real column of the screen's
+  table — checked before it reaches the query.
+- The **subtotal uses each totalizer's own aggregate**: `sum` sums, `count`
+  counts the group's rows, `avg`/`min`/`max` are taken over the group — the same
+  rules as the footer (a NULL value is ignored). A `count` is never formatted as
+  money. *(Until 1.66.0 every subtotal was a sum: a `count` of `id` showed the
+  sum of the ids.)*
+- Without `totalizadores` the groups still get their headers, just no subtotal row.
+- **By period:** a date column can be broken by day, month or year —
+  `"groupBreakPeriod": "month"` gives one group per month ("Outubro 2026").
+- The header shows the break column **as its cell is drawn** (a badge stays a
+  badge), and the subtotals follow the column's money/currency formatting.
+- Works the same in Livewire (Tailwind and Bootstrap), React, Vue and the
+  headless API (`breaks` in the listing response). The print screen and the
+  Excel/PDF exports list the rows without the group headers.
+
+Editor: CrudConfig → **General** → *Group break (field)* / *Break a date by*; the
+totals in **General** → *Show Totalizer*. Details: [Group break](#group-break-quebra-with-subtotals),
+[Totalisers](#totalisers), [configGroupBy](#configgroupby--record-grouping).
+
+---
+
 ## Power features (ScriptCase-style)
 
 ### Master/Detail
@@ -1394,7 +1455,7 @@ The child grid is a full BaseCrud (filters, modal, export…) mounted lazily on 
 }
 ```
 
-Rows stay individual (unlike `groupBy`), but the break field becomes the primary sort and the table renders a header per group plus a subtotal row (using the Totalizer columns) and keeps the grand total in the footer. Field name is validated by `SqlIdentifier`.
+Rows stay individual (unlike `groupBy`), but the break field becomes the primary sort and the table renders a header per group plus a subtotal row (using the Totalizer columns, each by its own aggregate since 1.66.1) and keeps the grand total in the footer. Field name is validated by `SqlIdentifier`. Overview and example: [Grouping rows in the table](#grouping-rows-in-the-table).
 
 **By period (1.55.0).** For a date column, `"groupBreakPeriod": "day" | "month" | "year"`
 breaks by the period instead of the exact value — one group per month of `created_at`,
