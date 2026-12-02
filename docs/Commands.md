@@ -1294,7 +1294,7 @@ npm run build
 
 ## Command History
 
-### Removed Commands (V2.2+)
+### Removed Commands
 
 These commands were discontinued and replaced by ``ptah:forge``:
 
@@ -1306,12 +1306,12 @@ These commands were discontinued and replaced by ``ptah:forge``:
 **Migration:**
 
 ```bash
-# ❌ Before (V2.1)
+# ❌ Before (removed)
 php artisan ptah:make Product        # Web
 php artisan ptah:make-api Product    # API
 php artisan ptah:docs Product        # Manual Swagger
 
-# ✅ Now (V2.2+)
+# ✅ Now
 php artisan ptah:forge Product              # Web
 php artisan ptah:forge Product --api        # Web + API
 php artisan ptah:forge Product --api-only   # Only API

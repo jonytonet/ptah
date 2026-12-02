@@ -244,7 +244,8 @@ a large export that goes to the queue answers a message instead.
 
 ## What is not here yet
 
-Spreadsheet import, kanban/calendar, record history, attachments, form
-drafts, master/detail grids and advanced search.
-Each is the same engine away; they arrive in the next increments, and the
-React and Vue components are built on this contract.
+Everything the Livewire screen does has an endpoint here, including spreadsheet
+import, kanban/calendar, record history, attachments, form drafts,
+master/detail grids and advanced search. The one exception is the queued
+(asynchronous) export: React and Vue export synchronously — see
+[Stacks.md](Stacks.md) and [KnownLimitations.md](KnownLimitations.md).

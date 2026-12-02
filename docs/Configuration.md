@@ -16,7 +16,7 @@
 2. [Package configuration (`config/ptah.php`)](#package-configuration-configptahphp)
 3. [Configuration Methods](#configuration-methods)
 4. [Visual Configuration Modal](#visual-configuration-modal)
-5. [CLI Command (ptah:config)](#cli-command-ptahconfig)
+5. [CLI Command (ptah:config)](#comando-cli-ptahconfig)
 6. [Comparison: Modal vs CLI](#comparison-modal-vs-cli)
 7. [CrudConfig Structure (JSON)](#crudconfig-structure-json)
 8. [Column Configuration](#column-configuration)
@@ -1099,6 +1099,7 @@ interface and by every action, so a forged call is refused too):
 It returns `false` — the action does nothing and the button is hidden — it does
 not `abort(403)`.
 
+<a id="lifecycle-hooks-dynamic-code"></a>
 #### 8️⃣ Lifecycle Hooks
 
 **What it does:** Allows running custom PHP code at specific points in the record lifecycle
@@ -3415,7 +3416,7 @@ php artisan ptah:config "App\Models\Product" --list --route=products
 
 - [BaseCrud Documentation](BaseCrud.md) — Complete documentation for the BaseCrud component
 - [Commands Documentation](Commands.md) — All Artisan commands for Ptah
-- [Migration Guide](MigrationGuide.md) — Migration guide between versions
+- [CHANGELOG](../CHANGELOG.md) — What changed in each version; `php artisan ptah:upgrade-check` lists what an upgrade asks of your app
 
 ---
 

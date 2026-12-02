@@ -59,7 +59,7 @@ v20.x.x
 10.x.x
 ```
 
-> If any version is below the minimum, update it before proceeding. See the [full requirements →](docs/InstallationGuide.md#requirements) for database and extension requirements.
+> If any version is below the minimum, update it before proceeding. See the [full requirements →](docs/InstallationGuide.md#prerequisites) for database and extension requirements.
 
 ---
 
@@ -330,7 +330,7 @@ Ptah is designed to work with AI agents. When installed with `--boost`, the pack
 | `php artisan ptah:module {module}` | Enables an optional module |
 | `php artisan ptah:module --list` | Lists modules and their states |
 | `php artisan ptah:menu-sync` | Syncs the sidebar menu from the MenuRegistry |
-| `php artisan ptah:hooks {Entity}` | Scaffolds a lifecycle-hooks class for an entity |
+| `php artisan ptah:hooks {Name}` | Scaffolds a lifecycle-hooks class (e.g. `ProductHooks`, optional subfolder) in `app/CrudHooks` |
 
 **Agent tools** — one call instead of reading files ([Agent Tools](docs/AgentTools.md)). With Laravel Boost they are also MCP tools (`ptah-map`, `ptah-screen`, `ptah-check`, `ptah-why-empty`…):
 
@@ -417,7 +417,7 @@ To keep the UI always up to date, keep `resources/views/vendor/ptah/` empty.
 | Document | Contents |
 |---|---|
 | **[Quick Start](docs/QuickStart.md)** | Your first CRUD in 5 minutes — one entity, SQLite, zero decisions |
-| **[Installation Guide](docs/InstallationGuide.md)** | Step-by-step guide with real terminal output — Laravel 11/12, all modules and Boost |
+| **[Installation Guide](docs/InstallationGuide.md)** | Step-by-step guide with real terminal output — Laravel 11/12/13, all modules and Boost |
 | **[Stacks](docs/Stacks.md)** | Livewire, React or Vue — installing each, the generated screens, `<PtahCrud>` and the other components, single-page navigation, realtime, what differs between them |
 | **[Headless API](docs/HeadlessApi.md)** | The BaseCrud over JSON (`ptah/api/crud/{screen}`) — the engine behind the React and Vue stacks, usable from any client |
 | **[BaseCrud](docs/BaseCrud.md)** | Complete reference — column schema, types, filters, renderers, export, preferences and UI configuration |

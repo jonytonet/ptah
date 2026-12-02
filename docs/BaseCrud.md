@@ -431,7 +431,7 @@ The `CrudConfig` is retrieved from the database (`crud_configs` table) by the `C
 | `colsCellClass` | `string\|null` | Additional Tailwind classes on the cell |
 | `colsCellIcon` | `string\|null` | Icon class prefixed to the cell content (not the header). Supports Boxicons (`bx bx-*`) and FontAwesome (`fas fa-*`) |
 | `colsMinWidth` | `string\|null` | Minimum width of the cell (`<td>`), e.g. `"120px"` |
-| `colsMask` | `string\|null` | Registered mask name. Built in: `digits`, `decimal`; `cpf`, `cnpj`, `phone`, `cep`… come from the `br` preset — see [Masks](#masks) |
+| `colsMask` | `string\|null` | Registered mask name. Built in: `digits`, `decimal`; `cpf`, `cnpj`, `phone`, `cep`… come from the `br` preset — see [Masks](#masks-colsmask) |
 | `colsMaskTransform` | `string\|null` | Server-side transform applied before persisting: `money_to_float`, `digits_only`, `plate_clean`, `date_br_to_iso`, `date_iso_to_br`, `uppercase`, `lowercase`, `trim` |
 | `colsMaskEmpty` | `string\|null` | What an emptied masked field saves: `null` or `zero`. Unset: a nullable column saves `null` (and the money input stays empty instead of `R$ 0,00`), a NOT NULL one keeps what the mask makes of it (`0` for money). Since 1.59.2 |
 | `colsRelacao` | `string\|null` | Eloquent relation name. A **nested dotted path** is supported (e.g. `invoice.receivingStatus` + `colsRelacaoExibe: name`): the cell descends the chain, the searchdropdown filter applies `whereHas` against the related key (numeric id) or display column (text), and sorting by this column orders by the foreign key, not by the displayed value (nested can't JOIN). Eager-loaded automatically |

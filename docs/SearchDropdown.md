@@ -20,7 +20,7 @@ Ptah offers **two flavours** of SearchDropdown:
    - [Multiple labels](#multiple-labels)
    - [SearchDropdownDTO](#searchdropdowndto)
 2. [Inline in BaseCrud](#inline-in-basecrud)
-   - [Configuration keys](#configuration-keys)
+   - [Configuration keys](#basecrud-inline-widget-configuration-surface)
    - [Via model](#via-model)
    - [Via custom service](#via-custom-service-basecrud)
    - [Filter in the side panel](#filter-in-the-side-panel)

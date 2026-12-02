@@ -565,7 +565,7 @@ database notification and the poll are unaffected either way.
     'enabled' => env('PTAH_MODULE_NOTIFICATIONS', false),
     'poll' => env('PTAH_NOTIFICATIONS_POLL', '60s'),       // or 'none'
     'dropdown_limit' => 20,
-    'retention_days' => 30,                                // not read by anything yet
+    'retention_days' => 30,                                // default window of purgeRead()
     'broadcast' => env('PTAH_NOTIFICATIONS_BROADCAST', false), // see Realtime (optional)
     'queue_connection' => env('PTAH_NOTIFICATIONS_QUEUE_CONNECTION'), // null = app default
 ],

@@ -7,6 +7,25 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.65.4] - 2026-12-02
+
+### Documentation
+
+- **Docs and config comments that no longer matched the code.** Found by a full sweep of the package; each one was checked in the code.
+  - `docs/HeadlessApi.md` listed import, kanban/calendar, history, attachments, form drafts, master/detail and advanced search as missing from the API. They all have endpoints; only the queued export is still Livewire-only.
+  - `config/ptah.php`:
+    - `notifications.broadcast` was called "reserved, not consumed yet", but it drives real-time delivery;
+    - `notifications.retention_days` is the default window of `NotificationService::purgeRead()`. `docs/Notifications.md` said nothing read it;
+    - the `company` block named `logo_path` and `address_fields` keys that do not exist (`logo_path` is a column);
+    - `paths` pointed at the old `ptah:make` command instead of `ptah:forge`.
+  - `README.md`:
+    - `ptah:hooks` takes a class name (`ProductHooks`), not an entity;
+    - the Installation Guide covers Laravel 11/12/13.
+  - `docs/Commands.md` labelled removed commands with "V2.1/V2.2", a version scheme the package never had.
+  - **Broken internal links:**
+    - `MigrationGuide.md`, which does not exist, now points to the CHANGELOG and `ptah:upgrade-check`;
+    - fixed anchors in README → InstallationGuide, BaseCrud (masks), Configuration (CLI command, lifecycle hooks), Modules (auth/menu configuration, e-mail OTP) and SearchDropdown.
+
 ## [1.65.3] - 2026-12-02
 
 ### Fixed
