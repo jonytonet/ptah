@@ -327,6 +327,7 @@ Ptah is designed to work with AI agents. When installed with `--boost`, the pack
 | `php artisan ptah:permission:why` | Explains why `ptah_can()` grants or denies access for a given user + object key |
 | `php artisan ptah:audit-prune` | Deletes `ptah_permission_audits` rows older than the retention window (destructive — `--days`) |
 | `php artisan ptah:export-prune` | Deletes stale async export files and records (expired + orphaned) |
+| `php artisan ptah:notification-prune` | Deletes read or dismissed notifications older than the retention window (destructive — `--days`, `--dry-run`) |
 | `php artisan ptah:module {module}` | Enables an optional module |
 | `php artisan ptah:module --list` | Lists modules and their states |
 | `php artisan ptah:menu-sync` | Syncs the sidebar menu from the MenuRegistry |

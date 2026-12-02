@@ -7,6 +7,7 @@ namespace Ptah\Services\Crud;
 use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Models\CrudConfig;
 use Ptah\Services\Cache\CacheService;
+use Ptah\Services\Notification\CrudNotificationDispatcher;
 use Ptah\Services\Validation\ConfigSchemaValidator;
 
 /**
@@ -165,6 +166,9 @@ class CrudConfigService
     public function forget(string $model, string $route = ''): void
     {
         $this->cache->forgetConfig($model, $route);
+
+        // The notification rules live in this config: their memo must go too.
+        CrudNotificationDispatcher::invalidate();
     }
 
     /**

@@ -83,8 +83,19 @@ class SettingsPage extends Component
             return;
         }
 
+        // The form posts every field, inherited ones included. Writing them all
+        // would freeze the global value into this scope: a later change of the
+        // global would never reach it. Only a key that changed, or that this
+        // scope already owned, is written.
         $company = $this->editingGlobal ? 0 : null;
+        $current = $settings->all($company);
+        $ownSource = $this->editingGlobal ? 'global' : 'company';
         foreach ($input as $key => $value) {
+            if ($current[$key]['source'] !== $ownSource
+                && $settings->cast($value, $defs[$key]) === $settings->cast($current[$key]['value'], $defs[$key])) {
+                continue;
+            }
+
             $settings->set($key, $value, $company ?? $settings->companyFor(null), is_numeric(Auth::id()) ? (int) Auth::id() : null);
         }
 

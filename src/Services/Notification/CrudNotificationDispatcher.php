@@ -6,6 +6,8 @@ namespace Ptah\Services\Notification;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Ptah\Jobs\SendCrudNotificationJob;
 use Ptah\Models\CrudConfig;
@@ -37,13 +39,19 @@ class CrudNotificationDispatcher
     private static bool $dispatching = false;
 
     /**
-     * Memoizes the winning CrudConfig row per model FQCN for the lifetime of
-     * the process — both rulesFor() and the placeholder allowlist read from
+     * Memoizes the winning CrudConfig row per model FQCN until a CrudConfig is
+     * saved ({@see invalidate()}) — both rulesFor() and the placeholder allowlist read from
      * the SAME row, so this doubles as the allowlist's cache too.
      *
      * @var array<class-string, CrudConfig|null>
      */
     private static array $configMemo = [];
+
+    /** Cache key of the rules generation, bumped when a CrudConfig is saved. */
+    private const GENERATION_KEY = 'ptah.notifications.rules_generation';
+
+    /** The generation {@see $configMemo} was filled under. */
+    private static int $memoGeneration = 0;
 
     /**
      * Resets the memoized CrudConfig lookup. Needed by the test suite (a
@@ -53,6 +61,18 @@ class CrudNotificationDispatcher
     public static function forgetMemo(): void
     {
         self::$configMemo = [];
+    }
+
+    /**
+     * Invalidates the memo in EVERY process (Octane, queue workers, other
+     * servers): a CrudConfig save bumps a generation in the shared cache and
+     * each process drops its memo when it sees a newer one. Called by
+     * CrudConfigService::forget().
+     */
+    public static function invalidate(): void
+    {
+        self::forgetMemo();
+        Cache::increment(self::GENERATION_KEY);
     }
 
     public function dispatch(Model $model, string $event): void
@@ -105,14 +125,25 @@ class CrudNotificationDispatcher
         $body = $this->resolveTemplate((string) ($rule['body'] ?? ''), $model, $allowlist);
         $url = $this->resolveTemplate((string) ($rule['url'] ?? ''), $model, $allowlist);
 
+        // Every string column is cut to its migration width: on PostgreSQL or
+        // MySQL strict an over-long value fails the INSERT, and the job only
+        // logs it — the notification would be lost. A URL is not cut (a cut
+        // link points nowhere): over its width it is dropped, with a warning.
+        if (mb_strlen($url) > self::URL_WIDTH) {
+            Log::warning('[Ptah] CRUD notification url dropped: longer than '.self::URL_WIDTH.' characters', [
+                'model' => $model::class,
+            ]);
+            $url = '';
+        }
+
         $payload = [
-            'type' => $rule['type'] ?? 'info',
-            'category' => ($rule['category'] ?? '') !== '' ? $rule['category'] : null,
+            'type' => self::fit((string) ($rule['type'] ?? 'info'), 20),
+            'category' => ($rule['category'] ?? '') !== '' ? self::fit((string) $rule['category'], 60) : null,
             'title' => $title,
             'body' => $body !== '' ? $body : null,
-            'icon' => ($rule['icon'] ?? '') !== '' ? $rule['icon'] : null,
+            'icon' => ($rule['icon'] ?? '') !== '' ? self::fit((string) $rule['icon'], 60) : null,
             'url' => ($url !== '') ? $url : null,
-            'action_label' => ($rule['actionLabel'] ?? '') !== '' ? $rule['actionLabel'] : null,
+            'action_label' => ($rule['actionLabel'] ?? '') !== '' ? self::fit((string) $rule['actionLabel'], 60) : null,
             'company_id' => $this->companyId($model),
         ];
 
@@ -138,6 +169,14 @@ class CrudNotificationDispatcher
         if (is_string($connection) && $connection !== '') {
             $job->onConnection($connection);
         }
+    }
+
+    /** Width of the `url` column of ptah_notifications. */
+    private const URL_WIDTH = 500;
+
+    private static function fit(string $value, int $width): string
+    {
+        return mb_substr($value, 0, $width);
     }
 
     /**
@@ -268,6 +307,13 @@ class CrudNotificationDispatcher
      */
     private function configRowFor(string $modelClass): ?CrudConfig
     {
+        $generation = (int) Cache::get(self::GENERATION_KEY, 0);
+
+        if ($generation !== self::$memoGeneration) {
+            self::$configMemo = [];
+            self::$memoGeneration = $generation;
+        }
+
         if (array_key_exists($modelClass, self::$configMemo)) {
             return self::$configMemo[$modelClass];
         }

@@ -35,6 +35,11 @@ if (ptah_setting('orders_require_approval')) { … } // bool
 - **Resolution:** the active company's value → the global value → `default`.
   With `per_company` off there is only the global value. On the screen a
   company value shows "Use the global value" to drop it.
+- **Saving writes only what changed.** The form posts every field, inherited
+  ones included; a key is stored in the scope being saved only if its value
+  changed or that scope already had its own value. Saving the company's form
+  never freezes the global value into the company (a later change of the
+  global still reaches it). Same on the API (`PUT /settings`).
 - **Only declared keys** exist: `ptah_setting('typo')` returns the caller's
   default, and writing an undeclared key throws — a typo never creates a
   setting nobody reads.

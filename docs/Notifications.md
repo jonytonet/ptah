@@ -222,13 +222,17 @@ audience to user ids":
 | Method | Audience |
 |---|---|
 | `toUser($id, $data)` | one person |
-| `toRole('Finance', $data, $companyId)` | everyone with that **active** role (in that company, when given) |
+| `toRole('Finance', $data, $companyId)` | everyone with that **active** role (in that company, when given; **without** a company, only **global** bindings count — the session's company is never consulted) |
 | `toAll($data, $companyId, onlyStaff: true)` | everyone with any active role — i.e. the staff |
 | `toAll($data, $companyId, onlyStaff: false)` | every user in the app |
 
 `toRole`/`toAll(onlyStaff: true)` build on the permissions module's roles. With
-that module **off** there are no roles to resolve, so they return `0` — use
-`toUser` or `toAll(onlyStaff: false)` in that case.
+that module **off** (`ptah.modules.permissions`) there are no roles to resolve,
+so they return `0` — use `toUser` or `toAll(onlyStaff: false)` in that case.
+
+`toRole` without a company reaches only users holding the role through a
+**global** binding (`company_id` null), whatever company the current session is
+in; to reach a company's holders, pass that company.
 
 Prefer `toRole` over `toAll(onlyStaff: false)`: the latter writes one row per
 user in the database.
@@ -282,15 +286,21 @@ Each entry in `notifications.rules` is a plain array with these 11 fields:
 | `audienceValue` | string | user id (`audience: user`) or role name (`audience: role`); ignored for `staff` |
 | `title` | string | required; template, truncated to 180 chars (the column width) with no `…` marker — an already-180-char title must not overflow under a strict SQL mode |
 | `body` | string | optional; template |
-| `url` | string | optional; template |
-| `type` | string | `info` \| `success` \| `warning` \| `danger` |
-| `category` | string | optional free grouping key, same as the manual API |
-| `icon` | string | optional icon class |
-| `actionLabel` | string | optional button label |
+| `url` | string | optional; template. Longer than 500 chars (the column width) after resolving, it is **dropped** (the notification is still sent, without a link, and a warning is logged) — a cut URL would point nowhere |
+| `type` | string | `info` \| `success` \| `warning` \| `danger` (cut to 20 chars) |
+| `category` | string | optional free grouping key, same as the manual API (cut to 60 chars) |
+| `icon` | string | optional icon class (cut to 60 chars) |
+| `actionLabel` | string | optional button label (cut to 60 chars) |
 | `notifySelf` | bool | default `false` — see [Actor exclusion](#actor-exclusion) below |
 
 A rule with an empty `title` (after resolving its template) is skipped —
 nothing is queued.
+
+The rules of a screen are memoized per process, and saving a CrudConfig (editor,
+`ptah:config`, `CrudConfigService`) invalidates that memo in every process —
+Octane and queue workers included — through a generation counter in the cache
+store. An edit made directly in the `crud_configs` table does not: restart the
+workers, or clear the cache.
 
 ### Placeholders and the allowlist
 
@@ -454,7 +464,7 @@ paginate(?int $userId, ?int $companyId, array $filters, int $perPage = 20): Leng
 markRead(int $id, ?int $userId = null): bool
 markAllRead(?int $userId = null, ?int $companyId = null): int
 dismiss(int $id, ?int $userId = null): bool
-purgeRead(int $days = 30, int $chunk = 1000, bool $dryRun = false): int
+purgeRead(?int $days = null, int $chunk = 1000, bool $dryRun = false): int   // null = ptah.notifications.retention_days
 tableExists(): bool
 static safeUrl(?string $url): ?string
 ```
@@ -553,6 +563,28 @@ database notification and the poll are unaffected either way.
 
 ---
 
+## Retention
+
+`NotificationService::purgeRead()` — and the `ptah:notification-prune` command
+that wraps it — deletes the notifications older than the window
+(`ptah.notifications.retention_days`, default 30) that are **read** (counted
+from `read_at`) or **dismissed** (from `dismissed_at`, even if never read: a
+dismissed notification is out of sight and would otherwise stay forever). An
+unread, non-dismissed notification is never deleted, whatever its age.
+
+```bash
+php artisan ptah:notification-prune             # default window
+php artisan ptah:notification-prune --days=14
+php artisan ptah:notification-prune --dry-run   # count only
+php artisan ptah:notification-prune --chunk=500
+```
+
+`--days` below 1 is refused. Schedule it daily from your application
+(`Schedule::command('ptah:notification-prune')->daily();`). Details in
+[Commands.md](Commands.md#ptahnotification-prune).
+
+---
+
 ## Configuration reference
 
 ```php
@@ -565,7 +597,7 @@ database notification and the poll are unaffected either way.
     'enabled' => env('PTAH_MODULE_NOTIFICATIONS', false),
     'poll' => env('PTAH_NOTIFICATIONS_POLL', '60s'),       // or 'none'
     'dropdown_limit' => 20,
-    'retention_days' => 30,                                // default window of purgeRead()
+    'retention_days' => 30,                                // default window of purgeRead() / ptah:notification-prune
     'broadcast' => env('PTAH_NOTIFICATIONS_BROADCAST', false), // see Realtime (optional)
     'queue_connection' => env('PTAH_NOTIFICATIONS_QUEUE_CONNECTION'), // null = app default
 ],
@@ -599,7 +631,7 @@ Honest status, so nothing here is a promise:
 | Config-driven CRUD notifications (editor tab, rules, placeholders) | **done** |
 | Realtime delivery (Reverb/Echo), opt-in via `ptah.notifications.broadcast` | **done** — see [Realtime (optional)](#realtime-optional) |
 | "View all" history page + route | **not yet** — the footer link stays hidden until it exists |
-| `ptah:notification-prune` retention command | **not yet** — `purgeRead()` exists on the service and can be scheduled from your app in the meantime |
+| `ptah:notification-prune` retention command | **done** — see [Retention](#retention) |
 | Email delivery, per-user preferences | **not planned** |
 
 Generating notifications is your application's job: scan your own sources on a

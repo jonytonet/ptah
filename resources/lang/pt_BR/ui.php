@@ -39,6 +39,7 @@ return [
     'settings_source_default' => 'Usando o padrão.',
     'settings_use_global' => 'Usar o valor global',
     'settings_saved' => 'Configurações salvas.',
+    'settings_scope_invalid' => 'O escopo deve ser company ou global.',
     'cfg_features' => 'Recursos',
     'cfg_feature_import' => 'Importação de planilha',
     'cfg_feature_history' => 'Histórico de alterações',

@@ -307,7 +307,7 @@ class MenuApiController extends Controller
         $scope = $request->input('scope');
 
         if ($scope !== null && $scope !== '' && ! in_array($scope, ['company', 'global'], true)) {
-            throw ValidationException::withMessages(['scope' => 'The scope must be company or global.']);
+            throw ValidationException::withMessages(['scope' => trans('ptah::ui.settings_scope_invalid')]);
         }
 
         if ($scope === 'company' || $scope === 'global') {

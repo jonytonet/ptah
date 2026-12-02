@@ -244,4 +244,75 @@ class NotificationServiceTest extends NotificationTestCase
         $this->assertSame(1, $count);
         $this->assertNotNull($old->fresh());
     }
+
+    #[Test]
+    public function purge_read_also_removes_dismissed_but_unread_notifications_older_than_the_window(): void
+    {
+        $service = $this->service();
+
+        $oldDismissed = $service->push(1, ['title' => 'old dismissed', 'dedupe_key' => 'a']);
+        $oldDismissed->forceFill(['dismissed_at' => now()->subDays(40)])->save();
+
+        $recentDismissed = $service->push(1, ['title' => 'recent dismissed', 'dedupe_key' => 'b']);
+        $recentDismissed->forceFill(['dismissed_at' => now()->subDays(5)])->save();
+
+        $unread = $service->push(1, ['title' => 'unread, old', 'dedupe_key' => 'c']);
+        $unread->forceFill(['created_at' => now()->subDays(90)])->save();
+
+        $this->assertSame(1, $service->purgeRead(30, 1000, true));
+        $this->assertSame(1, $service->purgeRead(30));
+        $this->assertNull($oldDismissed->fresh());
+        $this->assertNotNull($recentDismissed->fresh());
+        $this->assertNotNull($unread->fresh());
+    }
+
+    // ── toRole() without a company / permissions module off ─────────────────
+
+    #[Test]
+    public function to_role_without_a_company_counts_only_global_bindings_whatever_the_session(): void
+    {
+        $finance = Role::create(['name' => 'Finance', 'is_active' => true]);
+        $other = Role::create(['name' => 'Other', 'is_active' => true]);
+
+        // 10: any global role, but Finance only in company 3.
+        UserRole::create(['user_id' => 10, 'role_id' => $other->id, 'company_id' => null, 'is_active' => true]);
+        UserRole::create(['user_id' => 10, 'role_id' => $finance->id, 'company_id' => 3, 'is_active' => true]);
+        // 20: global Finance (tolerant name match).
+        UserRole::create(['user_id' => 20, 'role_id' => $finance->id, 'company_id' => null, 'is_active' => true]);
+
+        session([(string) config('ptah.permissions.company_session_key', 'ptah_company_id') => 3]);
+
+        $count = $this->service()->toRole(' finance ', ['title' => 'Global']);
+
+        $this->assertSame(1, $count);
+        $this->assertSame([20], Notification::query()->pluck('user_id')->all());
+    }
+
+    #[Test]
+    public function to_role_and_to_all_staff_return_zero_with_the_permissions_module_off(): void
+    {
+        $role = Role::create(['name' => 'Financeiro', 'is_active' => true]);
+        UserRole::create(['user_id' => 10, 'role_id' => $role->id, 'company_id' => 1, 'is_active' => true]);
+        config(['ptah.modules.permissions' => false]);
+
+        $this->assertSame(0, $this->service()->toRole('Financeiro', ['title' => 'x'], 1));
+        $this->assertSame(0, $this->service()->toAll(['title' => 'x'], 1, true));
+        $this->assertSame(0, Notification::query()->count());
+    }
+
+    // ── tableExists() memo ──────────────────────────────────────────────────
+
+    #[Test]
+    public function a_missing_table_is_not_memoized_so_a_later_migration_is_seen(): void
+    {
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_08_23_000000_create_ptah_notifications_table.php';
+        $migration->down();
+        NotificationService::forgetTableExistsCache();
+
+        $this->assertFalse($this->service()->tableExists());
+
+        $migration->up();
+
+        $this->assertTrue($this->service()->tableExists(), 'A worker started before migrate must see the table without a restart.');
+    }
 }

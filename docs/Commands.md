@@ -17,11 +17,12 @@ This document lists all Artisan commands available in the Ptah package.
 9. [ptah:config:relabel](#ptahconfigrelabel)
 10. [ptah:export-prune](#ptahexport-prune)
 11. [ptah:audit-prune](#ptahaudit-prune)
-12. [ptah:hooks](#ptahhooks)
-13. [ptah:menu-sync](#ptahmenu-sync)
-14. [Opt-in installers (ptah:history:install, ptah:attachments:install, ptah:settings:install, ptah:preferences:realign)](#opt-in-installers)
-15. [vendor:publish (tags ptah)](#vendorpublish-tags-ptah)
-16. [Agent tools (ptah:map, ptah:check, ptah:field, ptah:blueprint, ptah:last-error, ptah:upgrade-check, ptah:docs)](#agent-tools)
+12. [ptah:notification-prune](#ptahnotification-prune)
+13. [ptah:hooks](#ptahhooks)
+14. [ptah:menu-sync](#ptahmenu-sync)
+15. [Opt-in installers (ptah:history:install, ptah:attachments:install, ptah:settings:install, ptah:preferences:realign)](#opt-in-installers)
+16. [vendor:publish (tags ptah)](#vendorpublish-tags-ptah)
+17. [Agent tools (ptah:map, ptah:check, ptah:field, ptah:blueprint, ptah:last-error, ptah:upgrade-check, ptah:docs)](#agent-tools)
 
 ---
 
@@ -1374,6 +1375,33 @@ php artisan ptah:audit-prune --chunk=500    # delete window size (portable acros
   page of ids ordered by PK, deletes exactly those ids, repeats until a page
   comes back smaller than the chunk size.
 - `--dry-run` — only counts the rows that would be deleted; no writes.
+
+## ptah:notification-prune
+
+> ⚠️ **DESTRUCTIVE** — permanently deletes rows from `ptah_notifications`.
+> Schedule it (e.g. daily) once `ptah.notifications.enabled` is on: dismissed
+> and read notifications otherwise stay in the table forever.
+
+```bash
+php artisan ptah:notification-prune                # uses config('ptah.notifications.retention_days', 30)
+php artisan ptah:notification-prune --days=14
+php artisan ptah:notification-prune --dry-run      # count only, no deletion
+php artisan ptah:notification-prune --chunk=500    # delete window size
+```
+
+Deletes notifications older than the window that are **read** (counted from
+`read_at`) or **dismissed** (from `dismissed_at`, read or not). An unread,
+non-dismissed notification is never deleted, whatever its age. It calls
+`NotificationService::purgeRead()`.
+
+**Options:**
+- `--days=` — retention window in days; defaults to
+  `config('ptah.notifications.retention_days', 30)`. Rejected (exit ≠ 0) when
+  `< 1`, as a guard against wiping the whole table by accident.
+- `--chunk=1000` — rows deleted per batch (portable, delete-by-id).
+- `--dry-run` — only counts the rows that would be deleted; no writes.
+
+With the module off or the table not migrated, it warns and does nothing.
 
 ## ptah:hooks
 

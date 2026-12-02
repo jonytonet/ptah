@@ -38,6 +38,7 @@ return [
     'settings_source_default' => 'Using the default.',
     'settings_use_global' => 'Use the global value',
     'settings_saved' => 'Settings saved.',
+    'settings_scope_invalid' => 'The scope must be company or global.',
     'cfg_features' => 'Features',
     'cfg_feature_import' => 'Spreadsheet import',
     'cfg_feature_history' => 'Change history',

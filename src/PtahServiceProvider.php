@@ -42,6 +42,7 @@ use Ptah\Commands\MapCommand;
 use Ptah\Commands\MenuCacheClearCommand;
 use Ptah\Commands\MenuSyncCommand;
 use Ptah\Commands\Modules\ModuleCommand;
+use Ptah\Commands\NotificationPruneCommand;
 use Ptah\Commands\Permission\AuditPruneCommand;
 use Ptah\Commands\Permission\PermissionSyncCommand;
 use Ptah\Commands\Permission\PermissionWhyCommand;
@@ -489,6 +490,7 @@ class PtahServiceProvider extends ServiceProvider
                 PermissionWhyCommand::class,  // ptah:permission:why
                 AuditPruneCommand::class,     // ptah:audit-prune
                 ExportPruneCommand::class,    // ptah:export-prune
+                NotificationPruneCommand::class, // ptah:notification-prune
             ]);
         }
     }

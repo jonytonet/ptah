@@ -44,12 +44,11 @@ class NotificationService
     ];
 
     /**
-     * Memoizes tableExists() across calls within the same process. Reset via
+     * Memoizes a positive tableExists() across calls within the same process
+     * (a negative result is never kept). Reset via
      * {@see forgetTableExistsCache()} — needed both by the test suite (a
      * fresh Testbench app can toggle the config/schema between tests that
-     * still share this PHP process) and by any long-running worker (Octane,
-     * a queue worker) that enables the module and runs the opt-in migration
-     * without restarting.
+     * still share this PHP process).
      */
     private static ?bool $tableExistsMemo = null;
 
@@ -139,15 +138,35 @@ class NotificationService
      * Notifies every user with an ACTIVE assignment of an active role named
      * $roleName (tolerant match via PermissionService::hasRole — same
      * case/trim tolerance host code already relies on), optionally scoped to
-     * a company (see UserRole::scopeForCompany semantics). Returns 0 without
-     * querying when the permissions module's tables are unavailable.
+     * a company (see UserRole::scopeForCompany semantics). Without a company
+     * only global bindings count, whatever the session's company is. Returns 0
+     * without querying when the permissions module is off or its tables are
+     * unavailable.
      *
      * @param  array<string, mixed>  $data
      */
     public function toRole(string $roleName, array $data, ?int $companyId = null, ?int $exceptUserId = null): int
     {
-        if (! $this->tableExists() || ! $this->userRolesTableExists()) {
+        if (! $this->tableExists() || ! $this->rolesAvailable()) {
             return 0;
+        }
+
+        if ($companyId === null) {
+            // No company asked: only GLOBAL bindings count. hasRole(…, null)
+            // would resolve the session's company and also count a role the
+            // user holds only there.
+            $userIds = UserRole::query()
+                ->active()
+                ->whereNull('company_id')
+                ->whereHas('role', fn ($q) => $q->where('is_active', true))
+                ->with('role:id,name')
+                ->get()
+                ->filter(fn (UserRole $binding) => $this->sameRoleName($roleName, (string) $binding->role?->getAttribute('name')))
+                ->pluck('user_id')
+                ->unique()
+                ->values();
+
+            return $this->pushMany($userIds, $this->withCompany($data, $companyId), $exceptUserId);
         }
 
         $userIds = UserRole::query()
@@ -179,7 +198,7 @@ class NotificationService
         $payload = $this->withCompany($data, $companyId);
 
         if ($onlyStaff) {
-            if (! $this->userRolesTableExists()) {
+            if (! $this->rolesAvailable()) {
                 return 0;
             }
 
@@ -367,9 +386,11 @@ class NotificationService
     }
 
     /**
-     * Deletes READ notifications older than $days (measured from `read_at`).
-     * Unread notifications are never pruned by this method, regardless of
-     * age. Portable, chunked delete-by-id — same idiom as AuditPruneCommand.
+     * Deletes notifications older than $days that are READ (measured from
+     * `read_at`) or DISMISSED (from `dismissed_at`, read or not — a dismissed
+     * one is out of sight and would otherwise stay forever). Unread,
+     * non-dismissed notifications are never pruned, regardless of age.
+     * Portable, chunked delete-by-id — same idiom as AuditPruneCommand.
      */
     public function purgeRead(?int $days = null, int $chunk = 1000, bool $dryRun = false): int
     {
@@ -382,7 +403,9 @@ class NotificationService
         $days ??= (int) config('ptah.notifications.retention_days', 30);
 
         $cutoff = now()->subDays(max(0, $days));
-        $query = fn () => Notification::query()->whereNotNull('read_at')->where('read_at', '<', $cutoff);
+        $query = fn () => Notification::query()->where(fn ($q) => $q
+            ->where('read_at', '<', $cutoff)
+            ->orWhere('dismissed_at', '<', $cutoff));
 
         if ($dryRun) {
             return $query()->count();
@@ -423,17 +446,19 @@ class NotificationService
             return false;
         }
 
-        if (self::$tableExistsMemo !== null) {
-            return self::$tableExistsMemo;
+        if (self::$tableExistsMemo === true) {
+            return true;
         }
 
+        // Only the YES is memoized: a "no" must be asked again, or a worker
+        // started before `migrate` would discard notifications until restarted.
         try {
-            self::$tableExistsMemo = Schema::hasTable('ptah_notifications');
+            self::$tableExistsMemo = Schema::hasTable('ptah_notifications') ?: null;
         } catch (Throwable) {
-            self::$tableExistsMemo = false;
+            self::$tableExistsMemo = null;
         }
 
-        return self::$tableExistsMemo;
+        return self::$tableExistsMemo === true;
     }
 
     /**
@@ -498,6 +523,20 @@ class NotificationService
         }
 
         return $data;
+    }
+
+    /** The permissions module is on and its bindings table exists. */
+    private function rolesAvailable(): bool
+    {
+        return (bool) config('ptah.modules.permissions') && $this->userRolesTableExists();
+    }
+
+    /** Same tolerance as PermissionService::hasRole(): case and edge spaces only. */
+    private function sameRoleName(string $a, string $b): bool
+    {
+        $a = mb_strtolower(trim($a));
+
+        return $a !== '' && $a === mb_strtolower(trim($b));
     }
 
     private function userRolesTableExists(): bool

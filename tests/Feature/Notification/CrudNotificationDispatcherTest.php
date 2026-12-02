@@ -7,13 +7,16 @@ namespace Ptah\Tests\Feature\Notification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Jobs\SendCrudNotificationJob;
 use Ptah\Models\CrudConfig;
 use Ptah\Models\Notification;
 use Ptah\Models\Role;
 use Ptah\Models\UserRole;
+use Ptah\Services\Crud\CrudConfigService;
 use Ptah\Services\Notification\CrudNotificationDispatcher;
 use Ptah\Services\Notification\NotificationService;
 use Ptah\Support\ModelKey;
@@ -591,5 +594,95 @@ class CrudNotificationDispatcherTest extends NotificationTestCase
             SendCrudNotificationJob::class,
             fn (SendCrudNotificationJob $job) => $job->connection === null
         );
+    }
+
+    // ── Column widths ───────────────────────────────────────────────────────
+
+    #[Test]
+    public function every_string_column_is_cut_to_its_migration_width(): void
+    {
+        Bus::fake([SendCrudNotificationJob::class]);
+
+        $this->seedConfig(CrudNotificationStubA::class, [[
+            'event' => 'created', 'audience' => 'staff', 'title' => 'T',
+            'type' => str_repeat('t', 40), 'category' => str_repeat('c', 100),
+            'icon' => str_repeat('i', 100), 'actionLabel' => str_repeat('a', 100),
+        ]], $this->defaultCols());
+
+        CrudNotificationStubA::create(['name' => 'Acme']);
+
+        Bus::assertDispatched(SendCrudNotificationJob::class, fn (SendCrudNotificationJob $job) => $job->payload['type'] === str_repeat('t', 20)
+            && $job->payload['category'] === str_repeat('c', 60)
+            && $job->payload['icon'] === str_repeat('i', 60)
+            && $job->payload['action_label'] === str_repeat('a', 60)
+        );
+    }
+
+    #[Test]
+    public function a_url_over_its_width_is_dropped_with_a_warning_instead_of_cut(): void
+    {
+        Bus::fake([SendCrudNotificationJob::class]);
+        Log::spy();
+
+        $this->seedConfig(CrudNotificationStubA::class, [
+            ['event' => 'created', 'audience' => 'staff', 'title' => 'T', 'url' => '/x?%name%'],
+        ], $this->defaultCols());
+
+        CrudNotificationStubA::create(['name' => str_repeat('n', 600)]);
+        CrudNotificationStubA::create(['name' => str_repeat('n', 400)]);
+
+        Bus::assertDispatched(SendCrudNotificationJob::class, fn (SendCrudNotificationJob $job) => $job->payload['url'] === null);
+        Bus::assertDispatched(SendCrudNotificationJob::class, fn (SendCrudNotificationJob $job) => $job->payload['url'] === '/x?'.str_repeat('n', 400));
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    // ── Rules memo ──────────────────────────────────────────────────────────
+
+    #[Test]
+    public function saving_a_crud_config_drops_the_memoized_rules_and_the_no_rules_answer(): void
+    {
+        Bus::fake([SendCrudNotificationJob::class]);
+
+        // "No rules" is memoized by the first event...
+        CrudNotificationStubA::create(['name' => 'Antes']);
+        Bus::assertNotDispatched(SendCrudNotificationJob::class);
+
+        // ...and a rule saved afterwards applies without a restart.
+        $row = $this->seedConfig(CrudNotificationStubA::class, [
+            ['event' => 'created', 'audience' => 'staff', 'title' => 'Regra 1'],
+        ], $this->defaultCols());
+        $this->app->make(CrudConfigService::class)->forget(ModelKey::canonical(CrudNotificationStubA::class));
+
+        CrudNotificationStubA::create(['name' => 'Depois']);
+        Bus::assertDispatched(SendCrudNotificationJob::class, fn (SendCrudNotificationJob $job) => $job->payload['title'] === 'Regra 1');
+
+        // An edited rule too.
+        $row->update(['config' => ['cols' => $this->defaultCols(), 'notifications' => ['rules' => [
+            ['event' => 'created', 'audience' => 'staff', 'title' => 'Regra 2'],
+        ]]]]);
+        $this->app->make(CrudConfigService::class)->forget(ModelKey::canonical(CrudNotificationStubA::class));
+
+        CrudNotificationStubA::create(['name' => 'Depois 2']);
+        Bus::assertDispatched(SendCrudNotificationJob::class, fn (SendCrudNotificationJob $job) => $job->payload['title'] === 'Regra 2');
+    }
+
+    #[Test]
+    public function a_generation_bumped_by_another_process_drops_this_ones_memo(): void
+    {
+        Bus::fake([SendCrudNotificationJob::class]);
+
+        $row = $this->seedConfig(CrudNotificationStubA::class, [
+            ['event' => 'created', 'audience' => 'staff', 'title' => 'Regra 1'],
+        ], $this->defaultCols());
+        CrudNotificationStubA::create(['name' => 'A']);
+
+        $row->update(['config' => ['cols' => $this->defaultCols(), 'notifications' => ['rules' => [
+            ['event' => 'created', 'audience' => 'staff', 'title' => 'Regra 2'],
+        ]]]]);
+        // What the worker that saved the config did; this process only sees the cache.
+        Cache::increment('ptah.notifications.rules_generation');
+
+        CrudNotificationStubA::create(['name' => 'B']);
+        Bus::assertDispatched(SendCrudNotificationJob::class, fn (SendCrudNotificationJob $job) => $job->payload['title'] === 'Regra 2');
     }
 }

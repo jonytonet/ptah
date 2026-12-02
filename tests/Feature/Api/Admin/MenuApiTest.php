@@ -391,4 +391,32 @@ class MenuApiTest extends TestCase
         $this->putJson(self::SETTINGS, ['scope' => 'global', 'values' => ['invoice_due_days' => 1]])->assertForbidden();
         $this->assertSame(99, ptah_setting('invoice_due_days', null, 8));
     }
+
+    #[Test]
+    public function saving_through_the_api_does_not_freeze_the_inherited_values(): void
+    {
+        $this->installSettings();
+        $this->declareSettings();
+        $this->signIn();
+
+        $this->putJson(self::SETTINGS, ['scope' => 'company', 'values' => ['invoice_due_days' => 15]])->assertOk();
+        $this->assertSame(['invoice_due_days'], Setting::query()->where('company_id', 7)->pluck('key')->all());
+
+        app(SettingsService::class)->set('carrier', 'jadlog', 0);
+        $this->assertSame('jadlog', ptah_setting('carrier'));
+    }
+
+    #[Test]
+    public function the_invalid_scope_message_is_translated(): void
+    {
+        $this->installSettings();
+        $this->declareSettings();
+        $this->signIn();
+        app()->setLocale('pt_BR');
+
+        $this->getJson(self::SETTINGS.'?scope=everywhere')
+            ->assertStatus(422)
+            ->assertJsonPath('errors.scope.0', trans('ptah::ui.settings_scope_invalid', [], 'pt_BR'));
+        $this->assertNotSame(trans('ptah::ui.settings_scope_invalid', [], 'en'), trans('ptah::ui.settings_scope_invalid', [], 'pt_BR'));
+    }
 }

@@ -7,6 +7,26 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.67.1] - 2026-12-02
+
+### Fixed
+
+- **Saving the settings screen froze the inherited values into the company.** The form posts every field, and the screen (and `PUT /ptah/api/admin/settings`) wrote them all in the scope being saved: change only `invoice_due_days` for company 7 and `carrier` was stored for company 7 too, so a later change of the global `carrier` never reached it (`ptah_setting('carrier')` kept the old value, `source = company`). Now a key is written only if its value changed or the scope already had its own value.
+  - Companies that already saved the form carry frozen copies: drop them with "Use the global value" on the screen (or `SettingsService::reset()`).
+- **A CRUD-rule notification was lost when a field was long.** The dispatcher cut only `title`; a `type`, `category`, `icon` or `actionLabel` over its column, or a URL over 500 characters (e.g. `/x?%body%` with a long body), failed the INSERT on PostgreSQL/MySQL strict and the job only logged a warning. Each column is now cut to its migration width (20, 60, 60, 60); a URL over 500 characters is dropped, with a log warning, instead of being cut into a broken link.
+- **`toRole()` without a company depended on the session's company.** `hasRole(…, null)` resolved the session, so in a web request (or a sync queue) with the session in company 3, a user holding any global role and `Finance` only in company 3 was notified by `ptah_notify_role('Finance', …)` meant for the global `Finance`. Without an explicit company only global bindings count now.
+- **`NotificationService::tableExists()` memoized the "no" for the whole process.** A worker started before `migrate` discarded notifications until restarted. Only the "yes" is memoized now.
+- **The notification rules of a screen were memoized forever.** Under Octane or a long worker an edited rule did not apply, and "no rules" stuck. Saving a CrudConfig (`CrudConfigService::forget()`) now bumps a generation in the cache store and every process drops its memo on its next dispatch. A direct edit of the `crud_configs` table is not seen until the memo is dropped (restart or cache clear).
+- **`toRole()` and `toAll(onlyStaff: true)` ignored `ptah.modules.permissions`.** The docs say they return `0` with the module off, but only the table's existence was checked. They return `0` now.
+- **The invalid `scope` message of the settings API was hard-coded English.** It is `ptah::ui.settings_scope_invalid` now (en + pt_BR).
+- **`purgeRead()` never removed dismissed notifications that were never read**, which grew forever. It now also removes those dismissed (`dismissed_at`) before the window.
+
+### Added
+
+- **`php artisan ptah:notification-prune`**, parity with `laravel-ptah` (Rust): deletes read or dismissed notifications older than `--days` (default `ptah.notifications.retention_days`, 30) through `NotificationService::purgeRead()`. `--chunk`, `--dry-run`; `--days` below 1 is refused. Documented in `docs/Notifications.md` (Retention) and `docs/Commands.md`.
+- New tests: `NotificationPruneCommandTest` and regressions in `SettingsTest`, `MenuApiTest`, `CrudNotificationDispatcherTest`, `NotificationServiceTest`.
+- Found while porting ptah to Rust (`laravel-ptah`).
+
 ## [1.67.0] - 2026-12-02
 
 ### Changed
