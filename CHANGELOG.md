@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.65.3] - 2026-12-02
+
+### Fixed
+
+- **With SPA navigation on, the list stopped answering after opening a row and going Back.** Reported from production (PetPlace): after a click on a row and Back, no button of the list worked, not "clear filters", nothing. The sidebar still did.
+  - **Cause:** since 1.59.1 a navigation makes the content of the page being left (`<main>`) inert, so a click there cannot be lost while the next page is on its way. Livewire stores the page being left for Back after that point, with the `inert` attribute. Back restored that copy. The code that lifts `inert` only knew the original element, not the restored copy.
+  - **Fix:** the marked element also carries `data-ptah-leaving`, and every element with it is released when the navigation lands, the restored copy included.
+  - Livewire with `PTAH_SPA_NAVIGATION=true` only. React and Vue do not use that lock.
+  - **New Dusk tests in `SpaNavigationBrowserTest`:**
+    - a row opened and Back, then "clear filters";
+    - three trips to a record and back, then search, clear, sort, the filter panel and the row's Edit;
+    - the same flow with SPA navigation off.
+
 ## [1.65.2] - 2026-12-01
 
 ### Fixed

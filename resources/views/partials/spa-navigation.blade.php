@@ -103,13 +103,19 @@
               no page to land on. Components carried over live (x-persist: the
               AI chat, the toasts) keep theirs. */
         var leaving = null, leavingTimer = null;
+        /* Every marked element, not only the one in `leaving`: Livewire stores
+           the page being left for Back AFTER it went inert, so Back restores a
+           COPY of that <main> still marked — another element, which `leaving`
+           never pointed at. The whole list stopped answering after a row was
+           opened and the browser went back (reported from production, 1.65.3). */
         function release() {
             clearTimeout(leavingTimer);
-            if (leaving) {
-                leaving.removeAttribute('inert');
-                leaving.removeAttribute('aria-busy');
-            }
             leaving = null;
+            document.querySelectorAll('[data-ptah-leaving]').forEach(function (el) {
+                el.removeAttribute('inert');
+                el.removeAttribute('aria-busy');
+                el.removeAttribute('data-ptah-leaving');
+            });
         }
         document.addEventListener('livewire:navigate', function () {
             release();
@@ -119,6 +125,7 @@
             if (!leaving) return;
             leaving.setAttribute('inert', '');
             leaving.setAttribute('aria-busy', 'true');
+            leaving.setAttribute('data-ptah-leaving', '');
             leavingTimer = setTimeout(release, 10000);
         });
 

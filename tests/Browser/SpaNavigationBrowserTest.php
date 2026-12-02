@@ -10,6 +10,8 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Laravel\Dusk\Browser;
 use PHPUnit\Framework\Attributes\Test;
+use Ptah\Models\CrudConfig;
+use Ptah\Tests\Browser\Fixtures\DuskCrudStub;
 use Throwable;
 
 /**
@@ -224,6 +226,150 @@ class SpaNavigationBrowserTest extends DuskTestCase
             $this->dispatchGlobalKeydown($b, 'n');
             $b->waitFor('.ptah-modal-panel[aria-labelledby^="forge-modal-title-"]', 15);
             $this->assertNoSevereLog($b, 'crud apos idas e voltas');
+        });
+    }
+
+    /** Mode on, and a click on a row of the CRUD opens /dusk-test/other. */
+    public function spaOnWithRowLink(Application $app, Repository $config): void
+    {
+        $this->spaOn($app, $config);
+        $app->booted(function () {
+            $crud = CrudConfig::where('model', DuskCrudStub::class)->first();
+            if ($crud) {
+                $data = $crud->config;
+                $data['configLinkLinha'] = '/dusk-test/other?row=%id%';
+                // Nome filterable: the toolbar shows the filter panel's button.
+                foreach ($data['cols'] as &$col) {
+                    if (($col['colsNomeFisico'] ?? '') === 'name') {
+                        $col['colsIsFilterable'] = 'S';
+                    }
+                }
+                unset($col);
+                $crud->update(['config' => $data]);
+            }
+        });
+    }
+
+    /**
+     * 1.65.3 — reported from a production host (PetPlace): a click on a row
+     * opened the record, the browser's Back came back to the list, and then
+     * no button of the list answered: not "clear filters", nothing.
+     *
+     * A navigation makes the content of the page being left inert (1.59.1),
+     * and Livewire stores that page for Back AFTER it — with the inert
+     * attribute. Back restored a dead list.
+     */
+    #[Test]
+    public function after_opening_a_row_and_going_back_the_list_still_answers(): void
+    {
+        $this->beforeServingApplication('spaOnWithRowLink');
+
+        $this->browse(function (Browser $b) {
+            $this->start($b, '/dusk-test/crud');
+            $b->waitForText('Beta Servico', 30);
+
+            // A filter on: the search.
+            $b->type('.ptah-c-search', 'Alfa');
+            $b->waitUntilMissingText('Beta Servico', 30)->waitFor('.ptah-c-clear_btn', 10);
+
+            // Open the row, then the browser's Back.
+            $b->script("[...document.querySelectorAll('tbody tr[data-ptah-row] td')].find(t => t.innerText.trim() === 'Alfa Produto').click();");
+            $b->waitUntil("window.location.pathname === '/dusk-test/other'", 30);
+            $b->waitUntil("!document.documentElement.hasAttribute('data-ptah-swapping')", 30)->pause(400);
+            $b->script('history.back();');
+            $this->landed($b, '/dusk-test/crud');
+            $b->waitFor('.ptah-c-clear_btn', 30);
+
+            $inert = $b->script("return [...document.querySelectorAll('[inert]')].map(e => e.tagName.toLowerCase());")[0];
+            $this->assertSame([], $inert, 'The list came back inert: '.json_encode($inert));
+
+            // And "clear filters" works.
+            $b->click('.ptah-c-clear_btn');
+            $b->waitForText('Beta Servico', 30);
+            $this->assertSame('', $b->script("return document.querySelector('.ptah-c-search').value;")[0]);
+            $this->assertNoSevereLog($b, 'voltar de um registro');
+        });
+    }
+
+    /** Mode off (each page a document load; Back may come from the bfcache). */
+    public function spaOffWithRowLink(Application $app, Repository $config): void
+    {
+        $this->spaOnWithRowLink($app, $config);
+        $config->set('ptah.forge.spa_navigation', false);
+    }
+
+    /** Opens the Alfa row, then Back to the list, $times times. */
+    private function openRowAndBack(Browser $b, int $times): void
+    {
+        for ($i = 0; $i < $times; $i++) {
+            $b->script("[...document.querySelectorAll('tbody tr[data-ptah-row] td')].find(t => t.innerText.trim() === 'Alfa Produto').click();");
+            $b->waitUntil("window.location.pathname === '/dusk-test/other'", 30);
+            $b->waitUntil("!document.documentElement.hasAttribute('data-ptah-swapping')", 30)->pause(400);
+            $b->script('history.back();');
+            $b->waitUntil("window.location.pathname === '/dusk-test/crud'", 30);
+            $b->waitUntil("!document.documentElement.hasAttribute('data-ptah-swapping')", 30);
+            $b->waitForText('Alfa Produto', 30)->pause(600);
+        }
+    }
+
+    /** What a person does on the list after coming back: each must answer. */
+    private function useTheList(Browser $b, string $where): void
+    {
+        $this->assertSame([], $b->script("return [...document.querySelectorAll('[inert]')].map(e => e.tagName.toLowerCase());")[0], "{$where}: inert.");
+
+        // Search, then clear.
+        $b->type('.ptah-c-search', 'Alfa');
+        $b->waitUntilMissingText('Beta Servico', 30)->waitFor('.ptah-c-clear_btn', 10);
+        $b->click('.ptah-c-clear_btn');
+        $b->waitForText('Beta Servico', 30);
+
+        // Sort by Nome, twice: the order flips.
+        $names = fn () => $b->script("return [...document.querySelectorAll('tbody tr[data-ptah-row]')].map(r => r.innerText.includes('Alfa') ? 'A' : 'B').join('');")[0];
+        $sortBtn = "[...document.querySelectorAll('thead button')].find(x => (x.getAttribute('wire:click.stop') || '').includes(\"sortBy('name')\"))";
+        $b->script("{$sortBtn}.click();");
+        $b->pause(1200);
+        $first = $names();
+        $b->script("{$sortBtn}.click();");
+        $b->waitUsing(15, 100, fn () => $names() !== $first, "{$where}: sorting did not answer.");
+
+        // The filter panel opens (when the screen has filterable columns).
+        if ($b->script("return !!document.querySelector('[data-ptah-filters-toggle]');")[0]) {
+            $b->click('[data-ptah-filters-toggle]');
+            $b->waitUntil("document.querySelector('[data-ptah-filters-toggle]').getAttribute('aria-expanded') === 'true'", 15);
+            $b->click('[data-ptah-filters-toggle]');
+            $b->waitUntil("document.querySelector('[data-ptah-filters-toggle]').getAttribute('aria-expanded') === 'false'", 15);
+        }
+
+        // The row's Edit opens the form.
+        $b->script("document.querySelector('.ptah-c-act_edit').click();");
+        $b->waitFor('.ptah-modal-panel[aria-labelledby^="forge-modal-title-"]', 15);
+        $this->assertNoSevereLog($b, $where);
+    }
+
+    #[Test]
+    public function the_whole_list_answers_after_several_trips_to_a_record_and_back(): void
+    {
+        $this->beforeServingApplication('spaOnWithRowLink');
+
+        $this->browse(function (Browser $b) {
+            $this->start($b, '/dusk-test/crud');
+            $b->waitForText('Beta Servico', 30);
+            $this->openRowAndBack($b, 3);
+            $this->useTheList($b, 'SPA, 3 idas e voltas');
+        });
+    }
+
+    #[Test]
+    public function without_spa_the_list_answers_after_a_record_and_back(): void
+    {
+        $this->beforeServingApplication('spaOffWithRowLink');
+
+        $this->browse(function (Browser $b) {
+            $b->resize(1280, 900)->visit('/dusk-test/crud');
+            $b->waitUntil('window.Livewire && window.Livewire.initialRenderIsFinished === true', 30);
+            $b->waitForText('Beta Servico', 30);
+            $this->openRowAndBack($b, 2);
+            $this->useTheList($b, 'sem SPA');
         });
     }
 
