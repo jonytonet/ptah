@@ -14,6 +14,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Livewire\BaseCrud\BaseCrud;
 use Ptah\Models\CrudConfig;
+use Ptah\Services\Crud\CrudImportReader;
 use Ptah\Tests\TestCase;
 
 class ImpCategory extends Model
@@ -221,6 +222,53 @@ class CrudImportTest extends TestCase
 
         $this->assertSame(1, ImpProduct::count(), 'A primeira linha nao pode ficar gravada sozinha.');
         $this->assertNull(ImpProduct::where('sku', 'P-001')->first());
+    }
+
+    #[Test]
+    public function a_database_error_is_logged_and_the_screen_shows_the_friendly_message(): void
+    {
+        config(['app.debug' => false]);
+        ImpProduct::create(['sku' => 'P-002', 'name' => 'Existente', 'status' => 'active', 'company_id' => 1]);
+
+        $crud = $this->crud()
+            ->call('openImport')
+            ->set('importFile', $this->brazilianCsv('P-002;Duplicado;10;Ativo;sim;Parafusos'))
+            ->call('previewImport')
+            ->call('runImport')
+            ->assertSet('importStep', 4);
+
+        $error = (string) $crud->get('importResult.error');
+        $this->assertStringContainsString(__('ptah::ui.crud_save_error_generic'), $error);
+        $this->assertStringNotContainsString('SQLSTATE', $error);
+        $this->assertStringNotContainsString('imp_products', $error);
+    }
+
+    #[Test]
+    public function the_cell_errors_use_the_package_translations(): void
+    {
+        $select = ['colsNomeFisico' => 'status', 'colsNomeLogico' => 'Situação', 'colsTipo' => 'select', 'colsSelect' => ['Ativo' => 'active']];
+        $bool = ['colsNomeFisico' => 'active', 'colsNomeLogico' => 'Disponível', 'colsTipo' => 'boolean'];
+        $relation = ['colsNomeFisico' => 'imp_category_id', 'colsNomeLogico' => 'Categoria', 'colsTipo' => 'searchdropdown', 'colsSDModel' => ImpCategory::class, 'colsSDLabel' => 'name', 'colsSDValor' => 'id'];
+        ImpCategory::create(['name' => 'Dupla', 'company_id' => 1]);
+        ImpCategory::create(['name' => 'Dupla', 'company_id' => 1]);
+
+        foreach (['en', 'pt_BR'] as $locale) {
+            app()->setLocale($locale);
+
+            $this->assertSame(__('ptah::ui.import_not_option', ['value' => 'X', 'label' => 'Situação']), CrudImportReader::coerce('X', $select)[1]);
+            $this->assertSame(__('ptah::ui.import_not_yes_no', ['value' => 'talvez', 'label' => 'Disponível']), CrudImportReader::coerce('talvez', $bool)[1]);
+            $this->assertSame(__('ptah::ui.import_not_found', ['value' => 'Nada', 'label' => 'Categoria']), CrudImportReader::coerce('Nada', $relation)[1]);
+            $this->assertSame(__('ptah::ui.import_ambiguous', ['value' => 'Dupla', 'label' => 'Categoria']), CrudImportReader::coerce('Dupla', $relation)[1]);
+            $this->assertSame(
+                __('ptah::ui.import_relation_unresolved', ['value' => 'Y', 'label' => 'Categoria']),
+                CrudImportReader::coerce('Y', ['colsTipo' => 'searchdropdown', 'colsNomeLogico' => 'Categoria', 'colsSDModel' => 'No\\Such\\Model'])[1]
+            );
+        }
+
+        app()->setLocale('pt_BR');
+        $this->assertStringContainsString('não é sim/não', CrudImportReader::coerce('talvez', $bool)[1]);
+        app()->setLocale('en');
+        $this->assertStringContainsString('is not yes/no', CrudImportReader::coerce('talvez', $bool)[1]);
     }
 
     #[Test]

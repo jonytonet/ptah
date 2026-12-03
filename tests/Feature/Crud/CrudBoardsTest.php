@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Tests\Feature\Crud;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Schema\Blueprint;
@@ -315,6 +316,18 @@ class CrudBoardsTest extends TestCase
         preg_match('/<select id="kanban-move-\d+".*?<\/select>/s', $html, $m);
         $this->assertNotEmpty($m, 'No move select.');
         $this->assertStringNotContainsString('value="todo"', $m[0], 'The card of "A fazer" was offered its own column.');
+    }
+
+    #[Test]
+    public function an_impossible_calendar_month_falls_back_to_the_current_one(): void
+    {
+        $today = CarbonImmutable::today()->format('Y-m');
+
+        foreach (['2026-13', '2026-00', '2026-99', '0000-05'] as $month) {
+            $crud = $this->crud()->call('setViewMode', 'calendar')->set('calendarMonth', $month);
+
+            $this->assertSame($today, $crud->instance()->calendarGrid()['month'], $month);
+        }
     }
 
     #[Test]

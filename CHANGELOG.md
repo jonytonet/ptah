@@ -7,6 +7,17 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.67.2] - 2026-12-02
+
+### Fixed
+
+- **The spreadsheet import's cell errors were hard-coded English.** "is not an option of", "is not yes/no for", "cannot resolve … (relation not configured)", "not found" and "matches more than one record" came out in English on a Portuguese screen and in the API's `errors`. They are `ptah::ui.import_not_option`, `import_not_yes_no`, `import_relation_unresolved`, `import_not_found` and `import_ambiguous` now (en + pt_BR).
+- **A row the database refused showed raw SQL to the user in the import.** `runImport()` printed `$e->getMessage()` (`SQLSTATE…`, table, column, values) in the "Nothing was imported — line N was refused" banner, on the Livewire screen and in `POST /ptah/api/crud/{screen}/import/run`. It follows the form's save now: a database error shows `crud_save_error_generic` (unless `app.debug`) and the real error goes to the log through `report()`; a hook's own message is still shown.
+- **The attachment upload 422 still named the engine's property.** The key was renamed to `files.0` but the text read "The attachment uploads.0 field…". The rules carry a translated attribute now (`ptah::ui.attachments_attribute`: "attachment" / "anexo"), on the Livewire screen and in the API.
+- **A calendar month such as `2026-13` rolled over into January of the next year.** The month regex accepted any two digits and Carbon overflowed. Only a month `01`–`12` of a year `1900`–`2199` is read now; anything else falls back to the current month, as a malformed value already did (Livewire and `GET /ptah/api/crud/{screen}/calendar?month=`).
+- New regression tests in `CrudImportTest`, `CrudAttachmentsTest`, `CrudBoardsTest`, `RecordsApiTest` and `BoardsApiTest`.
+- Found while porting ptah to Rust (`laravel-ptah`).
+
 ## [1.67.1] - 2026-12-02
 
 ### Fixed

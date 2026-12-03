@@ -221,7 +221,8 @@ trait HasCrudImport
                 }
             });
         } catch (\Throwable $e) {  // CrudHookAbort de um hook critico incluso
-            $this->importResult = ['error' => trans('ptah::ui.import_failed', ['line' => $line, 'message' => $e->getMessage()])];
+            report($e);
+            $this->importResult = ['error' => trans('ptah::ui.import_failed', ['line' => $line, 'message' => $e instanceof \PDOException && ! config('app.debug') ? trans('ptah::ui.crud_save_error_generic') : $e->getMessage()])];
             $this->importStep = 4;
 
             return;

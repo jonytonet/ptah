@@ -256,6 +256,21 @@ class RecordsApiTest extends TestCase
     }
 
     #[Test]
+    public function an_upload_error_message_names_the_attachment_not_the_engine_property(): void
+    {
+        $this->requireValidatableRuntime();
+
+        $errors = $this->post("/ptah/api/crud/orders/{$this->mine->id}/attachments", [
+            'files' => [UploadedFile::fake()->create('shell.php', 1, 'application/x-php')],
+        ], ['Accept' => 'application/json'])->assertStatus(422)->json('errors');
+
+        $message = (string) ($errors['files.0'][0] ?? '');
+        $this->assertNotSame('', $message);
+        $this->assertStringNotContainsString('attachment uploads', $message);
+        $this->assertStringContainsString(__('ptah::ui.attachments_attribute'), $message);
+    }
+
+    #[Test]
     public function an_invalid_upload_is_a_422_on_files(): void
     {
         $this->requireValidatableRuntime();

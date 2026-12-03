@@ -98,6 +98,9 @@ trait HasCrudAttachments
         $this->validate([
             'attachmentUploads' => ['required', 'array', 'max:10'],
             'attachmentUploads.*' => ['file', 'max:'.$maxKb, 'mimes:'.$mimes],
+        ], [], [
+            'attachmentUploads' => trans('ptah::ui.attachments_attribute'),
+            'attachmentUploads.*' => trans('ptah::ui.attachments_attribute'),
         ]);
 
         $disk = (string) ($cfg['disk'] ?? 'local');

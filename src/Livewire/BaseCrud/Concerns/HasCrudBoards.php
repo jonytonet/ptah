@@ -369,7 +369,7 @@ trait HasCrudBoards
 
     protected function calendarStart(): CarbonImmutable
     {
-        $month = preg_match('/^\d{4}-\d{2}$/', $this->calendarMonth) === 1 ? $this->calendarMonth : CarbonImmutable::today()->format('Y-m');
+        $month = preg_match('/^(19|20|21)\d{2}-(0[1-9]|1[0-2])$/', $this->calendarMonth) === 1 ? $this->calendarMonth : CarbonImmutable::today()->format('Y-m');
 
         try {
             return CarbonImmutable::createFromFormat('!Y-m', $month) ?: CarbonImmutable::today()->startOfMonth();

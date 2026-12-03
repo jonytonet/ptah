@@ -106,6 +106,21 @@ class CrudAttachmentsTest extends TestCase
     }
 
     #[Test]
+    public function a_refused_file_is_reported_with_the_attachment_name_not_the_property(): void
+    {
+        $order = AttOrder::create(['code' => 'PED-1', 'company_id' => 1]);
+
+        $crud = $this->crud()
+            ->call('openAttachments', $order->id)
+            ->set('attachmentUploads', [UploadedFile::fake()->create('shell.php', 1, 'application/x-php')])
+            ->call('uploadAttachments');
+
+        $message = $crud->errors()->first('attachmentUploads.0');
+        $this->assertStringNotContainsString('attachment uploads', $message);
+        $this->assertStringContainsString(__('ptah::ui.attachments_attribute'), $message);
+    }
+
+    #[Test]
     public function an_executable_is_refused(): void
     {
         $order = AttOrder::create(['code' => 'PED-1', 'company_id' => 1]);

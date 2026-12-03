@@ -124,7 +124,7 @@ final class CrudImportReader
                 }
             }
 
-            return [null, "\"{$value}\" is not an option of {$label}"];
+            return [null, trans('ptah::ui.import_not_option', ['value' => Scalar::text($value), 'label' => $label])];
         }
 
         if ($type === 'boolean') {
@@ -133,7 +133,7 @@ final class CrudImportReader
             return match (true) {
                 in_array($k, ['1', 'sim', 's', 'yes', 'y', 'true', 'verdadeiro', 'x'], true) => [1, null],
                 in_array($k, ['0', 'nao', 'n', 'no', 'false', 'falso'], true) => [0, null],
-                default => [null, "\"{$value}\" is not yes/no for {$label}"],
+                default => [null, trans('ptah::ui.import_not_yes_no', ['value' => Scalar::text($value), 'label' => $label])],
             };
         }
 
@@ -145,7 +145,7 @@ final class CrudImportReader
             $valueField = (string) ($col['colsSDValor'] ?? $col['colsSDValueField'] ?? 'id');
 
             if (! class_exists($model) || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $labelField.$valueField) !== 1) {
-                return [null, "{$label}: cannot resolve \"{$value}\" (relation not configured)"];
+                return [null, trans('ptah::ui.import_relation_unresolved', ['label' => $label, 'value' => Scalar::text($value)])];
             }
 
             $query = $model::query()->where($labelField, $value);
@@ -156,8 +156,8 @@ final class CrudImportReader
 
             return match (count($ids)) {
                 1 => [$ids[0], null],
-                0 => [null, "{$label} \"{$value}\" not found"],
-                default => [null, "{$label} \"{$value}\" matches more than one record — use its id"],
+                0 => [null, trans('ptah::ui.import_not_found', ['label' => $label, 'value' => Scalar::text($value)])],
+                default => [null, trans('ptah::ui.import_ambiguous', ['label' => $label, 'value' => Scalar::text($value)])],
             };
         }
 

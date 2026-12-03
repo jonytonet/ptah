@@ -302,6 +302,9 @@ class BoardsApiTest extends TestCase
         $this->getJson('/ptah/api/crud/tasks/calendar')->assertJsonPath('month', $today);
         $this->getJson('/ptah/api/crud/tasks/calendar?month=../../etc')->assertJsonPath('month', $today);
         $this->getJson('/ptah/api/crud/tasks/calendar?month[]=2026-09')->assertJsonPath('month', $today);
+        // A month that does not exist is not rolled over into the next year.
+        $this->getJson('/ptah/api/crud/tasks/calendar?month=2026-13')->assertJsonPath('month', $today);
+        $this->getJson('/ptah/api/crud/tasks/calendar?month=2026-00')->assertJsonPath('month', $today);
     }
 
     // ── Switched off ────────────────────────────────────────────────────────
