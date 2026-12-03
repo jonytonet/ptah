@@ -65,7 +65,7 @@ final class StackBoot
                 'enabled' => $mine['personal'],
                 'url' => $mine['personal'] ? route('ptah.menu.personal', absolute: false) : null,
                 'favorites' => $mine['favorites'],
-                'layer' => $mine['personal'] ? PersonalMenu::layer() : null,
+                'layer' => $mine['personal'] ? self::layerJson(PersonalMenu::layer()) : null,
             ],
             'jump' => (bool) $jump,
             'brand' => [
@@ -246,5 +246,23 @@ final class StackBoot
         }
 
         return preg_match('#^(https?:)?//|^/|^data:#i', $value) === 1 ? $value : asset($value);
+    }
+
+    /**
+     * The personal layer as the client reads it: `order` and `folders` are
+     * maps, `{}` also when empty — `[]` before 1.67.6 (the Rust port's `{}`).
+     *
+     * @param  array<string, mixed>  $layer
+     * @return array<string, mixed>
+     */
+    private static function layerJson(array $layer): array
+    {
+        foreach (['order', 'folders'] as $key) {
+            if (array_key_exists($key, $layer) && is_array($layer[$key])) {
+                $layer[$key] = (object) $layer[$key];
+            }
+        }
+
+        return $layer;
     }
 }

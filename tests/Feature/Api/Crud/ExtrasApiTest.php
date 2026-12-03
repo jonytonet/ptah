@@ -301,8 +301,8 @@ class ExtrasApiTest extends TestCase
         $l3 = ExtrasLine::query()->where('name', 'L3')->firstOrFail();
         $this->getJson($this->child($this->alfa)."/{$l3->id}")->assertNotFound();
         $this->putJson($this->child($this->alfa)."/{$l3->id}", ['data' => ['name' => 'hijacked']])->assertNotFound();
-        // The API answers a refused delete with 422 (nothing deleted).
-        $this->deleteJson($this->child($this->alfa)."/{$l3->id}")->assertStatus(422);
+        // Out of the child's scope: 404, as show/update (a 422 before 1.67.6); nothing deleted.
+        $this->deleteJson($this->child($this->alfa)."/{$l3->id}")->assertNotFound();
         $this->assertSame('L3', $l3->fresh()?->name);
     }
 

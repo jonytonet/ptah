@@ -160,7 +160,9 @@ class CrudDeletionTest extends TestCase
 
         Livewire::test(BaseCrud::class, ['model' => DeletionStub::class])
             ->call('restoreRecord', $record->id)
-            ->assertDispatched('crud-restored');
+            ->assertDispatched('crud-restored')
+            // 1.67.6: the single restore says so, as the delete and the bulk restore do.
+            ->assertDispatched('ptah-toast', title: trans('ptah::ui.toast_restored'), color: 'success');
 
         $this->assertNull(DeletionStub::find($record->id)->deleted_at);
     }

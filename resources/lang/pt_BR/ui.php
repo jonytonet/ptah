@@ -200,6 +200,7 @@ return [
     'empty_filtered_subtitle' => 'Tente ajustar ou limpar os filtros ativos',
     'toast_saved' => 'Registro salvo com sucesso',
     'toast_deleted' => 'Registro excluído',
+    'toast_restored' => 'Registro restaurado',
     'crud_delete_refused' => 'Não excluído: :message',
     'crud_delete_error_generic' => 'Não excluído: não foi possível remover o registro. Tente de novo; se voltar a acontecer, avise o administrador.',
     'export_error_generic' => 'Não foi possível gerar a exportação. Tente de novo; se voltar a acontecer, avise o administrador.',

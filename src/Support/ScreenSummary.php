@@ -43,7 +43,7 @@ final class ScreenSummary
             'columns' => array_map(self::column(...), $data),
             'filters' => array_map(fn (array $f) => trim(implode(' ', array_filter([
                 (string) ($f['field'] ?? '?'),
-                (string) ($f['colsFilterType'] ?? 'text'),
+                FilterRule::typeOf($f),
                 ($f['defaultOperator'] ?? '=') !== '=' ? (string) $f['defaultOperator'] : null,
                 self::filterVia($f),
                 ! empty($f['label']) ? '"'.$f['label'].'"' : null,

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Ptah\Crud\CrudRuntime;
 use Ptah\Crud\CrudRuntimeResolver;
+use Ptah\Support\FilterRule;
 use Ptah\Support\Scalar;
 
 /**
@@ -320,7 +321,7 @@ class FiltersApiController extends Controller
 
             // A custom `searchdropdown` is drawn as the text filter since
             // 1.41.5 (see the panel); a date is ONE date, not a range.
-            $type = (string) ($cf['colsFilterType'] ?? 'text');
+            $type = FilterRule::typeOf($cf);
             $options = self::options($cf['colsSelect'] ?? null);
             $kind = match (true) {
                 $type === 'date' => 'date',

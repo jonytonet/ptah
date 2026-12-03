@@ -253,6 +253,9 @@ trait HasCrudDeletion
 
         if ($record && $this->recordInScope($record) && method_exists($record, 'restore')) {
             $record->restore();
+            // As the delete and the bulk restore do (1.67.6): a single restore
+            // was the only one of the four that said nothing.
+            $this->dispatch('ptah-toast', title: trans('ptah::ui.toast_restored'), color: 'success');
         }
 
         $this->dispatch('crud-restored', model: $this->model);

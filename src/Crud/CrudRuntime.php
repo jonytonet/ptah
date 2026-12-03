@@ -635,7 +635,7 @@ final class CrudRuntime extends BaseCrud
             foreach ($columns as $col) {
                 $value = Scalar::of($this->getCellValue($col, $row));
                 $cells[(string) ($col['colsNomeFisico'] ?? '')] = [
-                    'value' => is_scalar($value) || $value === null ? $value : null,
+                    'value' => is_scalar($value) || $value === null ? $value : $this->cellDateValue($col, $row, $value),
                     'html' => $this->formatCell($col, $row),
                 ];
             }
@@ -712,7 +712,7 @@ final class CrudRuntime extends BaseCrud
      * overrides apply); `previews` are the URLs of the stored images, which
      * only the server can build (the upload disk is configuration).
      *
-     * @return array{data: array<string, mixed>, labels: array<string, mixed>, title: string, subtitle: string, previews: array<string, string>}
+     * @return array{data: array<string, mixed>, labels: object, title: string, subtitle: string, previews: object}
      */
     private function formPayload(): array
     {
@@ -720,14 +720,15 @@ final class CrudRuntime extends BaseCrud
 
         return [
             'data' => $this->formData,
-            'labels' => $this->sdLabels,
+            // Maps, also when empty: `{}`, never `[]` (1.67.6, as the Rust port).
+            'labels' => (object) $this->sdLabels,
             'title' => trim(($editing ? (string) __('ptah::ui.modal_edit_prefix') : $this->modalNewPrefix()).' '.$this->humanTitle(singular: true)),
             // As the Livewire modal (1.61.0): with a required field, the
             // subtitle says what the * means.
             'subtitle' => (string) __(collect($this->getFormViewCols())->contains(fn (array $c): bool => $this->fieldIsRequired($c))
                 ? 'ptah::ui.form_required_hint'
                 : ($editing ? 'ptah::ui.modal_edit_subtitle' : 'ptah::ui.modal_create_subtitle')),
-            'previews' => $this->imagePreviews(),
+            'previews' => (object) $this->imagePreviews(),
         ];
     }
 
@@ -991,6 +992,27 @@ final class CrudRuntime extends BaseCrud
     }
 
     /**
+     * A date cell's raw value (1.67.6). A `date`/`datetime` cast hands a
+     * Carbon, which is not scalar, so the `value` of every date cell left as
+     * null — a client could not tell an empty date from a filled one. A
+     * `date` cast (or a `date` column) gives `Y-m-d`, any other date
+     * `Y-m-d\TH:i:s`: what the Rust port sends.
+     *
+     * @param  array<string, mixed>  $col
+     */
+    private function cellDateValue(array $col, mixed $row, mixed $value): ?string
+    {
+        if (! $value instanceof \DateTimeInterface) {
+            return null;
+        }
+        $field = (string) ($col['colsNomeFisico'] ?? '');
+        $dateOnly = ($col['colsTipo'] ?? '') === 'date'
+            || ($row instanceof Model && $field !== '' && $row->hasCast($field, ['date', 'immutable_date']));
+
+        return $value->format($dateOnly ? 'Y-m-d' : 'Y-m-d\TH:i:s');
+    }
+
+    /**
      * The totals, each with `text`: the value as the footer of _table.blade.php
      * prints it — a money column in its currency, a `currencyFormat` column
      * with the locale's prefix, a count never as money. Plain text (the Blade
@@ -1171,7 +1193,7 @@ final class CrudRuntime extends BaseCrud
     /**
      * @param  array<string, mixed>  $data
      * @param  array<array-key, mixed>  $files  uploads of `image` fields, by field
-     * @return array{ok: bool, id: mixed, errors: array<string, mixed>, messages: list<array<string, mixed>>}
+     * @return array{ok: bool, id: mixed, errors: object, messages: list<array<string, mixed>>}
      */
     public function store(array $data, array $files = []): array
     {
@@ -1186,7 +1208,7 @@ final class CrudRuntime extends BaseCrud
     /**
      * @param  array<string, mixed>  $data  only the fields being changed
      * @param  array<array-key, mixed>  $files  uploads of `image` fields, by field
-     * @return array{ok: bool, id: mixed, errors: array<string, mixed>, messages: list<array<string, mixed>>}|null null: not in scope
+     * @return array{ok: bool, id: mixed, errors: object, messages: list<array<string, mixed>>}|null null: not in scope
      */
     public function update(int $id, array $data, array $files = []): ?array
     {
@@ -1204,6 +1226,12 @@ final class CrudRuntime extends BaseCrud
     }
 
     /** @return array{ok: bool, messages: list<array<string, mixed>>} */
+    /** Whether the record is in this screen's scope (company, locked filters, trash). */
+    public function exists(int $id): bool
+    {
+        return $this->scopedQuery()?->find($id) !== null;
+    }
+
     public function destroy(int $id): array
     {
         $this->confirmDelete($id);
@@ -1224,7 +1252,7 @@ final class CrudRuntime extends BaseCrud
         return ['ok' => $this->scopedQuery()?->find($id) !== null, 'messages' => $this->toastMessages()];
     }
 
-    /** @return array{ok: bool, id: mixed, errors: array<string, mixed>, messages: list<array<string, mixed>>, redirect: string|null} */
+    /** @return array{ok: bool, id: mixed, errors: object, messages: list<array<string, mixed>>, redirect: string|null} */
     private function saveResult(): array
     {
         $ok = $this->formErrors === [] && $this->dispatched('crud-saved');
@@ -1232,7 +1260,8 @@ final class CrudRuntime extends BaseCrud
         return [
             'ok' => $ok,
             'id' => $ok ? $this->savedRecord?->getKey() : null,
-            'errors' => $this->formErrors,
+            // A map, also when empty: `{}`, never `[]` (1.67.6, as the Rust port).
+            'errors' => (object) $this->formErrors,
             'messages' => $this->toastMessages(),
             'redirect' => $ok ? $this->saveRedirect() : null,
         ];

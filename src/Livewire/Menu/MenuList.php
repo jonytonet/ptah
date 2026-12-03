@@ -181,7 +181,16 @@ class MenuList extends Component
             ];
 
             if ($this->isEditing) {
-                Menu::findOrFail($this->editingId)->update($data);
+                // Removed while the modal was open (1.67.6): findOrFail() threw
+                // inside this try and the user read the generic save error.
+                $menu = Menu::find($this->editingId);
+                if (! $menu) {
+                    $this->showModal = false;
+                    $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger');
+
+                    return;
+                }
+                $menu->update($data);
                 $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_item_updated', ['text' => $this->text]), color: 'success');
             } else {
                 Menu::create($data);

@@ -434,7 +434,7 @@
                             // procurava uma coluna `cf_<campo>`, e o clique gravava no
                             // formulario, nao no filtro). Desde a 1.41.5 ele vira o filtro de
                             // texto, que filtra de fato pelo valor digitado.
-                            $cfType  = $cf['colsFilterType'] ?? 'text';
+                            $cfType  = \Ptah\Support\FilterRule::typeOf($cf);
                             if ($cfType === 'searchdropdown') {
                                 $cfType = 'text';
                             }

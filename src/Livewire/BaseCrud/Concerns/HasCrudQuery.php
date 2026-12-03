@@ -448,6 +448,16 @@ trait HasCrudQuery
             $sortCol = $this->resolveSortColumn();
             $query->orderBy(TableColumns::qualify($modelInstance, $sortCol), $this->direction);
         }
+
+        // A stable tie-break (1.67.6): rows with the same value (same status,
+        // same client) came back in whatever order the database chose, which
+        // can change between two pages — a row showed on page 1 and again on
+        // page 2 while another never showed. The key, ascending, as the Rust
+        // port does.
+        $key = $modelInstance->getKeyName();
+        if ($this->sort !== $key) {
+            $query->orderBy(TableColumns::qualify($modelInstance, $key), 'asc');
+        }
     }
 
     /**
@@ -1160,7 +1170,9 @@ trait HasCrudQuery
             // Coluna de TEXTO e texto, mesmo que o valor pareca numero: "529982"
             // num CPF virava `cpf = '529982'` e nao achava nada (1.46.1).
             $isTextCol = in_array($colTipo, ['text', 'textarea', 'email', 'tel', 'url'], true);
-            $type = $isTextCol ? 'text' : FilterDTO::inferType($field, $value);
+            // A number column is a number filter (1.67.6): "4,5" was inferred
+            // as text and compared raw — an SQL error on PostgreSQL.
+            $type = $isTextCol ? 'text' : ($colTipo === 'number' ? 'number' : FilterDTO::inferType($field, $value));
             $autoOp = (! $isSelect && is_string($value) && ($isTextCol ? $value !== '' : strlen($value) > 1 && $type === 'text'))
                 ? 'LIKE'
                 : '=';

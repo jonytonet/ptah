@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Ptah\Services\Crud\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Ptah\Contracts\FilterStrategyInterface;
 use Ptah\DTO\FilterDTO;
+use Ptah\Support\LikePattern;
 use Ptah\Support\SqlIdentifier;
 
 /**
@@ -95,8 +99,9 @@ class RelationFilterStrategy implements FilterStrategyInterface
             $wrapped = $q->getQuery()->getGrammar()->wrap($column);
 
             match (true) {
-                $op === 'LIKE' => $q->whereRaw('LOWER('.$wrapped.') LIKE ?', ['%'.mb_strtolower($value).'%']),
-                $op === 'NOT LIKE' => $q->whereRaw('LOWER('.$wrapped.') NOT LIKE ?', ['%'.mb_strtolower($value).'%']),
+                // 1.67.6: the typed text is literal (LikePattern).
+                $op === 'LIKE' => $q->whereRaw(LikePattern::lowerColumn($q->getQuery(), $wrapped).' LIKE ?'.LikePattern::ESCAPE, ['%'.LikePattern::literal((string) $value).'%']),
+                $op === 'NOT LIKE' => $q->whereRaw(LikePattern::lowerColumn($q->getQuery(), $wrapped).' NOT LIKE ?'.LikePattern::ESCAPE, ['%'.LikePattern::literal((string) $value).'%']),
                 $op === 'IN' => $q->whereIn($column, (array) $value),
                 $op === 'NOT IN' => $q->whereNotIn($column, (array) $value),
                 default => $q->where($column, $operator, $value),
@@ -112,16 +117,38 @@ class RelationFilterStrategy implements FilterStrategyInterface
         string $operator,
         mixed $value
     ): Builder {
-        return $query->whereHas($relation, function (Builder $q) use ($column, $aggregate, $operator, $value) {
+        // The rows of ONE parent are one group (1.67.6): grouping by the related
+        // model's own key made every child its own group, so "sum of qty >= 5"
+        // compared each line alone and a parent whose lines add up to 5 never
+        // matched. The relation's key to the parent is the group now.
+        $parentKey = null;
+        try {
+            $rel = $query->getRelation($relation);
+            $parentKey = match (true) {
+                $rel instanceof HasOneOrMany => $rel->getQualifiedForeignKeyName(),
+                $rel instanceof BelongsToMany => $rel->getQualifiedForeignPivotKeyName(),
+                $rel instanceof BelongsTo => $rel->getQualifiedOwnerKeyName(),
+                default => null,
+            };
+        } catch (\Throwable) {
+            // whereHas() below reports an unknown relation as it always did.
+        }
+
+        return $query->whereHas($relation, function (Builder $q) use ($column, $aggregate, $operator, $value, $parentKey) {
             if (! $column || ! SqlIdentifier::isSafe($column)) {
                 return;
             }
 
-            $q->selectRaw('1')
-                ->groupBy($q->getModel()->getKeyName())
+            // Only the constant: `select *` with the group by the parent key is
+            // a grouping error on PostgreSQL.
+            $q->select($q->getQuery()->raw('1'))
+                ->groupBy($parentKey ?? $q->getModel()->getKeyName())
                 ->havingRaw(
                     strtoupper($aggregate).'('.$q->getQuery()->getGrammar()->wrap($column).') '.$operator.' ?',
-                    [(float) $value]
+                    // A whole number binds as an integer: PDO sends a float as
+                    // text, and SQLite orders any integer before any text, so
+                    // `SUM(qty) >= '5'` was never true there (1.67.6).
+                    [(float) $value == (int) $value ? (int) $value : (float) $value]
                 );
         });
     }

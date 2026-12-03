@@ -155,6 +155,9 @@ class CrudApiController extends Controller
     public function destroy(Request $request, string $screen, int $id): JsonResponse
     {
         $crud = $this->runtime($request, $screen, 'canDelete');
+        // A record that does not exist (or is out of scope) is a 404, as in
+        // show/update — it was a 422 with no message at all (1.67.6).
+        abort_unless($crud->exists($id), 404);
 
         $result = $crud->destroy($id);
 

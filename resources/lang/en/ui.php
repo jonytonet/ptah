@@ -199,6 +199,7 @@ return [
     'empty_filtered_subtitle' => 'Try adjusting or clearing your active filters',
     'toast_saved' => 'Record saved successfully',
     'toast_deleted' => 'Record deleted',
+    'toast_restored' => 'Record restored',
     'crud_delete_refused' => 'Not deleted: :message',
     'crud_delete_error_generic' => 'Not deleted: the record could not be removed. Try again; if it happens again, tell the administrator.',
     'export_error_generic' => 'The export could not be generated. Try again; if it happens again, tell the administrator.',

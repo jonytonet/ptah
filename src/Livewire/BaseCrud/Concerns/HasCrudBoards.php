@@ -422,7 +422,15 @@ trait HasCrudBoards
             }
         }
 
-        $value = fn (?string $f) => $f === null ? '' : trim((string) (is_scalar($record->getAttribute($f)) ? $record->getAttribute($f) : ''));
+        // `relation.column` (1.67.6): with the relation listed in `with`, the
+        // title reads through it (`"with": ["customer"], "title": "customer.name"`),
+        // as the Rust port does — before, getAttribute('customer.name') was
+        // null and every card read "#id". Without `with`, nothing changes.
+        $with = array_map('strval', (array) ($this->crudConfig[$section]['with'] ?? []));
+        $read = fn (string $f) => str_contains($f, '.') && in_array(explode('.', $f)[0], $with, true)
+            ? data_get($record, $f)
+            : $record->getAttribute($f);
+        $value = fn (?string $f) => $f === null ? '' : trim((string) (is_scalar($read($f)) ? $read($f) : ''));
 
         return [
             'id' => $record->getKey(),

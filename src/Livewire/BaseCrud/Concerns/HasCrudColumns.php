@@ -173,6 +173,14 @@ trait HasCrudColumns
                 continue;
             }
 
+            // A column that only shows a nested relation (colsRelacaoNested,
+            // `agent_zone` → agent.zone.name) has nothing to order by: it was
+            // offered as sortable and ORDER BY a column the table does not
+            // have broke the listing (1.67.6). colsOrderBy still makes it one.
+            if (! empty($col['colsRelacaoNested']) && empty($col['colsOrderBy']) && ! $this->isRealColumn($field)) {
+                continue;
+            }
+
             $out[] = [
                 'field' => $field,
                 'sortBy' => (string) ($col['colsOrderBy'] ?? $field),

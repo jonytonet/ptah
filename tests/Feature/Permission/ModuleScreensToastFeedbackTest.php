@@ -13,6 +13,7 @@ use Ptah\Livewire\Permission\PageList;
 use Ptah\Livewire\Permission\RoleList;
 use Ptah\Livewire\Permission\UserPermissionList;
 use Ptah\Models\Company;
+use Ptah\Models\Menu;
 use Ptah\Models\Role;
 use Ptah\Services\Permission\PermissionService;
 use Ptah\Tests\TestCase;
@@ -174,6 +175,26 @@ class ModuleScreensToastFeedbackTest extends TestCase
             ->assertDispatched('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger')
             ->assertSet('showModal', false)
             ->assertSet('isEditing', false);
+    }
+
+    #[Test]
+    public function menu_list_saving_an_item_removed_while_the_modal_was_open_says_so(): void
+    {
+        // 1.67.6: save() used findOrFail() inside its try/catch, so the user
+        // read the generic save error instead of menu_not_found.
+        $menu = Menu::create(['text' => 'Temporario', 'url' => '/tmp', 'icon' => 'bx bx-circle', 'type' => 'menuLink', 'target' => '_self', 'link_order' => 1, 'is_active' => true]);
+
+        $component = Livewire::test(MenuList::class)
+            ->call('edit', $menu->id)
+            ->assertSet('showModal', true);
+
+        $menu->delete();
+
+        $component->set('text', 'Renomeado')
+            ->call('save')
+            ->assertDispatched('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger')
+            ->assertNotDispatched('ptah-toast', color: 'success')
+            ->assertSet('showModal', false);
     }
 
     #[Test]

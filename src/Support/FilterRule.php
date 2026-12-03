@@ -116,6 +116,19 @@ final class FilterRule
     }
 
     /**
+     * The type of one custom filter as processCustomFilters() reads it:
+     * `type` (the documented key) or the legacy `colsFilterType` (1.67.6 —
+     * the filter panel and the API meta read only the alias, so a config
+     * written from the docs drew a `"type": "number"` filter as text).
+     *
+     * @param  array<string, mixed>  $filter
+     */
+    public static function typeOf(array $filter): string
+    {
+        return self::firstNonEmptyString($filter, self::TYPE_KEYS) ?? 'text';
+    }
+
+    /**
      * @param  array<int, string>  $keys
      * @param  array<string, mixed>  $filter
      */

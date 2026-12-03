@@ -373,6 +373,10 @@ input[type='color'].pc-input { padding: 2px; height: 2.5rem; }
     --pc-text-muted: var(--ptah-text-muted, #5a6473);
     --pc-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
     --pc-radius: 8px;
+    /* The text on --pc-primary (1.67.6): a .pf root outside .pc-root (the AI
+       chat of the layout) read it undefined, and the chat title and the
+       user's bubble came out in the body text colour over the primary. */
+    --pc-on-primary: #ffffff;
     --pf-c: var(--pc-primary);
     --pf-on: #ffffff;
     box-sizing: border-box;
@@ -808,6 +812,7 @@ textarea.pf-control { min-height: 5.25rem; resize: vertical; }
     --pc-text-muted: var(--ptah-text-muted, #5a6473);
     --pc-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
     --pc-radius: 8px;
+    --pc-on-primary: #ffffff;
     --pc-primary-soft: color-mix(in srgb, var(--pc-primary) 10%, var(--pc-bg));
     min-height: 100vh;
     background: var(--pl-canvas);

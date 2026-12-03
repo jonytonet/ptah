@@ -305,6 +305,8 @@ trait HasCrudForm
             }
         }
 
+        $typed = $this->typedFormValues($formCols);
+
         if (! empty($this->formErrors)) {
             $this->creating = false;
             $this->dispatch('ptah:form-invalid');
@@ -314,7 +316,7 @@ trait HasCrudForm
 
         // Build data from only columns with colsGravar == 'S'
         $savableFields = array_column($formCols, 'colsNomeFisico');
-        $data = array_intersect_key($this->formData, array_flip($savableFields));
+        $data = array_intersect_key(array_replace($this->formData, $typed), array_flip($savableFields));
 
         // Num registro novo, null e o campo que ninguem preencheu (prepareCreate
         // cria a chave so para o formData ir como objeto, 1.60.1). Fora do
@@ -1318,6 +1320,53 @@ trait HasCrudForm
      * the value is in the app's timezone, not shifted to UTC. A masked field
      * is a text input and keeps what it had.
      */
+    /**
+     * The value of each unmasked number and date field as the column takes it
+     * (1.67.6). A number field took any text: "2,50" (typed the Brazilian way)
+     * was saved as is, and the next read of a `decimal` cast threw
+     * MathException — the whole listing answered 500 until the row was fixed
+     * by hand (PostgreSQL and MySQL refused the INSERT with an SQL error
+     * instead). A date the parser cannot read ("ontem") reached the INSERT and
+     * came back as the generic save error. Now "1.234,56" becomes "1234.56",
+     * and a value that is not a number or a date is the field's error, as in
+     * the Rust port. A masked field keeps its mask's transform.
+     *
+     * @param  array<int, array<string, mixed>>  $formCols
+     * @return array<string, string> the normalised numbers, by field
+     */
+    protected function typedFormValues(array $formCols): array
+    {
+        $typed = [];
+        foreach ($formCols as $col) {
+            $field = (string) ($col['colsNomeFisico'] ?? '');
+            $value = $this->formData[$field] ?? null;
+            if ($field === '' || ! is_string($value) || trim($value) === '' || isset($this->formErrors[$field])
+                || ! empty($col['colsMask']) || ! empty($col['colsMaskTransform'])) {
+                continue;
+            }
+            $label = (string) ($col['colsNomeLogico'] ?? $field);
+            $type = (string) ($col['colsTipo'] ?? '');
+
+            if ($type === 'number') {
+                $text = trim($value);
+                $number = str_contains($text, ',') ? str_replace(',', '.', str_replace('.', '', $text)) : $text;
+                if (! is_numeric($number)) {
+                    $this->formErrors[$field] = trans('ptah::ui.validation_numeric', ['label' => $label]);
+                } elseif ($number !== $value) {
+                    $typed[$field] = $number;
+                }
+            } elseif (in_array($type, ['date', 'datetime', 'datetime-local'], true)) {
+                try {
+                    Carbon::parse($value);
+                } catch (\Throwable) {
+                    $this->formErrors[$field] = trans('ptah::ui.validation_date_invalid', ['label' => $label]);
+                }
+            }
+        }
+
+        return $typed;
+    }
+
     protected function temporalFormValues(Model $record): void
     {
         foreach ($this->crudConfig['cols'] ?? [] as $col) {

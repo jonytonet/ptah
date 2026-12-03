@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as kit from '../../react';
+import { bladeViewsDir } from '../php-views';
 import {
     ForgeAlert,
     ForgeButton,
@@ -31,7 +31,7 @@ export const exportName = (file: string) =>
         .map((part) => part[0].toUpperCase() + part.slice(1))
         .join('');
 
-export const bladeComponents = () => readdirSync(resolve(__dirname, '../../../views/components')).filter((file) => file.startsWith('forge-'));
+export const bladeComponents = () => readdirSync(bladeViewsDir()).filter((file) => file.startsWith('forge-'));
 
 // Drawn by ForgeTabs (a tab is an entry of `tabs`), and by the one layout component.
 export const COVERED_BY: Record<string, string> = { ForgeTab: 'ForgeTabs', ForgeSidebar: 'ForgeDashboardLayout', ForgeNavbar: 'ForgeDashboardLayout' };

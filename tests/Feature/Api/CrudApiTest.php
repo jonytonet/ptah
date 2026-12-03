@@ -300,7 +300,8 @@ class CrudApiTest extends TestCase
         foreach ([$out, $big] as $record) {
             $this->getJson("/ptah/api/crud/active-items/{$record->id}")->assertNotFound();
             $this->putJson("/ptah/api/crud/active-items/{$record->id}", ['data' => ['name' => 'Hacked']])->assertNotFound();
-            $this->deleteJson("/ptah/api/crud/active-items/{$record->id}")->assertStatus(422);
+            // 404 since 1.67.6, as show/update (it was a 422 with no message).
+            $this->deleteJson("/ptah/api/crud/active-items/{$record->id}")->assertNotFound();
             $this->assertDatabaseHas('items', ['id' => $record->id, 'name' => $record->name]);
         }
 

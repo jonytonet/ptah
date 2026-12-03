@@ -329,7 +329,11 @@ class FilterService
             $whereHas = $cfgFilter['whereHas'] ?? null;
             $colRelation = $cfgFilter['colRelation'] ?? $cfgFilter['field_relation'] ?? '';
             $operator = $cfgFilter['operator'] ?? $cfgFilter['defaultOperator'] ?? '=';
-            $type = $cfgFilter['type'] ?? $cfgFilter['colsFilterType'] ?? ($whereHas ? 'relation' : 'text');
+            // With `whereHas` the filter runs inside the relation whatever its
+            // type says (1.67.6): `"type": "number"` (the input the panel
+            // draws) sent it to the numeric strategy, which compared the
+            // relation's column on the screen's own table — no row matched.
+            $type = $whereHas ? 'relation' : ($cfgFilter['type'] ?? $cfgFilter['colsFilterType'] ?? 'text');
             $logic = $cfgFilter['logic'] ?? 'AND';
             $aggregate = $cfgFilter['aggregate'] ?? null;
 

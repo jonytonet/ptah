@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/vue';
 import { readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import * as kit from '../../vue';
+import { bladeViewsDir } from '../php-views';
 import {
     ForgeAlert,
     ForgeButton,
@@ -34,7 +34,7 @@ const COVERED_BY: Record<string, string> = { ForgeTab: 'ForgeTabs', ForgeSidebar
 
 describe('forge kit (Vue)', () => {
     it('has every forge-* Blade component', () => {
-        const missing = readdirSync(resolve(__dirname, '../../../views/components'))
+        const missing = readdirSync(bladeViewsDir())
             .filter((file) => file.startsWith('forge-'))
             .map(exportName)
             .map((name) => COVERED_BY[name] ?? name)
