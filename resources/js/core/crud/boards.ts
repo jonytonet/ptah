@@ -316,22 +316,6 @@ export const eventTitle = (item: BoardCard) => (item.subtitle !== '' ? `${item.t
 
 // ── Cards ───────────────────────────────────────────────────────────────────
 
-/** `background:#fee;color:red` → a style object (React wants camelCase). */
-export function styleObject(style: string | null): Record<string, string> | undefined {
-    if (!style) {
-        return undefined;
-    }
-    const out: Record<string, string> = {};
-    for (const rule of style.split(';')) {
-        const [name, ...rest] = rule.split(':');
-        if (name && rest.length) {
-            out[name.trim().replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())] = rest.join(':').trim();
-        }
-    }
-
-    return out;
-}
-
 /** Visually hidden but read by screen readers (ptah-ui.css has no `sr-only`). */
 export const SR_ONLY = { position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: '0' } as const;
 

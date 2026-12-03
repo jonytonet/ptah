@@ -5,15 +5,23 @@ namespace Ptah\Exports;
 use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use Ptah\Support\Scalar;
+use Ptah\Support\ExportCell;
 
-class CrudExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
+class CrudExport extends DefaultValueBinder implements FromQuery, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithMapping, WithStyles
 {
+    /** The column types whose text is a number in the sheet (`2,50` sums); the others stay text. */
+    private const NUMERIC_TYPES = ['number', 'integer', 'decimal', 'money', 'currency'];
+
     protected Builder $query;
 
     protected array $columns = [];
@@ -22,6 +30,25 @@ class CrudExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
     {
         $this->query = $query;
         $this->columns = $columns;
+    }
+
+    /**
+     * A text column keeps its text (1.67.7): PhpSpreadsheet turned every
+     * numeric-looking string into a number, so a CPF, a phone or a zip code
+     * (`01234567890`) lost its leading zero and became `1234567890`.
+     */
+    public function bindValue(Cell $cell, mixed $value): bool
+    {
+        if (is_string($value) && $value !== '' && $this->columns !== [] && $cell->getRow() > 1) {
+            $column = $this->columns[Coordinate::columnIndexFromString($cell->getColumn()) - 1] ?? null;
+            if (is_array($column) && empty($column['cents']) && ! in_array((string) ($column['type'] ?? ''), self::NUMERIC_TYPES, true)) {
+                $cell->setValueExplicit($value, DataType::TYPE_STRING);
+
+                return true;
+            }
+        }
+
+        return parent::bindValue($cell, $value);
     }
 
     /**
@@ -85,8 +112,7 @@ class CrudExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
 
         // Usar apenas as colunas visíveis
         foreach ($this->columns as $column) {
-            $field = $column['field'] ?? '';
-            $value = Scalar::of(data_get($row, $field));
+            $value = ExportCell::value($row, $column);
 
             // A money column kept in cents (colsRendererCents, 1.57.0): the
             // sheet gets the amount in currency units, still a number.
@@ -94,7 +120,7 @@ class CrudExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
                 $value = (float) $value / 100;
             }
 
-            $mapped[] = $this->formatValue($value, $column['type'] ?? '');
+            $mapped[] = $this->formatValue($value, $column['type'] ?? '', ExportCell::dateFormat($column));
         }
 
         return $mapped;
@@ -103,11 +129,11 @@ class CrudExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
     /**
      * Formatar valor para exportação
      */
-    protected function formatValue($value, string $type = '')
+    protected function formatValue($value, string $type = '', string $dateFormat = 'd/m/Y H:i:s')
     {
-        // Formatar datas
+        // Formatar datas (`d/m/Y` numa coluna `date`, 1.67.7)
         if ($value instanceof \DateTimeInterface) {
-            return $value->format('d/m/Y H:i:s');
+            return $value->format($dateFormat);
         }
 
         // Formatar booleanos

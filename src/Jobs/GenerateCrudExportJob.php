@@ -20,6 +20,7 @@ use Ptah\Models\Export;
 use Ptah\Services\Export\ExportAuthorizer;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\CrudJoins;
+use Ptah\Support\ExportCell;
 use Ptah\Support\ExportIds;
 use Ptah\Support\Pdf\PdfDocumentSpec;
 use Ptah\Support\PdfExportLayout;
@@ -135,16 +136,19 @@ class GenerateCrudExportJob implements ShouldQueue
         $query = $modelClass::query();
         CrudJoins::apply($query, $modelInstance, (array) ($payload['joins'] ?? []));
         ExportIds::constrain($query, $modelInstance->getTable().'.'.$pk, $ids);
+        $query->with(ExportCell::relations($columns));
 
-        // Same primary-sort re-apply as ExportController::download() — a
-        // relation sort degrades to whatever order whereIn() returns.
-        $order = (string) ($payload['order'] ?? $pk);
-        $direction = strtoupper((string) ($payload['direction'] ?? 'DESC')) === 'ASC' ? 'asc' : 'desc';
-        if (Schema::hasColumn($modelInstance->getTable(), $order)) {
-            $query->orderBy($modelInstance->getTable().'.'.$order, $direction);
+        // Same order as ExportController::download(): the listing's, carried
+        // by the ids (1.67.7); without ids, the primary sort.
+        if (! ExportCell::orderByIds($query, $modelInstance->getTable().'.'.$pk, $ids)) {
+            $order = (string) ($payload['order'] ?? $pk);
+            $direction = strtoupper((string) ($payload['direction'] ?? 'DESC')) === 'ASC' ? 'asc' : 'desc';
+            if (Schema::hasColumn($modelInstance->getTable(), $order)) {
+                $query->orderBy($modelInstance->getTable().'.'.$order, $direction);
+            }
         }
 
-        $rows = $query->count();
+        $rows = (clone $query)->reorder()->count();
 
         $disk = (string) config('ptah.export.disk', 'local');
         $basePath = trim((string) config('ptah.export.path', 'ptah-exports'), '/');
@@ -167,7 +171,7 @@ class GenerateCrudExportJob implements ShouldQueue
 
             $renderer->store($query, $path, $disk, new PdfDocumentSpec(
                 $columns,
-                class_basename($modelClass),
+                trim((string) ($payload['title'] ?? '')) ?: class_basename($modelClass),
                 PdfExportLayout::orientation($payload['orientation'] ?? null, count($columns)),
             ));
         } else {

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Ptah\Contracts\PdfRenderer;
-use Ptah\Support\Scalar;
+use Ptah\Support\ExportCell;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -105,7 +105,7 @@ final class FpdfRenderer implements PdfRenderer
         if ($spec->totalizers !== []) {
             $pdf->totalizers((string) __('ptah::ui.export_totalizers'), array_map(fn (array $t): array => [
                 ((string) ($t['label'] ?? '')).' ('.__('ptah::ui.export_'.($t['aggregate'] ?? '')).')',
-                is_numeric($t['value'] ?? null) ? number_format((float) $t['value'], 2, ',', '.') : (string) ($t['value'] ?? ''),
+                ExportCell::total($t),
             ], $spec->totalizers));
         }
 
@@ -155,11 +155,11 @@ final class FpdfRenderer implements PdfRenderer
         $cells = [];
 
         foreach ($columns as $column) {
-            $value = Scalar::of(data_get($row, (string) ($column['field'] ?? '')));
+            $value = ExportCell::value($row, $column);
 
             $cells[] = match (true) {
                 ! empty($column['cents']) && is_numeric($value) => number_format((float) $value / 100, 2, ',', '.'),
-                $value instanceof \DateTimeInterface => $value->format('d/m/Y H:i:s'),
+                $value instanceof \DateTimeInterface => $value->format(ExportCell::dateFormat($column)),
                 is_bool($value) => $value ? 'Sim' : 'Não',
                 is_string($value) && mb_strlen($value) > 100 => mb_substr($value, 0, 100).'...',
                 is_array($value) || is_object($value) => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),

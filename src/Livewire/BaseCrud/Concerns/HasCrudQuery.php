@@ -164,21 +164,40 @@ trait HasCrudQuery
             // Clone the query for each aggregate (avoids accumulated SELECTs)
             $cloned = clone $baseQuery;
 
+            // With a JOIN, `count(id)` is ambiguous (an SQL error on every
+            // database) and an alias (`zone_name`) is no column at all: the
+            // JOIN column aggregates its `colsSource`, a column of the table
+            // is qualified by it.
+            $source = $this->totalizerColumn((string) $field, $modelInstance);
+
             $items[] = [
                 'field' => (string) $field,
                 'aggregate' => $aggregate,
                 'value' => match ($aggregate) {
-                    'sum' => $cloned->sum($field),
-                    'count' => $cloned->count($field),
-                    'avg' => round((float) $cloned->avg($field), 2),
-                    'max' => $cloned->max($field),
-                    'min' => $cloned->min($field),
+                    'sum' => $cloned->sum($source),
+                    'count' => $cloned->count($source),
+                    'avg' => round((float) $cloned->avg($source), 2),
+                    'max' => $cloned->max($source),
+                    'min' => $cloned->min($source),
                     default => null,
                 },
             ];
         }
 
         return $items;
+    }
+
+    /** The SQL column a total aggregates: a JOIN column's `colsSource`, or the table's column, qualified. */
+    protected function totalizerColumn(string $field, Model $modelInstance): string
+    {
+        foreach ($this->crudConfig['cols'] ?? [] as $col) {
+            if (is_array($col) && ($col['colsNomeFisico'] ?? null) === $field && ($col['colsTipo'] ?? '') !== 'action'
+                && ! empty($col['colsSource']) && SqlIdentifier::isSafe((string) $col['colsSource'])) {
+                return (string) $col['colsSource'];
+            }
+        }
+
+        return TableColumns::qualify($modelInstance, $field);
     }
 
     /**

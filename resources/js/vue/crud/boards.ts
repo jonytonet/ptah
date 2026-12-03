@@ -31,6 +31,7 @@ import {
     watchNarrow,
     withCardMoved,
 } from '../../core/crud/boards';
+import { rowStyle } from '../../core/crud/screen';
 import type { BoardsWords, CalendarGrid, KanbanBoard, KanbanColumn, ViewMode } from '../../core/crud/boards';
 import { ForgeAlert, ForgeButton, ForgeModal, ForgeSpinner } from '../forge';
 import { icon } from '../icons';
@@ -740,7 +741,7 @@ export const PtahCrudCards = defineComponent({
                                       onClick: follow,
                                       onAuxclick: follow,
                                       onKeydown: follow,
-                                      style: row.style ?? undefined,
+                                      style: rowStyle(row.style),
                                   },
                                   [
                                       h('div', { class: 'pc-card-head' }, [

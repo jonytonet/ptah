@@ -201,7 +201,7 @@
                     @endphp
                 @endif
                 @php
-                    $rowStyle = $this->getRowStyle($row);
+                    $rowStyle = \Ptah\Support\RowStyle::readable($this->getRowStyle($row));
                     $rowLink  = null;
                     if (!empty($crudConfig['configLinkLinha'])) {
                         $id = $row->id ?? null;

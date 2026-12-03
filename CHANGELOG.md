@@ -7,6 +7,22 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.67.7] - 2026-12-03
+
+### Fixed
+
+- **A total over a screen with JOINs was an SQL error.** `{"field": "id", "aggregate": "count"}` ran `count("id")` over `sales LEFT JOIN clients …`: "column reference id is ambiguous" on PostgreSQL (and on SQLite and MySQL), so the whole listing answered 500. A total of a JOIN column (`zone_name`, an alias) was no column at all. The total aggregates the column's `colsSource` now, and a column of the screen's table is qualified by it. The PDF's totals do the same.
+- **The exported file held the stored values, not what the listing shows.** A relation column (`client_id` with `colsRelacao`/`colsRelacaoExibe`) went to the sheet and the PDF as the id (`2`), a nested one (`colsRelacaoNested`) empty, a select as its stored value (`paid` instead of "Pago") and a `date` column as `03/12/2026 00:00:00`. The export column carries the relation path and the select options now (`Ptah\Support\ExportCell`), the relations are eager loaded, and a `date` column is `d/m/Y` (`datetime` keeps `d/m/Y H:i:s`).
+- **The exported file lost the listing's order.** The rows came back by the primary sort only when it was a column of the table — a group break (`groupBreak`), a sort by a relation or by a JOIN column, and the bulk export of a selection went out in another order. The ids already arrive in the listing's order; the file keeps it (sync and queued). The bulk export sorts the selection as the listing does, and its key is qualified (a bare `id` with a JOIN was ambiguous).
+- **A text column of digits became a number in the sheet.** PhpSpreadsheet turned `01234567890` (a CPF, a phone, a zip code) into the number `1234567890`. A column that is not a `number` keeps its text; a number column still sums.
+- **The PDF's title was the model's class name and its totals named the field.** The title is the screen's `displayName` ("Vendas", not "Sale"), a total is labelled with its column's `colsNomeLogico` ("Total", not "Total Cents"), and a `count` is a whole number (`29`, not `29,00`). The totals come from the screen's own config — its `configRoute`, then the model's global one — instead of whichever `crud_configs` row of the model came first.
+- **A column the saved preferences never saw was missing from the column menu.** Loading the preferences replaced the config's columns with the saved map, so a column added to the config later — or one of another screen of the same model (`configRoute`), which shares `crud.{Model}` — could not be shown or hidden (`GET {screen}/columns` left it out and `PUT preferences` ignored it). The saved map is laid over the config's columns now.
+- **React/Vue, dark mode: primary and danger text were unreadable.** The primary (`#1d4ed8`) as text on the dark surface was 2.2:1 — the selected tab, the flat buttons ("Salvar e criar outro", "Pré-visualizar formulário"), the sorted column's arrow, today in the calendar, the active menu group — and the danger red 3.9:1 (field errors, the required star, the delete actions, "Limpar tudo"; 3.8:1 on white too). Text takes the ink tokens now (`--pc-accent-ink`, new `--pc-danger-ink` and `--pf-ink`), which the dark theme lightens; borders and backgrounds keep the raw colour. The bell's counter is `#dc2626` (white on `#ef4444` was 3.8:1), and the dashboard's `primary` tone is `--ptah-primary-strong`, as the Livewire widgets. A new vitest forbids `color: var(--pc-primary|--pc-danger|--pf-c|--pl-primary)`.
+- **React/Vue, dark mode: a row painted by `contitionStyles` was unreadable.** `background-color:#fef3c7` with no `color` left the theme's light text on the light row (1.3:1). `rowStyle()` gives such a row a text colour that reads on its background (`#1e293b` on a light one, `#f8fafc` on a dark one); a `color` the style sets is kept.
+- **Livewire and the cards got the same text colour.** The Blade table row and card (and the React/Vue cards, which used the raw style) now go through the same rule: a background the style sets without a `color` gets `#1e293b` (light row) or `#f8fafc` (dark row), chosen by luminance; a `color` the style set, or a background it cannot read (`var(--x)`), stays as is. `Ptah\Support\RowStyle` mirrors `rowStyle()` of the React/Vue core.
+- New regression tests in `ParityCampaignTwoApiTest`, `css-tokens.test.ts`, `row-style.test.ts`, `RowStyleTest` and `CrudRowReadableTextTest`.
+- Found in the PHP × Rust parity campaign.
+
 ## [1.67.6] - 2026-12-03
 
 ### Fixed

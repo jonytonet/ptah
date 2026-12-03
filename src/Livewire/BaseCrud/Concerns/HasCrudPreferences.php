@@ -137,7 +137,11 @@ trait HasCrudPreferences
         // Columns
         $this->columnOrder = $prefs['columnOrder'] ?? [];
         $this->columnWidths = $prefs['columnWidths'] ?? [];
-        $this->formDataColumns = $prefs['columns'] ?? $this->formDataColumns;
+        // Over the config's columns, not instead of them (1.67.7): a column
+        // added to the config after the user saved — or one of another screen
+        // of the same model (configRoute), which shares these preferences —
+        // was missing from the column menu and could not be toggled.
+        $this->formDataColumns = array_merge($this->formDataColumns, array_map('boolval', (array) ($prefs['columns'] ?? [])));
         // Legacy migration, same reasoning as viewDensity's below: before 'auto'
         // existed, EVERY screen persisted 'table' because it was the default —
         // it was never a choice. Reading those rows as a deliberate pin would

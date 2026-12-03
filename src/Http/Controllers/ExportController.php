@@ -16,12 +16,14 @@ use Ptah\Models\Export;
 use Ptah\Services\Export\ExportAuthorizer;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\CrudJoins;
+use Ptah\Support\ExportCell;
 use Ptah\Support\ExportIds;
 use Ptah\Support\ExportOwner;
 use Ptah\Support\ModelKey;
 use Ptah\Support\Pdf\PdfDocumentSpec;
 use Ptah\Support\PdfExportLayout;
 use Ptah\Support\SqlIdentifier;
+use Ptah\Support\TableColumns;
 
 class ExportController
 {
@@ -131,20 +133,27 @@ class ExportController
         $query = $model::query();
         CrudJoins::apply($query, $model, (array) ($payload['joins'] ?? []));
         ExportIds::constrain($query, $model->getTable().'.'.$pk, $ids);
+        // The relations the cells show (client.name, agent.zone.name), in one query each.
+        $query->with(ExportCell::relations($columns));
 
-        // Re-apply the listing's primary sort when it is a real column (relation
-        // sorts degrade to primary-key order — see docs).
-        $order = (string) ($payload['order'] ?? $pk);
-        $direction = strtoupper((string) ($payload['direction'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
-        if (Schema::hasColumn($model->getTable(), $order)) {
-            $query->orderBy($model->getTable().'.'.$order, $direction);
+        // The ids arrive in the listing's order (group break, relation sort):
+        // the file keeps it (1.67.7). Without ids, the listing's primary sort
+        // when it is a real column.
+        if (! ExportCell::orderByIds($query, $model->getTable().'.'.$pk, $ids)) {
+            $order = (string) ($payload['order'] ?? $pk);
+            $direction = strtoupper((string) ($payload['direction'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+            if (Schema::hasColumn($model->getTable(), $order)) {
+                $query->orderBy($model->getTable().'.'.$order, $direction);
+            }
         }
 
         $modelName = class_basename($modelClass);
         $fileName = Str::slug($modelName).'-'.now()->format('Y-m-d-His');
+        // The PDF title is the screen's name (`displayName`), as the listing's.
+        $title = trim((string) ($payload['title'] ?? '')) ?: $modelName;
 
         if ($format === 'pdf') {
-            return $this->exportPdf($query, $fileName, $modelName, $columns, $modelClass, $owner, $payload['companyId'] ?? null, $payload['orientation'] ?? null);
+            return $this->exportPdf($query, $fileName, $title, $columns, $modelClass, $owner, $payload['companyId'] ?? null, $payload['orientation'] ?? null, (string) ($payload['configRoute'] ?? ''));
         }
 
         return $this->exportExcel($query, $fileName, $columns);
@@ -181,7 +190,7 @@ class ExportController
     /**
      * Exporta para PDF
      */
-    protected function exportPdf($query, string $fileName, string $modelName, array $columns = [], ?string $modelClass = null, mixed $userId = null, ?int $companyId = null, ?string $orientation = null)
+    protected function exportPdf($query, string $fileName, string $modelName, array $columns = [], ?string $modelClass = null, mixed $userId = null, ?int $companyId = null, ?string $orientation = null, string $configRoute = '')
     {
         if (! (clone $query)->exists()) {
             abort(404, 'Nenhum registro encontrado para exportar');
@@ -192,7 +201,7 @@ class ExportController
         // class_basename usado no título — ver getTotalizers(). $userId/$companyId
         // re-authorize the totalizer columns against the column-permission gate
         // (see getTotalizers()) instead of trusting the raw crud_configs row.
-        $totalizers = $this->getTotalizers($query, $modelClass ?? $modelName, $userId, $companyId);
+        $totalizers = $this->getTotalizers($query, $modelClass ?? $modelName, $userId, $companyId, $configRoute);
 
         try {
             $renderer = app(PdfRenderer::class);
@@ -243,7 +252,7 @@ class ExportController
      * would otherwise leak into the downloaded PDF even though the screen
      * itself never shows it (the vulnerability this wave closes).
      */
-    protected function getTotalizers($query, string $modelName, mixed $userId = null, ?int $companyId = null): array
+    protected function getTotalizers($query, string $modelName, mixed $userId = null, ?int $companyId = null, string $configRoute = ''): array
     {
         try {
             // Buscar configuração do CRUD.
@@ -254,13 +263,16 @@ class ExportController
             // primeiro (chave canônica ou FQCN gravado literal), depois a forma
             // canônica — cobre CRUDs em sub-pasta ("Purchase/Order/PurchaseOrders"),
             // que um class_basename nunca casaria.
-            $crudConfig = CrudConfig::where('model', $modelName)->first();
-
-            if (! $crudConfig) {
-                $canonical = ModelKey::canonical($modelName);
-
-                if ($canonical !== $modelName) {
-                    $crudConfig = CrudConfig::where('model', $canonical)->first();
+            // The screen's own config (its route, then the model's global one,
+            // as the listing reads it) — `first()` by model alone took any
+            // route's row (1.67.7).
+            $crudConfig = null;
+            $canonical = ModelKey::canonical($modelName);
+            foreach (array_unique([$configRoute, '']) as $route) {
+                $crudConfig = CrudConfig::where('model', $modelName)->where('route', $route)->first()
+                    ?? ($canonical !== $modelName ? CrudConfig::where('model', $canonical)->where('route', $route)->first() : null);
+                if ($crudConfig) {
+                    break;
                 }
             }
 
@@ -298,7 +310,12 @@ class ExportController
             foreach ($totColumns as $totCol) {
                 $field = $totCol['field'] ?? null;
                 $aggregate = $totCol['aggregate'] ?? 'sum';
-                $label = $totCol['label'] ?? ucwords(str_replace('_', ' ', $field));
+                // The column's label, as the listing's footer (was the field
+                // name: "Total Cents" for the "Total" column).
+                $col = collect($config['cols'] ?? [])->first(fn ($c) => is_array($c) && ($c['colsNomeFisico'] ?? null) === $field && ($c['colsTipo'] ?? '') !== 'action');
+                $label = $totCol['label'] ?? (is_array($col) && trim((string) ($col['colsNomeLogico'] ?? '')) !== ''
+                    ? (string) $col['colsNomeLogico']
+                    : ucwords(str_replace('_', ' ', (string) $field)));
 
                 // Column comes from config → guard before it reaches the aggregate
                 // (sum/avg/… interpolate it as an identifier). Same check as the
@@ -307,21 +324,25 @@ class ExportController
                     continue;
                 }
 
-                // Clonar query para cada agregação
-                $cloned = clone $query;
+                // Clonar query para cada agregação (sem a ordem das linhas)
+                $cloned = (clone $query)->reorder();
+                // With a JOIN a bare column is ambiguous (`count(id)`) and an
+                // alias is no column: the JOIN's `colsSource`, else the table's.
+                $source = is_array($col) && ! empty($col['colsSource']) && SqlIdentifier::isSafe((string) $col['colsSource'])
+                    ? (string) $col['colsSource']
+                    : TableColumns::qualify($cloned->getModel(), (string) $field);
 
                 $value = match ($aggregate) {
-                    'sum' => $cloned->sum($field),
-                    'count' => $cloned->count($field),
-                    'avg' => round((float) $cloned->avg($field), 2),
-                    'max' => $cloned->max($field),
-                    'min' => $cloned->min($field),
+                    'sum' => $cloned->sum($source),
+                    'count' => $cloned->count($source),
+                    'avg' => round((float) $cloned->avg($source), 2),
+                    'max' => $cloned->max($source),
+                    'min' => $cloned->min($source),
                     default => null,
                 };
 
                 // A money column kept in cents (colsRendererCents, 1.57.0): the
                 // total is printed in currency units, like the screen's footer.
-                $col = collect($config['cols'] ?? [])->firstWhere('colsNomeFisico', $field);
                 if ($aggregate !== 'count' && is_numeric($value) && is_array($col)
                     && ($col['colsRenderer'] ?? '') === 'money'
                     && filter_var($col['colsRendererCents'] ?? false, FILTER_VALIDATE_BOOLEAN)) {

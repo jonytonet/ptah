@@ -304,7 +304,42 @@ export function rowStyle(style: string | null | undefined): Record<string, strin
         }
     }
 
+    // A conditional style that paints the row (`background-color:#fef3c7`) and
+    // says nothing of the text (1.67.7): in dark mode the light text of the
+    // theme sat on the light row at 1.3:1. The text follows the row's colour.
+    const background = out.backgroundColor ?? out.background;
+    if (background && !out.color) {
+        const lum = luminance(background);
+        if (lum !== null) {
+            out.color = lum > 0.4 ? '#1e293b' : '#f8fafc';
+        }
+    }
+
     return out;
+}
+
+/** Relative luminance (WCAG) of a `#rgb`, `#rrggbb` or `rgb()` colour; null for anything else. */
+export function luminance(color: string): number | null {
+    let rgb: number[] | null = null;
+    const hex = color.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (hex) {
+        const h = hex[1].length === 3 ? hex[1].split('').map((c) => c + c).join('') : hex[1];
+        rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    } else {
+        const fn = color.trim().match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+        if (fn) {
+            rgb = [fn[1], fn[2], fn[3]].map(Number);
+        }
+    }
+    if (!rgb) {
+        return null;
+    }
+    const [r, g, b] = rgb.map((v) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 // ── Collapsible toolbar labels ──────────────────────────────────────────────

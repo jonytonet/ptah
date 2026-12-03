@@ -11,7 +11,7 @@ import { PtahPageHead } from './page-head';
 
 /** ptah::dashboard.widgets' tones: the strong variants of the semantic colours. */
 const TONE: Record<string, string> = {
-    primary: 'var(--ptah-primary, var(--pc-primary))',
+    primary: 'var(--ptah-primary-strong, var(--pc-primary))',
     success: 'var(--ptah-success-strong, var(--pc-success))',
     danger: 'var(--ptah-danger-strong, var(--pc-danger))',
     warn: 'var(--ptah-warn-strong, var(--pc-warn))',

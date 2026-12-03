@@ -25,13 +25,13 @@ import {
     moveCard,
     moveChoices,
     resolveView,
-    styleObject,
     targetsOf,
     viewLabel,
     viewModes,
     watchNarrow,
     withCardMoved,
 } from '../../core/crud/boards';
+import { rowStyle } from '../../core/crud/screen';
 import type { BoardsWords, CalendarGrid, KanbanBoard, KanbanColumn, ViewMode } from '../../core/crud/boards';
 import { ForgeAlert, ForgeButton, ForgeModal, ForgeSpinner } from '../forge';
 import { Icon } from '../icons';
@@ -596,7 +596,7 @@ export function PtahCrudCards({ crud, locale, renderActions }: CardsProps) {
                                 onKeyDown={row.link ? (event) => followRowLink(event, row.link) : undefined}
                                 data-link={row.link ?? undefined}
                                 // The row style of the config (a coloured stripe, a tint) — as the table row.
-                                style={styleObject(row.style)}
+                                style={rowStyle(row.style)}
                             >
                                 <div className="pc-card-head">
                                     {schema.selectable && (

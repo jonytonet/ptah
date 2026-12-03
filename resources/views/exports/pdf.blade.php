@@ -204,14 +204,13 @@
                             @foreach($columns as $column)
                                 <td>
                                     @php
-                                        $field = $column['field'] ?? '';
-                                        $value = data_get($row, $field);
+                                        $value = \Ptah\Support\ExportCell::value($row, $column);
                                         
                                         if (! empty($column['cents']) && is_numeric($value)) {
                                             // colsRendererCents (1.57.0)
                                             echo e(number_format((float) $value / 100, 2, ',', '.'));
                                         } elseif ($value instanceof \DateTimeInterface) {
-                                            echo e($value->format('d/m/Y H:i:s'));
+                                            echo e($value->format(\Ptah\Support\ExportCell::dateFormat($column)));
                                         } elseif (is_bool($value)) {
                                             echo $value ? 'Sim' : 'Não';
                                         } elseif (is_string($value) && strlen($value) > 100) {
@@ -240,7 +239,7 @@
                                 <span class="totalizer-type">({{ __('ptah::ui.export_' . $totalizer['aggregate']) }})</span>
                             </td>
                             <td class="totalizer-value">
-                                {{ is_numeric($totalizer['value']) ? number_format($totalizer['value'], 2, ',', '.') : $totalizer['value'] }}
+                                {{ \Ptah\Support\ExportCell::total($totalizer) }}
                             </td>
                         </tr>
                     @endforeach

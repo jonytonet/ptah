@@ -187,6 +187,11 @@ describe('boards (React)', () => {
         expect(within(card).getByText('A fazer')).toBeTruthy();
         expect(card.style.color).toBe('red');
 
+        // 1.67.7: a card painted by the config reads on its colour (as the table row).
+        const painted = screen.getByRole('article', { name: '#2' });
+        expect(painted.style.backgroundColor).toBe('rgb(254, 243, 199)');
+        expect(painted.style.color).toBe('rgb(30, 41, 59)');
+
         fireEvent.click(within(card).getByRole('checkbox', { name: 'Selecionar linha 1' }));
         expect(crud.getState().selection).toEqual(['1']);
 

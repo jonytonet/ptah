@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Ptah\Jobs\GenerateCrudExportJob;
 use Ptah\Models\Export;
 use Ptah\Services\Permission\ColumnPermissionService;
+use Ptah\Support\ExportCell;
 use Ptah\Support\ExportOwner;
 use Ptah\Support\Pdf\PdfDriver;
 use Ptah\Support\ServerOnly;
@@ -108,12 +109,15 @@ trait HasCrudExport
             return;
         }
 
-        [$query] = $this->buildBaseQuery($modelInstance);
+        [$query, $joinedTables] = $this->buildBaseQuery($modelInstance);
+        // The selection leaves in the listing's order (1.67.7), and its key is
+        // qualified: with a JOIN a bare `id` is ambiguous.
+        $this->applyGroupingAndSort($query, $modelInstance, $joinedTables);
         $pk = $modelInstance->getKeyName();
         // O mesmo teto do export normal: `selectedRows` e do cliente, e toda a
         // tabela selecionada gerava um PDF sincrono sem limite (1.41.11).
         $maxRows = (int) (($this->crudConfig['exportConfig'] ?? [])['maxRows'] ?? 5000);
-        $ids = $query->whereIn($pk, $this->selectedRows)->limit(max(1, $maxRows))->pluck($pk)->all();
+        $ids = $query->whereIn($modelInstance->getTable().'.'.$pk, $this->selectedRows)->limit(max(1, $maxRows))->get()->pluck($pk)->all();
 
         if (empty($ids)) {
             return;
@@ -146,6 +150,10 @@ trait HasCrudExport
             // The screen's JOINs (1.50.0): without them every joined column
             // left the file empty.
             'joins' => $this->crudConfig['joins'] ?? [],
+            // The PDF title is the screen's name, and its totals come from the
+            // screen's config (its route's, not the model's first row) (1.67.7).
+            'title' => $this->exportTitle(),
+            'configRoute' => $this->configRoute,
         ];
 
         $token = (string) Str::uuid();
@@ -306,6 +314,10 @@ trait HasCrudExport
             // The screen's JOINs (1.50.0): without them every joined column
             // left the file empty.
             'joins' => $this->crudConfig['joins'] ?? [],
+            // The PDF title is the screen's name, and its totals come from the
+            // screen's config (its route's, not the model's first row) (1.67.7).
+            'title' => $this->exportTitle(),
+            'configRoute' => $this->configRoute,
         ];
     }
 
@@ -499,6 +511,14 @@ trait HasCrudExport
      * once, here, at dispatch time. Absent key = public column — unchanged
      * for every screen with no `colsPermission` tag anywhere.
      */
+    /** The screen's name for the file: `displayName`, else the model's base name. */
+    protected function exportTitle(): string
+    {
+        $name = trim((string) ($this->crudConfig['displayName'] ?? ''));
+
+        return $name !== '' ? $name : class_basename(str_replace('/', '\\', (string) $this->model));
+    }
+
     protected function getVisibleColumnsForExport(): array
     {
         $visibleCols = $this->getVisibleColumns();
@@ -513,11 +533,13 @@ trait HasCrudExport
                 continue;
             }
 
+            // The relation path and the select options: the file shows what
+            // the cell shows, not the stored id/value (1.67.7).
             $exportColumn = [
                 'field' => $col['colsNomeFisico'] ?? '',
                 'label' => $col['colsNomeLogico'] ?? '',
                 'type' => $tipo,
-            ];
+            ] + ExportCell::describe($col);
 
             // A money column kept in cents leaves in currency units (1.57.0).
             if (($col['colsRenderer'] ?? '') === 'money' && $this->ptahBool($col['colsRendererCents'] ?? false)) {
