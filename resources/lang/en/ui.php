@@ -385,6 +385,12 @@ return [
     'menu_url_unsafe' => 'The URL must be http(s), mailto:, tel: or a relative path.',
     'menu_parent_cycle' => 'The parent group cannot be the item itself or an item below it.',
     'menu_not_found' => 'Menu item not found. It may have been deleted already.',
+    'menu_item_created' => 'Item ":text" created.',
+    'menu_item_updated' => 'Item ":text" updated.',
+    'menu_item_activated' => 'Item activated.',
+    'menu_item_deactivated' => 'Item deactivated.',
+    'menu_item_deleted' => 'Item deleted.',
+    'menu_delete_error' => 'Error deleting: :message',
     'permission_denied' => 'You do not have permission to perform this action.',
 
     /*

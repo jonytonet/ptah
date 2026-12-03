@@ -6,6 +6,7 @@ namespace Ptah\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Ptah\Support\MigrationTimestamp;
 
 /**
  * `ptah:history:install` — writes the record-history migration into the app.
@@ -31,7 +32,7 @@ class HistoryInstallCommand extends Command
         if ($existing !== []) {
             $this->components->info('Already installed: '.basename($existing[0]));
         } else {
-            $path = database_path('migrations/'.date('Y_m_d_His').'_create_ptah_record_history_table.php');
+            $path = database_path('migrations/'.MigrationTimestamp::next().'_create_ptah_record_history_table.php');
             $files->ensureDirectoryExists(dirname($path));
             $files->copy(__DIR__.'/../Stubs/migration.record-history.stub', $path);
             $this->components->info('Written: database/migrations/'.basename($path));

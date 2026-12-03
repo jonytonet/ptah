@@ -386,6 +386,12 @@ return [
     'menu_url_unsafe' => 'A URL precisa ser http(s), mailto:, tel: ou um caminho relativo.',
     'menu_parent_cycle' => 'O grupo pai não pode ser o próprio item nem um item abaixo dele.',
     'menu_not_found' => 'Item de menu não encontrado. Ele pode já ter sido excluído.',
+    'menu_item_created' => 'Item ":text" criado.',
+    'menu_item_updated' => 'Item ":text" atualizado.',
+    'menu_item_activated' => 'Item ativado.',
+    'menu_item_deactivated' => 'Item desativado.',
+    'menu_item_deleted' => 'Item excluído.',
+    'menu_delete_error' => 'Erro ao excluir: :message',
     'permission_denied' => 'Você não tem permissão para realizar esta ação.',
 
     /*

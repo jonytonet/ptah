@@ -13,6 +13,7 @@ use Ptah\Models\CrudConfig;
 use Ptah\Services\Crud\CrudConfigService;
 use Ptah\Support\EntityFieldEditor;
 use Ptah\Support\FieldDefinition;
+use Ptah\Support\MigrationTimestamp;
 use Ptah\Support\SchemaInspector;
 
 /**
@@ -163,7 +164,7 @@ class FieldCommand extends Command
             // Sem banco acessivel: gera a migration mesmo assim.
         }
 
-        $path = database_path('migrations/'.date('Y_m_d_His')."_{$name}.php");
+        $path = database_path('migrations/'.MigrationTimestamp::next()."_{$name}.php");
         $line = $field->migrationLine('            ');
 
         $code = <<<PHP

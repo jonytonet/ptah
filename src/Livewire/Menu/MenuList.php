@@ -175,10 +175,10 @@ class MenuList extends Component
 
             if ($this->isEditing) {
                 Menu::findOrFail($this->editingId)->update($data);
-                $this->dispatch('ptah-toast', title: "Item \"{$this->text}\" atualizado.", color: 'success');
+                $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_item_updated', ['text' => $this->text]), color: 'success');
             } else {
                 Menu::create($data);
-                $this->dispatch('ptah-toast', title: "Item \"{$this->text}\" criado.", color: 'success');
+                $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_item_created', ['text' => $this->text]), color: 'success');
             }
 
             app(MenuService::class)->clearCache();
@@ -186,7 +186,12 @@ class MenuList extends Component
             $this->resetPage();
 
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Erro ao salvar: '.$e->getMessage(), color: 'danger');
+            report($e);
+
+            // Erro de banco carrega SQL, tabela e valores: so em debug.
+            $this->dispatch('ptah-toast', title: $e instanceof \PDOException && ! config('app.debug')
+                ? trans('ptah::ui.crud_save_error_generic')
+                : trans('ptah::ui.crud_save_error', ['message' => $e->getMessage()]), color: 'danger');
         }
     }
 
@@ -195,7 +200,7 @@ class MenuList extends Component
         $menu = Menu::findOrFail($id);
         $menu->update(['is_active' => ! $menu->is_active]);
         app(MenuService::class)->clearCache();
-        $this->dispatch('ptah-toast', title: $menu->is_active ? 'Item ativado.' : 'Item desativado.', color: 'success');
+        $this->dispatch('ptah-toast', title: trans($menu->is_active ? 'ptah::ui.menu_item_activated' : 'ptah::ui.menu_item_deactivated'), color: 'success');
     }
 
     public function confirmDelete(int $id): void
@@ -220,13 +225,17 @@ class MenuList extends Component
 
             $menu->delete();
             app(MenuService::class)->clearCache();
-            $this->dispatch('ptah-toast', title: 'Item deleted.', color: 'success');
+            $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_item_deleted'), color: 'success');
 
         } catch (ModelNotFoundException) {
             // Id que nao existe (mais): sem o "No query results for model [...]" do Eloquent.
             $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger');
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Erro ao excluir: '.$e->getMessage(), color: 'danger');
+            report($e);
+
+            $this->dispatch('ptah-toast', title: $e instanceof \PDOException && ! config('app.debug')
+                ? trans('ptah::ui.crud_delete_error_generic')
+                : trans('ptah::ui.menu_delete_error', ['message' => $e->getMessage()]), color: 'danger');
         }
 
         $this->showDeleteModal = false;

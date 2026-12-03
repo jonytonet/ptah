@@ -45,7 +45,7 @@ final class ScreenSummary
                 (string) ($f['field'] ?? '?'),
                 (string) ($f['colsFilterType'] ?? 'text'),
                 ($f['defaultOperator'] ?? '=') !== '=' ? (string) $f['defaultOperator'] : null,
-                ! empty($f['field_relation']) ? 'via '.$f['field_relation'] : (! empty($f['whereHas']) ? 'via '.$f['whereHas'] : null),
+                self::filterVia($f),
                 ! empty($f['label']) ? '"'.$f['label'].'"' : null,
             ]))), array_values(array_filter((array) ($config['customFilters'] ?? []), 'is_array'))),
             'actions' => array_map(fn (array $a) => '"'.($a['colsNomeLogico'] ?? '?').'" '.($a['actionType'] ?? 'link').' '.($a['actionValue'] ?? '')
@@ -70,6 +70,24 @@ final class ScreenSummary
                 'notifications' => ! empty($config['notifications']['rules']) ? count((array) $config['notifications']['rules']) : null,
             ], fn ($v) => $v !== null && $v !== ''),
         ];
+    }
+
+    /**
+     * "via relation.column" for a whereHas filter; the column is read as the
+     * FilterService does (`colRelation` before `field_relation`).
+     *
+     * @param  array<string, mixed>  $filter
+     */
+    private static function filterVia(array $filter): ?string
+    {
+        $column = (string) ($filter['colRelation'] ?? $filter['field_relation'] ?? '');
+        $relation = (string) ($filter['whereHas'] ?? '');
+
+        if ($relation !== '') {
+            return 'via '.$relation.($column !== '' ? '.'.$column : '');
+        }
+
+        return $column !== '' ? 'via '.$column : null;
     }
 
     /**

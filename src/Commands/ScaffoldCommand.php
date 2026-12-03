@@ -28,6 +28,7 @@ use Ptah\Support\EntityContext;
 use Ptah\Support\FieldDefinition;
 use Ptah\Support\MenuIconMapper;
 use Ptah\Support\MenuRegistryWriter;
+use Ptah\Support\MigrationTimestamp;
 use Ptah\Support\SchemaInspector;
 
 /**
@@ -131,7 +132,7 @@ class ScaffoldCommand extends Command
             entityPluralStudly: $entityPluralStudly,
             table: $table,
             rootNamespace: $this->laravel->getNamespace(),
-            timestamp: self::nextMigrationTimestamp(),
+            timestamp: MigrationTimestamp::next(),
             withViews: $withViews,
             withSoftDeletes: $withSoftDeletes,
             force: $force,
@@ -170,28 +171,6 @@ class ScaffoldCommand extends Command
         }
 
         return $hasError ? self::FAILURE : self::SUCCESS;
-    }
-
-    /** Ultimo carimbo de migration entregue nesta execucao (epoch). */
-    private static ?int $lastMigrationTimestamp = null;
-
-    /**
-     * Carimbo `Y_m_d_His` das migrations de uma entidade, estritamente
-     * crescente dentro do processo: o ptah:blueprint chama o forge em
-     * sequencia (ordem topologica das FKs) e duas entidades no mesmo segundo
-     * ficavam com o mesmo carimbo, ordenadas pelo nome do arquivo.
-     */
-    private static function nextMigrationTimestamp(): string
-    {
-        $now = time();
-
-        if (self::$lastMigrationTimestamp !== null && $now <= self::$lastMigrationTimestamp) {
-            $now = self::$lastMigrationTimestamp + 1;
-        }
-
-        self::$lastMigrationTimestamp = $now;
-
-        return date('Y_m_d_His', $now);
     }
 
     // ── Entity syntax validation ────────────────────────────────────────────────

@@ -7,6 +7,18 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.67.4] - 2026-12-02
+
+### Fixed
+
+- **`ptah:check` reported a false error on a custom filter over a relation.** `field_relation` / `colRelation` was validated as a relation path, but `FilterService` reads it as the COLUMN of the related model; the relation is `whereHas`. `{"field":"items_qty","whereHas":"items","field_relation":"qty","aggregate":"sum"}` on an `Order` with `items()` answered `relation "qty" is not a relationship on Order` while the screen worked. The check validates `whereHas` as the relation now; a filter without `whereHas` is checked as a column of the model, as it runs.
+- **`ptah:screen` showed `via qty` for that filter and ignored `colRelation`.** It shows `via items.qty` (relation.column) now, reading `colRelation` before `field_relation` as the `FilterService` does; `whereHas` alone shows `via items`.
+- **The menu screen showed the database error on save and delete.** `MenuList::save()` and `delete()` printed `$e->getMessage()` (`SQLSTATE…`, table, values) in the toast, and in `error` of `POST|PUT|DELETE /ptah/api/admin/menu`. Like the CRUD's save and delete, a `PDOException` shows `ptah::ui.crud_save_error_generic` / `crud_delete_error_generic` unless `app.debug`, and every failure goes to the log through `report()`; a validation or business message is still shown.
+- **The menu screen's toasts were fixed text outside `ptah::ui`.** "Item … criado/atualizado", "Item ativado/desativado", "Item deleted." (English, on a Portuguese screen) and "Erro ao excluir" are `ptah::ui.menu_item_created`, `menu_item_updated`, `menu_item_activated`, `menu_item_deactivated`, `menu_item_deleted` and `menu_delete_error` now (en + pt_BR); the save error reuses `crud_save_error`.
+- **`ptah:settings:install`, `ptah:attachments:install`, `ptah:history:install` and `ptah:field` could stamp two migrations with the same second.** Only `ptah:forge` had the strictly increasing counter (1.67.3); the others used `date('Y_m_d_His')`. The counter is `Ptah\Support\MigrationTimestamp::next()` now, shared by all of them; `ptah:forge` behaves as before.
+- New regression tests in `CheckFilterRelationTest`, `MenuApiTest` and `MigrationTimestampTest`.
+- Found while porting ptah to Rust (`laravel-ptah`).
+
 ## [1.67.3] - 2026-12-02
 
 ### Fixed

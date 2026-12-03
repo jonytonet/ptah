@@ -146,7 +146,9 @@ final class CrudScreenInspector
             }
 
             $field = (string) $filter['field'];
-            $relation = (string) ($filter['field_relation'] ?? $filter['colRelation'] ?? '');
+            // FilterService: a relacao e o `whereHas`; `colRelation`/`field_relation`
+            // e a COLUNA do model relacionado, nao um caminho de relacao.
+            $relation = (string) ($filter['whereHas'] ?? '');
 
             if ($relation !== '') {
                 if (! RelationPath::isValid($model, $relation)) {

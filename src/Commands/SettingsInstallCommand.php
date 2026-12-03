@@ -6,6 +6,7 @@ namespace Ptah\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Ptah\Support\MigrationTimestamp;
 
 /**
  * `ptah:settings:install` — writes the settings migration into the app and
@@ -24,7 +25,7 @@ class SettingsInstallCommand extends Command
         if ($existing !== []) {
             $this->components->info('Already installed: '.basename($existing[0]));
         } else {
-            $path = database_path('migrations/'.date('Y_m_d_His').'_create_ptah_settings_table.php');
+            $path = database_path('migrations/'.MigrationTimestamp::next().'_create_ptah_settings_table.php');
             $files->ensureDirectoryExists(dirname($path));
             $files->copy(__DIR__.'/../Stubs/migration.settings.stub', $path);
             $this->components->info('Written: database/migrations/'.basename($path));

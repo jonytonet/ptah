@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Tests\Feature\Api\Admin;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\DB;
@@ -229,6 +230,59 @@ class MenuApiTest extends TestCase
 
         $this->getJson(self::MENU.'/999')->assertNotFound();
         $this->putJson(self::MENU.'/999', ['text' => 'X'])->assertNotFound();
+    }
+
+    /** A database error as the driver words it: SQL, table and values. */
+    private function refuseWithSql(string $event): void
+    {
+        Menu::$event(fn () => throw new QueryException('testing', 'insert into menus (text) values (?)', ['Pedidos'], new \PDOException('SQLSTATE[23000]: Integrity constraint violation: menus.text')));
+    }
+
+    #[Test]
+    public function a_database_error_on_save_does_not_show_its_sql_unless_debug(): void
+    {
+        $this->signIn();
+        $this->refuseWithSql('creating');
+
+        $answer = $this->postJson(self::MENU, ['text' => 'Pedidos'])->assertStatus(422)->json();
+        $this->assertSame(trans('ptah::ui.crud_save_error_generic'), $answer['error']);
+        $this->assertStringNotContainsString('SQLSTATE', json_encode($answer));
+
+        config(['app.debug' => true]);
+        $this->assertStringContainsString('SQLSTATE', (string) $this->postJson(self::MENU, ['text' => 'Pedidos'])->assertStatus(422)->json('error'));
+    }
+
+    #[Test]
+    public function a_database_error_on_delete_does_not_show_its_sql_unless_debug(): void
+    {
+        $menu = $this->item();
+        $this->signIn();
+        $this->refuseWithSql('deleting');
+
+        $answer = $this->deleteJson(self::MENU.'/'.$menu->id)->assertStatus(422)->json();
+        $this->assertSame(trans('ptah::ui.crud_delete_error_generic'), $answer['error']);
+        $this->assertStringNotContainsString('SQLSTATE', json_encode($answer));
+
+        config(['app.debug' => true]);
+        $this->assertStringContainsString('SQLSTATE', (string) $this->deleteJson(self::MENU.'/'.$menu->id)->assertStatus(422)->json('error'));
+    }
+
+    #[Test]
+    public function the_menu_toasts_are_translated(): void
+    {
+        $menu = $this->item();
+        $this->signIn();
+        app()->setLocale('pt_BR');
+
+        $this->putJson(self::MENU.'/'.$menu->id, ['text' => 'Pedidos novos'])->assertOk()
+            ->assertJsonPath('messages.0.text', 'Item "Pedidos novos" atualizado.');
+        $this->deleteJson(self::MENU.'/'.$menu->id)->assertOk()
+            ->assertJsonPath('messages.0.text', 'Item excluído.');
+
+        app()->setLocale('en');
+        $other = $this->item(['text' => 'Other']);
+        $this->deleteJson(self::MENU.'/'.$other->id)->assertOk()
+            ->assertJsonPath('messages.0.text', 'Item deleted.');
     }
 
     #[Test]
