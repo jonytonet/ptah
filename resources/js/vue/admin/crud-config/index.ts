@@ -83,7 +83,7 @@ export const PtahCrudConfig = defineComponent({
             return [
                 h(
                     ForgeModal,
-                    { modelValue: true, 'onUpdate:modelValue': (value: boolean) => !value && close(), size: 'full', title: w.title, subtitle: w.cfg_btn_title },
+                    { modelValue: true, 'onUpdate:modelValue': (value: boolean) => !value && close(), size: 'full', title: w.title },
                     {
                         default: () => [
                             s.status === 'loading' ? h('div', { class: 'pa-flex-center-g2' }, [h(ForgeSpinner, { size: 'sm', label: w.loading }), ` ${w.loading}`]) : null,

@@ -68,6 +68,31 @@ describe('boards (Vue)', () => {
         expect(within(column('A fazer')).getByText('Nada aqui')).toBeTruthy();
     });
 
+    it('paints each card with its row style, the readable text included (1.68.0)', async () => {
+        const server = fakeBoards();
+        const crud = await server.controller();
+        render(PtahCrudKanban, { props: { crud, locale: 'pt_BR' } });
+
+        const card = async (title: string) => (await screen.findByText(title)).closest('li') as HTMLElement;
+        // A rule that only sets the text colour: the title follows it.
+        const red = await card('Orçar cliente A');
+        expect(red.style.color).toBe('red');
+        expect(within(red).getByRole('button', { name: 'Orçar cliente A' }).style.color).toBe('inherit');
+        expect((within(red).getByText('urgente') as HTMLElement).style.color).toBe('inherit');
+        // A light background: dark text, as on the table row.
+        const light = await card('Entregar pedido B');
+        expect(light.style.backgroundColor).toBe('rgb(254, 243, 199)');
+        expect(light.style.color).toBe('rgb(30, 41, 59)');
+        // The locked column's card keeps the rule (the lock is the column's opacity) …
+        const locked = await card('Fechar caixa');
+        expect(locked.style.backgroundColor).toBe('rgb(30, 58, 138)');
+        expect(locked.style.color).toBe('rgb(248, 250, 252)');
+        // … and so does the "other values" card.
+        const other = await card('Aguardando peça');
+        expect(other.style.backgroundColor).toBe('rgb(220, 252, 231)');
+        expect(other.style.color).toBe('rgb(30, 41, 59)');
+    });
+
     it('moves a card from the keyboard to the allowed columns only', async () => {
         const server = fakeBoards();
         const crud = await server.controller();

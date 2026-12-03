@@ -457,7 +457,8 @@ export async function streamMessage(api: PtahApi, input: AiTurnInput, options: S
     }
 
     if (done === null) {
-        throw new ApiError(response.status, 'The answer stream ended before it was complete.');
+        // No message of its own: the screen says its generic error, in the page language.
+        throw new ApiError(response.status, '');
     }
 
     return done;
@@ -595,6 +596,7 @@ const en = {
     newLabel: 'New',
     search: 'Search',
     searchPlaceholder: 'Search...',
+    modelPlaceholder: 'e.g. gpt-4o-mini',
     loading: 'Loading…',
     loadError: 'Could not load the list.',
     name: 'Name',
@@ -684,6 +686,7 @@ const ptBR: AiWords = {
     newLabel: 'Novo',
     search: 'Buscar',
     searchPlaceholder: 'Buscar...',
+    modelPlaceholder: 'ex.: gpt-4o-mini',
     loading: 'Carregando…',
     loadError: 'Não foi possível carregar a lista.',
     name: 'Nome',

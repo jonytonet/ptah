@@ -20,6 +20,7 @@ import {
     getCalendar,
     getKanban,
     isNarrow,
+    kanbanCardPaint,
     listKey,
     monthTitle,
     moveCard,
@@ -356,11 +357,13 @@ function Column({ board, column, t, drag, over, onOver, onDrag, onMove, onOpen }
                     const id = String(card.id);
                     const movable = board.can_move && targets.length > 0;
                     const selectId = `pc-kanban-move-${id}`;
+                    const paint = kanbanCardPaint(card);
 
                     return (
                         <li
                             key={id}
                             className="pc-kanban-card"
+                            style={paint.card}
                             draggable={movable || undefined}
                             onDragStart={
                                 movable
@@ -372,10 +375,14 @@ function Column({ board, column, t, drag, over, onOver, onDrag, onMove, onOpen }
                             }
                             onDragEnd={movable ? () => onDrag(null) : undefined}
                         >
-                            <button type="button" className="pc-kanban-open" onClick={() => onOpen(card.id)}>
+                            <button type="button" className="pc-kanban-open" style={paint.title} onClick={() => onOpen(card.id)}>
                                 {card.title}
                             </button>
-                            {card.subtitle !== '' && <p className="pc-kanban-sub">{card.subtitle}</p>}
+                            {card.subtitle !== '' && (
+                                <p className="pc-kanban-sub" style={paint.subtitle}>
+                                    {card.subtitle}
+                                </p>
+                            )}
                             {movable && (
                                 <>
                                     <label htmlFor={selectId} className="pc-sr-only">
@@ -462,7 +469,7 @@ export function PtahCrudCalendar({ crud, locale }: BoardProps) {
         <div className="pc-cal" aria-busy={loading}>
             <header className="pc-cal-head">
                 <button type="button" className="pc-cal-btn" aria-label={t.calendarPrev} title={t.calendarPrev} onClick={() => void load(-1)}>
-                    ‹
+                    <Icon name="chevronLeft" size={16} strokeWidth={2.25} />
                 </button>
                 <div className="pc-cal-center">
                     <h3 className="pc-cal-ttl">{monthTitle(grid.month, locale)}</h3>
@@ -478,7 +485,7 @@ export function PtahCrudCalendar({ crud, locale }: BoardProps) {
                     </button>
                 </div>
                 <button type="button" className="pc-cal-btn" aria-label={t.calendarNext} title={t.calendarNext} onClick={() => void load(1)}>
-                    ›
+                    <Icon name="chevronRight" size={16} strokeWidth={2.25} />
                 </button>
             </header>
 

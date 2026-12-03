@@ -93,6 +93,10 @@ export function fakeBoards(options: BoardsFakeOptions = {}) {
         return tasks.filter((task) => task.title.toLowerCase().includes(search));
     };
     const label = (status: string) => OPTIONS.find((option) => option.value === status)?.label ?? status;
+    // contitionStyles: the same raw style on the table row and on the kanban card (1.68.0).
+    // Task 3 sits in the locked column, task 4 in "other values".
+    const styleOf = (task: Task): string | null =>
+        ({ 1: 'color: red', 2: 'background-color:#fef3c7', 3: 'background-color:#1e3a8a', 4: 'background-color:#dcfce7' })[task.id] ?? null;
     const toRow = (task: Task): Row => ({
         id: task.id,
         cells: {
@@ -101,7 +105,7 @@ export function fakeBoards(options: BoardsFakeOptions = {}) {
             note: { value: task.note, html: task.note },
             status: { value: task.status, html: label(task.status) },
         },
-        style: task.id === 1 ? 'color: red' : task.id === 2 ? 'background-color:#fef3c7' : null,
+        style: styleOf(task),
         actions: task.id === 1 ? [{ label: 'Aprovar', type: 'action', value: 'approve', icon: null, color: 'primary', confirm: 'Aprovar esta tarefa?' }] : [],
         // configLinkLinha on task 2 only.
         link: task.id === 2 ? '/tarefas/2' : null,
@@ -129,7 +133,7 @@ export function fakeBoards(options: BoardsFakeOptions = {}) {
             label: title,
             value,
             total: items.length,
-            cards: items.map((task) => ({ id: task.id, title: task.title, subtitle: task.note })),
+            cards: items.map((task) => ({ id: task.id, title: task.title, subtitle: task.note, style: styleOf(task) })),
             locked: LOCKED.includes(value),
             other: value === OTHER,
         });

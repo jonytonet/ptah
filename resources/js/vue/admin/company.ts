@@ -6,7 +6,7 @@
  */
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { PropType, Ref, VNode, VNodeChild } from 'vue';
-import { forgetSnapshots, PtahApi } from '../../core';
+import { forgetSnapshots, PtahApi, words } from '../../core';
 import { badgeColor, companies, companySwitcher, companyWords, departments, nextSort, rangeText, switchCompany, TAX_TYPES } from '../../core/admin/company';
 import type { AdminListing, AdminListQuery, AdminResource, AdminResult, CompanyForm, CompanyRow, CompanyWords, DepartmentForm, DepartmentRow, SwitcherState } from '../../core/admin/company';
 import { ForgeAlert, ForgeButton, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeSelect, ForgeSwitch, ForgeTextarea, forgeToast, ForgeToastHost } from '../forge';
@@ -18,7 +18,7 @@ const screenProps = {
 };
 
 const toast = (messages: { text: string; level: string }[]) => messages.forEach((message) => forgeToast(message.text, message.level));
-const failure = (error: unknown) => (error instanceof Error ? error.message : 'Error');
+const failure = (error: unknown) => (error instanceof Error && error.message ? error.message : words().error);
 
 let forms = 0;
 

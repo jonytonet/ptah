@@ -14,7 +14,7 @@
         <x-forge-input
             name="email"
             type="email"
-            label="E-mail"
+            :label="__('ptah::ui.users_field_email')"
             wire:model="email"
             :error="$errors->first('email')"
             required

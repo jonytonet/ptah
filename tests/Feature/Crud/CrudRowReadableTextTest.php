@@ -45,7 +45,10 @@ class CrudRowReadableTextTest extends TestCase
     #[Test]
     public function the_table_row_gets_a_readable_text_colour(): void
     {
-        $this->crud('background-color:#fef3c7', 'table')->assertSeeHtml('background-color:#fef3c7;color:#1e293b');
+        $this->crud('background-color:#fef3c7', 'table')
+            ->assertSeeHtml('background-color:#fef3c7;color:#1e293b')
+            // 1.68.0: the fixed actions cell follows the row; the checkboxes take its scheme.
+            ->assertSeeHtml('color-scheme:light;--pc-sticky-bg:#fef3c7;--pc-sticky-hover:#fef3c7');
     }
 
     #[Test]

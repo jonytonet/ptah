@@ -161,8 +161,23 @@ class SelectBadgeRegressionTest extends TestCase
 
         $html = $this->format($col, ['status' => 'active']);
 
-        $this->assertStringContainsString('background-color:#ff000014', $html);
-        $this->assertStringContainsString('color:#ff0000', $html);
+        // 1.68.0: the hex goes in --pb and .pc-hexbadge derives a readable ink
+        // from it; the raw hex as the text was 1.8:1 (#f59e0b on a light row).
+        $this->assertStringContainsString('pc-hexbadge" style="--pb:#ff0000"', $html);
+        $this->assertStringNotContainsString('color:#ff0000', $html);
+    }
+
+    #[Test]
+    public function a_hex_badge_that_is_not_a_bare_colour_falls_back_to_the_named_palette(): void
+    {
+        $col = self::documentedColumn();
+        $col['colsRendererBadges'][0]['color'] = '#ff0000;background:url(x)';
+
+        $html = $this->format($col, ['status' => 'active']);
+
+        $this->assertStringNotContainsString('--pb:', $html);
+        $this->assertStringNotContainsString('url(x)', $html);
+        $this->assertStringContainsString('bg-gray-50', $html);
     }
 
     #[Test]

@@ -1,6 +1,11 @@
 {{--
     forge-demo — Ptah Forge Component Showcase
     Rota sugerida: Route::get('/ptah-forge-demo', fn() => view('ptah::forge-demo'));
+
+    Pagina de exemplo para DESENVOLVEDORES (a rota so existe em APP_ENV
+    local/development), nao uma tela do produto: os textos de exemplo ficam em
+    pt-BR fixo de proposito e a pagina esta fora da auditoria de idioma
+    (BladeHardcodedTextTest::EXCLUDED_FILES).
 --}}
 <!DOCTYPE html>
 <html lang="pt-BR">

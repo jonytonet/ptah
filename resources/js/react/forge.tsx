@@ -53,7 +53,7 @@ export function ForgeButton({ color = 'primary', size = 'md', flat, relief, roun
     );
 }
 
-export function ForgeSpinner({ color = 'primary', size = 'md', type = 'circle', label = 'Loading' }: { color?: ForgeColor; size?: ForgeSize; type?: 'circle' | 'dots'; label?: string }) {
+export function ForgeSpinner({ color = 'primary', size = 'md', type = 'circle', label = forgeWords().loading }: { color?: ForgeColor; size?: ForgeSize; type?: 'circle' | 'dots'; label?: string }) {
     return type === 'dots' ? (
         <span className="pf pf-spinner pf-spinner--dots" data-color={color} role="status" aria-label={label}>
             <i />
@@ -175,7 +175,7 @@ export function ForgeCard({ type = 'default', flat, hoverable, header, footer, c
     );
 }
 
-export function ForgeStatCard({ title = 'Metric', value = '0', icon, color = 'primary', trend, trendLabel }: { title?: ReactNode; value?: ReactNode; icon?: string | null; color?: ForgeColor; trend?: number | string | null; trendLabel?: ReactNode }) {
+export function ForgeStatCard({ title = forgeWords().metric, value = '0', icon, color = 'primary', trend, trendLabel }: { title?: ReactNode; value?: ReactNode; icon?: string | null; color?: ForgeColor; trend?: number | string | null; trendLabel?: ReactNode }) {
     const number = trend === null || trend === undefined || trend === '' ? null : Number(trend);
 
     return (
@@ -248,7 +248,7 @@ export interface ForgeCrumb {
 
 export function ForgeBreadcrumb({ items = [], separator = '/' }: { items?: ForgeCrumb[]; separator?: string }) {
     return (
-        <nav className="pf" aria-label="Breadcrumb">
+        <nav className="pf" aria-label={forgeWords().breadcrumb}>
             <ol className="pf-breadcrumb">
                 {items.map((item, index) => (
                     <li key={index} aria-current={index === items.length - 1 ? 'page' : undefined}>
@@ -735,7 +735,7 @@ export function ForgeStepper({ steps = [], currentStep = 1, color = 'primary' }:
 
 export function ForgePagination({ page, lastPage, onChange, previous = '‹', next = '›' }: { page: number; lastPage: number; onChange: (page: number) => void; previous?: ReactNode; next?: ReactNode }) {
     return (
-        <nav className="pf pf-pagination" aria-label="Pagination">
+        <nav className="pf pf-pagination" aria-label={forgeWords().pagination}>
             <button type="button" className="pf-page" disabled={page <= 1} aria-label={forgeWords().previousPage} onClick={() => onChange(page - 1)}>
                 {previous}
             </button>
@@ -764,7 +764,7 @@ export interface ForgeTableProps {
     emptyMessage?: ReactNode;
 }
 
-export function ForgeTable({ headers = [], rows, searchable, sortable, emptyMessage = 'Nenhum registro encontrado.' }: ForgeTableProps) {
+export function ForgeTable({ headers = [], rows, searchable, sortable, emptyMessage = forgeWords().noRecords }: ForgeTableProps) {
     const [search, setSearch] = useState('');
     const [sort, setSort] = useState<{ key: string; asc: boolean } | null>(null);
     const columns = headers.map((header) => (typeof header === 'string' ? { key: header, label: header } : header));

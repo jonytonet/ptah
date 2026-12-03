@@ -67,6 +67,10 @@ return [
             'warn' => env('PTAH_COLOR_WARN', '#f59e0b'),
             'dark' => env('PTAH_COLOR_DARK', '#1e293b'),
         ],
+        // Optional web font stylesheet (e.g. a Google Fonts css2 URL), linked by
+        // forge-dashboard-layout and forge-auth. Null (default): no font is loaded
+        // and the host's own font stays — ptah never forces one (1.68.0).
+        'font_url' => env('PTAH_FONT_URL'),
     ],
 
     /*

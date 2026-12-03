@@ -26,7 +26,8 @@ use function Livewire\store;
  * check, the scope re-read and the update hooks all run there, unchanged.
  *
  * What leaves the server is whitelisted: a card is its id, title and
- * subtitle (already filtered of denied and `$hidden` columns by boardCard());
+ * subtitle (already filtered of denied and `$hidden` columns by boardCard()),
+ * and a kanban card also its row style (1.68.0);
  * the config itself never travels — only the derived lists the Blade view
  * draws (the options, the allowed targets, which columns are locked).
  */
@@ -61,7 +62,7 @@ class BoardsApiController extends Controller
                 'total' => (int) $column['total'],
                 'locked' => in_array($value, $locked, true),
                 'other' => $value === BaseCrud::KANBAN_OTHER,
-                'cards' => array_map(self::card(...), $column['cards']),
+                'cards' => array_map(self::kanbanCard(...), $column['cards']),
             ];
         }
 
@@ -173,6 +174,21 @@ class BoardsApiController extends Controller
             'title' => (string) $card['title'],
             'subtitle' => (string) $card['subtitle'],
         ];
+    }
+
+    /**
+     * A kanban card: card() plus the row's `contitionStyles` style (1.68.0) —
+     * the raw style or null, the same `style` the listing sends for the row,
+     * so the client paints it with the same `rowStyle()` (readable text).
+     *
+     * @param  array{id: mixed, title: string, subtitle: string, style?: string}  $card
+     * @return array{id: int|string, title: string, subtitle: string, style: string|null}
+     */
+    private static function kanbanCard(array $card): array
+    {
+        $style = (string) ($card['style'] ?? '');
+
+        return self::card($card) + ['style' => $style !== '' ? $style : null];
     }
 
     /**

@@ -121,7 +121,7 @@
                     </p>
                     <div class="mt-3 flex flex-wrap gap-1">
                         <span class="ptah-c-chip">Admin</span>
-                        <span class="ptah-c-chip">Vendedor</span>
+                        <span class="ptah-c-chip">{{ __('ptah::ui.guide_ex_role_seller') }}</span>
                         <span class="ptah-c-chip">👑 MASTER</span>
                     </div>
                 </x-forge-card>
@@ -308,7 +308,7 @@
                     <h4 class="ptah-c-mod_hdg text-xs font-bold mb-2">{{ __('ptah::ui.guide_s2_page_title') }}</h4>
                     <table class="w-full text-xs">
                         <tr><td class="py-1 ptah-c-mod_subttl font-medium w-24">{{ __('ptah::ui.guide_s2_page_slug') }}</td><td class="py-1 font-mono">admin.vendas</td></tr>
-                        <tr><td class="py-1 ptah-c-mod_subttl font-medium">{{ __('ptah::ui.guide_s2_page_name') }}</td><td class="py-1">Módulo de Vendas</td></tr>
+                        <tr><td class="py-1 ptah-c-mod_subttl font-medium">{{ __('ptah::ui.guide_s2_page_name') }}</td><td class="py-1">{{ __('ptah::ui.guide_s2_page_name_value') }}</td></tr>
                         <tr><td class="py-1 ptah-c-mod_subttl font-medium">{{ __('ptah::ui.guide_s2_page_icon') }}</td><td class="py-1">🛒</td></tr>
                     </table>
                 </div>
@@ -454,66 +454,63 @@
         {{-- Helper Blade --}}
         <div class="ptah-c-code rounded-md overflow-hidden border">
             <div class="ptah-c-code_cap px-5 py-2 text-xs font-mono">resources/views/vendas/index.blade.php — Helper ptah_can()</div>
-            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>// Verificar permissão de leitura
+            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>{{ __('ptah::ui.guide_code_read') }}
 &#64;if (ptah_can('vendas.exportar', 'read'))
-    &lt;button&gt;Exportar CSV&lt;/button&gt;
+    &lt;button&gt;{{ __('ptah::ui.guide_code_btn_export') }}&lt;/button&gt;
 &#64;endif
 
-// Verificar permissão de criação
+{{ __('ptah::ui.guide_code_create') }}
 &#64;if (ptah_can('vendas.criar-pedido', 'create'))
-    &lt;button wire:click="novoPedido"&gt;+ Novo Pedido&lt;/button&gt;
+    &lt;button wire:click="novoPedido"&gt;+ {{ __('ptah::ui.guide_code_btn_new_order') }}&lt;/button&gt;
 &#64;endif
 
-// Verificar com escopo de empresa explícito
+{{ __('ptah::ui.guide_code_company') }}
 &#64;if (ptah_can('vendas.ver-desconto', 'read', companyId: $empresa->id))
-    &lt;span&gt;Desconto: @{{ $pedido->desconto }}%&lt;/span&gt;
+    &lt;span&gt;{{ __('ptah::ui.guide_code_discount') }}: @{{ $pedido->desconto }}%&lt;/span&gt;
 &#64;endif
 
-// Chave QUALIFICADA — use "pagina::obj_key" quando o mesmo obj_key existe em
-// mais de uma Página (PermissionService::KEY_QUALIFIER = '::'). Sem isso o
-// obj_key duplicado só resolve pelo mapa BARE, que é global — não por página.
+{{ __('ptah::ui.guide_code_qualified') }}
 &#64;if (ptah_can('vendas::exportar', 'read'))
-    &lt;button&gt;Exportar (só a Página "vendas")&lt;/button&gt;
+    &lt;button&gt;{{ __('ptah::ui.guide_code_btn_export_page') }}&lt;/button&gt;
 &#64;endif
 
-// Assinatura completa:
+{{ __('ptah::ui.guide_code_signature') }}
 // ptah_can(string $objectKey, string $action, mixed $user = null, ?int $companyId = null): bool</code></pre>
         </div>
 
         {{-- Middleware em rotas --}}
         <div class="ptah-c-code rounded-md overflow-hidden border">
             <div class="ptah-c-code_cap px-5 py-2 text-xs font-mono">routes/web.php — Middleware ptah.can</div>
-            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>// Proteger rota individual — verifica can_read
+            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>{{ __('ptah::ui.guide_code_route_read') }}
 Route::get('/vendas/exportar', [VendasController::class, 'exportar'])
     -&gt;middleware('ptah.can:vendas.exportar,read');
 
-// Proteger rota de criar — verifica can_create
+{{ __('ptah::ui.guide_code_route_create') }}
 Route::post('/vendas/pedidos', [PedidoController::class, 'store'])
     -&gt;middleware('ptah.can:vendas.criar-pedido,create');
 
-// 3º parâmetro OPCIONAL: companyId explícito (sem ele, usa sessão/auth)
+{{ __('ptah::ui.guide_code_route_company') }}
 Route::get('/relatorios/vendas', [RelatorioController::class, 'index'])
     -&gt;middleware('ptah.can:relatorios.vendas,read,1');
 
-// action é OPCIONAL — se omitida, o middleware assume 'read'
+{{ __('ptah::ui.guide_code_route_action') }}
 Route::middleware(['auth', 'ptah.can:admin.usuarios'])
     -&gt;group(function () {
         Route::resource('usuarios', UsuarioController::class);
     });
 
-// Chave qualificada também funciona aqui — o '::' nunca colide com o
-// parsing ':'/',' dos parâmetros do middleware
+{{ __('ptah::ui.guide_code_route_qualified') }}
 Route::get('/financeiro/exportar', [FinanceiroController::class, 'exportar'])
     -&gt;middleware('ptah.can:financeiro::toolbar::exportar,read');
 
-// Sintaxe: 'ptah.can:{obj_key},{action?},{companyId?}'
+{{ __('ptah::ui.guide_code_route_syntax') }} 'ptah.can:{obj_key},{action?},{companyId?}'
 // Actions: read | create | update | delete (default: read)</code></pre>
         </div>
 
         {{-- PHP direto --}}
         <div class="ptah-c-code rounded-md overflow-hidden border">
             <div class="ptah-c-code_cap px-5 py-2 text-xs font-mono">app/Http/Controllers/PedidoController.php — PermissionServiceContract</div>
-            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>// Usando o contrato diretamente via injeção de dependência
+            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>{{ __('ptah::ui.guide_code_contract') }}
 use Ptah\Contracts\PermissionServiceContract;
 
 class PedidoController extends Controller
@@ -521,16 +518,16 @@ class PedidoController extends Controller
     public function store(Request $request, PermissionServiceContract $permissions)
     {
         // check(mixed $user, string $objectKey, string $action, ?int $companyId = null): bool
-        // — NÃO é can(userId:, key:, action:); esse método não existe no contrato.
+{{ __('ptah::ui.guide_code_check_sig') }}
         if (! $permissions-&gt;check(auth()-&gt;user(), 'vendas.criar-pedido', 'create')) {
-            abort(403, 'Sem permissão para criar pedidos');
+            abort(403, '{{ __('ptah::ui.guide_code_abort_msg') }}');
         }
 
-        // ... criar pedido
+{{ __('ptah::ui.guide_code_create_order') }}
     }
 }
 
-// Ou pela facade, fora de um construtor:
+{{ __('ptah::ui.guide_code_facade') }}
 use Ptah\Facades\Permission;
 
 Permission::check(auth()-&gt;user(), 'vendas.criar-pedido', 'create');</code></pre>
@@ -538,13 +535,12 @@ Permission::check(auth()-&gt;user(), 'vendas.criar-pedido', 'create');</code></p
 
         {{-- Livewire --}}
         <div class="ptah-c-code rounded-md overflow-hidden border">
-            <div class="ptah-c-code_cap px-5 py-2 text-xs font-mono">app/Livewire/Vendas/PedidoList.php — Componente Livewire (fora do BaseCrud)</div>
+            <div class="ptah-c-code_cap px-5 py-2 text-xs font-mono">app/Livewire/Vendas/PedidoList.php — {{ __('ptah::ui.guide_code_cap_livewire') }}</div>
             <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>class PedidoList extends Component
 {
     public function deletar(int $id): void
     {
-        // Sem trait dedicado no pacote — verifique com o helper e aborte
-        // manualmente.
+{{ __('ptah::ui.guide_code_no_trait') }}
         if (! ptah_can('vendas.criar-pedido', 'delete')) {
             abort(403);
         }
@@ -555,39 +551,34 @@ Permission::check(auth()-&gt;user(), 'vendas.criar-pedido', 'create');</code></p
     public function render(): View
     {
         return view('livewire.vendas.pedido-list', [
-            // No Blade: &#64;if (ptah_can('vendas.exportar', 'read'))
+{{ __('ptah::ui.guide_code_in_blade') }} &#64;if (ptah_can('vendas.exportar', 'read'))
             'podeExportar' => ptah_can('vendas.exportar', 'read'),
         ]);
     }
 }
 
-// Isto NÃO é um BaseCrud (Ptah\Livewire\BaseCrud\BaseCrud): lá, basta
-// configurar 'permissions.permissionIdentifier' no CrudConfig — o próprio
-// componente já gate create/update/delete e também 'read': render() aborta
-// 403 antes de a listagem consultar o banco. Sem permissionIdentifier
-// configurado, o CRUD fica livre (grants não são consultados).</code></pre>
+{{ __('ptah::ui.guide_code_not_basecrud') }}</code></pre>
         </div>
 
         {{-- .env --}}
         <div class="ptah-c-code rounded-md overflow-hidden border">
-            <div class="ptah-c-code_cap px-5 py-2 text-xs font-mono">.env — Configurações do módulo Ptah</div>
-            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code># Habilitar os módulos do Ptah
+            <div class="ptah-c-code_cap px-5 py-2 text-xs font-mono">.env — {{ __('ptah::ui.guide_code_cap_env') }}</div>
+            <pre class="p-5 overflow-x-auto text-sm leading-relaxed"><code>{{ __('ptah::ui.guide_code_env_modules') }}
 PTAH_MODULE_AUTH=true
 PTAH_MODULE_COMPANY=true
 PTAH_MODULE_PERMISSIONS=true
 
-# Auditoria de permissões — não existe "número máximo de registros": a
-# tabela ptah_permission_audits cresce sem teto até você agendar a poda.
-PTAH_PERMISSION_AUDIT=true                  # grava acessos CONCEDIDOS (default: false)
-PTAH_PERMISSION_AUDIT_DENIED=true           # também grava NEGADOS (default: true)
-PTAH_PERMISSION_AUDIT_MASTER=false          # grava acessos de MASTER (default: false)
-PTAH_PERMISSION_AUDIT_RETENTION_DAYS=90     # janela usada por "ptah:audit-prune"
+{{ __('ptah::ui.guide_code_env_audit') }}
+PTAH_PERMISSION_AUDIT=true                  {{ __('ptah::ui.guide_code_env_granted') }}
+PTAH_PERMISSION_AUDIT_DENIED=true           {{ __('ptah::ui.guide_code_env_denied') }}
+PTAH_PERMISSION_AUDIT_MASTER=false          {{ __('ptah::ui.guide_code_env_master') }}
+PTAH_PERMISSION_AUDIT_RETENTION_DAYS=90     {{ __('ptah::ui.guide_code_env_window') }}
 
-# Cache do mapa de permissões (recomendado ligado)
+{{ __('ptah::ui.guide_code_env_cache') }}
 PTAH_PERMISSION_CACHE=true
 PTAH_PERMISSION_CACHE_TTL=3600
 
-# Agende a poda (comando DESTRUTIVO — revise antes de rodar em produção):
+{{ __('ptah::ui.guide_code_env_prune') }}
 #   php artisan ptah:audit-prune --days=90</code></pre>
         </div>
 

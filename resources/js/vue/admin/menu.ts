@@ -23,6 +23,7 @@ import {
     toggleMenuItem,
 } from '../../core/admin/menu';
 import type { AdminMessage, MenuForm, MenuGroupOption, MenuListing, MenuListState, MenuSort, MenuWords, SettingField, SettingScope, SettingsPayload } from '../../core/admin/menu';
+import { Icon } from '../icons';
 import { ForgeAlert, ForgeButton, ForgeCheckbox, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeRadio, ForgeSelect, ForgeSpinner, ForgeSwitch, ForgeTextarea, forgeToast, ForgeToastHost } from '../forge';
 
 const screenProps = {
@@ -195,13 +196,13 @@ export const PtahMenuAdmin = defineComponent({
                     rows.length === 0 ? h('tr', [h('td', { colspan: 8 }, [h(ForgeEmpty, { title: w.emptyFound, description: w.emptyHint })])]) : null,
                     ...rows.map((row) =>
                         h('tr', { key: row.id, class: 'pa-menu-row', 'data-inactive': row.is_active ? undefined : 'true' }, [
-                            h('td', { class: 'pc-align-center', title: row.icon }, [h('i', { class: row.icon || 'bx bx-circle', 'aria-hidden': 'true' })]),
+                            h('td', { class: 'pc-align-center', title: row.icon }, [h('span', { class: 'pa-menu-icon pa-menu-icon--row' }, [h('i', { class: row.icon || 'bx bx-circle', 'aria-hidden': 'true' })])]),
                             h('td', { class: 'pa-fw-medium' }, row.text),
                             h('td', [h('span', { class: 'pa-menu-pill' }, [h('i', { class: row.type === 'menuGroup' ? 'bx bx-folder' : 'bx bx-link', 'aria-hidden': 'true' }), ` ${row.type === 'menuGroup' ? w.typeGroup : w.typeLink}`])]),
                             h('td', { class: 'pa-menu-url', title: row.url ?? undefined }, row.url ?? '—'),
                             h('td', row.parent ?? '—'),
                             h('td', { class: 'pc-align-center' }, [h('span', { class: 'pa-menu-pill' }, String(row.link_order))]),
-                            h('td', { class: 'pc-align-center' }, [
+                            h('td', { class: 'pc-align-center pa-menu-status' }, [
                                 h(
                                     'button',
                                     {
@@ -306,8 +307,21 @@ export const PtahMenuAdmin = defineComponent({
             return h('div', { class: 'pf pc-root' }, [
                 h(ForgePageHeader, { title: w.menuTitle, subtitle: w.menuSubtitle }),
                 h('div', { class: 'pc-toolbar' }, [
-                    h(ForgeButton, { size: 'sm', onClick: openCreate }, () => `+ ${w.newItem}`),
-                    h('div', { class: 'pc-search' }, [h(ForgeInput, { type: 'search', 'aria-label': w.searchLabel, placeholder: w.searchPlaceholder, modelValue: search.value, 'onUpdate:modelValue': (value: string) => (search.value = value) })]),
+                    // The same "Novo" button and search box as the CRUD toolbar (1.68.0).
+                    h('button', { type: 'button', class: 'pc-tbtn pc-tbtn--primary', onClick: openCreate }, [h(Icon, { name: 'plus' }), w.newItem]),
+                    h('div', { class: 'pc-search' }, [
+                        h('label', { class: 'pc-search-box' }, [
+                            h(Icon, { name: 'search' }),
+                            h('input', {
+                                type: 'search',
+                                class: 'pc-search-input',
+                                'aria-label': w.searchLabel,
+                                placeholder: w.searchPlaceholder,
+                                value: search.value,
+                                onInput: (event: Event) => (search.value = (event.target as HTMLInputElement).value),
+                            }),
+                        ]),
+                    ]),
                     h('div', { class: 'pa-menu-field' }, [
                         h(ForgeSelect, {
                             label: w.filterByType,

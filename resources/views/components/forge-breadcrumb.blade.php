@@ -9,7 +9,7 @@
     'separator' => '/',
 ])
 
-<nav {{ $attributes->merge(['class' => 'flex']) }} aria-label="Breadcrumb">
+<nav {{ $attributes->merge(['class' => 'flex']) }} aria-label="{{ __('ptah::ui.breadcrumb_label') }}">
     <ol class="inline-flex items-center gap-1 overflow-x-auto text-sm whitespace-nowrap scrollbar-none">
         @foreach($items as $index => $item)
             <li class="inline-flex items-center">

@@ -141,6 +141,11 @@ export function cssStyle(css: string, camel = true): Record<string, string> {
     return out;
 }
 
+/** A placeholder example: `ex: supplier_id` / `e.g. supplier_id`. */
+const eg = (t: CrudConfigWords, sample: string): string => `${t.phEg} ${sample}`;
+/** Two examples: `today ou 2020-01-01` / `today or 2020-01-01`. */
+const or = (t: CrudConfigWords, a: string, b: string): string => `${a} ${t.phOr} ${b}`;
+
 const word = (t: CrudConfigWords, key: string, fallback?: string): string => (t as unknown as Record<string, string>)[key] || fallback || key;
 
 // ── Columns ─────────────────────────────────────────────────────────────────
@@ -259,6 +264,9 @@ const TRANSFORM_LABELS: Record<string, string> = {
     lowercase: 'lowercase — "TEXTO" → "texto"',
 };
 
+/** The sample word of the uppercase/lowercase/trim examples in the editor's language. */
+const sampleWord = (text: string, t: CrudConfigWords): string => text.replace(/texto/g, t.phText).replace(/TEXTO/g, t.phText.toUpperCase());
+
 const TRANSFORM_PREVIEW: Record<string, string> = {
     money_to_float: 'R$ 1.253,08 → 1253.08',
     digits_only: '055.465.309-52 → 05546530952',
@@ -293,7 +301,7 @@ export function optionsFor(list: keyof ConfigChoices, ctx: BuildContext): Opt[] 
             case 'masks':
                 return value === '' ? t.cfg_col_mask_none : value === 'ean13' ? t.cfg_col_mask_ean13 : value === 'uppercase' ? t.cfg_col_mask_uppercase_opt : value === 'integer' ? t.maskInteger : (MASK_LABELS[value] ?? value);
             case 'maskTransforms':
-                return value === '' ? t.transformNone : value === 'trim' ? t.cfg_col_mask_trim_opt : value === 'plate_clean' ? `${TRANSFORM_LABELS[value]} ${t.cfg_col_mask_plate_sfx}` : (TRANSFORM_LABELS[value] ?? value);
+                return value === '' ? t.transformNone : value === 'trim' ? t.cfg_col_mask_trim_opt : value === 'plate_clean' ? `${TRANSFORM_LABELS[value]} ${t.cfg_col_mask_plate_sfx}` : sampleWord(TRANSFORM_LABELS[value] ?? value, t);
             case 'sdMasks':
                 return value === 'defaultMask' ? t.cfg_col_mask_none : value;
             case 'sdStartList':
@@ -339,21 +347,21 @@ export function optionsFor(list: keyof ConfigChoices, ctx: BuildContext): Opt[] 
 
 // ── Column form ─────────────────────────────────────────────────────────────
 
-const VALIDATION_PARAMS: Record<string, { label: string; tip: string; placeholder: string; number?: boolean; any?: boolean; hint?: string }> = {
-    min: { label: 'cfg_col_valid_min', tip: 'cfg_tip_valid_min', placeholder: 'ex: 0', number: true, any: true },
-    max: { label: 'cfg_col_valid_max', tip: 'cfg_tip_valid_max', placeholder: 'ex: 9999', number: true, any: true },
-    minLength: { label: 'cfg_col_valid_min_len', tip: 'cfg_tip_valid_min_len', placeholder: 'ex: 3', number: true },
-    maxLength: { label: 'cfg_col_valid_max_len', tip: 'cfg_tip_valid_max_len', placeholder: 'ex: 255', number: true },
-    regex: { label: 'cfg_col_valid_regex', tip: 'cfg_tip_valid_regex', placeholder: 'Ex: ^[A-Z]{2,5}$ ou /^\\d{5}$/' },
-    digits: { label: 'cfg_col_valid_digits', tip: 'cfg_tip_valid_digits', placeholder: 'ex: 8', number: true },
-    digitsBetween: { label: 'cfg_col_valid_digits_btw', tip: 'cfg_tip_valid_digits_btw', placeholder: 'ex: 8,11' },
-    after: { label: 'cfg_col_valid_after', tip: 'cfg_tip_valid_after', placeholder: 'today ou 2020-01-01' },
-    before: { label: 'cfg_col_valid_before', tip: 'cfg_tip_valid_before', placeholder: 'today ou 2030-12-31' },
-    dateFormat: { label: 'cfg_col_valid_date_fmt', tip: 'cfg_tip_valid_date_fmt', placeholder: 'd/m/Y ou Y-m-d' },
-    confirmed: { label: 'cfg_col_valid_confirmed', tip: 'cfg_tip_valid_confirmed', placeholder: 'password_confirmation', hint: 'cfg_col_valid_confirmed_hint' },
-    unique: { label: 'cfg_col_valid_unique', tip: 'cfg_tip_valid_unique', placeholder: 'Product,email', hint: 'cfg_col_valid_unique_hint' },
-    in: { label: 'cfg_col_valid_in', tip: 'cfg_tip_valid_in', placeholder: 'ativo,inativo,pendente' },
-    notIn: { label: 'cfg_col_valid_not_in', tip: 'cfg_tip_valid_not_in', placeholder: 'deletado,arquivado' },
+const VALIDATION_PARAMS: Record<string, { label: string; tip: string; placeholder: (t: CrudConfigWords) => string; number?: boolean; any?: boolean; hint?: string }> = {
+    min: { label: 'cfg_col_valid_min', tip: 'cfg_tip_valid_min', placeholder: (t) => eg(t, '0'), number: true, any: true },
+    max: { label: 'cfg_col_valid_max', tip: 'cfg_tip_valid_max', placeholder: (t) => eg(t, '9999'), number: true, any: true },
+    minLength: { label: 'cfg_col_valid_min_len', tip: 'cfg_tip_valid_min_len', placeholder: (t) => eg(t, '3'), number: true },
+    maxLength: { label: 'cfg_col_valid_max_len', tip: 'cfg_tip_valid_max_len', placeholder: (t) => eg(t, '255'), number: true },
+    regex: { label: 'cfg_col_valid_regex', tip: 'cfg_tip_valid_regex', placeholder: (t) => eg(t, or(t, '^[A-Z]{2,5}$', '/^\\d{5}$/')) },
+    digits: { label: 'cfg_col_valid_digits', tip: 'cfg_tip_valid_digits', placeholder: (t) => eg(t, '8'), number: true },
+    digitsBetween: { label: 'cfg_col_valid_digits_btw', tip: 'cfg_tip_valid_digits_btw', placeholder: (t) => eg(t, '8,11') },
+    after: { label: 'cfg_col_valid_after', tip: 'cfg_tip_valid_after', placeholder: (t) => or(t, 'today', '2020-01-01') },
+    before: { label: 'cfg_col_valid_before', tip: 'cfg_tip_valid_before', placeholder: (t) => or(t, 'today', '2030-12-31') },
+    dateFormat: { label: 'cfg_col_valid_date_fmt', tip: 'cfg_tip_valid_date_fmt', placeholder: (t) => or(t, 'd/m/Y', 'Y-m-d') },
+    confirmed: { label: 'cfg_col_valid_confirmed', tip: 'cfg_tip_valid_confirmed', placeholder: () => 'password_confirmation', hint: 'cfg_col_valid_confirmed_hint' },
+    unique: { label: 'cfg_col_valid_unique', tip: 'cfg_tip_valid_unique', placeholder: () => 'Product,email', hint: 'cfg_col_valid_unique_hint' },
+    in: { label: 'cfg_col_valid_in', tip: 'cfg_tip_valid_in', placeholder: (t) => t.phInList },
+    notIn: { label: 'cfg_col_valid_not_in', tip: 'cfg_tip_valid_not_in', placeholder: (t) => t.phNotInList },
 };
 
 /** The fields of one sub-tab of the column form (Basic, Display, Mask…). */
@@ -364,9 +372,9 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
     switch (sub) {
         case 'basic': {
             const nodes: FormNode[] = [
-                { kind: 'text', key: 'colsNomeFisico', label: t.cfg_col_field_label, tip: tip('cols_nome_fisico'), placeholder: 'ex: supplier_id', mono: true },
-                { kind: 'text', key: 'colsNomeLogico', label: t.cfg_col_logic_label, tip: tip('cols_nome_logico'), placeholder: 'ex: Fornecedor' },
-                { kind: 'text', key: 'colsSource', label: `${t.cfg_col_sql_label} · JOIN ${t.cfg_col_sql_optional}`, tip: tip('cols_fonte_sql'), placeholder: 'ex: suppliers.name', mono: true, wide: true },
+                { kind: 'text', key: 'colsNomeFisico', label: t.cfg_col_field_label, tip: tip('cols_nome_fisico'), placeholder: eg(t, 'supplier_id'), mono: true },
+                { kind: 'text', key: 'colsNomeLogico', label: t.cfg_col_logic_label, tip: tip('cols_nome_logico'), placeholder: eg(t, t.phSupplier) },
+                { kind: 'text', key: 'colsSource', label: `${t.cfg_col_sql_label} · JOIN ${t.cfg_col_sql_optional}`, tip: tip('cols_fonte_sql'), placeholder: eg(t, 'suppliers.name'), mono: true, wide: true },
                 {
                     kind: 'note',
                     tone: 'info',
@@ -404,15 +412,15 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                 });
             }
             nodes.push(
-                { kind: 'text', key: 'colsFormBlock', label: t.cfg_col_form_block, tip: tip('cols_form_block'), placeholder: 'ex: Endereço', hint: t.cfg_col_form_block_hint },
+                { kind: 'text', key: 'colsFormBlock', label: t.cfg_col_form_block, tip: tip('cols_form_block'), placeholder: eg(t, t.phAddress), hint: t.cfg_col_form_block_hint },
                 { kind: 'text', key: 'colsOnChange', label: t.cfg_col_on_change, tip: tip('cols_on_change'), placeholder: "merge(data, {'total': data['qty'] * data['price']})", mono: true, hint: t.cfg_col_on_change_hint },
             );
             if (form.colsTipo === 'select') {
                 nodes.push({ kind: 'text', key: 'colsSelect', label: t.cfg_col_select_opts, tip: tip('cols_select'), placeholder: t.cfg_col_select_opts_ph, mono: true, hint: t.cfg_col_select_fmt_hint, wide: true });
             }
             nodes.push(
-                { kind: 'text', key: 'colsMetodoCustom', label: t.cfg_col_custom_method, tip: tip('cols_metodo_custom'), placeholder: 'App\\Services\\MyService\\formatValue(%campo%)', mono: true },
-                { kind: 'text', key: 'colsOrderBy', label: t.cfg_col_order_by, tip: tip('cols_order_by'), placeholder: 'campo_db ou relation.campo' },
+                { kind: 'text', key: 'colsMetodoCustom', label: t.cfg_col_custom_method, tip: tip('cols_metodo_custom'), placeholder: `App\\Services\\MyService\\formatValue(%${t.phFieldToken}%)`, mono: true },
+                { kind: 'text', key: 'colsOrderBy', label: t.cfg_col_order_by, tip: tip('cols_order_by'), placeholder: t.phDbField },
                 { kind: 'check', key: 'colsMetodoRaw', label: t.cfg_col_method_raw_label, tip: tip('cols_metodo_raw'), wide: true },
                 {
                     kind: 'note',
@@ -420,8 +428,8 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                     collapsible: true,
                     title: t.cfg_col_method_syntax,
                     items: [
-                        `${t.syntax} Namespace\\Classe\\metodo(%campo1%, %campo2%, 'literal')`,
-                        `%campo% → ${t.cfg_col_method_guide_sub}`,
+                        `${t.syntax} ${t.phMethodSig}(%${t.phFieldToken}1%, %${t.phFieldToken}2%, 'literal')`,
+                        `%${t.phFieldToken}% → ${t.cfg_col_method_guide_sub}`,
                         `'literal' / "literal" → ${t.literalString}`,
                         t.cfg_col_method_guide_multi,
                         `${t.prefixThe} App\\Services\\ ${t.cfg_col_method_guide_prefix}`,
@@ -431,7 +439,7 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
             );
             const style: FormNode[] = [
                 { kind: 'text', key: 'colsCellStyle', label: t.cellStyleLabel, tip: tip('cols_cell_style'), placeholder: 'font-weight:700; color:#1a56db; font-size:13px;', mono: true, hint: t.cfg_col_cell_style_hint },
-                { kind: 'text', key: 'colsMinWidth', label: t.cfg_col_cell_min_width, tip: tip('cols_min_width'), placeholder: '140px ou 8rem' },
+                { kind: 'text', key: 'colsMinWidth', label: t.cfg_col_cell_min_width, tip: tip('cols_min_width'), placeholder: or(t, '140px', '8rem') },
                 { kind: 'text', key: 'colsCellIcon', label: t.cfg_col_cell_icon_prefix, tip: tip('cols_cell_icon'), placeholder: 'bx bx-user-circle mr-1', mono: true, hint: t.cfg_col_cell_icon_hint },
                 { kind: 'text', key: 'colsCellClass', label: t.cfg_col_cell_tw_class, tip: tip('cols_cell_class'), placeholder: 'font-bold text-blue-600 uppercase', mono: true },
             ];
@@ -457,7 +465,7 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                 });
             } else if (renderer === 'boolean') {
                 nodes.push(
-                    { kind: 'text', key: 'colsRendererBoolTrue', label: t.cfg_col_renderer_bool_true, tip: tip('renderer_bool_true'), placeholder: 'Sim' },
+                    { kind: 'text', key: 'colsRendererBoolTrue', label: t.cfg_col_renderer_bool_true, tip: tip('renderer_bool_true'), placeholder: t.bool_yes },
                     { kind: 'text', key: 'colsRendererBoolFalse', label: t.cfg_col_renderer_bool_false, tip: tip('renderer_bool_false'), placeholder: t.cfg_col_bool_false_ph },
                 );
             } else if (renderer === 'money') {
@@ -468,8 +476,8 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                 );
             } else if (renderer === 'link') {
                 nodes.push(
-                    { kind: 'text', key: 'colsRendererLinkTemplate', label: t.cfg_col_renderer_url_tmpl, tip: tip('renderer_link_template'), placeholder: '/pedidos/%id%/detalhe', mono: true, hint: t.linkHint, wide: true },
-                    { kind: 'text', key: 'colsRendererLinkLabel', label: t.cfg_col_renderer_link_label, tip: tip('renderer_link_label'), placeholder: 'Ver detalhes' },
+                    { kind: 'text', key: 'colsRendererLinkTemplate', label: t.cfg_col_renderer_url_tmpl, tip: tip('renderer_link_template'), placeholder: t.phLinkUrl, mono: true, hint: t.linkHint, wide: true },
+                    { kind: 'text', key: 'colsRendererLinkLabel', label: t.cfg_col_renderer_link_label, tip: tip('renderer_link_label'), placeholder: t.phViewDetails },
                     { kind: 'check', key: 'colsRendererLinkNewTab', label: t.cfg_col_renderer_new_tab, tip: tip('renderer_link_new_tab') },
                 );
             } else if (renderer === 'image') {
@@ -508,7 +516,7 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
             const transform = text(form.colsMaskTransform);
             if (transform !== '') {
                 const extra = transform === 'digits_only' ? ` ${t.removesNonDigits}` : transform === 'plate_clean' ? ` ${t.cfg_col_mask_plate_case}` : '';
-                nodes.push({ kind: 'note', tone: 'warn', title: t.cfg_col_mask_transform_save, text: (TRANSFORM_PREVIEW[transform] ?? transform) + extra });
+                nodes.push({ kind: 'note', tone: 'warn', title: t.cfg_col_mask_transform_save, text: sampleWord(TRANSFORM_PREVIEW[transform] ?? transform, t) + extra });
             }
 
             return [{ nodes }];
@@ -522,8 +530,8 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                 const hint = def.hint ? word(t, def.hint) : undefined;
 
                 return def.number
-                    ? { kind: 'number', key: `param:${param}`, label: word(t, def.label, param), tip: word(t, def.tip, ''), placeholder: def.placeholder, min: def.any ? undefined : param === 'digits' ? 1 : 0, step: def.any ? 'any' : undefined, hint }
-                    : { kind: 'text', key: `param:${param}`, label: word(t, def.label, param), tip: word(t, def.tip, ''), placeholder: def.placeholder, mono: true, hint, wide };
+                    ? { kind: 'number', key: `param:${param}`, label: word(t, def.label, param), tip: word(t, def.tip, ''), placeholder: def.placeholder(t), min: def.any ? undefined : param === 'digits' ? 1 : 0, step: def.any ? 'any' : undefined, hint }
+                    : { kind: 'text', key: `param:${param}`, label: word(t, def.label, param), tip: word(t, def.tip, ''), placeholder: def.placeholder(t), mono: true, hint, wide };
             });
             const rules = rulesOf(form);
             const blocks: FormBlock[] = [
@@ -541,10 +549,10 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
         case 'relation': {
             const nested = text(form.colsRelacaoNested);
             const nodes: FormNode[] = [
-                { kind: 'text', key: 'colsRelacao', label: t.cfg_col_rel_name, tip: tip('cols_relacao'), placeholder: 'ex: supplier', mono: true, hint: t.cfg_col_rel_name_hint },
-                { kind: 'text', key: 'colsRelacaoExibe', label: t.cfg_col_rel_display, tip: tip('cols_relacao_exibe'), placeholder: 'ex: name', mono: true },
+                { kind: 'text', key: 'colsRelacao', label: t.cfg_col_rel_name, tip: tip('cols_relacao'), placeholder: eg(t, 'supplier'), mono: true, hint: t.cfg_col_rel_name_hint },
+                { kind: 'text', key: 'colsRelacaoExibe', label: t.cfg_col_rel_display, tip: tip('cols_relacao_exibe'), placeholder: eg(t, 'name'), mono: true },
                 { kind: 'note', tone: 'info', title: t.cfg_col_rel_nested_title, text: `${t.cfg_col_rel_nested_desc} address.city.name` },
-                { kind: 'text', key: 'colsRelacaoNested', label: t.cfg_col_rel_nested_label, tip: tip('cols_relacao_nested'), placeholder: 'ex: address.city.name ou supplier.contact.email', mono: true, hint: t.cfg_col_rel_nested_auto, wide: true },
+                { kind: 'text', key: 'colsRelacaoNested', label: t.cfg_col_rel_nested_label, tip: tip('cols_relacao_nested'), placeholder: eg(t, or(t, 'address.city.name', 'supplier.contact.email')), mono: true, hint: t.cfg_col_rel_nested_auto, wide: true },
             ];
             if (nested !== '') {
                 const parts = nested.split('.');
@@ -567,16 +575,16 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                         { kind: 'radio', key: 'colsSDTipo', label: t.cfg_col_sd_search_mode, options: optionsFor('sdModes', ctx) },
                         ...(service
                             ? ([
-                                  { kind: 'text', key: 'colsSDService', label: t.cfg_col_sd_service, tip: tip('sd_service'), placeholder: 'ex: Entrie/ShippingCompaniesService', mono: true },
-                                  { kind: 'text', key: 'colsSDServiceMethod', label: t.cfg_col_sd_method, tip: tip('sd_service_method'), placeholder: 'ex: searchDropDownOfShippingCompanies', mono: true },
+                                  { kind: 'text', key: 'colsSDService', label: t.cfg_col_sd_service, tip: tip('sd_service'), placeholder: eg(t, 'Entrie/ShippingCompaniesService'), mono: true },
+                                  { kind: 'text', key: 'colsSDServiceMethod', label: t.cfg_col_sd_method, tip: tip('sd_service_method'), placeholder: eg(t, 'searchDropDownOfShippingCompanies'), mono: true },
                               ] as FormNode[])
-                            : ([{ kind: 'text', key: 'colsSDModel', label: t.cfg_col_sd_model, tip: tip('sd_model'), placeholder: 'ex: Entrie/ShippingCompanies', mono: true, wide: true }] as FormNode[])),
+                            : ([{ kind: 'text', key: 'colsSDModel', label: t.cfg_col_sd_model, tip: tip('sd_model'), placeholder: eg(t, 'Entrie/ShippingCompanies'), mono: true, wide: true }] as FormNode[])),
                         { kind: 'text', key: 'colsSDValor', label: t.cfg_col_sd_value_field, tip: tip('sd_value_field'), placeholder: 'id', mono: true },
                         { kind: 'text', key: 'colsSDLabel', label: t.cfg_col_sd_label_field, tip: tip('sd_label_field'), placeholder: 'name', mono: true },
                         { kind: 'text', key: 'colsSDLabelTwo', label: t.cfg_col_sd_label_two, tip: tip('sd_label_two'), placeholder: 'cnpj', mono: true },
                         { kind: 'text', key: 'colsSDLabelThree', label: t.cfg_col_sd_label_three, tip: tip('sd_label_three'), placeholder: 'city', mono: true },
                         { kind: 'text', key: 'colsSDOrder', label: t.cfg_col_sd_order_by, tip: tip('sd_order_by'), placeholder: 'id asc', mono: true },
-                        { kind: 'text', key: 'colsSDPlaceholder', label: t.placeholderLabel, tip: tip('sd_placeholder'), placeholder: 'Buscar...' },
+                        { kind: 'text', key: 'colsSDPlaceholder', label: t.placeholderLabel, tip: tip('sd_placeholder'), placeholder: t.phSearch },
                         { kind: 'select', key: 'colsSDStartList', label: t.cfg_col_sd_start_list, tip: tip('sd_start_list'), options: optionsFor('sdStartList', ctx) },
                         { kind: 'text', key: 'colsSDArraySearch', label: t.cfg_col_sd_array_search, tip: tip('sd_array_search'), placeholder: 'cnpj,email', mono: true, hint: t.cfg_col_sd_array_search_hint, wide: true },
                     ],
@@ -587,8 +595,8 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                     title: t.cfg_col_sd_cascade_title,
                     nodes: [
                         { kind: 'note', tone: 'info', text: t.cfg_col_sd_cascade_hint },
-                        { kind: 'text', key: 'colsSDDependsOn', label: t.cfg_col_sd_depends_on, tip: tip('sd_depends_on'), placeholder: 'ex: state_id', mono: true, hint: t.cfg_col_sd_depends_on_hint },
-                        { kind: 'text', key: 'colsSDFilterColumn', label: t.cfg_col_sd_filter_column, tip: tip('sd_filter_column'), placeholder: 'ex: state_id', mono: true, hint: t.cfg_col_sd_filter_column_hint },
+                        { kind: 'text', key: 'colsSDDependsOn', label: t.cfg_col_sd_depends_on, tip: tip('sd_depends_on'), placeholder: eg(t, 'state_id'), mono: true, hint: t.cfg_col_sd_depends_on_hint },
+                        { kind: 'text', key: 'colsSDFilterColumn', label: t.cfg_col_sd_filter_column, tip: tip('sd_filter_column'), placeholder: eg(t, 'state_id'), mono: true, hint: t.cfg_col_sd_filter_column_hint },
                     ],
                 },
             ];
@@ -617,12 +625,12 @@ export function actionBlocks(ctx: BuildContext): FormBlock[] {
     return [
         {
             nodes: [
-                { kind: 'text', key: 'colsNomeLogico', label: t.cfg_act_name_label, tip: tip('action_name'), placeholder: 'ex: Ver Detalhes' },
+                { kind: 'text', key: 'colsNomeLogico', label: t.cfg_act_name_label, tip: tip('action_name'), placeholder: eg(t, t.phViewDetails) },
                 { kind: 'select', key: 'actionType', label: t.cfg_act_type_label, tip: tip('action_type'), options: optionsFor('actionTypes', ctx) },
-                { kind: 'text', key: 'actionValue', label: t.cfg_act_value_label, tip: tip('action_value'), placeholder: 'link: /pedidos/%id%  |  livewire: approve(%id%)  |  js: confirm(%id%)', mono: true, hint: t.actionValueHint, wide: true },
+                { kind: 'text', key: 'actionValue', label: t.cfg_act_value_label, tip: tip('action_value'), placeholder: t.phActionValue, mono: true, hint: t.actionValueHint, wide: true },
                 { kind: 'text', key: 'actionIcon', label: t.cfg_act_icon_label, tip: tip('action_icon'), placeholder: 'bx bx-show', mono: true, hint: t.actionIconHint, icon: true },
                 { kind: 'select', key: 'actionColor', label: t.cfg_act_color_label, tip: tip('action_color'), options: optionsFor('actionColors', ctx) },
-                { kind: 'text', key: 'actionPermission', label: t.cfg_act_permission_label, tip: tip('action_permission'), placeholder: 'ex: agenda:update', mono: true },
+                { kind: 'text', key: 'actionPermission', label: t.cfg_act_permission_label, tip: tip('action_permission'), placeholder: eg(t, 'agenda:update'), mono: true },
                 { kind: 'check', key: 'actionConfirm', label: t.cfg_act_confirm_label, tip: tip('action_confirm') },
                 { kind: 'text', key: 'actionConfirmMessage', label: t.cfg_act_confirm_message_label, tip: tip('action_confirm_message'), placeholder: t.row_action_confirm },
             ],
@@ -666,8 +674,8 @@ export function filterBlocks(ctx: BuildContext): FormBlock[] {
     return [
         {
             nodes: [
-                { kind: 'text', key: 'field', label: `${t.cfg_filter_field_label} ${t.filterFieldSuffix}`, tip: tip('filter_field'), placeholder: 'ex: supplier_name', mono: true, hint: t.cfg_filter_field_hint },
-                { kind: 'text', key: 'label', label: `${t.cfg_filter_lbl_label} ${t.filterLabelSuffix}`, tip: tip('filter_label'), placeholder: 'ex: Fornecedor' },
+                { kind: 'text', key: 'field', label: `${t.cfg_filter_field_label} ${t.filterFieldSuffix}`, tip: tip('filter_field'), placeholder: eg(t, 'supplier_name'), mono: true, hint: t.cfg_filter_field_hint },
+                { kind: 'text', key: 'label', label: `${t.cfg_filter_lbl_label} ${t.filterLabelSuffix}`, tip: tip('filter_label'), placeholder: eg(t, t.phSupplier) },
                 { kind: 'select', key: 'colsFilterType', label: t.cfg_filter_type_label, tip: tip('filter_type'), options: optionsFor('filterTypes', ctx) },
                 { kind: 'select', key: 'defaultOperator', label: t.cfg_filter_op_label, tip: tip('filter_operator'), options: optionsFor('filterOperators', ctx) },
             ],
@@ -675,8 +683,8 @@ export function filterBlocks(ctx: BuildContext): FormBlock[] {
         {
             title: t.cfg_filter_rel_sep,
             nodes: [
-                { kind: 'text', key: 'whereHas', label: `whereHas ${t.cfg_term_rel_name_ph}`, tip: tip('filter_where_has'), placeholder: 'ex: supplier', mono: true, hint: t.cfg_filter_rel_method_hint },
-                { kind: 'text', key: 'field_relation', label: t.cfg_filter_rel_field, tip: tip('filter_field_relation'), placeholder: 'ex: name', mono: true, hint: t.cfg_filter_rel_col_hint },
+                { kind: 'text', key: 'whereHas', label: `whereHas ${t.cfg_term_rel_name_ph}`, tip: tip('filter_where_has'), placeholder: eg(t, 'supplier'), mono: true, hint: t.cfg_filter_rel_method_hint },
+                { kind: 'text', key: 'field_relation', label: t.cfg_filter_rel_field, tip: tip('filter_field_relation'), placeholder: eg(t, 'name'), mono: true, hint: t.cfg_filter_rel_col_hint },
                 { kind: 'select', key: 'aggregate', label: `${t.cfg_filter_aggregate} ${t.filterAggSuffix}`, tip: tip('filter_aggregate'), options: optionsFor('aggregates', ctx), hint: t.cfg_filter_agg_hint },
             ],
         },
@@ -726,9 +734,9 @@ export function styleBlocks(form: ConfigEntry, ctx: BuildContext): FormBlock[] {
         {
             columns: 3,
             nodes: [
-                { kind: 'text', key: 'field', label: t.cfg_style_field_label, tip: tip('style_field'), placeholder: 'ex: status', mono: true, hint: t.styleFieldHint },
+                { kind: 'text', key: 'field', label: t.cfg_style_field_label, tip: tip('style_field'), placeholder: eg(t, 'status'), mono: true, hint: t.styleFieldHint },
                 { kind: 'select', key: 'condition', label: t.cfg_style_op_label, tip: tip('style_operator'), options: optionsFor('styleOperators', ctx) },
-                { kind: 'text', key: 'value', label: t.cfg_style_val_label, tip: tip('style_value'), placeholder: 'ex: Active', mono: true, hint: t.op_style_case_hint },
+                { kind: 'text', key: 'value', label: t.cfg_style_val_label, tip: tip('style_value'), placeholder: eg(t, 'Active'), mono: true, hint: t.op_style_case_hint },
             ],
         },
         { columns: 1, nodes },
@@ -797,13 +805,13 @@ export function joinBlocks(form: ConfigEntry, editing: number, ctx: BuildContext
                     key: 'table',
                     label: `${t.cfg_join_table_label} ${t.joinTableSuffix}`,
                     tip: tip('join_table'),
-                    placeholder: 'ex: suppliers',
+                    placeholder: eg(t, 'suppliers'),
                     mono: true,
                     hint: t.joinTableHint,
                     error: duplicate ? `${t.cfg_join_exist_err_prefix} ${text(form.table)} ${t.cfg_join_exist_err_suffix}` : serverError,
                 },
-                { kind: 'text', key: 'first', label: `${t.cfg_join_left_col} ${t.joinLeftSuffix}`, tip: tip('join_left_col'), placeholder: 'ex: products.supplier_id', mono: true, hint: t.joinLeftHint },
-                { kind: 'text', key: 'second', label: `${t.cfg_join_right_col} ${t.joinRightSuffix}`, tip: tip('join_right_col'), placeholder: 'ex: suppliers.id', mono: true, hint: t.joinRightHint },
+                { kind: 'text', key: 'first', label: `${t.cfg_join_left_col} ${t.joinLeftSuffix}`, tip: tip('join_left_col'), placeholder: eg(t, 'products.supplier_id'), mono: true, hint: t.joinLeftHint },
+                { kind: 'text', key: 'second', label: `${t.cfg_join_right_col} ${t.joinRightSuffix}`, tip: tip('join_right_col'), placeholder: eg(t, 'suppliers.id'), mono: true, hint: t.joinRightHint },
                 { kind: 'check', key: 'distinct', label: t.cfg_join_distinct, tip: tip('join_distinct'), hint: t.cfg_join_distinct_hint, wide: true },
             ],
         },
@@ -917,7 +925,7 @@ export function generalBlocks(ctx: BuildContext): FormBlock[] {
                 { kind: 'text', key: 'displayName', label: t.cfg_gen_display_name, tip: tip('gen_display_name'), placeholder: t.cfg_gen_display_name_ph, hint: t.cfg_gen_display_name_hint, wide: true },
                 { kind: 'text', key: 'displayNameSingular', label: t.cfg_gen_display_name_singular, tip: tip('gen_display_name_singular'), placeholder: t.cfg_gen_display_name_singular_ph },
                 { kind: 'select', key: 'displayNameGender', label: t.cfg_gen_display_name_gender, tip: tip('gen_display_name_gender'), options: optionsFor('genders', ctx) },
-                { kind: 'text', key: 'configLinkLinha', label: t.cfg_gen_link_linha, tip: tip('gen_link_linha'), placeholder: '/rota/%id%', mono: true },
+                { kind: 'text', key: 'configLinkLinha', label: t.cfg_gen_link_linha, tip: tip('gen_link_linha'), placeholder: t.phRoute, mono: true },
                 { kind: 'text', key: 'tableClass', label: t.cfg_gen_table_class, tip: tip('gen_table_class'), placeholder: 'table table-hover', mono: true },
                 { kind: 'text', key: 'theadClass', label: t.cfg_gen_thead_class, tip: tip('gen_thead_class'), mono: true },
                 { kind: 'check', key: 'uiCompactMode', label: t.cfg_gen_compact, tip: tip('gen_compact') },
@@ -928,11 +936,11 @@ export function generalBlocks(ctx: BuildContext): FormBlock[] {
         {
             title: `${t.cfg_gen_detail_title} & ${t.cfg_gen_group_break}`,
             nodes: [
-                { kind: 'text', key: 'groupBreak', label: t.cfg_gen_group_break, tip: tip('gen_group_break'), placeholder: 'ex: status', mono: true, hint: t.cfg_gen_group_break_hint },
+                { kind: 'text', key: 'groupBreak', label: t.cfg_gen_group_break, tip: tip('gen_group_break'), placeholder: eg(t, 'status'), mono: true, hint: t.cfg_gen_group_break_hint },
                 { kind: 'select', key: 'groupBreakPeriod', label: t.cfg_gen_group_break_period, tip: tip('gen_group_break_period'), options: optionsFor('groupBreakPeriods', ctx) },
-                { kind: 'text', key: 'detailModel', label: t.cfg_gen_detail_model, tip: tip('gen_detail_model'), placeholder: 'ex: OrderItem', mono: true, hint: t.cfg_gen_detail_hint, wide: true },
-                { kind: 'text', key: 'detailForeignKey', label: t.cfg_gen_detail_fk, tip: tip('gen_detail_fk'), placeholder: 'ex: order_id', mono: true },
-                { kind: 'text', key: 'detailTitle', label: t.cfg_gen_detail_label, tip: tip('gen_detail_label'), placeholder: 'ex: Itens do pedido' },
+                { kind: 'text', key: 'detailModel', label: t.cfg_gen_detail_model, tip: tip('gen_detail_model'), placeholder: eg(t, 'OrderItem'), mono: true, hint: t.cfg_gen_detail_hint, wide: true },
+                { kind: 'text', key: 'detailForeignKey', label: t.cfg_gen_detail_fk, tip: tip('gen_detail_fk'), placeholder: eg(t, 'order_id'), mono: true },
+                { kind: 'text', key: 'detailTitle', label: t.cfg_gen_detail_label, tip: tip('gen_detail_label'), placeholder: eg(t, t.phOrderItems) },
             ],
         },
         {
@@ -975,7 +983,7 @@ export function permissionBlocks(ctx: BuildContext): FormBlock[] {
             title: t.cfg_perm_gates_title,
             nodes: [
                 ...gates.map(([key, label, tipKey]): FormNode => ({ kind: 'text', key, label: `${t.gate} ${label}`, tip: word(t, tipKey, ''), placeholder: fill(t.gatePlaceholder, { name: label.toLowerCase() }), mono: true })),
-                { kind: 'text', key: 'permissionIdentifier', label: t.cfg_perm_identifier, tip: t.cfg_tip_perm_identifier, placeholder: 'pageMinhaRotina', mono: true },
+                { kind: 'text', key: 'permissionIdentifier', label: t.cfg_perm_identifier, tip: t.cfg_tip_perm_identifier, placeholder: t.phRoutine, mono: true },
             ],
         },
         { title: t.cfg_perm_visibility_title, nodes: buttons.map(([key, label, tipKey]): FormNode => ({ kind: 'check', key, label, tip: word(t, tipKey, '') })) },

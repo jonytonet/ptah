@@ -12,6 +12,7 @@
  * decides what filters.
  */
 import { toQuery } from '../api';
+import { words } from '../i18n';
 import type { CrudController } from '../controller';
 import type { ListState, LookupItem, Option } from '../types';
 
@@ -176,7 +177,7 @@ export class FilterSession {
                 this.set({ status: 'ready', meta: { ...meta, labels }, labels: { ...labels, ...this.state.labels } });
             })
             .catch((error: unknown) => {
-                this.set({ status: 'error', error: error instanceof Error && error.message ? error.message : 'Error' });
+                this.set({ status: 'error', error: error instanceof Error && error.message ? error.message : words().error });
             })
             .finally(() => {
                 this.loading = null;

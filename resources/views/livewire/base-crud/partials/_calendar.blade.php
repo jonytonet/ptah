@@ -8,12 +8,13 @@
 @endphp
 <div class="rounded-md border border-(--ptah-line-strong)" style="background: var(--ptah-surface)">
     <header class="flex items-center justify-between gap-2 px-3 py-2 border-b" style="border-color: var(--ptah-line); background: var(--ptah-panel)">
-        <x-forge-button wire:click="calendarShift(-1)" color="dark" flat size="sm" :aria-label="__('ptah::ui.calendar_prev')">‹</x-forge-button>
+        <x-forge-button wire:click="calendarShift(-1)" color="dark" flat size="sm" :aria-label="__('ptah::ui.calendar_prev')" :title="__('ptah::ui.calendar_prev')"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></x-forge-button>
         <div class="flex items-center gap-2">
-            <h3 class="text-sm font-semibold capitalize" style="color: var(--ptah-text-strong)">{{ $calMonth->translatedFormat('F Y') }}</h3>
+            {{-- Only the first letter (1.68.0): `capitalize` made "Dezembro De 2026". --}}
+            <h3 class="text-sm font-semibold first-letter:uppercase" style="color: var(--ptah-text-strong)">{{ $calMonth->translatedFormat('F Y') }}</h3>
             <x-forge-button wire:click="$set('calendarMonth', '')" color="dark" flat size="sm">{{ __('ptah::ui.calendar_today') }}</x-forge-button>
         </div>
-        <x-forge-button wire:click="calendarShift(1)" color="dark" flat size="sm" :aria-label="__('ptah::ui.calendar_next')">›</x-forge-button>
+        <x-forge-button wire:click="calendarShift(1)" color="dark" flat size="sm" :aria-label="__('ptah::ui.calendar_next')" :title="__('ptah::ui.calendar_next')"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></x-forge-button>
     </header>
 
     @if ($cal['empty'])

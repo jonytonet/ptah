@@ -229,7 +229,11 @@ class ParityCampaignTwoApiTest extends TestCase
         $this->assertSame(['Valor', 'ID', 'Região'], array_column($totals, 'label'));
         $this->assertSame([400, 3, 2], array_map('intval', array_column($totals, 'value')));
         $this->assertSame('3', ExportCell::total($totals[1]), 'a count is a whole number');
+        // Os separadores seguem o idioma (1.68.0), como o Rust (number_dec_point / number_thousands).
+        $this->assertSame('400.00', ExportCell::total($totals[0]));
+        app()->setLocale('pt_BR');
         $this->assertSame('400,00', ExportCell::total($totals[0]));
+        app()->setLocale('en');
 
         // The global config's totals for the plain screen.
         $global = $method->invoke(app(ExportController::class), Par2Sale::query(), Par2Sale::class, null, null, 'par2-sales');

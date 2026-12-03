@@ -50,7 +50,7 @@ function useAction() {
         try {
             result.value = await action();
         } catch (error) {
-            result.value = { ok: false, error: error instanceof Error ? error.message : 'Error' };
+            result.value = { ok: false, error: error instanceof Error && error.message ? error.message : words().error };
         } finally {
             busy.value = false;
         }
@@ -313,7 +313,7 @@ const ProfileTab = defineComponent({
                 h('form', { class: 'pa-form pa-narrow', novalidate: true, onSubmit: (event: Event) => (event.preventDefault(), void save()) }, [
                     alert('danger', action.error.value),
                     field(name, { label: props.p.name, name: 'name', required: true, error: action.errors.value.name }),
-                    field(email, { label: 'E-mail', type: 'email', name: 'email', required: true, error: action.errors.value.email }),
+                    field(email, { label: props.p.emailTitle, type: 'email', name: 'email', required: true, error: action.errors.value.email }),
                     // Asked only when the e-mail changes, by the server; the field is always there, as on Livewire.
                     field(password, { label: props.p.emailPassword, type: 'password', name: 'email_password', autocomplete: 'current-password', error: action.errors.value.current_password }),
                     h('div', [h(ForgeButton, { type: 'submit', loading: action.busy.value }, () => props.p.saveProfile)]),
@@ -414,7 +414,7 @@ const TwoFactorTab = defineComponent({
                               methodHead('deviceMobile', 'blue', p.totpTitle, p.totpApps),
                               setup.value
                                   ? h('div', { class: 'pa-setup' }, [
-                                        ...(setup.value.qr ? [h('p', { class: 'pa-text' }, p.scanQr), h('div', { class: 'pa-qr-box' }, [h('img', { class: 'pa-qr', src: setup.value.qr, alt: 'QR Code 2FA' })])] : []),
+                                        ...(setup.value.qr ? [h('p', { class: 'pa-text' }, p.scanQr), h('div', { class: 'pa-qr-box' }, [h('img', { class: 'pa-qr', src: setup.value.qr, alt: p.qrAlt })])] : []),
                                         setup.value.secret ? h('p', { class: 'pa-hint pa-center' }, [`${p.enterKey} `, h('code', { class: 'pa-chip' }, setup.value.secret)]) : null,
                                         h('form', { class: 'pa-inline', novalidate: true, onSubmit: (event: Event) => (event.preventDefault(), confirmTotp()) }, [
                                             field(code, { label: t.twoFactorCode, name: 'totp_code', placeholder: '000000', inputmode: 'numeric', autocomplete: 'one-time-code', error: action.errors.value.totp_code }),
@@ -446,7 +446,7 @@ const TwoFactorTab = defineComponent({
                           ]),
                       ])
                     : h('div', { class: 'pa-narrow pa-stack' }, [
-                          h(ForgeAlert, { type: 'success' }, () => `${p.twoFactorActive} (${two.type === 'totp' ? p.authenticator : 'E-mail'}).`),
+                          h(ForgeAlert, { type: 'success' }, () => `${p.twoFactorActive} (${two.type === 'totp' ? p.authenticator : p.emailTitle}).`),
                           codes.value.length > 0
                               ? h('div', [
                                     h('p', { class: 'pa-method-title' }, p.recoveryTitle),

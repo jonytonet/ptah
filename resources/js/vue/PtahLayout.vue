@@ -260,11 +260,11 @@ onBeforeUnmount(() => {
             <div class="pl-brand">
                 <slot name="brand">
                     <template v-if="shell?.brand.logo">
-                        <img :class="['pl-logo pl-logo--side', { 'pl-logo--light': shell.brand.logo_dark }]" :src="shell.brand.logo" :alt="name" />
-                        <img v-if="shell.brand.logo_dark" class="pl-logo pl-logo--side pl-logo--dark" :src="shell.brand.logo_dark" :alt="name" />
+                        <img :class="['pl-logo pl-logo--side', { 'pl-logo--light': shell.brand.logo_dark }]" :src="shell.brand.logo" alt="" />
+                        <img v-if="shell.brand.logo_dark" class="pl-logo pl-logo--side pl-logo--dark" :src="shell.brand.logo_dark" alt="" />
                     </template>
                     <span v-else class="pl-logo-mark pl-logo-mark--side" aria-hidden="true">{{ firstLetter(name || 'P') }}</span>
-                    <span class="pl-brand-name">{{ brand ?? name }}</span>
+                    <span :class="['pl-brand-name', { 'pc-sr-only': shell?.brand.logo }]">{{ brand ?? name }}</span>
                 </slot>
             </div>
 
@@ -391,11 +391,11 @@ onBeforeUnmount(() => {
                 </button>
                 <a class="pl-topbar-brand" href="/">
                     <template v-if="shell?.brand.logo">
-                        <img :class="['pl-logo pl-logo--bar', { 'pl-logo--light': shell.brand.logo_dark }]" :src="shell.brand.logo" :alt="name" />
-                        <img v-if="shell.brand.logo_dark" class="pl-logo pl-logo--bar pl-logo--dark" :src="shell.brand.logo_dark" :alt="name" />
+                        <img :class="['pl-logo pl-logo--bar', { 'pl-logo--light': shell.brand.logo_dark }]" :src="shell.brand.logo" alt="" />
+                        <img v-if="shell.brand.logo_dark" class="pl-logo pl-logo--bar pl-logo--dark" :src="shell.brand.logo_dark" alt="" />
                     </template>
                     <span v-else class="pl-logo-mark pl-logo-mark--bar" aria-hidden="true">{{ firstLetter(name || 'P') }}</span>
-                    <span class="pl-topbar-name">{{ brand ?? name }}</span>
+                    <span :class="['pl-topbar-name', { 'pc-sr-only': shell?.brand.logo }]">{{ brand ?? name }}</span>
                 </a>
             </div>
 

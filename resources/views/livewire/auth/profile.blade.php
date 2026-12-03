@@ -31,7 +31,7 @@
 
             <form wire:submit="saveProfile" class="space-y-5 max-w-lg">
                 <x-forge-input name="name"  :label="__('ptah::ui.profile_name')"   wire:model="name"  :error="$errors->first('name')"  required />
-                <x-forge-input name="email" type="email" label="E-mail" wire:model="email" :error="$errors->first('email')" required />
+                <x-forge-input name="email" type="email" :label="__('ptah::ui.users_field_email')" wire:model="email" :error="$errors->first('email')" required />
                 <x-forge-input name="email_password" type="password" :label="__('ptah::ui.profile_email_password')"
                     wire:model="email_password" :error="$errors->first('email_password')" autocomplete="current-password" />
 
@@ -90,7 +90,7 @@
                                 </svg>
                             </div>
                             <div>
-                                <p class="font-semibold ptah-c-section_ttl text-sm">Authenticator App (TOTP)</p>
+                                <p class="font-semibold ptah-c-section_ttl text-sm">{{ __('ptah::ui.profile_2fa_method_totp') }}</p>
                                 <p class="text-xs ptah-c-prof_hint">{{ __('ptah::ui.profile_totp_apps') }}</p>
                             </div>
                         </div>
@@ -103,7 +103,7 @@
                                 @if ($qrCodeSvg !== '')
                                 <p class="text-sm ptah-c-prof_body">{{ __('ptah::ui.profile_scan_qr') }}</p>
                                 <div class="flex justify-center p-3 bg-white rounded-md border border-gray-200 w-fit mx-auto">
-                                    <img src="{{ $qrCodeSvg }}" alt="QR Code 2FA" class="w-[200px] h-[200px]">
+                                    <img src="{{ $qrCodeSvg }}" alt="{{ __('ptah::ui.profile_2fa_qr_alt') }}" class="w-[200px] h-[200px]">
                                 </div>
                                 @endif
                                 <p class="text-xs ptah-c-prof_hint text-center">
@@ -131,7 +131,7 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <p class="font-semibold ptah-c-section_ttl text-sm">E-mail</p>
+                                    <p class="font-semibold ptah-c-section_ttl text-sm">{{ __('ptah::ui.users_field_email') }}</p>
                                     <p class="text-xs ptah-c-prof_hint">{{ __('ptah::ui.profile_email_code_hint', ['email' => auth()->user()->email]) }}</p>
                                 </div>
                             </div>
@@ -240,10 +240,10 @@
                 {{-- Preview atual --}}
                 <div class="relative w-24 h-24">
                     @if ($photo)
-                        <img src="{{ $photo->temporaryUrl() }}" alt="preview"
+                        <img src="{{ $photo->temporaryUrl() }}" alt="{{ __('ptah::ui.profile_photo_preview_alt') }}"
                              class="w-24 h-24 rounded-full object-cover ring-2 ring-primary ring-offset-2">
                     @elseif ($__profilePhotoUrl = \Ptah\Support\ProfilePhoto::url(auth()->user()))
-                        <img src="{{ $__profilePhotoUrl }}" alt="foto"
+                        <img src="{{ $__profilePhotoUrl }}" alt="{{ __('ptah::ui.profile_photo_alt') }}"
                              class="w-24 h-24 rounded-full object-cover ring-2 ring-primary ring-offset-2">
                     @else
                         <div class="w-24 h-24 rounded-full bg-primary flex items-center justify-center text-white text-3xl font-bold ring-2 ring-primary ring-offset-2">

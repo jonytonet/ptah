@@ -18,8 +18,6 @@ import {
     getMatrix,
     getRole,
     groupMatrix,
-    GUIDE_CODE,
-    GUIDE_MATRIX_EXAMPLE,
     listObjects,
     listPages,
     listRoles,
@@ -820,7 +818,7 @@ export const PtahPermissionGuide = defineComponent({
                                 default: () =>
                                     h('table', { class: 'pf-table' }, [
                                         h('tbody', [
-                                            h('tr', [h('th', { scope: 'row' }, g.s2PageSlug), h('td', [h('code', 'admin.vendas')])]),
+                                            h('tr', [h('th', { scope: 'row' }, g.s2PageSlug), h('td', [h('code', g.s2PageSlugValue)])]),
                                             h('tr', [h('th', { scope: 'row' }, g.s2PageName), h('td', g.s2PageNameValue)]),
                                             h('tr', [h('th', { scope: 'row' }, g.s2PageIcon), h('td', '🛒')]),
                                         ]),
@@ -832,11 +830,7 @@ export const PtahPermissionGuide = defineComponent({
                                     h(
                                         'ul',
                                         { class: 'pa-list-bare' },
-                                        [
-                                            ['vendas.criar-pedido', 'button'],
-                                            ['vendas.ver-desconto', 'field'],
-                                            ['vendas.exportar', 'action'],
-                                        ].map(([key, type]) => h('li', { key, class: 'pa-row' }, [h('code', key), h('span', type)])),
+                                        g.s2Objects.map(([key, type]) => h('li', { key, class: 'pa-row' }, [h('code', key), h('span', type)])),
                                     ),
                             }),
                         ]),
@@ -848,7 +842,7 @@ export const PtahPermissionGuide = defineComponent({
                             h('thead', [h('tr', [h('th', g.s3ColObj), ...perms.map((perm) => h('th', { key: perm }, perm))])]),
                             h(
                                 'tbody',
-                                GUIDE_MATRIX_EXAMPLE.map(([key, ...flags]) => h('tr', { key }, [h('td', [h('code', key)]), ...flags.map((flag, index) => h('td', { key: index }, flag ? '✓' : '—'))])),
+                                g.matrixExample.map(([key, ...flags]) => h('tr', { key }, [h('td', [h('code', key)]), ...flags.map((flag, index) => h('td', { key: index }, flag ? '✓' : '—'))])),
                             ),
                         ]),
                         h('p', [h('small', rich(g.s3Note))]),
@@ -865,7 +859,7 @@ export const PtahPermissionGuide = defineComponent({
                 h(
                     'div',
                     { class: 'pa-col-g4' },
-                    GUIDE_CODE.map((sample) =>
+                    g.code.map((sample) =>
                         h('figure', { key: sample.caption, class: 'pa-flat' }, [
                             h('figcaption', [h('code', sample.caption)]),
                             h('pre', { class: 'pa-role-code' }, [h('code', sample.code)]),

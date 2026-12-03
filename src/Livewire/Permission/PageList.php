@@ -165,15 +165,15 @@ class PageList extends Component
 
             if ($this->isEditingPage) {
                 PtahPage::findOrFail($this->editingPageId)->update($data);
-                $this->dispatch('ptah-toast', title: 'Page updated.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.acl_page_updated'), color: 'success');
             } else {
                 PtahPage::create($data);
-                $this->dispatch('ptah-toast', title: 'Page created.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.acl_page_created'), color: 'success');
             }
 
             $this->showPageModal = false;
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Erro: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_error', ['message' => $e->getMessage()]), color: 'danger');
         }
     }
 
@@ -231,15 +231,15 @@ class PageList extends Component
 
             if ($this->isEditingObj) {
                 PageObject::findOrFail($this->editingObjId)->update($data);
-                $this->dispatch('ptah-toast', title: 'Object updated.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.acl_object_updated'), color: 'success');
             } else {
                 PageObject::create($data);
-                $this->dispatch('ptah-toast', title: 'Object created.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.acl_object_created'), color: 'success');
             }
 
             $this->showObjModal = false;
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Erro: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_error', ['message' => $e->getMessage()]), color: 'danger');
         }
     }
 
@@ -264,16 +264,16 @@ class PageList extends Component
         try {
             if ($this->deleteTarget === 'page') {
                 PtahPage::findOrFail($this->deletePageId)->delete();
-                $this->dispatch('ptah-toast', title: 'Page deleted.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.acl_page_deleted'), color: 'success');
                 if ($this->selectedPageId === $this->deletePageId) {
                     $this->selectedPageId = null;
                 }
             } elseif ($this->deleteTarget === 'obj') {
                 PageObject::findOrFail($this->deleteObjId)->delete();
-                $this->dispatch('ptah-toast', title: 'Object deleted.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.acl_object_deleted'), color: 'success');
             }
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Erro: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_error', ['message' => $e->getMessage()]), color: 'danger');
         }
 
         $this->showDeleteModal = false;

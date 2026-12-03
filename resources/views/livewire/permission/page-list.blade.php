@@ -38,7 +38,7 @@
                                         <span class="text-slate-400 text-sm">{{ $page->icon }}</span>
                                     @endif
                                     <span class="font-medium text-slate-800 truncate">{{ $page->name }}</span>
-                                    <span class="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-mono shrink-0">{{ $page->page_objects_count }} obj</span>
+                                    <span class="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-mono shrink-0">{{ __('ptah::ui.page_objects_count', ['count' => $page->page_objects_count]) }}</span>
                                 </div>
                                 <p class="text-xs text-slate-400 font-mono mt-0.5 truncate">{{ $page->slug }}</p>
                             </div>
@@ -86,7 +86,7 @@
                     <button wire:click="createObj"
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary/90 rounded-md transition-colors duration-150 focus:outline-none select-none">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Objeto
+                        {{ __('ptah::ui.page_new_obj_btn') }}
                     </button>
                 </div>
                 <div class="relative mb-3">
@@ -179,7 +179,7 @@
                 <x-forge-textarea :label="__('ptah::ui.page_form_desc')" wire:model="page_description" rows="2" />
                 <div class="grid grid-cols-2 gap-4">
                     <x-forge-input :label="__('ptah::ui.page_form_route')" wire:model="page_route" placeholder="admin.users.index" />
-                    <x-forge-input :label="__('ptah::ui.page_form_icon')" wire:model="page_icon" placeholder="bx bx-home ou fas fa-home" />
+                    <x-forge-input :label="__('ptah::ui.page_form_icon')" wire:model="page_icon" :placeholder="__('ptah::ui.page_form_icon_ph')" />
                 </div>
                 <div class="flex items-center gap-6">
                     <x-forge-switch wire:model="page_is_active" :label="__('ptah::ui.page_form_active')" />
@@ -206,7 +206,7 @@
                     />
                 </div>
                 <x-forge-input :label="__('ptah::ui.page_obj_form_key')" wire:model="obj_key" :error="$errors->first('obj_key')" placeholder="users.store" class="font-mono" required />
-                <x-forge-input :label="__('ptah::ui.page_obj_form_label')" wire:model="obj_label" :error="$errors->first('obj_label')" placeholder="Criar usuário" required />
+                <x-forge-input :label="__('ptah::ui.page_obj_form_label')" wire:model="obj_label" :error="$errors->first('obj_label')" :placeholder="__('ptah::ui.page_obj_form_label_ph')" required />
                 <div class="flex items-center gap-6">
                     <x-forge-switch wire:model="obj_is_active" :label="__('ptah::ui.page_obj_form_active')" />
                     <x-forge-input :label="__('ptah::ui.page_obj_form_order')" wire:model="obj_order" type="number" class="w-24" />

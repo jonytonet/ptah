@@ -53,7 +53,7 @@ describe('menu editor (Vue)', () => {
         render(PtahMenuAdmin, { props: { api, locale: 'pt_BR' } });
         await screen.findByText('Pedidos');
 
-        await click('+ Novo Item');
+        await click('Novo Item');
         const dialog = await screen.findByRole('dialog', { name: 'Novo Item de Menu' });
         await click('Criar item');
         expect((await within(dialog).findByRole('alert')).textContent).toBe('The menu text is required.');
@@ -81,7 +81,7 @@ describe('menu editor (Vue)', () => {
         render(PtahMenuAdmin, { props: { api: fakeMenu().api, locale: 'pt_BR' } });
         await screen.findByText('Pedidos');
 
-        await click('+ Novo Item');
+        await click('Novo Item');
         expect(screen.getByLabelText('URL')).toBeTruthy();
         await fireEvent.click(screen.getByLabelText('Grupo (com sub-itens)'));
         expect(screen.queryByLabelText('URL')).toBeNull();

@@ -1,4 +1,5 @@
 import { ApiError, PtahApi } from './api';
+import { words } from './i18n';
 import { listenBroadcast } from './realtime';
 import { navigateTo } from './navigate';
 import { dropSnapshot, readSnapshot, takeWarm, writeSnapshot } from './snapshot';
@@ -324,7 +325,7 @@ export class CrudController {
         }
 
         this.set({ busy: false });
-        this.toast(error instanceof Error && error.message ? error.message : 'Error', 'danger');
+        this.toast(error instanceof Error && error.message ? error.message : words().error, 'danger');
     }
 
     /** Fetches the listing for the current state. Only the last request in flight counts. */

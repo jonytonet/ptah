@@ -80,7 +80,7 @@ class AuthApiController extends Controller
 
     public function twoFactor(Request $request): JsonResponse
     {
-        abort_unless(Session::has('ptah.2fa.user_id'), 409, 'No sign-in is waiting for a code.');
+        abort_unless(Session::has('ptah.2fa.user_id'), 409, __('ptah::ui.auth_no_pending_code'));
 
         $page = HeadlessTwoFactorChallenge::headless();
         $page->code = (string) $request->input('code', '');
@@ -103,7 +103,7 @@ class AuthApiController extends Controller
 
     public function twoFactorEmail(): JsonResponse
     {
-        abort_unless(Session::has('ptah.2fa.user_id'), 409, 'No sign-in is waiting for a code.');
+        abort_unless(Session::has('ptah.2fa.user_id'), 409, __('ptah::ui.auth_no_pending_code'));
 
         $page = HeadlessTwoFactorChallenge::headless();
         $page->run('sendEmailCode');
@@ -226,7 +226,7 @@ class AuthApiController extends Controller
     public function confirmTotp(Request $request): JsonResponse
     {
         $pending = (array) Session::get(self::PENDING_TOTP, []);
-        abort_if(($pending['secret'] ?? '') === '', 409, 'No authenticator setup is in progress.');
+        abort_if(($pending['secret'] ?? '') === '', 409, __('ptah::ui.auth_no_totp_setup'));
 
         $page = HeadlessProfile::headless();
         $page->pendingTotpSecret = (string) $pending['secret'];

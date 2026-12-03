@@ -116,6 +116,11 @@
     {{-- Icon libraries: Boxicons + FontAwesome Free --}}
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    {{-- Optional web font (1.68.0, ptah.theme.font_url = PTAH_FONT_URL): ptah forces no
+         font on the host; a URL set here is linked, the host's CSS names the family. --}}
+    @if (is_string($ptahFontUrl = config('ptah.theme.font_url')) && $ptahFontUrl !== '')
+        <link href="{{ $ptahFontUrl }}" rel="stylesheet">
+    @endif
 
     {{-- Brand palette from config('ptah.theme.colors') --}}
     @include('ptah::partials.theme-colors')

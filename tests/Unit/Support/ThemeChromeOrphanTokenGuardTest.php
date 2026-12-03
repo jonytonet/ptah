@@ -55,6 +55,13 @@ class ThemeChromeOrphanTokenGuardTest extends TestCase
             '(border-color: var(--ptah-line)). The dark .ptah-c-tr border-bottom is only a 40%-opacity '.
             'color-mix(), so this extra top border exists purely to reinforce that faint seam in dark — '.
             'light needs no equivalent because its own row border is already fully visible.',
+        '.ptah-c-act_inline.text-primary' => 'Columns-mode row action (1.68.0). In light the Tailwind `text-primary` '.
+            'utility on the button already resolves through the theme token and passes contrast; only the dark page '.
+            'needs the lighter `--ptah-primary-lite` (it was 2.66:1). A painted row is handled by the `--pc-row-ink` '.
+            'rule for both themes.',
+        '.ptah-c-act_inline.text-dark' => 'Columns-mode row action (1.68.0). In light the `text-dark` utility is '.
+            'dark text on a light row — readable as is; only the dark page turned it near-invisible, so only dark '.
+            'swaps it for `--ptah-text-strong`. A painted row is handled by the `--pc-row-ink` rule for both themes.',
 
         // ── (B) already covered — via a different mechanism than a plain
         //        light-scope var(--ptah-*) rule in this file ─────────────

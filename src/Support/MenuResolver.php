@@ -58,8 +58,8 @@ final class MenuResolver
         if ($usingDatabase && $items === null) {
             array_unshift($tree, [
                 'id' => null,
-                'label' => 'Dashboard',
-                'text' => 'Dashboard',
+                'label' => (string) __('ptah::ui.dashboard_title'),
+                'text' => (string) __('ptah::ui.dashboard_title'),
                 'url' => self::dashboardUrl(),
                 'icon' => 'bx bx-home-alt',
                 'type' => 'menuLink',

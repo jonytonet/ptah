@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Ptah\Support\CrudPermission;
+use Ptah\Support\ExportCell;
 use Ptah\Support\SafeUrl;
 use Ptah\Support\SqlIdentifier;
 
@@ -113,11 +114,12 @@ final class DashboardService
             // em debug; em producao vai para o log (1.41.11).
             Log::warning('[ptah] dashboard widget failed', ['widget' => $w['title'] ?? $index, 'error' => $e->getMessage()]);
 
-            // A validacao da definicao (InvalidArgumentException) e texto do
-            // proprio pacote, sem SQL, e ajuda quem configura: continua.
-            $safe = $e instanceof \InvalidArgumentException || config('app.debug');
+            // 1.68.0: quem usa o painel ve a mensagem traduzida, nunca a excecao
+            // em ingles ("Model ... does not exist."); o detalhe (a validacao da
+            // definicao ou o SQL) vai ao log e, em debug, entre parenteses.
+            $error = trans('ptah::ui.dashboard_widget_error');
 
-            return array_merge($base, ['error' => $safe ? $e->getMessage() : trans('ptah::ui.dashboard_widget_error')]);
+            return array_merge($base, ['error' => config('app.debug') ? $error.' ('.$e->getMessage().')' : $error]);
         }
     }
 
@@ -472,8 +474,10 @@ final class DashboardService
     {
         return match ($format) {
             'money' => 'R$ '.number_format((float) $value, 2, ',', '.'),
-            'percent' => number_format((float) $value, 1, ',', '.').'%',
-            default => number_format((float) $value, is_float($value) && floor($value) != $value ? 2 : 0, ',', '.'),
+            // Money keeps the BRL convention (the currency, not the language);
+            // plain numbers and percentages follow the locale's separators.
+            'percent' => ExportCell::number($value, 1).'%',
+            default => ExportCell::number($value, is_float($value) && floor($value) != $value ? 2 : 0),
         };
     }
 

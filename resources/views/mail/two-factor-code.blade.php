@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Código de verificação — {{ config('app.name') }}</title>
+    <title>{{ __('ptah::ui.mail_two_factor_title') }} — {{ config('app.name') }}</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f4f4f5; margin: 0; padding: 0; }
         .wrapper { max-width: 560px; margin: 40px auto; padding: 0 16px; }
@@ -26,19 +26,19 @@
             <h1>{{ config('app.name') }}</h1>
         </div>
         <div class="body">
-            <p>Olá,</p>
-            <p>Você solicitou um código de verificação para acessar sua conta. Use o código abaixo para concluir o login:</p>
+            <p>{{ __('ptah::ui.mail_hello') }}</p>
+            <p>{{ __('ptah::ui.mail_two_factor_intro') }}</p>
 
             <div class="code-box">
                 <div class="code">{{ $code }}</div>
             </div>
 
-            <p>Este código expira em <strong>10 minutos</strong>. Se você não solicitou este código, ignore este e-mail — sua conta continua segura.</p>
+            <p>{!! __('ptah::ui.mail_two_factor_expires_html') !!}</p>
 
-            <p class="note">Por segurança, nunca compartilhe este código com ninguém.</p>
+            <p class="note">{{ __('ptah::ui.mail_two_factor_never_share') }}</p>
         </div>
         <div class="footer">
-            <p>Este e-mail foi enviado automaticamente por {{ config('app.name') }}. Não responda a este e-mail.</p>
+            <p>{{ __('ptah::ui.mail_footer', ['app' => config('app.name')]) }}</p>
         </div>
     </div>
 </div>

@@ -175,9 +175,9 @@
                     <h3 class="text-sm font-semibold text-slate-700 mb-3">{{ __('ptah::ui.user_perm_add_role') }}</h3>
                     <div class="grid grid-cols-2 gap-3">
                         <x-forge-select
-                            label="Role"
+                            :label="__('ptah::ui.user_perm_form_role')"
                             wire:model="newRoleId"
-                            :options="$roles->map(fn($r)=>['value'=>$r->id,'label'=>($r->is_master?'👑 ':''). $r->name])->prepend(['value'=>0,'label'=>'Selecione...'])->toArray()"
+                            :options="$roles->map(fn($r)=>['value'=>$r->id,'label'=>($r->is_master?'👑 ':''). $r->name])->prepend(['value'=>0,'label'=>__('ptah::ui.select_placeholder')])->toArray()"
                         />
                         <x-forge-select
                             :label="__('ptah::ui.user_perm_company_label')"

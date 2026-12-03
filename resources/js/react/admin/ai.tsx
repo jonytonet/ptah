@@ -50,7 +50,8 @@ export interface AiScreenProps {
     locale?: string;
 }
 
-const failure = (error: unknown) => (error instanceof Error ? error.message : 'Error');
+/** The server's own message; a bare `HTTP 500` or a broken connection reads as the screen's generic error, in its language. */
+const failure = (error: unknown, fallback: string) => (error instanceof Error && error.message && !/^HTTP \d+$/.test(error.message) ? error.message : fallback);
 
 const EditIcon = () => (
     <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -106,7 +107,7 @@ export function PtahAiModels({ api, locale }: AiScreenProps) {
             setProviders(next.providers?.length ? next.providers : AI_PROVIDERS);
             setLoadError(null);
         } catch (error) {
-            setLoadError(failure(error));
+            setLoadError(failure(error, t.loadError));
         } finally {
             setLoading(false);
         }
@@ -149,7 +150,7 @@ export function PtahAiModels({ api, locale }: AiScreenProps) {
             setAnswer(null);
             setModal(true);
         } catch (error) {
-            setBanner({ ok: false, text: failure(error) });
+            setBanner({ ok: false, text: failure(error, t.chatError) });
         }
     };
 
@@ -165,7 +166,7 @@ export function PtahAiModels({ api, locale }: AiScreenProps) {
                 await load();
             }
         } catch (error) {
-            setAnswer({ ok: false, error: failure(error), errors: {}, messages: [] });
+            setAnswer({ ok: false, error: failure(error, t.chatError), errors: {}, messages: [] });
         } finally {
             setSaving(false);
         }
@@ -180,7 +181,7 @@ export function PtahAiModels({ api, locale }: AiScreenProps) {
             report(await deleteAiModel(client, deleteId));
             await load();
         } catch (error) {
-            setBanner({ ok: false, text: failure(error) });
+            setBanner({ ok: false, text: failure(error, t.chatError) });
         } finally {
             setDeleting(false);
             setDeleteId(null);
@@ -192,7 +193,7 @@ export function PtahAiModels({ api, locale }: AiScreenProps) {
             report(await setDefaultAiModel(client, id));
             await load();
         } catch (error) {
-            setBanner({ ok: false, text: failure(error) });
+            setBanner({ ok: false, text: failure(error, t.chatError) });
         }
     };
 
@@ -350,7 +351,7 @@ export function PtahAiModels({ api, locale }: AiScreenProps) {
                     )}
                     <ForgeInput label={t.name} required value={form.name} error={errors.name} onChange={(name) => set({ name })} />
                     <ForgeSelect label={t.provider} required options={providers} selected={form.provider} error={errors.provider} onChange={(value) => set({ provider: String(value ?? '') })} />
-                    <ForgeInput label={t.model} required placeholder="e.g. gpt-4o-mini" value={form.model} error={errors.model} onChange={(model) => set({ model })} />
+                    <ForgeInput label={t.model} required placeholder={t.modelPlaceholder} value={form.model} error={errors.model} onChange={(model) => set({ model })} />
                     <ForgeInput
                         label={keyHint ? `${t.apiKey} (${keyHint})` : t.apiKey}
                         required={keyHint === null}
@@ -654,7 +655,7 @@ export function PtahAiChat({ api, locale, stream = true }: AiChatProps) {
             }
         } catch (caught) {
             if (!controller.signal.aborted) {
-                setError(failure(caught));
+                setError(failure(caught, t.chatError));
             }
         } finally {
             if (abort.current === controller) {
@@ -675,7 +676,7 @@ export function PtahAiChat({ api, locale, stream = true }: AiChatProps) {
                 setConversations(list.conversations);
                 setHistoryLimit(list.limit);
             } catch (caught) {
-                setError(failure(caught));
+                setError(failure(caught, t.chatError));
             }
         }
     };
@@ -686,7 +687,7 @@ export function PtahAiChat({ api, locale, stream = true }: AiChatProps) {
             setConversations(list.conversations);
             setHistoryLimit(list.limit);
         } catch (caught) {
-            setError(failure(caught));
+            setError(failure(caught, t.chatError));
         }
     };
 
@@ -708,7 +709,7 @@ export function PtahAiChat({ api, locale, stream = true }: AiChatProps) {
             const fresh = await newConversation(client);
             setConversationId(fresh.conversation_id);
         } catch (caught) {
-            setError(failure(caught));
+            setError(failure(caught, t.chatError));
 
             return;
         }
@@ -733,7 +734,7 @@ export function PtahAiChat({ api, locale, stream = true }: AiChatProps) {
                 setError(outcome.error || t.chatError);
             }
         } catch (caught) {
-            setError(failure(caught));
+            setError(failure(caught, t.chatError));
         } finally {
             setBusyCard(false);
         }

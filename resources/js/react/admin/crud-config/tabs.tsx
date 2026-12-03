@@ -32,6 +32,7 @@ import {
 } from '../../../core/admin/crud-config';
 import type { BuildContext, ConfigAction, ConfigEditor, ConfigSection, CrudConfigWords, EditorState, PreviewResult } from '../../../core/admin/crud-config';
 import { ForgeAlert, ForgeButton, ForgeEmpty, ForgeModal, ForgeTabs } from '../../forge';
+import { Icon } from '../../icons';
 import { Blocks, Node } from './nodes';
 
 export interface TabProps {
@@ -178,7 +179,7 @@ export function ColumnsTab({ editor, state, t, ctx }: TabProps) {
                                         </td>
                                         <td className="pa-nowrap">
                                             <button type="button" className="pc-icon-btn" aria-label={`${t.edit}: ${name}`} onClick={() => void editor.run('editField', { index })}>
-                                                ✏
+                                                <Icon name="edit" />
                                             </button>
                                             <button type="button" className="pc-icon-btn pc-icon-btn--danger" aria-label={`${t.remove}: ${name}`} onClick={() => editor.askRemove('removeField', index, fill(t.cfg_col_remove_confirm, { col: name }))}>
                                                 ✕
@@ -260,7 +261,7 @@ export function ActionsTab({ editor, state, t, ctx }: TabProps) {
                                         <td className="pa-mono">{text(column.actionPermission) || '—'}</td>
                                         <td className="pa-nowrap">
                                             <button type="button" className="pc-icon-btn" aria-label={`${t.edit}: ${name}`} onClick={() => void editor.run('editAction', { index })}>
-                                                ✏
+                                                <Icon name="edit" />
                                             </button>
                                             <button type="button" className="pc-icon-btn pc-icon-btn--danger" aria-label={`${t.remove}: ${name}`} onClick={() => editor.askRemove('removeAction', index, t.cfg_act_remove_confirm)}>
                                                 ✕

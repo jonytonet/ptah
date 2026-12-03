@@ -117,7 +117,8 @@ class BoardsApiTest extends TestCase
         $this->assertSame(1, $columns['todo']['total'], 'A tarefa de outra empresa nao pode aparecer.');
         $this->assertSame(['Orçar cliente A'], array_column($columns['todo']['cards'], 'title'));
         $this->assertSame('urgente', $columns['todo']['cards'][0]['subtitle']);
-        $this->assertSame(['id', 'title', 'subtitle'], array_keys($columns['todo']['cards'][0]));
+        $this->assertSame(['id', 'title', 'subtitle', 'style'], array_keys($columns['todo']['cards'][0]));
+        $this->assertNull($columns['todo']['cards'][0]['style'], 'Sem contitionStyles o card nao tem style.');
         $this->assertFalse($columns['todo']['locked']);
         $this->assertFalse($columns['todo']['other']);
 
@@ -321,5 +322,41 @@ class BoardsApiTest extends TestCase
         $this->assertSame('todo', $task->fresh()->status);
 
         $this->getJson('/ptah/api/crud/nope/kanban')->assertNotFound();
+    }
+
+    #[Test]
+    public function each_kanban_card_carries_its_row_style_as_the_listing_does(): void
+    {
+        // 1.68.0: o card do kanban e pintado pelo contitionStyles como a linha. O
+        // style vai cru (ou null), o mesmo campo da listagem; o cliente aplica
+        // rowStyle() (texto legivel). Card travado e "outros valores" tambem.
+        ApiBoardTask::create(['title' => 'Fechar caixa', 'status' => 'done', 'company_id' => 1]);
+        ApiBoardTask::create(['title' => 'Aguardando peça', 'status' => 'waiting', 'company_id' => 1]);
+        $this->configure(kanban: ['locked' => ['done']]);
+        $row = CrudConfig::where('model', ApiBoardTask::class)->where('route', '')->firstOrFail();
+        $row->update(['config' => $row->config + ['contitionStyles' => [
+            ['field' => 'status', 'condition' => '==', 'value' => 'todo', 'style' => 'background-color:#fef3c7'],
+            ['field' => 'status', 'condition' => '==', 'value' => 'done', 'style' => 'background-color:#1e3a8a'],
+            ['field' => 'status', 'condition' => '==', 'value' => 'waiting', 'style' => 'background-color:#dcfce7'],
+        ]]]);
+
+        $columns = $this->columns();
+        $this->assertSame('background-color:#fef3c7', $columns['todo']['cards'][0]['style']);
+        $this->assertNull($columns['doing']['cards'][0]['style']);
+        $this->assertTrue($columns['done']['locked']);
+        $this->assertSame('background-color:#1e3a8a', $columns['done']['cards'][0]['style']);
+        $this->assertSame('background-color:#dcfce7', $columns[BaseCrud::KANBAN_OTHER]['cards'][0]['style']);
+
+        // O mesmo style que a listagem manda para a linha.
+        $rows = collect($this->getJson('/ptah/api/crud/tasks')->assertOk()->json('data'))->keyBy('id');
+        foreach ($columns as $column) {
+            foreach ($column['cards'] as $card) {
+                $this->assertSame($rows[$card['id']]['style'], $card['style'], 'Card '.$card['title']);
+            }
+        }
+
+        // O calendario nao muda de forma.
+        $json = $this->getJson('/ptah/api/crud/tasks/calendar?month=2026-09')->assertOk()->json();
+        $this->assertSame(['id', 'title', 'subtitle'], array_keys($json['weeks'][1][4]['items'][0]));
     }
 }

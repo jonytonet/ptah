@@ -155,10 +155,10 @@ class CompanyList extends Component
 
             if ($this->isEditing) {
                 Company::findOrFail($this->editingId)->update($data);
-                $this->flash('Company updated successfully!');
+                $this->flash(__('ptah::ui.company_updated'));
             } else {
                 Company::create($data);
-                $this->flash('Company created successfully!');
+                $this->flash(__('ptah::ui.company_created'));
             }
 
             // Invalidate companies cache
@@ -167,7 +167,7 @@ class CompanyList extends Component
             $this->showModal = false;
             $this->resetForm();
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Error saving: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.company_save_error', ['message' => $e->getMessage()]), color: 'danger');
         }
     }
 
@@ -183,16 +183,16 @@ class CompanyList extends Component
             $company = Company::findOrFail($this->deleteId);
 
             if ($company->is_default) {
-                $this->dispatch('ptah-toast', title: 'The default company cannot be deleted.', color: 'danger');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.company_default_cannot_delete'), color: 'danger');
                 $this->showDeleteModal = false;
 
                 return;
             }
 
             $company->delete();
-            $this->flash('Company deleted.');
+            $this->flash(__('ptah::ui.company_deleted'));
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Error deleting: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.company_delete_error', ['message' => $e->getMessage()]), color: 'danger');
         }
 
         $this->showDeleteModal = false;

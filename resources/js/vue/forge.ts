@@ -46,7 +46,7 @@ export const ForgeButton = defineComponent({
 
 export const ForgeSpinner = defineComponent({
     name: 'ForgeSpinner',
-    props: { color, size, type: { type: String, default: 'circle' }, label: { type: String, default: 'Loading' } },
+    props: { color, size, type: { type: String, default: 'circle' }, label: { type: String, default: () => forgeWords().loading } },
     setup(props) {
         return () =>
             props.type === 'dots'
@@ -174,7 +174,7 @@ export const ForgeCard = defineComponent({
 
 export const ForgeStatCard = defineComponent({
     name: 'ForgeStatCard',
-    props: { title: { type: String, default: 'Metric' }, value: { type: [String, Number], default: '0' }, icon: { type: String, default: null }, color, trend: { type: [Number, String], default: null }, trendLabel: { type: String, default: null } },
+    props: { title: { type: String, default: () => forgeWords().metric }, value: { type: [String, Number], default: '0' }, icon: { type: String, default: null }, color, trend: { type: [Number, String], default: null }, trendLabel: { type: String, default: null } },
     setup(props) {
         return () => {
             const number = props.trend === null || props.trend === '' ? null : Number(props.trend);
@@ -246,7 +246,7 @@ export const ForgeBreadcrumb = defineComponent({
     props: { items: { type: Array as PropType<ForgeCrumb[]>, default: () => [] }, separator: { type: String, default: '/' } },
     setup(props) {
         return () =>
-            h('nav', { class: 'pf', 'aria-label': 'Breadcrumb' }, [
+            h('nav', { class: 'pf', 'aria-label': forgeWords().breadcrumb }, [
                 h(
                     'ol',
                     { class: 'pf-breadcrumb' },
@@ -746,7 +746,7 @@ export const ForgePagination = defineComponent({
     emits: ['change'],
     setup(props, { emit }) {
         return () =>
-            h('nav', { class: 'pf pf-pagination', 'aria-label': 'Pagination' }, [
+            h('nav', { class: 'pf pf-pagination', 'aria-label': forgeWords().pagination }, [
                 h('button', { type: 'button', class: 'pf-page', disabled: props.page <= 1, 'aria-label': forgeWords().previousPage, onClick: () => emit('change', props.page - 1) }, '‹'),
                 ...pagesAround(props.page, props.lastPage).map((number) =>
                     h('button', { key: number, type: 'button', class: 'pf-page', 'aria-current': number === props.page ? 'page' : undefined, onClick: () => emit('change', number) }, String(number)),
@@ -769,7 +769,7 @@ export const ForgeTable = defineComponent({
         rows: { type: Array as PropType<Record<string, unknown>[] | null>, default: null },
         searchable: Boolean,
         sortable: Boolean,
-        emptyMessage: { type: String, default: 'Nenhum registro encontrado.' },
+        emptyMessage: { type: String, default: () => forgeWords().noRecords },
     },
     setup(props, { slots }) {
         const search = ref('');

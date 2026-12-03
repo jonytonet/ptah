@@ -43,6 +43,6 @@
             </div>
         </li>
     @empty
-        <li class="py-6 text-center text-sm text-gray-400">Nenhum item encontrado.</li>
+        <li class="py-6 text-center text-sm text-gray-400">{{ __('ptah::ui.no_items_found') }}</li>
     @endforelse
 </ul>

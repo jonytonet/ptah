@@ -1,5 +1,6 @@
 import { defineComponent, h } from 'vue';
 import type { PropType } from 'vue';
+import { forgeWords } from '../core/forge-words';
 
 /**
  * The header above a screen: the h1 of forge-page-header (and of the index
@@ -20,7 +21,7 @@ export const PtahPageHead = defineComponent({
                 h('h1', { class: 'pl-page-title' }, props.title),
                 props.subtitle ? h('p', { class: 'pl-page-subtitle' }, props.subtitle) : null,
                 props.crumbs.length > 0
-                    ? h('nav', { 'aria-label': 'Breadcrumb' }, [
+                    ? h('nav', { 'aria-label': forgeWords().breadcrumb }, [
                           h(
                               'ol',
                               { class: 'pl-crumbs' },

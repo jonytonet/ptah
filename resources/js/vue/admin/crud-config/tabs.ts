@@ -32,6 +32,7 @@ import {
 } from '../../../core/admin/crud-config';
 import type { BuildContext, ConfigAction, ConfigEditor, ConfigSection, CrudConfigWords, EditorState, FormBlock, PreviewResult } from '../../../core/admin/crud-config';
 import { ForgeAlert, ForgeButton, ForgeEmpty, ForgeModal, ForgeTabs } from '../../forge';
+import { icon as svgIcon } from '../../icons';
 import { renderBlocks, renderNode } from './nodes';
 
 export const tabProps = {
@@ -71,8 +72,8 @@ const runButton = (editor: ConfigEditor, state: EditorState, action: ConfigActio
 
 export const tabHeader = (title: string, description: string) => h('div', [h('h3', { class: 'pa-cc-heading' }, title), h('p', { class: 'pa-muted' }, description)]);
 
-const iconButton = (label: string, symbol: string, onClick: () => void, danger = false, disabled = false) =>
-    h('button', { type: 'button', class: danger ? 'pc-icon-btn pc-icon-btn--danger' : 'pc-icon-btn', 'aria-label': label, disabled, onClick }, symbol);
+const iconButton = (label: string, symbol: string | VNode, onClick: () => void, danger = false, disabled = false) =>
+    h('button', { type: 'button', class: danger ? 'pc-icon-btn pc-icon-btn--danger' : 'pc-icon-btn', 'aria-label': label, disabled, onClick }, [symbol]);
 
 // ── Columns ─────────────────────────────────────────────────────────────────
 
@@ -162,7 +163,7 @@ export const ColumnsTab = defineComponent({
                                             h('td', [h('span', { class: 'pa-cc-dot pa-cc-dot--save', 'data-on': truthy(column.colsGravar) ? 'true' : undefined, role: 'img', 'aria-label': `${t.cfg_col_th_save}: ${truthy(column.colsGravar) ? '✓' : '—'}` })]),
                                             h('td', [h('span', { class: 'pa-cc-dot pa-cc-dot--filter', 'data-on': truthy(column.colsIsFilterable) ? 'true' : undefined, role: 'img', 'aria-label': `${t.cfg_col_th_filterable}: ${truthy(column.colsIsFilterable) ? '✓' : '—'}` })]),
                                             h('td', { class: 'pa-nowrap' }, [
-                                                iconButton(`${t.edit}: ${name}`, '✏', () => void editor.run('editField', { index })),
+                                                iconButton(`${t.edit}: ${name}`, svgIcon('edit'), () => void editor.run('editField', { index })),
                                                 iconButton(`${t.remove}: ${name}`, '✕', () => editor.askRemove('removeField', index, fill(t.cfg_col_remove_confirm, { col: name })), true),
                                             ]),
                                         ],
@@ -231,7 +232,7 @@ export const ActionsTab = defineComponent({
                                         h('td', [h('span', { class: 'pa-tag' }, text(column.actionColor) || 'primary')]),
                                         h('td', { class: 'pa-mono' }, text(column.actionPermission) || '—'),
                                         h('td', { class: 'pa-nowrap' }, [
-                                            iconButton(`${t.edit}: ${name}`, '✏', () => void editor.run('editAction', { index })),
+                                            iconButton(`${t.edit}: ${name}`, svgIcon('edit'), () => void editor.run('editAction', { index })),
                                             iconButton(`${t.remove}: ${name}`, '✕', () => editor.askRemove('removeAction', index, t.cfg_act_remove_confirm), true),
                                         ]),
                                     ]);

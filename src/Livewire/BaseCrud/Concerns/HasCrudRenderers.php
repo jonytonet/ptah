@@ -7,6 +7,7 @@ namespace Ptah\Livewire\BaseCrud\Concerns;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Ptah\Support\ExportCell;
 use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
 use Ptah\Support\SafeUrl;
@@ -356,7 +357,9 @@ trait HasCrudRenderers
         if (str_starts_with($colorVal, '#') && self::isCssColor($colorVal)) {
             $hex = e($colorVal);
 
-            return '<span class="inline-flex items-center '.$shape.'" style="background-color:'.$hex.'14;color:'.$hex.';box-shadow: inset 0 0 0 1px '.$hex.'40">'.$icon.$label.'</span>';
+            // The ink is the hex darkened by .pc-hexbadge (1.68.0): the raw hex as
+            // the text was 1.8:1 on a light row (#f59e0b).
+            return '<span class="inline-flex items-center '.$shape.' pc-hexbadge" style="--pb:'.$hex.'">'.$icon.$label.'</span>';
         }
 
         $color = $this->badgeColorClasses($colorVal);
@@ -658,16 +661,16 @@ trait HasCrudRenderers
         }
         $bytes = (float) $value;
         if ($bytes < 1_024) {
-            return number_format($bytes, 0, ',', '.').' B';
+            return ExportCell::number($bytes, 0).' B';
         }
         if ($bytes < 1_048_576) {
-            return number_format($bytes / 1_024, 1, ',', '.').' KB';
+            return ExportCell::number($bytes / 1_024, 1).' KB';
         }
         if ($bytes < 1_073_741_824) {
-            return number_format($bytes / 1_048_576, 1, ',', '.').' MB';
+            return ExportCell::number($bytes / 1_048_576, 1).' MB';
         }
 
-        return number_format($bytes / 1_073_741_824, 2, ',', '.').' GB';
+        return ExportCell::number($bytes / 1_073_741_824, 2).' GB';
     }
 
     /**

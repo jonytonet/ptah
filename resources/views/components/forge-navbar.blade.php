@@ -32,7 +32,7 @@
             <button
                 @click="$dispatch('toggle-sidebar')"
                 class="ptah-mobile-toggle ptah-navbar-icon-btn lg:hidden p-2 rounded-md hover:text-primary transition-colors"
-                aria-label="Toggle sidebar"
+                aria-label="{{ __('ptah::ui.navbar_toggle_sidebar') }}"
             >
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -42,7 +42,7 @@
             {{-- Desktop: expande/recolhe sidebar --}}
             <button
                 @click="toggleSidebarCollapse()"
-                :title="sidebarCollapsed ? 'Expand menu' : 'Collapse menu'"
+                :title="sidebarCollapsed ? @js(__('ptah::ui.navbar_expand_menu')) : @js(__('ptah::ui.navbar_collapse_menu'))"
                 class="ptah-navbar-icon-btn hidden lg:flex p-2 rounded-md hover:text-primary transition-colors"
             >
                 {{-- Sidebar aberta → painel esquerdo preenchido (clica para recolher) --}}
@@ -357,7 +357,7 @@
                         @endphp
                         @if($__photoUrl)
                             <img src="{{ $__photoUrl }}"
-                                 alt="{{ auth()->user()->name ?? 'Avatar' }}"
+                                 alt="{{ auth()->user()->name ?? __('ptah::ui.avatar_alt') }}"
                                  class="ptah-user-avatar-bg w-8 h-8 rounded-full object-cover ring-2 ring-primary/20">
                         @else
                             <div class="ptah-user-avatar-bg w-8 h-8 rounded-full bg-primary-light flex items-center justify-center">
@@ -367,7 +367,7 @@
                             </div>
                         @endif
                         <span class="ptah-navbar-username hidden lg:block text-sm font-medium">
-                            {{ auth()->user()->name ?? 'User' }}
+                            {{ auth()->user()->name ?? __('ptah::ui.user_fallback') }}
                         </span>
                         <svg class="hidden lg:block h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />

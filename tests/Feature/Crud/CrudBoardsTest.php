@@ -351,4 +351,39 @@ class CrudBoardsTest extends TestCase
         $crud->call('calendarGoTo', '9999-05')->assertSet('calendarMonth', '2026-09');
         $crud->call('calendarGoTo', '2199-12')->assertSet('calendarMonth', '2199-12');
     }
+
+    #[Test]
+    public function each_card_is_painted_with_its_row_style_and_readable_text(): void
+    {
+        // 1.68.0: o card do kanban usa o contitionStyles da linha, com o mesmo
+        // RowStyle::readable da tabela e da visao Cards. O travado mantem a
+        // regra (a opacidade vem antes, a regra ganha); "outros valores" tambem.
+        BoardTask::create(['title' => 'Fechar caixa', 'status' => 'done', 'company_id' => 1]);
+        BoardTask::create(['title' => 'Aguardando peça', 'status' => 'waiting', 'company_id' => 1]);
+        BoardTask::create(['title' => 'Sem regra', 'status' => 'doing', 'company_id' => 1]);
+        $this->configure(kanban: ['locked' => ['done']]);
+        $row = CrudConfig::where('model', BoardTask::class)->where('route', '')->firstOrFail();
+        $row->update(['config' => $row->config + ['contitionStyles' => [
+            ['field' => 'status', 'condition' => '==', 'value' => 'todo', 'style' => 'background-color:#fef3c7'],
+            ['field' => 'status', 'condition' => '==', 'value' => 'done', 'style' => 'background-color:#1e3a8a'],
+            ['field' => 'status', 'condition' => '==', 'value' => 'waiting', 'style' => 'background-color:#dcfce7'],
+            ['field' => 'title', 'condition' => '==', 'value' => 'Entregar pedido B', 'style' => 'color:#b91c1c'],
+        ]]]);
+
+        $crud = $this->crud()->call('setViewMode', 'kanban');
+        $columns = collect($crud->instance()->kanbanColumns())->keyBy('value');
+        $this->assertSame('background-color:#fef3c7', $columns['todo']['cards'][0]['style']);
+        $this->assertSame(['', 'color:#b91c1c'], array_column($columns['doing']['cards'], 'style'));
+
+        $html = $crud->html();
+        $this->assertStringContainsString('style="background: var(--ptah-surface); background-color:#fef3c7;color:#1e293b;color-scheme:light;--pc-sticky-bg:#fef3c7;--pc-sticky-hover:#fef3c7;--pc-hexbadge-ink:#000;--pc-row-ink:#1e293b"', $html);
+        $this->assertStringContainsString('style="background: var(--ptah-surface); background-color:#1e3a8a;color:#f8fafc;color-scheme:dark;--pc-sticky-bg:#1e3a8a;--pc-sticky-hover:#1e3a8a;--pc-hexbadge-ink:#fff;--pc-row-ink:#f8fafc"', $html);
+        $this->assertStringContainsString('style="background: var(--ptah-surface); background-color:#dcfce7;color:#1e293b;color-scheme:light;--pc-sticky-bg:#dcfce7;--pc-sticky-hover:#dcfce7;--pc-hexbadge-ink:#000;--pc-row-ink:#1e293b"', $html);
+        $this->assertStringContainsString('style="background: var(--ptah-surface); color:#b91c1c"', $html);
+        // Sem regra: o card e o texto ficam com o tema.
+        $this->assertStringContainsString('style="background: var(--ptah-surface)"', $html);
+        // O titulo segue a cor do card pintado; o do card sem regra, a do tema.
+        $this->assertSame(4, substr_count($html, 'style="color: inherit"'));
+        $this->assertSame(1, substr_count($html, 'style="color: var(--ptah-text)"'));
+    }
 }

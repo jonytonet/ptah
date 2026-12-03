@@ -15,6 +15,11 @@ export interface ForgeWords {
     searchPlaceholder: string;
     showPassword: string;
     hidePassword: string;
+    loading: string;
+    metric: string;
+    breadcrumb: string;
+    pagination: string;
+    noRecords: string;
 }
 
 const pt: ForgeWords = {
@@ -28,6 +33,11 @@ const pt: ForgeWords = {
     searchPlaceholder: 'Buscar…',
     showPassword: 'Mostrar senha',
     hidePassword: 'Ocultar senha',
+    loading: 'Carregando',
+    metric: 'Métrica',
+    breadcrumb: 'Trilha de navegação',
+    pagination: 'Paginação',
+    noRecords: 'Nenhum registro encontrado.',
 };
 
 const en: ForgeWords = {
@@ -41,6 +51,11 @@ const en: ForgeWords = {
     searchPlaceholder: 'Search…',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
+    loading: 'Loading',
+    metric: 'Metric',
+    breadcrumb: 'Breadcrumb',
+    pagination: 'Pagination',
+    noRecords: 'No records found.',
 };
 
 export function forgeWords(locale?: string | null): ForgeWords {

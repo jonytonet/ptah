@@ -42,13 +42,13 @@ class ExportAuthorizer
     public function reasonDenied(string $model, mixed $user = null, ?int $companyId = null): ?string
     {
         if ($model === '') {
-            return 'Export not allowed.';
+            return (string) __('ptah::ui.export_denied');
         }
 
         $config = $this->findConfig($model);
 
         if (! $config) {
-            return 'Export not allowed for this model.';
+            return (string) __('ptah::ui.export_denied_model');
         }
 
         // Enforce the CRUD's read permission only when the module is active
@@ -57,7 +57,7 @@ class ExportAuthorizer
             $permKey = $config->config['permissions']['permissionIdentifier'] ?? null;
 
             if ($permKey && ! CrudPermission::allows((string) $permKey, 'read', $user, $companyId)) {
-                return 'You are not allowed to export this data.';
+                return (string) __('ptah::ui.export_denied_permission');
             }
         }
 

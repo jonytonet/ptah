@@ -82,7 +82,6 @@ export function PtahCrudConfig({ api, screen, locale, onSaved, onClose }: PtahCr
                 onClose={close}
                 size="full"
                 title={t.title}
-                subtitle={t.cfg_btn_title}
                 footer={
                     ready ? (
                         <div className="pa-cc-modal-foot">

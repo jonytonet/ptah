@@ -21,6 +21,6 @@ class HeadlessMenuList extends MenuList
      */
     public function validate($rules = null, $messages = [], $attributes = [])
     {
-        return $this->headlessValidate($rules, $messages ?: $this->messages, $attributes);
+        return $this->headlessValidate($rules, $messages ?: $this->messages(), $attributes);
     }
 }

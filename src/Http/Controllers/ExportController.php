@@ -59,15 +59,15 @@ class ExportController
         $this->authorizeExport($export->model);
 
         if ($export->status !== 'done') {
-            abort(404, 'Export not ready.');
+            abort(404, __('ptah::ui.export_not_ready'));
         }
 
         if ($export->expires_at !== null && $export->expires_at->isPast()) {
-            abort(410, 'Export has expired.');
+            abort(410, __('ptah::ui.export_expired'));
         }
 
         if (! $export->file_disk || ! $export->file_path) {
-            abort(404, 'Export file not found.');
+            abort(404, __('ptah::ui.export_file_not_found'));
         }
 
         return Storage::disk($export->file_disk)->download($export->file_path);
@@ -104,7 +104,7 @@ class ExportController
 
         $modelClass = $this->resolveModelClass($modelParam);
         if (! $modelClass) {
-            abort(404, 'Model não encontrado');
+            abort(404, __('ptah::ui.export_model_not_found'));
         }
 
         $model = App::make($modelClass);
@@ -127,7 +127,7 @@ class ExportController
         // exports/pdf.blade.php) — exactly what a user denied on every
         // column would otherwise still get.
         if ($columns === []) {
-            abort(403, 'No exportable column is authorized for the current user.');
+            abort(403, __('ptah::ui.export_no_columns_for_user'));
         }
 
         $query = $model::query();
@@ -193,7 +193,7 @@ class ExportController
     protected function exportPdf($query, string $fileName, string $modelName, array $columns = [], ?string $modelClass = null, mixed $userId = null, ?int $companyId = null, ?string $orientation = null, string $configRoute = '')
     {
         if (! (clone $query)->exists()) {
-            abort(404, 'Nenhum registro encontrado para exportar');
+            abort(404, __('ptah::ui.export_no_data'));
         }
 
         // Buscar totalizadores se configurados. A resolução do config precisa do

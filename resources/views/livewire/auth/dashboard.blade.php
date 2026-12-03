@@ -2,7 +2,7 @@
 @extends('ptah::layouts.forge-dashboard')
 
 @section('content')
-<x-forge-page-header title="Dashboard" :subtitle="__('ptah::ui.dashboard_subtitle')" />
+<x-forge-page-header :title="__('ptah::ui.dashboard_title')" :subtitle="__('ptah::ui.dashboard_subtitle')" />
 
 @if (app(\Ptah\Services\DashboardService::class)->hasWidgets())
     @include('ptah::dashboard.widgets')

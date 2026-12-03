@@ -8,6 +8,7 @@
  * column order maths and the column resize.
  */
 import { ApiError } from '../api';
+import { words } from '../i18n';
 import type { PtahApi } from '../api';
 import type { CrudController, FormState } from '../controller';
 import type { Preferences, RowId } from '../types';
@@ -651,7 +652,7 @@ async function fieldChange(crud: CrudController, field: string, around: (apply: 
             }),
         );
     } catch (error) {
-        crud.toast(message(error, 'Error'), 'danger');
+        crud.toast(message(error, words().error), 'danger');
     }
 }
 
@@ -979,7 +980,7 @@ export function columnResizer(crud: CrudController, field: string) {
                 // Re-reads the preferences and the schema.
                 await crud.savePreferences({});
             } catch (error) {
-                crud.toast(message(error, 'Error'), 'danger');
+                crud.toast(message(error, words().error), 'danger');
             }
         },
     };

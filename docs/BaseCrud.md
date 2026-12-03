@@ -587,7 +587,13 @@ Configured in `colsHelper` of the column (legacy helpers).
 ### Badge / Pill
 
 Named colours: `green`, `red`, `yellow`, `blue`, `indigo`, `purple`, `pink`, `gray`.  
-Hex colours (`#RRGGBB`): generate inline `background-color` at ~8% opacity and a corresponding `color`.
+Hex colours (`#RRGGBB`, 1.68.0): the badge is `class="… pc-hexbadge" style="--pb:#f59e0b"`
+and the stylesheet derives both sides from `--pb` — an 8% tint as the background and, as the
+text, the hex mixed 45% with black (with white in dark mode; on a painted row, with its
+`--pc-hexbadge-ink`), ≥ 4.5:1 for any hex. Before 1.68.0
+the raw hex was the text colour (`#f59e0b` on a light row was 1.8:1). The value must be a bare hex
+colour; anything else falls back to the named palette. The same HTML comes out of the Rust port,
+and `.pc-hexbadge` is in `ptah-ui.css`, `ptah-components.css` and the print view.
 
 `colsRendererBadges` is a **list** of entries (a `"value": "color"` map matches nothing and every cell renders grey):
 
@@ -804,7 +810,7 @@ Resolved via `resolveNestedValue()` at any depth.
 
 ## Conditional Row Styles
 
-Configured in `contitionStyles` of CrudConfig. Applies inline CSS to the `<tr>` when the condition is met.
+Configured in `contitionStyles` of CrudConfig. Applies inline CSS to the `<tr>` when the condition is met — and to the card of the card view and of the board (kanban, 1.68.0; see [Board and Calendar views](#board-and-calendar-views)).
 
 ```json
 "contitionStyles": [
@@ -824,6 +830,22 @@ Configured in `contitionStyles` of CrudConfig. Applies inline CSS to the `<tr>` 
 ```
 
 > **Note:** the field key is `field`. The legacy alias `colsNomeFisico` is still accepted as a fallback for backwards compatibility, but use `field` in new configs.
+
+**Readable text on a painted row (1.67.7 / 1.68.0).** A `style` that sets a background without a
+`color` gets a text colour that reads on it — `#1e293b` on a light background, `#f8fafc` on a dark
+one, chosen by luminance (`Ptah\Support\RowStyle::readable()` in Blade, `rowStyle()` in React/Vue);
+a `color` the rule sets, or a background that cannot be read (`var(--x)`), is kept as is. The same
+call also sets, on the row (and on the card of the card view and of the board):
+
+- `--pc-row-ink` — that text colour. The row's action buttons (`.pc-act`, `.ptah-c-act_*`, the
+  `columns`-mode actions `.ptah-c-act_inline`), the colour renderer's code and the named badges take
+  it at rest, on hover and in the focus ring, so they stay ≥ 4.5:1 on a light row in dark mode and on
+  a dark row in light mode;
+- `color-scheme` (light/dark, so the native checkboxes match the row), `--pc-sticky-bg` /
+  `--pc-sticky-hover` (the fixed actions cell takes the row's background) and `--pc-hexbadge-ink`.
+
+The API still sends the raw style (`style` of a row in `GET {screen}`, of a card in
+`GET {screen}/kanban`); the front end computes the rest.
 
 > **Note:** the top-level key is `contitionStyles` (misspelling intentional — it
 > is the persisted contract every writer/reader agrees on). The correctly
@@ -2295,6 +2317,17 @@ table. Turn them on in the editor (gear icon → General → Features) or:
 "kanbanConfig":   { "field": "status", "title": "card_label", "with": ["pet", "service"] },
 "calendarConfig": { "start": "starts_at", "title": "card_label", "with": ["pet"] }
 ```
+
+- **Board cards are painted by `contitionStyles`** (1.68.0), the same rule as
+  the row in the table and the card view: the first matching rule's style goes
+  on the card, with the same readable text colour (a background without a
+  `color` gets `#1e293b` or `#f8fafc` by luminance — `Ptah\Support\RowStyle`,
+  `rowStyle()` in React/Vue); the title and subtitle then follow the card's
+  colour (see [Conditional Row Styles](#conditional-row-styles)). A card of a `locked`
+  column is painted too (since 1.68.0 it is no longer dimmed: the lock icon
+  and the sunken column mark it), and so are the "Other values" cards. In the API, each card of
+  `GET {screen}/kanban` carries `style` — the raw style or `null`, the same
+  field the listing sends for a row. Calendar events are not painted.
 
 ### Workflow statuses: `locked` and `transitions`
 

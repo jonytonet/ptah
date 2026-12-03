@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Exportação - {{ $modelName }}</title>
+    <title>{{ __('ptah::ui.export_pdf_title', ['model' => $modelName]) }}</title>
     <style>
         * {
             margin: 0;
@@ -190,7 +190,7 @@
                                         if ($value instanceof \DateTimeInterface) {
                                             echo e($value->format('d/m/Y H:i:s'));
                                         } elseif (is_bool($value)) {
-                                            echo $value ? 'Sim' : 'Não';
+                                            echo e(\Ptah\Support\ExportCell::bool($value));
                                         } elseif (is_string($value) && strlen($value) > 100) {
                                             echo e(substr($value, 0, 100)) . '...';
                                         } else {
@@ -208,11 +208,11 @@
                                         
                                         if (! empty($column['cents']) && is_numeric($value)) {
                                             // colsRendererCents (1.57.0)
-                                            echo e(number_format((float) $value / 100, 2, ',', '.'));
+                                            echo e(\Ptah\Support\ExportCell::number((float) $value / 100, 2));
                                         } elseif ($value instanceof \DateTimeInterface) {
                                             echo e($value->format(\Ptah\Support\ExportCell::dateFormat($column)));
                                         } elseif (is_bool($value)) {
-                                            echo $value ? 'Sim' : 'Não';
+                                            echo e(\Ptah\Support\ExportCell::bool($value));
                                         } elseif (is_string($value) && strlen($value) > 100) {
                                             echo e(substr($value, 0, 100)) . '...';
                                         } else {

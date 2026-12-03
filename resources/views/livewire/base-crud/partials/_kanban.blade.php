@@ -41,17 +41,25 @@
 
             <ul class="flex flex-col gap-2 p-2 min-h-16">
                 @forelse ($column['cards'] as $card)
+                    @php
+                        // 1.68.0: o card pintado pelo contitionStyles, como a linha da tabela
+                        // e o card da visao Cards (mesmo RowStyle::readable). Vem depois do
+                        // fundo padrao: a regra ganha. O texto segue a cor do card. A coluna
+                        // travada nao esmaece mais o card (o contraste caia): o cadeado basta.
+                        $cardStyle = \Ptah\Support\RowStyle::readable((string) ($card['style'] ?? ''));
+                        $cardInk = $cardStyle !== '' && preg_match('/(^|;)\s*color\s*:/i', $cardStyle) === 1;
+                    @endphp
                     <li wire:key="kanban-card-{{ $card['id'] }}"
                         class="rounded-md border p-2 text-sm border-(--ptah-line)"
-                        style="background: var(--ptah-surface){{ $isLocked ? '; opacity: .75' : '' }}"
+                        style="background: var(--ptah-surface){{ $cardStyle !== '' ? '; '.$cardStyle : '' }}"
                         @if ($kanbanCanMove && $cardTargets !== []) draggable="true" @dragstart="from = @js($column['value']); $event.dataTransfer.setData('text/plain', @js((string) $card['id']))" @dragend="from = null; over = null" @endif>
                         <button type="button" wire:click="openEdit({{ json_encode($card['id']) }})"
                             class="block w-full text-left font-medium hover:underline focus:outline-none focus-visible:underline"
-                            style="color: var(--ptah-text)">
+                            style="color: {{ $cardInk ? 'inherit' : 'var(--ptah-text)' }}">
                             {{ $card['title'] }}
                         </button>
                         @if ($card['subtitle'] !== '')
-                            <p class="mt-0.5 text-xs ptah-c-muted truncate">{{ $card['subtitle'] }}</p>
+                            <p class="mt-0.5 text-xs truncate {{ $cardInk ? '' : 'ptah-c-muted' }}" @if ($cardInk) style="color: inherit; opacity: .8" @endif>{{ $card['subtitle'] }}</p>
                         @endif
                         @if ($kanbanCanMove && $cardTargets !== [])
                             <label class="sr-only" for="kanban-move-{{ $card['id'] }}">{{ __('ptah::ui.kanban_move_to') }}</label>

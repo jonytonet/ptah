@@ -74,7 +74,7 @@
                                 <svg class="w-2.5 h-2.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
                                 </svg>
-                                global (padrão)
+                                {{ __('ptah::ui.cfg_global_default') }}
                             </span>
                         @endif
                     </div>
@@ -284,7 +284,7 @@
                                         <td class="px-3 py-2 text-center">
                                             <div class="flex items-center justify-center gap-1">
                                                 <button wire:click="editField({{ $i }})" @click="editTab = 'basic'"
-                                                    title="Editar"
+                                                    title="{{ __('ptah::ui.btn_edit_title') }}"
                                                     class="p-1 transition-colors rounded text-slate-400 hover:bg-primary-light hover:text-primary">
                                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
                                                         stroke="currentColor" stroke-width="2">
@@ -366,13 +366,13 @@
                                         <label class="cfg-label">{{ __('ptah::ui.cfg_col_field_label') }}</label>
                                         <input type="text" wire:model="formDataField.colsNomeFisico"
                                             title="{{ __('ptah::ui.cfg_tip_cols_nome_fisico') }}"
-                                            placeholder="ex: supplier_id" class="font-mono cfg-input" />
+                                            placeholder="{{ __('ptah::ui.cfg_eg') }} supplier_id" class="font-mono cfg-input" />
                                     </div>
                                     <div>
                                         <label class="cfg-label">{{ __('ptah::ui.cfg_col_logic_label') }}</label>
                                         <input type="text" wire:model="formDataField.colsNomeLogico"
                                             title="{{ __('ptah::ui.cfg_tip_cols_nome_logico') }}"
-                                            placeholder="ex: Fornecedor" class="cfg-input" />
+                                            placeholder="{{ __('ptah::ui.cfg_ph_supplier') }}" class="cfg-input" />
                                     </div>
                                     {{-- Fonte SQL (colsSource) — para colunas de JOIN --}}
                                     <div class="col-span-2">
@@ -385,7 +385,7 @@
                                         </label>
                                         <input type="text" wire:model="formDataField.colsSource"
                                             title="{{ __('ptah::ui.cfg_tip_cols_fonte_sql') }}"
-                                            placeholder="ex: suppliers.name" class="font-mono cfg-input" />
+                                            placeholder="{{ __('ptah::ui.cfg_eg') }} suppliers.name" class="font-mono cfg-input" />
                                         <div
                                             class="mt-2 p-3 rounded-md border border-sky-100 bg-sky-50 text-[11px] space-y-1.5">
                                             <p class="font-semibold text-sky-700">{{
@@ -513,7 +513,7 @@
                                         <label class="cfg-label">{{ __('ptah::ui.cfg_col_form_block') }}</label>
                                         <input type="text" wire:model="formDataField.colsFormBlock"
                                             title="{{ __('ptah::ui.cfg_tip_cols_form_block') }}"
-                                            placeholder="ex: Endereço" class="cfg-input" />
+                                            placeholder="{{ __('ptah::ui.cfg_ph_form_block') }}" class="cfg-input" />
                                         <p class="mt-1 text-[10px] text-slate-500">{{ __('ptah::ui.cfg_col_form_block_hint') }}</p>
                                     </div>
                                     <div>
@@ -541,7 +541,7 @@
                                         <label class="cfg-label">{{ __('ptah::ui.cfg_col_custom_method') }}</label>
                                         <input type="text" wire:model="formDataField.colsMetodoCustom"
                                             title="{{ __('ptah::ui.cfg_tip_cols_metodo_custom') }}"
-                                            placeholder="App\Services\MyService\formatValue(%campo%)"
+                                            placeholder="App\Services\MyService\formatValue(%{{ __('ptah::ui.cfg_ph_field_token') }}%)"
                                             class="cfg-input font-mono text-[11px]" />
                                         <div class="flex items-center gap-2 mt-2">
                                             <input type="checkbox"
@@ -569,23 +569,23 @@
                                             </button>
                                             <div x-show="open" x-cloak x-transition
                                                 class="mt-2 p-3 rounded-md border border-primary bg-primary-light/60 text-[11px] space-y-2">
-                                                <p class="font-semibold text-primary">Sintaxe: <code
-                                                        class="px-1 font-mono bg-white rounded">Namespace\Classe\metodo(%campo1%, %campo2%, 'literal')</code>
+                                                <p class="font-semibold text-primary">{{ __('ptah::ui.cfg_syntax') }} <code
+                                                        class="px-1 font-mono bg-white rounded">{{ __('ptah::ui.cfg_ph_method_sig') }}(%{{ __('ptah::ui.cfg_ph_field_token') }}1%, %{{ __('ptah::ui.cfg_ph_field_token') }}2%, 'literal')</code>
                                                 </p>
                                                 <ul class="space-y-1 list-disc list-inside text-slate-600">
-                                                    <li><code class="px-1 font-mono bg-white rounded">%campo%</code> →
+                                                    <li><code class="px-1 font-mono bg-white rounded">%{{ __('ptah::ui.cfg_ph_field_token') }}%</code> →
                                                         {{ __('ptah::ui.cfg_col_method_guide_sub') }}</li>
                                                     <li><code class="px-1 font-mono bg-white rounded">'literal'</code>
-                                                        ou <code
+                                                        {{ __('ptah::ui.cfg_or') }} <code
                                                             class="px-1 font-mono bg-white rounded">"literal"</code> →
-                                                        string passada diretamente</li>
+                                                        {{ __('ptah::ui.cfg_col_method_guide_literal') }}</li>
                                                     <li>{{ __('ptah::ui.cfg_col_method_guide_multi') }}</li>
-                                                    <li>O prefixo <code
+                                                    <li>{{ __('ptah::ui.cfg_col_method_guide_prefix_word') }} <code
                                                             class="px-1 font-mono bg-white rounded">App\Services\</code>
                                                         {{ __('ptah::ui.cfg_col_method_guide_prefix') }}</li>
                                                 </ul>
                                                 <div class="space-y-1 text-slate-500">
-                                                    <p class="font-medium text-slate-600">Exemplos:</p>
+                                                    <p class="font-medium text-slate-600">{{ __('ptah::ui.cfg_examples') }}</p>
                                                     <p><code
                                                             class="px-1 font-mono bg-white rounded">Branch\MyService\getLabel(%id%)</code>
                                                     </p>
@@ -594,7 +594,7 @@
                                                     </p>
                                                     <p><code
                                                             class="px-1 font-mono bg-white rounded">Branch\MyService\badge(%type%)</code>
-                                                        + ativar colsMetodoRaw para HTML</p>
+                                                        {{ __('ptah::ui.cfg_col_method_guide_raw') }}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -603,7 +603,7 @@
                                         <label class="cfg-label">{{ __('ptah::ui.cfg_col_order_by') }}</label>
                                         <input type="text" wire:model="formDataField.colsOrderBy"
                                             title="{{ __('ptah::ui.cfg_tip_cols_order_by') }}"
-                                            placeholder="campo_db ou relation.campo" class="cfg-input" />
+                                            placeholder="{{ __('ptah::ui.cfg_ph_order_by') }}" class="cfg-input" />
                                     </div>
 
                                     {{-- ── Estilo da Célula ── --}}
@@ -632,7 +632,7 @@
                                                     }}</label>
                                                 <input type="text" wire:model="formDataField.colsMinWidth"
                                                     title="{{ __('ptah::ui.cfg_tip_cols_min_width') }}"
-                                                    placeholder="140px ou 8rem" class="cfg-input" />
+                                                    placeholder="{{ __('ptah::ui.cfg_ph_min_width') }}" class="cfg-input" />
                                             </div>
                                             <div>
                                                 <label class="cfg-label">{{ __('ptah::ui.cfg_col_cell_icon_prefix')
@@ -731,7 +731,7 @@
                                             <input type="text"
                                                 wire:model="formDataField.colsRendererBadges.{{ $bi }}.value"
                                                 title="{{ __('ptah::ui.cfg_tip_renderer_badge_value') }}"
-                                                placeholder="valor" class="flex-1 font-mono cfg-input-sm" />
+                                                placeholder="{{ __('ptah::ui.cfg_ph_badge_value') }}" class="flex-1 font-mono cfg-input-sm" />
                                             <input type="text"
                                                 wire:model="formDataField.colsRendererBadges.{{ $bi }}.label"
                                                 title="{{ __('ptah::ui.cfg_tip_renderer_badge_label') }}"
@@ -752,7 +752,7 @@
                                             $swCur = $badge['color'] ?? 'gray';
                                             $swHex = str_starts_with($swCur, '#');
                                             @endphp
-                                            <div class="flex items-center gap-1 shrink-0" title="Cor do badge">
+                                            <div class="flex items-center gap-1 shrink-0" title="{{ __('ptah::ui.cfg_badge_color_title') }}">
                                                 @foreach ($swPre as $sw)
                                                 <button type="button"
                                                     wire:click="$set('formDataField.colsRendererBadges.{{ $bi }}.color', '{{ $sw['k'] }}')"
@@ -772,7 +772,7 @@
                                             <input type="text"
                                                 wire:model="formDataField.colsRendererBadges.{{ $bi }}.icon"
                                                 title="{{ __('ptah::ui.cfg_tip_renderer_badge_icon') }}"
-                                                placeholder="bx bx-check (opcional)" class="flex-1 cfg-input-sm" />
+                                                placeholder="{{ __('ptah::ui.cfg_ph_badge_icon') }}" class="flex-1 cfg-input-sm" />
                                             <button
                                                 wire:click="$set('formDataField.colsRendererBadges', array_values(array_filter($formDataField['colsRendererBadges'] ?? [], fn($k) => $k != {{ $bi }}, ARRAY_FILTER_USE_KEY)))"
                                                 class="p-1 text-red-400 hover:text-red-600 shrink-0">✕</button>
@@ -793,7 +793,7 @@
                                                 }}</label>
                                             <input type="text" wire:model="formDataField.colsRendererBoolTrue"
                                                 title="{{ __('ptah::ui.cfg_tip_renderer_bool_true') }}"
-                                                placeholder="Sim" class="cfg-input" />
+                                                placeholder="{{ __('ptah::ui.cfg_col_bool_true_ph') }}" class="cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_renderer_bool_false')
@@ -841,11 +841,8 @@
                                                 }}</label>
                                             <input type="text" wire:model="formDataField.colsRendererLinkTemplate"
                                                 title="{{ __('ptah::ui.cfg_tip_renderer_link_template') }}"
-                                                placeholder="/pedidos/%id%/detalhe" class="font-mono cfg-input" />
-                                            <p class="text-[11px] text-slate-400 mt-1">Use <code
-                                                    class="px-1 rounded bg-slate-100">%campo%</code> para substituir por
-                                                qualquer campo do registro. Ex: <code
-                                                    class="px-1 rounded bg-slate-100">%id%</code></p>
+                                                placeholder="{{ __('ptah::ui.cfg_ph_link_template') }}" class="font-mono cfg-input" />
+                                            <p class="text-[11px] text-slate-400 mt-1">{!! __('ptah::ui.cfg_renderer_link_hint', ['field' => '<code class="px-1 rounded bg-slate-100">%'.e(__('ptah::ui.cfg_ph_field_token')).'%</code>', 'id' => '<code class="px-1 rounded bg-slate-100">%id%</code>']) !!}</p>
                                         </div>
                                         <div class="grid grid-cols-2 gap-4">
                                             <div>
@@ -853,7 +850,7 @@
                                                     }}</label>
                                                 <input type="text" wire:model="formDataField.colsRendererLinkLabel"
                                                     title="{{ __('ptah::ui.cfg_tip_renderer_link_label') }}"
-                                                    placeholder="Ver detalhes" class="cfg-input" />
+                                                    placeholder="{{ __('ptah::ui.cfg_ph_link_label') }}" class="cfg-input" />
                                             </div>
                                             <div class="flex items-end pb-1">
                                                 <label class="flex items-center gap-2 cursor-pointer">
@@ -912,7 +909,7 @@
                                             <input type="text" wire:model="formDataField.colsRendererLocale"
                                                 title="{{ __('ptah::ui.cfg_tip_renderer_locale') }}"
                                                 placeholder="pt-BR" class="font-mono cfg-input" />
-                                            <p class="text-[11px] text-slate-400 mt-1">Ex: pt-BR, en-US, de-DE</p>
+                                            <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_renderer_locale_hint') }}</p>
                                         </div>
                                     </div>
                                     @endif
@@ -960,8 +957,8 @@
                                             (colsRendererDurationUnit)</label>
                                         <select wire:model="formDataField.colsRendererDurationUnit"
                                             title="{{ __('ptah::ui.cfg_tip_renderer_duration_unit') }}" class="cfg-input">
-                                            <option value="minutes">minutes — entrada em minutos</option>
-                                            <option value="seconds">seconds — entrada em segundos</option>
+                                            <option value="minutes">{{ __('ptah::ui.cfg_duration_minutes') }}</option>
+                                            <option value="seconds">{{ __('ptah::ui.cfg_duration_seconds') }}</option>
                                         </select>
                                     </div>
                                     @endif
@@ -973,8 +970,7 @@
                                             (colsRendererQrSize)</label>
                                         <input type="number" wire:model="formDataField.colsRendererQrSize"
                                             placeholder="64" min="32" max="256" title="{{ __('ptah::ui.cfg_tip_renderer_qr_size') }}" class="cfg-input" />
-                                        <p class="text-[11px] text-slate-400 mt-1">Tamanho em pixels (quadrado). Requer
-                                            qrcode.js via CDN.</p>
+                                        <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_qr_size_hint') }}</p>
                                     </div>
                                     @endif
                                 </div>
@@ -992,7 +988,7 @@
                                                     <option value="money_usd">money_usd — $ 1,253.08</option>
                                                     <option value="percent">percent — 99,99%</option>
                                                 </optgroup>
-                                                <optgroup label="Documentos">
+                                                <optgroup label="{{ __('ptah::ui.cfg_col_mask_grp_docs') }}">
                                                     <option value="cpf">cpf — 000.000.000-00</option>
                                                     <option value="cnpj">cnpj — 00.000.000/0000-00</option>
                                                     <option value="rg">rg — 00.000.000-0</option>
@@ -1001,24 +997,24 @@
                                                     <option value="ean13">{{ __('ptah::ui.cfg_col_mask_ean13') }}
                                                     </option>
                                                 </optgroup>
-                                                <optgroup label="Contato">
+                                                <optgroup label="{{ __('ptah::ui.cfg_col_mask_grp_contact') }}">
                                                     <option value="phone">phone — (00) 0 0000-0000</option>
                                                     <option value="cep">cep — 00000-000</option>
                                                 </optgroup>
                                                 <optgroup label="{{ __('ptah::ui.cfg_col_mask_grp_vehicle') }}">
-                                                    <option value="plate">plate — ABC-1234 / Mercosul ABC1A23</option>
+                                                    <option value="plate">{{ __('ptah::ui.cfg_col_mask_plate_mercosul') }}</option>
                                                 </optgroup>
-                                                <optgroup label="Pagamento">
+                                                <optgroup label="{{ __('ptah::ui.cfg_col_mask_grp_payment') }}">
                                                     <option value="credit_card">credit_card — 0000 0000 0000 0000
                                                     </option>
                                                 </optgroup>
-                                                <optgroup label="Data/Hora">
+                                                <optgroup label="{{ __('ptah::ui.cfg_col_mask_grp_datetime') }}">
                                                     <option value="date">date — 00/00/0000</option>
                                                     <option value="datetime">datetime — 00/00/0000 00:00</option>
                                                     <option value="time">time — 00:00</option>
                                                 </optgroup>
-                                                <optgroup label="Texto">
-                                                    <option value="integer">integer — Somente inteiros</option>
+                                                <optgroup label="{{ __('ptah::ui.cfg_col_mask_grp_text') }}">
+                                                    <option value="integer">{{ __('ptah::ui.cfg_col_mask_integer_opt') }}</option>
                                                     <option value="uppercase">{{
                                                         __('ptah::ui.cfg_col_mask_uppercase_opt') }}</option>
                                                 </optgroup>
@@ -1028,7 +1024,7 @@
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_mask_transform') }}</label>
                                             <select wire:model="formDataField.colsMaskTransform"
                                                 title="{{ __('ptah::ui.cfg_tip_cols_mask_transform') }}" class="cfg-input">
-                                                <option value="">— Nenhuma —</option>
+                                                <option value="">{{ __('ptah::ui.cfg_col_mask_transform_none') }}</option>
                                                 <option value="money_to_float">money_to_float — "R$ 1.253,08" → 1253.08
                                                 </option>
                                                 <option value="digits_only">digits_only — "055.465.309-52" →
@@ -1039,8 +1035,8 @@
                                                     "2024-12-01"</option>
                                                 <option value="date_iso_to_br">date_iso_to_br — "2024-12-01" →
                                                     "01/12/2024"</option>
-                                                <option value="uppercase">uppercase — "texto" → "TEXTO"</option>
-                                                <option value="lowercase">lowercase — "TEXTO" → "texto"</option>
+                                                <option value="uppercase">uppercase — "{{ __('ptah::ui.cfg_text_sample') }}" → "{{ __('ptah::ui.cfg_text_sample_upper') }}"</option>
+                                                <option value="lowercase">lowercase — "{{ __('ptah::ui.cfg_text_sample_upper') }}" → "{{ __('ptah::ui.cfg_text_sample') }}"</option>
                                                 <option value="trim">{{ __('ptah::ui.cfg_col_mask_trim_opt') }}</option>
                                             </select>
                                         </div>
@@ -1054,15 +1050,14 @@
                                         <p class="text-xs text-amber-600">
                                             @switch($formDataField['colsMaskTransform'])
                                             @case('money_to_float') R$ 1.253,08 → <strong>1253.08</strong> @break
-                                            @case('digits_only') 055.465.309-52 → <strong>05546530952</strong> (remove
-                                            non-digits) @break
+                                            @case('digits_only') 055.465.309-52 → <strong>05546530952</strong> {{ __('ptah::ui.cfg_col_mask_digits_preview') }} @break
                                             @case('plate_clean') "ABC-1234" → <strong>ABC1234</strong> {{
                                             __('ptah::ui.cfg_col_mask_plate_case') }} @break
                                             @case('date_br_to_iso') "01/12/2024" → <strong>2024-12-01</strong> @break
                                             @case('date_iso_to_br') "2024-12-01" → <strong>01/12/2024</strong> @break
-                                            @case('uppercase') "texto" → <strong>"TEXTO"</strong> @break
-                                            @case('lowercase') "TEXTO" → <strong>"texto"</strong> @break
-                                            @case('trim') " texto " → <strong>"texto"</strong> @break
+                                            @case('uppercase') "{{ __('ptah::ui.cfg_text_sample') }}" → <strong>"{{ __('ptah::ui.cfg_text_sample_upper') }}"</strong> @break
+                                            @case('lowercase') "{{ __('ptah::ui.cfg_text_sample_upper') }}" → <strong>"{{ __('ptah::ui.cfg_text_sample') }}"</strong> @break
+                                            @case('trim') " {{ __('ptah::ui.cfg_text_sample') }} " → <strong>"{{ __('ptah::ui.cfg_text_sample') }}"</strong> @break
                                             @endswitch
                                         </p>
                                     </div>
@@ -1108,7 +1103,7 @@
                                                         let rules = @js($currentValidations).filter(r => !r.startsWith('min:'));
                                                         if ($event.target.value !== '') rules.push('min:' + $event.target.value);
                                                         $wire.set('formDataField.colsValidations', rules);
-                                                    " placeholder="ex: 0" title="{{ __('ptah::ui.cfg_tip_valid_min') }}" class="cfg-input" />
+                                                    " placeholder="{{ __('ptah::ui.cfg_eg') }} 0" title="{{ __('ptah::ui.cfg_tip_valid_min') }}" class="cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_max') }}</label>
@@ -1118,7 +1113,7 @@
                                                         let rules = @js($currentValidations).filter(r => !r.startsWith('max:'));
                                                         if ($event.target.value !== '') rules.push('max:' + $event.target.value);
                                                         $wire.set('formDataField.colsValidations', rules);
-                                                    " placeholder="ex: 9999" title="{{ __('ptah::ui.cfg_tip_valid_max') }}" class="cfg-input" />
+                                                    " placeholder="{{ __('ptah::ui.cfg_eg') }} 9999" title="{{ __('ptah::ui.cfg_tip_valid_max') }}" class="cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_min_len') }}</label>
@@ -1128,7 +1123,7 @@
                                                         let rules = @js($currentValidations).filter(r => !r.startsWith('minLength:'));
                                                         if ($event.target.value !== '') rules.push('minLength:' + $event.target.value);
                                                         $wire.set('formDataField.colsValidations', rules);
-                                                    " placeholder="ex: 3" title="{{ __('ptah::ui.cfg_tip_valid_min_len') }}" class="cfg-input" />
+                                                    " placeholder="{{ __('ptah::ui.cfg_eg') }} 3" title="{{ __('ptah::ui.cfg_tip_valid_min_len') }}" class="cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_max_len') }}</label>
@@ -1138,7 +1133,7 @@
                                                         let rules = @js($currentValidations).filter(r => !r.startsWith('maxLength:'));
                                                         if ($event.target.value !== '') rules.push('maxLength:' + $event.target.value);
                                                         $wire.set('formDataField.colsValidations', rules);
-                                                    " placeholder="ex: 255" title="{{ __('ptah::ui.cfg_tip_valid_max_len') }}" class="cfg-input" />
+                                                    " placeholder="{{ __('ptah::ui.cfg_eg') }} 255" title="{{ __('ptah::ui.cfg_tip_valid_max_len') }}" class="cfg-input" />
                                         </div>
                                         <div class="col-span-2">
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_regex') }}</label>
@@ -1148,7 +1143,7 @@
                                                         let rules = @js($currentValidations).filter(r => !r.startsWith('regex:'));
                                                         if ($event.target.value !== '') rules.push('regex:' + $event.target.value);
                                                         $wire.set('formDataField.colsValidations', rules);
-                                                    " placeholder="Ex: ^[A-Z]{2,5}$ ou /^\d{5}$/"
+                                                    " placeholder="{{ __('ptah::ui.cfg_ph_regex') }}"
                                                 title="{{ __('ptah::ui.cfg_tip_valid_regex') }}"
                                                 class="font-mono cfg-input" />
                                         </div>
@@ -1161,7 +1156,7 @@
                                                     let rules = @js($currentValidations).filter(r => !r.startsWith('digits:'));
                                                     if ($event.target.value !== '') rules.push('digits:' + $event.target.value);
                                                     $wire.set('formDataField.colsValidations', rules);
-                                                " placeholder="ex: 8" title="{{ __('ptah::ui.cfg_tip_valid_digits') }}" class="cfg-input" />
+                                                " placeholder="{{ __('ptah::ui.cfg_eg') }} 8" title="{{ __('ptah::ui.cfg_tip_valid_digits') }}" class="cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_digits_btw')
@@ -1172,7 +1167,7 @@
                                                     let rules = @js($currentValidations).filter(r => !r.startsWith('digitsBetween:'));
                                                     if ($event.target.value !== '') rules.push('digitsBetween:' + $event.target.value);
                                                     $wire.set('formDataField.colsValidations', rules);
-                                                " placeholder="ex: 8,11" title="{{ __('ptah::ui.cfg_tip_valid_digits_btw') }}" class="font-mono cfg-input" />
+                                                " placeholder="{{ __('ptah::ui.cfg_eg') }} 8,11" title="{{ __('ptah::ui.cfg_tip_valid_digits_btw') }}" class="font-mono cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_after') }}</label>
@@ -1182,7 +1177,7 @@
                                                     let rules = @js($currentValidations).filter(r => !r.startsWith('after:'));
                                                     if ($event.target.value !== '') rules.push('after:' + $event.target.value);
                                                     $wire.set('formDataField.colsValidations', rules);
-                                                " placeholder="today ou 2020-01-01" title="{{ __('ptah::ui.cfg_tip_valid_after') }}" class="font-mono cfg-input" />
+                                                " placeholder="{{ __('ptah::ui.cfg_ph_date_min') }}" title="{{ __('ptah::ui.cfg_tip_valid_after') }}" class="font-mono cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_before') }}</label>
@@ -1192,7 +1187,7 @@
                                                     let rules = @js($currentValidations).filter(r => !r.startsWith('before:'));
                                                     if ($event.target.value !== '') rules.push('before:' + $event.target.value);
                                                     $wire.set('formDataField.colsValidations', rules);
-                                                " placeholder="today ou 2030-12-31" title="{{ __('ptah::ui.cfg_tip_valid_before') }}" class="font-mono cfg-input" />
+                                                " placeholder="{{ __('ptah::ui.cfg_ph_date_max') }}" title="{{ __('ptah::ui.cfg_tip_valid_before') }}" class="font-mono cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_date_fmt') }}</label>
@@ -1202,7 +1197,7 @@
                                                     let rules = @js($currentValidations).filter(r => !r.startsWith('dateFormat:'));
                                                     if ($event.target.value !== '') rules.push('dateFormat:' + $event.target.value);
                                                     $wire.set('formDataField.colsValidations', rules);
-                                                " placeholder="d/m/Y ou Y-m-d" title="{{ __('ptah::ui.cfg_tip_valid_date_fmt') }}" class="font-mono cfg-input" />
+                                                " placeholder="{{ __('ptah::ui.cfg_ph_date_format') }}" title="{{ __('ptah::ui.cfg_tip_valid_date_fmt') }}" class="font-mono cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_confirmed')
@@ -1237,7 +1232,7 @@
                                                     let rules = @js($currentValidations).filter(r => !r.startsWith('in:'));
                                                     if ($event.target.value !== '') rules.push('in:' + $event.target.value);
                                                     $wire.set('formDataField.colsValidations', rules);
-                                                " placeholder="ativo,inativo,pendente" title="{{ __('ptah::ui.cfg_tip_valid_in') }}" class="font-mono cfg-input" />
+                                                " placeholder="{{ __('ptah::ui.cfg_ph_in_list') }}" title="{{ __('ptah::ui.cfg_tip_valid_in') }}" class="font-mono cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_valid_not_in') }}</label>
@@ -1247,7 +1242,7 @@
                                                     let rules = @js($currentValidations).filter(r => !r.startsWith('notIn:'));
                                                     if ($event.target.value !== '') rules.push('notIn:' + $event.target.value);
                                                     $wire.set('formDataField.colsValidations', rules);
-                                                " placeholder="deletado,arquivado" title="{{ __('ptah::ui.cfg_tip_valid_not_in') }}" class="font-mono cfg-input" />
+                                                " placeholder="{{ __('ptah::ui.cfg_ph_not_in_list') }}" title="{{ __('ptah::ui.cfg_tip_valid_not_in') }}" class="font-mono cfg-input" />
                                         </div>
                                     </div>
                                     @if (!empty($currentValidations))
@@ -1272,7 +1267,7 @@
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_rel_name') }}</label>
                                             <input type="text" wire:model="formDataField.colsRelacao"
                                                 title="{{ __('ptah::ui.cfg_tip_cols_relacao') }}"
-                                                placeholder="ex: supplier" class="font-mono cfg-input" />
+                                                placeholder="{{ __('ptah::ui.cfg_eg') }} supplier" class="font-mono cfg-input" />
                                             <p class="text-[11px] text-slate-400 mt-1">{{
                                                 __('ptah::ui.cfg_col_rel_name_hint') }}</p>
                                         </div>
@@ -1280,7 +1275,7 @@
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_rel_display') }}</label>
                                             <input type="text" wire:model="formDataField.colsRelacaoExibe"
                                                 title="{{ __('ptah::ui.cfg_tip_cols_relacao_exibe') }}"
-                                                placeholder="ex: name" class="font-mono cfg-input" />
+                                                placeholder="{{ __('ptah::ui.cfg_eg') }} name" class="font-mono cfg-input" />
                                         </div>
                                     </div>
                                     <div
@@ -1296,7 +1291,7 @@
                                                 }}</label>
                                             <input type="text" wire:model="formDataField.colsRelacaoNested"
                                                 title="{{ __('ptah::ui.cfg_tip_cols_relacao_nested') }}"
-                                                placeholder="ex: address.city.name ou supplier.contact.email"
+                                                placeholder="{{ __('ptah::ui.cfg_ph_rel_nested') }}"
                                                 class="font-mono cfg-input" />
                                             <p class="text-[11px] text-slate-400 mt-1">{{
                                                 __('ptah::ui.cfg_col_rel_nested_auto') }}</p>
@@ -1313,7 +1308,7 @@
                                                 @endif
                                                 @endforeach
                                         </div>
-                                        <p class="text-[11px] text-slate-500">Eager loads: <code
+                                        <p class="text-[11px] text-slate-500">{{ __('ptah::ui.cfg_eager_loads') }} <code
                                                 class="px-1 font-mono rounded bg-slate-100">{{ implode('.', array_slice($nestedParts, 0, count($nestedParts) - 1)) }}</code>
                                         </p>
                                         @endif
@@ -1351,8 +1346,7 @@
                                                 <label class="flex items-center gap-2 cursor-pointer">
                                                     <input type="radio" wire:model.live="formDataField.colsSDTipo"
                                                         value="model" title="{{ __('ptah::ui.cfg_tip_sd_mode_model') }}" class="text-primary" />
-                                                    <span class="text-xs font-medium text-slate-700">Model
-                                                        Eloquent</span>
+                                                    <span class="text-xs font-medium text-slate-700">{{ __('ptah::ui.cfg_sd_mode_model') }}</span>
                                                 </label>
                                                 <label class="flex items-center gap-2 cursor-pointer">
                                                     <input type="radio" wire:model.live="formDataField.colsSDTipo"
@@ -1367,7 +1361,7 @@
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_model') }}</label>
                                             <input type="text" wire:model="formDataField.colsSDModel"
                                                 title="{{ __('ptah::ui.cfg_tip_sd_model') }}"
-                                                placeholder="ex: Entrie/ShippingCompanies"
+                                                placeholder="{{ __('ptah::ui.cfg_eg') }} Entrie/ShippingCompanies"
                                                 class="font-mono cfg-input" />
                                         </div>
                                         @else
@@ -1375,14 +1369,14 @@
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_service') }}</label>
                                             <input type="text" wire:model="formDataField.colsSDService"
                                                 title="{{ __('ptah::ui.cfg_tip_sd_service') }}"
-                                                placeholder="ex: Entrie/ShippingCompaniesService"
+                                                placeholder="{{ __('ptah::ui.cfg_eg') }} Entrie/ShippingCompaniesService"
                                                 class="font-mono cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_method') }}</label>
                                             <input type="text" wire:model="formDataField.colsSDServiceMethod"
                                                 title="{{ __('ptah::ui.cfg_tip_sd_service_method') }}"
-                                                placeholder="ex: searchDropDownOfShippingCompanies"
+                                                placeholder="{{ __('ptah::ui.cfg_eg') }} searchDropDownOfShippingCompanies"
                                                 class="font-mono cfg-input" />
                                         </div>
                                         @endif
@@ -1421,7 +1415,7 @@
                                             <label class="cfg-label">Placeholder</label>
                                             <input type="text" wire:model="formDataField.colsSDPlaceholder"
                                                 title="{{ __('ptah::ui.cfg_tip_sd_placeholder') }}"
-                                                placeholder="Buscar..." class="cfg-input" />
+                                                placeholder="{{ __('ptah::ui.search_placeholder') }}" class="cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_start_list') }}</label>
@@ -1500,14 +1494,14 @@
                                                     <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_depends_on') }}</label>
                                                     <input type="text" wire:model="formDataField.colsSDDependsOn"
                                                         title="{{ __('ptah::ui.cfg_tip_sd_depends_on') }}"
-                                                        placeholder="ex: state_id" class="font-mono cfg-input" />
+                                                        placeholder="{{ __('ptah::ui.cfg_eg') }} state_id" class="font-mono cfg-input" />
                                                     <p class="mt-1 text-[10px] text-slate-500">{{ __('ptah::ui.cfg_col_sd_depends_on_hint') }}</p>
                                                 </div>
                                                 <div>
                                                     <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_filter_column') }}</label>
                                                     <input type="text" wire:model="formDataField.colsSDFilterColumn"
                                                         title="{{ __('ptah::ui.cfg_tip_sd_filter_column') }}"
-                                                        placeholder="ex: state_id" class="font-mono cfg-input" />
+                                                        placeholder="{{ __('ptah::ui.cfg_eg') }} state_id" class="font-mono cfg-input" />
                                                     <p class="mt-1 text-[10px] text-slate-500">{{ __('ptah::ui.cfg_col_sd_filter_column_hint') }}</p>
                                                 </div>
                                             </div>
@@ -1624,7 +1618,7 @@
                                             ($col['actionPermission'] ?? '') ?: '—' }}</td>
                                         <td class="px-4 py-2">
                                             <div class="flex items-center gap-1">
-                                                <button wire:click="editAction({{ $i }})" title="Editar"
+                                                <button wire:click="editAction({{ $i }})" title="{{ __('ptah::ui.btn_edit_title') }}"
                                                     class="p-1 transition-colors rounded text-slate-400 hover:text-primary">
                                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
                                                         stroke="currentColor" stroke-width="2">
@@ -1663,7 +1657,7 @@
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_act_name_label') }}</label>
                                     <input type="text" wire:model="formDataAction.colsNomeLogico"
                                         title="{{ __('ptah::ui.cfg_tip_action_name') }}"
-                                        placeholder="ex: Ver Detalhes" class="cfg-input" />
+                                        placeholder="{{ __('ptah::ui.cfg_ph_action_name') }}" class="cfg-input" />
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_act_type_label') }}</label>
@@ -1678,12 +1672,9 @@
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_act_value_label') }}</label>
                                     <input type="text" wire:model="formDataAction.actionValue"
                                         title="{{ __('ptah::ui.cfg_tip_action_value') }}"
-                                        placeholder="link: /pedidos/%id%  |  livewire: approve(%id%)  |  js: confirm(%id%)"
+                                        placeholder="{{ __('ptah::ui.cfg_ph_action_value') }}"
                                         class="font-mono cfg-input" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Use <code
-                                            class="px-1 rounded bg-slate-100">%id%</code> ou <code
-                                            class="px-1 rounded bg-slate-100">%campo%</code> como placeholder do
-                                        registro.</p>
+                                    <p class="text-[11px] text-slate-400 mt-1">{!! __('ptah::ui.cfg_act_value_hint', ['id' => '<code class="px-1 rounded bg-slate-100">%id%</code>', 'field' => '<code class="px-1 rounded bg-slate-100">%'.e(__('ptah::ui.cfg_ph_field_token')).'%</code>']) !!}</p>
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_act_icon_label') }}</label>
@@ -1698,7 +1689,7 @@
                                         </div>
                                         @endif
                                     </div>
-                                    <p class="text-[11px] text-slate-400 mt-1">Ex: <code
+                                    <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_eg_cap') }} <code
                                             class="px-1 rounded bg-slate-100">bx bx-edit</code> · <code
                                             class="px-1 rounded bg-slate-100">bx bx-trash</code> · <code
                                             class="px-1 rounded bg-slate-100">bx bx-show</code></p>
@@ -1719,7 +1710,7 @@
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_act_permission_label') }}</label>
                                     <input type="text" wire:model="formDataAction.actionPermission"
                                         title="{{ __('ptah::ui.cfg_tip_action_permission') }}"
-                                        placeholder="ex: agenda:update" class="font-mono cfg-input" />
+                                        placeholder="{{ __('ptah::ui.cfg_eg') }} agenda:update" class="font-mono cfg-input" />
                                 </div>
                                 <div>
                                     <label class="cfg-label inline-flex items-center gap-2">
@@ -1771,20 +1762,19 @@
                                     <p class="mb-2 text-slate-500">{{ __('ptah::ui.cfg_filter_guide_s1_desc') }}</p>
                                     <div
                                         class="grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px]">
-                                        <span class="text-slate-400">Campo (field)</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_field') }}</span> <span
                                             class="text-primary">status</span>
                                         <span class="text-slate-400">Label</span> <span
                                             class="text-primary">Status</span>
-                                        <span class="text-slate-400">Tipo</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_type') }}</span> <span
                                             class="text-primary">select</span>
-                                        <span class="text-slate-400">Operador</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_operator') }}</span> <span
                                             class="text-primary">=</span>
-                                        <span class="text-slate-400">whereHas</span> <span class="text-slate-300">—
-                                            vazio —</span>
+                                        <span class="text-slate-400">whereHas</span> <span class="text-slate-300">{{ __('ptah::ui.cfg_guide_empty') }}</span>
                                         <span class="text-slate-400">{{ __('ptah::ui.cfg_filter_rel_field') }}</span>
-                                        <span class="text-slate-300">— vazio —</span>
+                                        <span class="text-slate-300">{{ __('ptah::ui.cfg_guide_empty') }}</span>
                                     </div>
-                                    <p class="mt-2 italic text-slate-400">→ Gera: <code
+                                    <p class="mt-2 italic text-slate-400">{{ __('ptah::ui.cfg_guide_generates') }} <code
                                             class="px-1 rounded bg-slate-100">WHERE status = 'ativo'</code></p>
                                 </div>
 
@@ -1795,20 +1785,20 @@
                                     <p class="mb-2 text-slate-500">{{ __('ptah::ui.cfg_filter_guide_s2_desc') }}</p>
                                     <div
                                         class="grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px]">
-                                        <span class="text-slate-400">Campo (field)</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_field') }}</span> <span
                                             class="text-primary">supplier_name</span>
                                         <span class="text-slate-400">Label</span> <span
-                                            class="text-primary">Fornecedor</span>
-                                        <span class="text-slate-400">Tipo</span> <span
+                                            class="text-primary">{{ __('ptah::ui.cfg_guide_supplier') }}</span>
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_type') }}</span> <span
                                             class="text-primary">text</span>
-                                        <span class="text-slate-400">Operador</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_operator') }}</span> <span
                                             class="text-primary">LIKE</span>
                                         <span class="text-slate-400">whereHas</span> <span
                                             class="text-primary">supplier</span>
                                         <span class="text-slate-400">{{ __('ptah::ui.cfg_filter_rel_field') }}</span>
                                         <span class="text-primary">name</span>
                                     </div>
-                                    <p class="mt-2 italic text-slate-400">→ Gera: <code
+                                    <p class="mt-2 italic text-slate-400">{{ __('ptah::ui.cfg_guide_generates') }} <code
                                             class="px-1 rounded bg-slate-100">WHERE EXISTS (SELECT * FROM suppliers WHERE name LIKE '%...%')</code>
                                     </p>
                                 </div>
@@ -1820,13 +1810,12 @@
                                     <p class="mb-2 text-slate-500">{{ __('ptah::ui.cfg_filter_guide_s3_desc') }}</p>
                                     <div
                                         class="grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px]">
-                                        <span class="text-slate-400">Campo (field)</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_field') }}</span> <span
                                             class="text-primary">stock_qty</span>
-                                        <span class="text-slate-400">Label</span> <span class="text-primary">Qtd.
-                                            Estoque</span>
-                                        <span class="text-slate-400">Tipo</span> <span
+                                        <span class="text-slate-400">Label</span> <span class="text-primary">{{ __('ptah::ui.cfg_guide_stock_qty') }}</span>
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_type') }}</span> <span
                                             class="text-primary">number</span>
-                                        <span class="text-slate-400">Operador</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_operator') }}</span> <span
                                             class="text-primary">&gt;=</span>
                                         <span class="text-slate-400">whereHas</span> <span
                                             class="text-primary">stockMovements</span>
@@ -1835,7 +1824,7 @@
                                         <span class="text-slate-400">{{ __('ptah::ui.cfg_filter_aggregate') }}</span>
                                         <span class="text-primary">SUM</span>
                                     </div>
-                                    <p class="mt-2 italic text-slate-400">→ Gera: <code
+                                    <p class="mt-2 italic text-slate-400">{{ __('ptah::ui.cfg_guide_generates') }} <code
                                             class="px-1 rounded bg-slate-100">HAVING SUM(quantity) &gt;= 100</code></p>
                                 </div>
 
@@ -1851,7 +1840,7 @@
                             <div class="flex items-start justify-between">
                                 <div>
                                     <span class="text-sm font-semibold text-slate-700">{{ $cf['label'] ?? $cf['field']
-                                        ?? "Filtro #$fi" }}</span>
+                                        ?? __('ptah::ui.cfg_filter_fallback', ['n' => $fi]) }}</span>
                                     <p class="text-[11px] text-slate-400 font-mono mt-0.5">{{ $cf['field'] ?? '' }}</p>
                                 </div>
                                 <button wire:click="removeCustomFilter({{ $fi }})"
@@ -1861,13 +1850,13 @@
                             <div class="flex flex-wrap gap-2 mt-2">
                                 @if (!empty($cf['whereHas'])) <span class="tag">whereHas: {{ $cf['whereHas'] }}</span>
                                 @endif
-                                @if (!empty($cf['field_relation'])) <span class="tag">campo: {{
+                                @if (!empty($cf['field_relation'])) <span class="tag">{{ __('ptah::ui.cfg_tag_field') }} {{
                                     $cf['field_relation'] }}</span> @endif
                                 @if (!empty($cf['aggregate'])) <span class="tag bg-primary-light text-primary">{{
                                     $cf['aggregate'] }}</span> @endif
                                 @if (!empty($cf['defaultOperator'])) <span class="tag bg-amber-50 text-amber-700">op: {{
                                     $cf['defaultOperator'] }}</span> @endif
-                                @if (!empty($cf['colsFilterType'])) <span class="tag">tipo: {{ $cf['colsFilterType']
+                                @if (!empty($cf['colsFilterType'])) <span class="tag">{{ __('ptah::ui.cfg_tag_type') }} {{ $cf['colsFilterType']
                                     }}</span> @endif
                             </div>
                         </div>
@@ -1883,9 +1872,9 @@
                                 <div>
                                     <label class="cfg-label">
                                         {{ __('ptah::ui.cfg_filter_field_label') }} <span
-                                            class="font-normal text-slate-400">(identificador)</span>
+                                            class="font-normal text-slate-400">{{ __('ptah::ui.cfg_hint_identifier') }}</span>
                                     </label>
-                                    <input type="text" wire:model="formDataFilter.field" placeholder="ex: supplier_name"
+                                    <input type="text" wire:model="formDataFilter.field" placeholder="{{ __('ptah::ui.cfg_eg') }} supplier_name"
                                         title="{{ __('ptah::ui.cfg_tip_filter_field') }}"
                                         class="font-mono cfg-input" />
                                     <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_filter_field_hint')
@@ -1895,8 +1884,8 @@
                                 {{-- Label --}}
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_filter_lbl_label') }} <span
-                                            class="font-normal text-slate-400">(exibido no painel)</span></label>
-                                    <input type="text" wire:model="formDataFilter.label" placeholder="ex: Fornecedor"
+                                            class="font-normal text-slate-400">{{ __('ptah::ui.cfg_hint_shown_in_panel') }}</span></label>
+                                    <input type="text" wire:model="formDataFilter.label" placeholder="{{ __('ptah::ui.cfg_ph_supplier') }}"
                                         title="{{ __('ptah::ui.cfg_tip_filter_label') }}"
                                         class="cfg-input" />
                                 </div>
@@ -1943,7 +1932,7 @@
                                         whereHas <span class="font-normal text-slate-400">{{
                                             __('ptah::ui.cfg_term_rel_name_ph') }}</span>
                                     </label>
-                                    <input type="text" wire:model="formDataFilter.whereHas" placeholder="ex: supplier"
+                                    <input type="text" wire:model="formDataFilter.whereHas" placeholder="{{ __('ptah::ui.cfg_eg') }} supplier"
                                         title="{{ __('ptah::ui.cfg_tip_filter_where_has') }}"
                                         class="font-mono cfg-input" />
                                     <p class="text-[11px] text-slate-400 mt-1">{!!
@@ -1955,7 +1944,7 @@
                                     <label class="cfg-label">
                                         {{ __('ptah::ui.cfg_filter_rel_field') }}
                                     </label>
-                                    <input type="text" wire:model="formDataFilter.field_relation" placeholder="ex: name"
+                                    <input type="text" wire:model="formDataFilter.field_relation" placeholder="{{ __('ptah::ui.cfg_eg') }} name"
                                         title="{{ __('ptah::ui.cfg_tip_filter_field_relation') }}"
                                         class="font-mono cfg-input" />
                                     <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_filter_rel_col_hint')
@@ -1966,7 +1955,7 @@
                                 <div>
                                     <label class="cfg-label">
                                         {{ __('ptah::ui.cfg_filter_aggregate') }} <span
-                                            class="font-normal text-slate-400">(para whereHas + HAVING)</span>
+                                            class="font-normal text-slate-400">{{ __('ptah::ui.cfg_hint_for_wherehas') }}</span>
                                     </label>
                                     <select wire:model="formDataFilter.aggregate"
                                         title="{{ __('ptah::ui.cfg_tip_filter_aggregate') }}" class="cfg-input">
@@ -2014,21 +2003,21 @@
                                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     {{-- Exemplo 1 --}}
                                     <div class="p-3 bg-white border rounded-md border-slate-200">
-                                        <p class="mb-2 font-semibold text-slate-700">① Highlight por status texto</p>
+                                        <p class="mb-2 font-semibold text-slate-700">{{ __('ptah::ui.cfg_style_guide_ex1_title') }}</p>
                                         <div
                                             class="grid grid-cols-2 gap-x-4 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px]">
-                                            <span class="text-slate-400">Campo</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_field_short') }}</span> <span
                                                 class="text-primary">status</span>
-                                            <span class="text-slate-400">Operador</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_operator') }}</span> <span
                                                 class="text-primary">==</span>
-                                            <span class="text-slate-400">Valor</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_value') }}</span> <span
                                                 class="text-primary">Active</span>
                                             <span class="text-slate-400">CSS</span> <span
                                                 class="text-primary">background:#D4EDDA;color:#155724;</span>
                                         </div>
                                         <div class="mt-2 px-3 py-1.5 rounded text-xs font-medium"
                                             style="background:#D4EDDA;color:#155724;">
-                                            Exemplo — linha com status Active
+                                            {{ __('ptah::ui.cfg_style_guide_ex1_sample') }}
                                         </div>
                                     </div>
 
@@ -2038,11 +2027,11 @@
                                             __('ptah::ui.cfg_style_guide_ex2_title') }}</p>
                                         <div
                                             class="grid grid-cols-2 gap-x-4 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px]">
-                                            <span class="text-slate-400">Campo</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_field_short') }}</span> <span
                                                 class="text-primary">stock</span>
-                                            <span class="text-slate-400">Operador</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_operator') }}</span> <span
                                                 class="text-primary">&lt;=</span>
-                                            <span class="text-slate-400">Valor</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_value') }}</span> <span
                                                 class="text-primary">5</span>
                                             <span class="text-slate-400">CSS</span> <span
                                                 class="text-primary">background:#F8D7DA;color:#721C24;font-weight:bold;</span>
@@ -2055,33 +2044,27 @@
 
                                     {{-- Exemplo 3 --}}
                                     <div class="p-3 bg-white border rounded-md border-slate-200 sm:col-span-2">
-                                        <p class="mb-2 font-semibold text-slate-700">③ Linhas canceladas / inativas</p>
+                                        <p class="mb-2 font-semibold text-slate-700">{{ __('ptah::ui.cfg_style_guide_ex3_title') }}</p>
                                         <div
                                             class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px]">
-                                            <span class="text-slate-400">Campo</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_field_short') }}</span> <span
                                                 class="text-primary">type</span>
-                                            <span class="text-slate-400">Operador</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_operator') }}</span> <span
                                                 class="text-primary">==</span>
-                                            <span class="text-slate-400">Valor</span> <span
+                                            <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_value') }}</span> <span
                                                 class="text-primary">Supplier</span>
                                             <span class="text-slate-400">CSS</span> <span
                                                 class="text-primary">color:#999;text-decoration:line-through;background:#F5F5F5;</span>
                                         </div>
                                         <div class="mt-2 px-3 py-1.5 rounded text-xs"
                                             style="color:#999;text-decoration:line-through;background:#F5F5F5;">
-                                            Exemplo — tipo Supplier aparece riscado
+                                            {{ __('ptah::ui.cfg_style_guide_ex3_sample') }}
                                         </div>
                                     </div>
                                 </div>
 
                                 <p class="text-[11px] text-slate-400 pt-1">
-                                    <strong>Dica:</strong> O <em>Campo</em> deve ser um atributo do Model (coluna do
-                                    banco).
-                                    Exemplo: para o model <code class="px-1 rounded bg-slate-100">BusinessPartner</code>
-                                    use
-                                    <code class="px-1 rounded bg-slate-100">status</code>, <code
-                                        class="px-1 rounded bg-slate-100">type</code>, <code
-                                        class="px-1 rounded bg-slate-100">name</code> etc.
+                                    {!! __('ptah::ui.cfg_style_guide_field_tip', ['model' => '<code class="px-1 rounded bg-slate-100">BusinessPartner</code>', 'fields' => '<code class="px-1 rounded bg-slate-100">status</code>, <code class="px-1 rounded bg-slate-100">type</code>, <code class="px-1 rounded bg-slate-100">name</code>']) !!}
                                     {!! __('ptah::ui.cfg_style_guide_tip') !!}
                                 </p>
                             </div>
@@ -2117,12 +2100,10 @@
                             <div class="grid grid-cols-3 gap-4">
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_style_field_label') }}</label>
-                                    <input type="text" wire:model="formDataStyle.field" placeholder="ex: status"
+                                    <input type="text" wire:model="formDataStyle.field" placeholder="{{ __('ptah::ui.cfg_eg') }} status"
                                         title="{{ __('ptah::ui.cfg_tip_style_field') }}"
                                         class="font-mono cfg-input" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Coluna real do model (ex: <code
-                                            class="px-1 rounded bg-slate-100">status</code>, <code
-                                            class="px-1 rounded bg-slate-100">type</code>).</p>
+                                    <p class="text-[11px] text-slate-400 mt-1">{!! __('ptah::ui.cfg_style_field_real_col', ['examples' => '<code class="px-1 rounded bg-slate-100">status</code>, <code class="px-1 rounded bg-slate-100">type</code>']) !!}</p>
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_style_op_label') }}</label>
@@ -2138,7 +2119,7 @@
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_style_val_label') }}</label>
-                                    <input type="text" wire:model="formDataStyle.value" placeholder="ex: Active"
+                                    <input type="text" wire:model="formDataStyle.value" placeholder="{{ __('ptah::ui.cfg_eg') }} Active"
                                         title="{{ __('ptah::ui.cfg_tip_style_value') }}"
                                         class="font-mono cfg-input" />
                                     <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.op_style_case_hint') }}
@@ -2150,9 +2131,7 @@
                                 <input type="text" wire:model.live="formDataStyle.style"
                                     title="{{ __('ptah::ui.cfg_tip_style_css') }}"
                                     placeholder="background:#D4EDDA;color:#155724;" class="font-mono cfg-input" />
-                                <p class="text-[11px] text-slate-400 mt-1">Propriedades CSS separadas por <code
-                                        class="px-1 rounded bg-slate-100">;</code> — aplicadas no <code
-                                        class="px-1 rounded bg-slate-100">&lt;tr&gt;</code> da linha.</p>
+                                <p class="text-[11px] text-slate-400 mt-1">{!! __('ptah::ui.cfg_style_css_hint', ['sep' => '<code class="px-1 rounded bg-slate-100">;</code>', 'tr' => '<code class="px-1 rounded bg-slate-100">&lt;tr&gt;</code>']) !!}</p>
                             </div>
                             {{-- Preview ao vivo --}}
                             @if (!empty($formDataStyle['style']))
@@ -2161,7 +2140,7 @@
                                 <span class="text-[11px] text-slate-400 shrink-0">{{
                                     __('ptah::ui.cfg_style_preview_label') }}</span>
                                 <div class="flex-1 px-[calc(var(--spacing)*3)] py-[calc(var(--spacing)*1.5)] text-xs rounded-[.25rem]" style="{{ $formDataStyle['style'] }}">
-                                    ID &nbsp;·&nbsp; Nome do Registro &nbsp;·&nbsp; Valor &nbsp;·&nbsp; Status
+                                    {{ __('ptah::ui.cfg_style_preview_sample') }}
                                 </div>
                             </div>
                             @endif
@@ -2242,30 +2221,28 @@
                                 <div class="p-3 bg-white border border-slate-200 rounded-md space-y-1.5">
                                     <p class="font-semibold text-slate-700">{{ __('ptah::ui.cfg_join_guide_ex1_title')
                                         }}</p>
-                                    <p class="text-[11px] text-slate-400 mb-2">Mostrar o nome do fornecedor diretamente
-                                        em <code class="px-1 rounded bg-slate-100">products</code>:</p>
+                                    <p class="text-[11px] text-slate-400 mb-2">{!! __('ptah::ui.cfg_join_guide_ex1_desc', ['table' => '<code class="px-1 rounded bg-slate-100">products</code>']) !!}</p>
                                     <div
                                         class="grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px]">
-                                        <span class="text-slate-400">Tipo</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_type') }}</span> <span
                                             class="text-primary">left</span>
-                                        <span class="text-slate-400">Tabela</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_table') }}</span> <span
                                             class="text-primary">suppliers</span>
-                                        <span class="text-slate-400">ON esquerda</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_on_left') }}</span> <span
                                             class="text-primary">products.supplier_id</span>
-                                        <span class="text-slate-400">ON direita</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_on_right') }}</span> <span
                                             class="text-primary">suppliers.id</span>
-                                        <span class="text-slate-400">Colunas</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_columns') }}</span> <span
                                             class="text-primary">suppliers.name:supplier_name</span>
                                     </div>
                                     <div
                                         class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-primary-light rounded p-2 text-[11px]">
-                                        <span class="font-sans text-slate-500">Na aba Colunas:</span><span></span>
+                                        <span class="font-sans text-slate-500">{{ __('ptah::ui.cfg_guide_in_columns_tab') }}</span><span></span>
                                         <span class="text-slate-400">{{ __('ptah::ui.cfg_term_phys_name') }}</span>
                                         <span class="text-primary">supplier_name</span>
-                                        <span class="text-slate-400">Fonte SQL</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_term_sql_source') }}</span> <span
                                             class="text-primary">suppliers.name</span>
-                                        <span class="text-slate-400">Gravar</span> <span class="text-slate-400">☐
-                                            desativado</span>
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_write') }}</span> <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_off') }}</span>
                                     </div>
                                 </div>
 
@@ -2274,63 +2251,55 @@
                                     <p class="font-semibold text-slate-700">{{ __('ptah::ui.cfg_join_guide_ex2_title')
                                         }}</p>
                                     <p class="text-[11px] text-slate-400 mb-2">
-                                        Mostrar o nome do produto em <code
-                                            class="px-1 rounded bg-slate-100">product_stocks</code>, onde
-                                        <code
-                                            class="px-1 rounded bg-slate-100">product_stocks → product_suppliers → products</code>.
-                                        Configure <strong>dois JOINs</strong> na ordem correta:
+                                        {!! __('ptah::ui.cfg_join_guide_ex2_desc', ['table' => '<code class="px-1 rounded bg-slate-100">product_stocks</code>', 'chain' => '<code class="px-1 rounded bg-slate-100">product_stocks → product_suppliers → products</code>']) !!}
                                     </p>
 
                                     <p class="text-[11px] font-semibold text-slate-600">{{
                                         __('ptah::ui.cfg_join_guide_j1_title') }}</p>
                                     <div
                                         class="grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px] mb-2">
-                                        <span class="text-slate-400">Tabela</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_table') }}</span> <span
                                             class="text-primary">product_suppliers</span>
-                                        <span class="text-slate-400">ON esquerda</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_on_left') }}</span> <span
                                             class="text-primary">product_stocks.product_supplier_id</span>
-                                        <span class="text-slate-400">ON direita</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_on_right') }}</span> <span
                                             class="text-primary">product_suppliers.id</span>
-                                        <span class="text-slate-400">Colunas</span> <span class="text-slate-400">—
-                                            deixar vazio —</span>
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_columns') }}</span> <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_leave_empty') }}</span>
                                     </div>
 
                                     <p class="text-[11px] font-semibold text-slate-600">{{
                                         __('ptah::ui.cfg_join_guide_j2_title') }}</p>
                                     <div
                                         class="grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-slate-50 rounded p-2 text-[11px] mb-2">
-                                        <span class="text-slate-400">Tabela</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_table') }}</span> <span
                                             class="text-primary">products</span>
-                                        <span class="text-slate-400">ON esquerda</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_on_left') }}</span> <span
                                             class="text-primary">product_suppliers.product_id</span>
-                                        <span class="text-slate-400">ON direita</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_on_right') }}</span> <span
                                             class="text-primary">products.id</span>
-                                        <span class="text-slate-400">Colunas</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_columns') }}</span> <span
                                             class="text-primary">products.name:product_name</span>
                                     </div>
 
                                     <div
                                         class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 font-mono bg-primary-light rounded p-2 text-[11px]">
-                                        <span class="font-sans text-slate-500">Na aba Colunas:</span><span></span>
+                                        <span class="font-sans text-slate-500">{{ __('ptah::ui.cfg_guide_in_columns_tab') }}</span><span></span>
                                         <span class="text-slate-400">{{ __('ptah::ui.cfg_term_phys_name') }}</span>
                                         <span class="text-primary">product_name</span>
-                                        <span class="text-slate-400">Fonte SQL</span> <span
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_term_sql_source') }}</span> <span
                                             class="text-primary">products.name</span>
-                                        <span class="text-slate-400">Gravar</span> <span class="text-slate-400">☐
-                                            desativado</span>
+                                        <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_write') }}</span> <span class="text-slate-400">{{ __('ptah::ui.cfg_guide_off') }}</span>
                                     </div>
                                     <p class="text-[11px] text-slate-400 mt-1.5">{{
                                         __('ptah::ui.cfg_join_guide_chain_note') }}</p>
                                 </div>
 
                                 <div class="p-3 space-y-1 bg-white border rounded-md border-slate-200">
-                                    <p class="mb-1 font-semibold text-slate-700">Regras importantes</p>
+                                    <p class="mb-1 font-semibold text-slate-700">{{ __('ptah::ui.cfg_join_guide_rules_title') }}</p>
                                     <ul class="space-y-1 text-[11px] text-slate-500 list-disc list-inside">
                                         <li>{!! __('ptah::ui.cfg_join_guide_rule_phys') !!}</li>
-                                        <li><strong>Fonte SQL</strong> = nome qualificado SQL usado em WHERE/ORDER BY
-                                            (ex: <code class="px-1 rounded bg-slate-100">products.name</code>)</li>
-                                        <li><strong>Gravar</strong> deve estar <em>desativado</em> — nunca grave em
-                                            colunas de outra tabela</li>
+                                        <li>{!! __('ptah::ui.cfg_join_guide_rule_sql', ['example' => '<code class="px-1 rounded bg-slate-100">products.name</code>']) !!}</li>
+                                        <li>{!! __('ptah::ui.cfg_join_guide_rule_write') !!}</li>
                                         <li>{!! __('ptah::ui.cfg_join_guide_rule_left') !!}</li>
                                     </ul>
                                 </div>
@@ -2428,7 +2397,7 @@
                                     <span
                                         class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary-light text-primary uppercase tracking-wider">{{
                                         __('ptah::ui.cfg_join_form_editing') }}</span>
-                                    <span class="text-sm font-semibold text-slate-700">JOIN com <span
+                                    <span class="text-sm font-semibold text-slate-700">{{ __('ptah::ui.cfg_join_with') }} <span
                                             class="font-mono text-primary">{{ $joins[$editingJoinIndex]['table'] ??
                                             '' }}</span></span>
                                 </div>
@@ -2452,9 +2421,9 @@
                                 <div>
                                     <label class="cfg-label">
                                         {{ __('ptah::ui.cfg_join_table_label') }} <span
-                                            class="font-normal text-slate-400">(nome no banco)</span>
+                                            class="font-normal text-slate-400">{{ __('ptah::ui.cfg_join_table_hint_db') }}</span>
                                     </label>
-                                    <input type="text" wire:model.live="formDataJoin.table" placeholder="ex: suppliers"
+                                    <input type="text" wire:model.live="formDataJoin.table" placeholder="{{ __('ptah::ui.cfg_eg') }} suppliers"
                                         title="{{ __('ptah::ui.cfg_tip_join_table') }}"
                                         class="font-mono cfg-input {{ in_array($formDataJoin['table'] ?? '', array_column($joins, 'table')) && ($formDataJoin['table'] ?? '') !== '' && $editingJoinIndex < 0 ? 'border-red-400 bg-red-50' : '' }}" />
                                     @if(($formDataJoin['table'] ?? '') !== '' && in_array($formDataJoin['table'] ?? '',
@@ -2466,8 +2435,7 @@
                                         __('ptah::ui.cfg_join_exist_err_suffix') }}
                                         </p>
                                         @else
-                                        <p class="mt-1 text-[11px] text-slate-400">Nome exato da tabela no banco de
-                                            dados.</p>
+                                        <p class="mt-1 text-[11px] text-slate-400">{{ __('ptah::ui.cfg_join_table_exact') }}</p>
                                         @endif
                                 </div>
 
@@ -2477,20 +2445,20 @@
                                             class="font-normal text-slate-400">(ON ...)</span></label>
                                     <input type="text" wire:model="formDataJoin.first"
                                         title="{{ __('ptah::ui.cfg_tip_join_left_col') }}"
-                                        placeholder="ex: products.supplier_id" class="font-mono cfg-input" />
-                                    <p class="mt-1 text-[11px] text-slate-400">Formato <code
-                                            class="px-1 rounded bg-slate-100">tabela_principal.fk</code></p>
+                                        placeholder="{{ __('ptah::ui.cfg_eg') }} products.supplier_id" class="font-mono cfg-input" />
+                                    <p class="mt-1 text-[11px] text-slate-400">{{ __('ptah::ui.cfg_format') }} <code
+                                            class="px-1 rounded bg-slate-100">{{ __('ptah::ui.cfg_join_main_fk') }}</code></p>
                                 </div>
 
                                 {{-- ON direita --}}
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_join_right_col') }} <span
                                             class="font-normal text-slate-400">(ON ... = ...)</span></label>
-                                    <input type="text" wire:model="formDataJoin.second" placeholder="ex: suppliers.id"
+                                    <input type="text" wire:model="formDataJoin.second" placeholder="{{ __('ptah::ui.cfg_eg') }} suppliers.id"
                                         title="{{ __('ptah::ui.cfg_tip_join_right_col') }}"
                                         class="font-mono cfg-input" />
-                                    <p class="mt-1 text-[11px] text-slate-400">Formato <code
-                                            class="px-1 rounded bg-slate-100">tabela_joined.pk</code></p>
+                                    <p class="mt-1 text-[11px] text-slate-400">{{ __('ptah::ui.cfg_format') }} <code
+                                            class="px-1 rounded bg-slate-100">{{ __('ptah::ui.cfg_join_joined_pk') }}</code></p>
                                 </div>
                             </div>
 
@@ -2512,8 +2480,7 @@
                             <div>
                                 <label class="cfg-label">
                                     {{ __('ptah::ui.cfg_join_cols_label') }}
-                                    <span class="font-normal text-slate-400">(uma por linha — formato <code
-                                            class="px-1 rounded bg-slate-100">tabela.coluna:alias</code>)</span>
+                                    <span class="font-normal text-slate-400">{!! __('ptah::ui.cfg_join_cols_format', ['format' => '<code class="px-1 rounded bg-slate-100">'.e(__('ptah::ui.cfg_join_cols_format_value')).'</code>']) !!}</span>
                                 </label>
                                 <textarea wire:model="formDataJoin.selectRaw" rows="4"
                                     title="{{ __('ptah::ui.cfg_tip_join_select_raw') }}"
@@ -2529,12 +2496,11 @@
                                 <i class="bx bx-bulb text-base shrink-0 mt-0.5 text-amber-500"></i>
                                 <div class="space-y-1.5">
                                     <p class="font-semibold">{!! __('ptah::ui.cfg_join_notice_title') !!}</p>
-                                    <p>Para cada alias definido acima, crie uma coluna com:</p>
+                                    <p>{{ __('ptah::ui.cfg_join_notice_each_alias') }}</p>
                                     <ul class="list-disc list-inside space-y-0.5 ml-1">
                                         <li>{!! __('ptah::ui.cfg_join_notice_phys') !!}</li>
                                         <li>{!! __('ptah::ui.cfg_join_notice_sql') !!}</li>
-                                        <li><strong>Gravar</strong> = desativado — nunca grave em colunas de outras
-                                            tabelas</li>
+                                        <li>{!! __('ptah::ui.cfg_join_notice_write') !!}</li>
                                     </ul>
                                     <p class="mt-1 text-amber-700">{!! __('ptah::ui.cfg_join_notice_footer') !!}</p>
                                 </div>
@@ -2596,7 +2562,7 @@
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_link_linha') }}</label>
-                                    <input type="text" wire:model="configLinkLinha" placeholder="/rota/%id%"
+                                    <input type="text" wire:model="configLinkLinha" placeholder="{{ __('ptah::ui.cfg_ph_row_link') }}"
                                         title="{{ __('ptah::ui.cfg_tip_gen_link_linha') }}"
                                         class="font-mono cfg-input" />
                                 </div>
@@ -2646,7 +2612,7 @@
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="col-span-2 md:col-span-1">
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_group_break') }}</label>
-                                    <input type="text" wire:model="groupBreak" placeholder="ex: status"
+                                    <input type="text" wire:model="groupBreak" placeholder="{{ __('ptah::ui.cfg_eg') }} status"
                                         title="{{ __('ptah::ui.cfg_tip_gen_group_break') }}"
                                         class="font-mono cfg-input" />
                                     <p class="mt-1 text-[10px] text-slate-500">{{ __('ptah::ui.cfg_gen_group_break_hint') }}</p>
@@ -2661,20 +2627,20 @@
                                 </div>
                                 <div class="col-span-2 md:col-span-1">
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_detail_model') }}</label>
-                                    <input type="text" wire:model="detailModel" placeholder="ex: OrderItem"
+                                    <input type="text" wire:model="detailModel" placeholder="{{ __('ptah::ui.cfg_eg') }} OrderItem"
                                         title="{{ __('ptah::ui.cfg_tip_gen_detail_model') }}"
                                         class="font-mono cfg-input" />
                                     <p class="mt-1 text-[10px] text-slate-500">{{ __('ptah::ui.cfg_gen_detail_hint') }}</p>
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_detail_fk') }}</label>
-                                    <input type="text" wire:model="detailForeignKey" placeholder="ex: order_id"
+                                    <input type="text" wire:model="detailForeignKey" placeholder="{{ __('ptah::ui.cfg_eg') }} order_id"
                                         title="{{ __('ptah::ui.cfg_tip_gen_detail_fk') }}"
                                         class="font-mono cfg-input" />
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_detail_label') }}</label>
-                                    <input type="text" wire:model="detailTitle" placeholder="ex: Itens do pedido"
+                                    <input type="text" wire:model="detailTitle" placeholder="{{ __('ptah::ui.cfg_ph_detail_label') }}"
                                         title="{{ __('ptah::ui.cfg_tip_gen_detail_label') }}"
                                         class="cfg-input" />
                                 </div>
@@ -2697,7 +2663,7 @@
                             <div class="max-w-xs">
                                 <label class="cfg-label">{{ __('ptah::ui.cfg_gen_ttl') }}</label>
                                 <input type="number" wire:model="cacheTtl" min="0" title="{{ __('ptah::ui.cfg_tip_gen_ttl') }}" class="cfg-input" />
-                                <p class="text-[11px] text-slate-400 mt-1">300 = 5 minutos · 3600 = 1 hora</p>
+                                <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_gen_ttl_hint') }}</p>
                             </div>
                             @endif
                         </div>
@@ -2758,7 +2724,7 @@
                                     <input type="text" wire:model.live="broadcastChannel" placeholder="{{ $bcChannel }}"
                                         title="{{ __('ptah::ui.cfg_tip_broadcast_channel') }}"
                                         class="font-mono cfg-input" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Vazio = <span class="font-mono">{{
+                                    <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_empty_eq') }} <span class="font-mono">{{
                                             $bcChannel }}</span></p>
                                 </div>
                                 <div>
@@ -2766,7 +2732,7 @@
                                     <input type="text" wire:model.live="broadcastEvent" placeholder="{{ $bcEvent }}"
                                         title="{{ __('ptah::ui.cfg_tip_gen_event') }}"
                                         class="font-mono cfg-input" />
-                                    <p class="text-[11px] text-slate-400 mt-1">Vazio = <span class="font-mono">{{
+                                    <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_empty_eq') }} <span class="font-mono">{{
                                             $bcEvent }}</span></p>
                                 </div>
                             </div>
@@ -2794,11 +2760,11 @@
 
                             {{-- Preview do listener gerado --}}
                             <div class="mt-1 p-3 rounded-md bg-slate-900 text-[11px] font-mono leading-relaxed">
-                                <p class="text-slate-500 mb-1.5">// Listener auto-registrado no BaseCrud:</p>
+                                <p class="text-slate-500 mb-1.5">{{ __('ptah::ui.cfg_broadcast_listener_comment') }}</p>
                                 <p class="text-primary">&quot;{{ $bcKey }}&quot; <span
                                         class="text-slate-500">=&gt;</span> <span
                                         class="text-green-400">'handleBaseCrudUpdate'</span></p>
-                                <p class="text-slate-500 mt-1.5 text-[10px]">No Observer do Laravel, emita: <span
+                                <p class="text-slate-500 mt-1.5 text-[10px]">{{ __('ptah::ui.cfg_broadcast_observer_hint') }} <span
                                         class="text-yellow-300">broadcast(new \App\Events\{{ $bcBase
                                         }}Updated())-&gt;toOthers();</span></p>
                             </div>
@@ -2918,13 +2884,13 @@
                                     <label class="cfg-label">Gate: {{ $permLabel }}</label>
                                     <input type="text" wire:model="{{ $prop }}"
                                         title="{{ __('ptah::ui.'.$permGateTips[$prop]) }}"
-                                        placeholder="ex: admin ou manage-{{ strtolower($permLabel) }}"
+                                        placeholder="{{ __('ptah::ui.cfg_ph_gate', ['name' => strtolower($permLabel)]) }}"
                                         class="font-mono cfg-input" />
                                 </div>
                                 @endforeach
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_perm_identifier') }}</label>
-                                    <input type="text" wire:model="permissionIdentifier" placeholder="pageMinhaRotina"
+                                    <input type="text" wire:model="permissionIdentifier" placeholder="{{ __('ptah::ui.cfg_ph_perm_identifier') }}"
                                         title="{{ __('ptah::ui.cfg_tip_perm_identifier') }}"
                                         class="font-mono cfg-input" />
                                 </div>

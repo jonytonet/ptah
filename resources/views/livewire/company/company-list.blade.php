@@ -35,8 +35,8 @@
                     <th class="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 cursor-pointer" wire:click="sort('name')">
                         <span class="flex items-center gap-1">{{ __('ptah::ui.company_col_name') }} @if($sort === 'name')<span class="ptah-c-sort_active">{{ $direction === 'asc' ? '↑' : '↓' }}</span>@endif</span>
                     </th>
-                    <th class="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">E-mail</th>
-                    <th class="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">CNPJ / Tax</th>
+                    <th class="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('ptah::ui.users_field_email') }}</th>
+                    <th class="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('ptah::ui.company_col_tax') }}</th>
                     <th class="px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('ptah::ui.company_col_default') }}</th>
                     <th class="px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('ptah::ui.company_col_status') }}</th>
                     <th class="px-3 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('ptah::ui.company_col_actions') }}</th>
@@ -60,7 +60,7 @@
                             <div class="flex items-center gap-2">
                                 <span class="font-medium text-slate-800">{{ $row->name }}</span>
                                 @if($row->is_default)
-                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700">DEFAULT</span>
+                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700">{{ __('ptah::ui.company_default_tag') }}</span>
                                 @endif
                             </div>
                         <td class="px-3 py-2.5 text-slate-500">{{ $row->email ?? '—' }}</td>
@@ -128,7 +128,7 @@
             <form wire:submit="save" class="space-y-4">
                 <div class="grid grid-cols-3 gap-3">
                     <div class="col-span-2">
-                        <x-forge-input label="Name *" wire:model.blur="name" :error="$errors->first('name')" placeholder="Company name" required />
+                        <x-forge-input :label="__('ptah::ui.company_col_name').' *'" wire:model.blur="name" :error="$errors->first('name')" :placeholder="__('ptah::ui.company_form_name_ph')" required />
                     </div>
                     <div>
                         <x-forge-input :label="__('ptah::ui.company_form_label')" wire:model.blur="label" :error="$errors->first('label')" placeholder="ACME" maxlength="4" />
@@ -136,13 +136,13 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <x-forge-input label="E-mail" type="email" wire:model.blur="email" :error="$errors->first('email')" :placeholder="__('ptah::ui.company_form_email_ph')" />
+                    <x-forge-input :label="__('ptah::ui.users_field_email')" type="email" wire:model.blur="email" :error="$errors->first('email')" :placeholder="__('ptah::ui.company_form_email_ph')" />
                     <x-forge-input :label="__('ptah::ui.company_form_phone')" wire:model.blur="phone" :placeholder="__('ptah::ui.company_form_phone_ph')" />
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <x-forge-select :label="__('ptah::ui.company_form_doc_type')" wire:model="tax_type"
                         :options="collect(['cnpj','cpf','ein','vat','other'])->map(fn($v) => ['value'=>$v,'label'=>strtoupper($v)])->toArray()" />
-                    <x-forge-input label="Document number" wire:model.blur="tax_id" :error="$errors->first('tax_id')" placeholder="00.000.000/0001-00" />
+                    <x-forge-input :label="__('ptah::ui.company_form_doc_number')" wire:model.blur="tax_id" :error="$errors->first('tax_id')" placeholder="00.000.000/0001-00" />
                 </div>
                 <div class="flex items-center gap-6 pt-2">
                     <x-forge-switch wire:model="is_active" :label="__('ptah::ui.company_form_is_active')" />

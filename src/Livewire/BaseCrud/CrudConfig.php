@@ -545,8 +545,8 @@ class CrudConfig extends Component
             'colsRendererLinkTemplate' => '',
             'colsRendererLinkLabel' => '',
             'colsRendererLinkNewTab' => false,
-            'colsRendererBoolTrue' => 'Yes',
-            'colsRendererBoolFalse' => 'No',
+            'colsRendererBoolTrue' => __('ptah::ui.bool_yes'),
+            'colsRendererBoolFalse' => __('ptah::ui.bool_no'),
             'colsRendererImageWidth' => 40,
             // Mask and cleanup
             'colsMask' => '',
@@ -862,7 +862,7 @@ class CrudConfig extends Component
         if ($this->editingJoinIndex < 0) {
             $existingTables = array_column($this->joins, 'table');
             if (in_array($table, $existingTables)) {
-                session()->flash('joinError', "A JOIN for table '{$table}' already exists.");
+                session()->flash('joinError', __('ptah::ui.cfg_join_exists', ['table' => $table]));
 
                 return;
             }
@@ -1182,7 +1182,7 @@ class CrudConfig extends Component
         $this->showModal = false;
         $this->dispatch('ptah:crud-config-updated');
 
-        session()->flash('crud-success', 'Configuration saved successfully!');
+        session()->flash('crud-success', __('ptah::ui.cfg_saved_success'));
     }
 
     /**

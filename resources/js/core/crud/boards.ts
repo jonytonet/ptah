@@ -11,6 +11,7 @@
  */
 import { toQuery } from '../api';
 import { navigateTo } from '../navigate';
+import { rowStyle } from './screen';
 import type { PtahApi } from '../api';
 import type { Features, ListState, Message, Option, RowId } from '../types';
 
@@ -21,6 +22,11 @@ export interface BoardCard {
     id: RowId;
     title: string;
     subtitle: string;
+    /**
+     * Kanban only (1.68.0): the row's `contitionStyles` style, raw — the same
+     * `style` the listing sends for the row; null when no rule matches.
+     */
+    style?: string | null;
 }
 
 export interface KanbanColumn {
@@ -265,6 +271,28 @@ export function moveChoices(board: KanbanBoard, column: KanbanColumn): Option[] 
     const targets = targetsOf(board, column.value);
 
     return board.options.filter((option) => option.value !== column.value && targets.includes(option.value));
+}
+
+/** The inline styles of a kanban card painted by `contitionStyles`. */
+export interface CardPaint {
+    card?: Record<string, string>;
+    title?: Record<string, string>;
+    subtitle?: Record<string, string>;
+}
+
+/**
+ * A kanban card painted like its row in the table (1.68.0, _kanban.blade.php):
+ * the row style through `rowStyle()` — the readable text colour included —
+ * on the card, after the card's own background, so the rule wins. When the card gets a text colour the title and
+ * the subtitle follow it instead of the theme's.
+ */
+export function kanbanCardPaint(card: BoardCard): CardPaint {
+    const style = rowStyle(card.style);
+    if (!style) {
+        return {};
+    }
+
+    return style.color ? { card: style, title: { color: 'inherit' }, subtitle: { color: 'inherit', opacity: '.8' } } : { card: style };
 }
 
 /** The board with a card moved — drawn at once, put back if the server refuses. */

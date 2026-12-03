@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { forgeWords } from '../core/forge-words';
 
 export interface PtahPageHeadProps {
     title: ReactNode;
@@ -18,7 +19,7 @@ export function PtahPageHead({ title, subtitle, crumbs = [] }: PtahPageHeadProps
             <h1 className="pl-page-title">{title}</h1>
             {subtitle && <p className="pl-page-subtitle">{subtitle}</p>}
             {crumbs.length > 0 && (
-                <nav aria-label="Breadcrumb">
+                <nav aria-label={forgeWords().breadcrumb}>
                     <ol className="pl-crumbs">
                         {crumbs.map((crumb, index) => (
                             <li key={index}>

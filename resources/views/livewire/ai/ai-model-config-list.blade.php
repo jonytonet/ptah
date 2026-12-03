@@ -47,7 +47,7 @@
                     <p class="mt-1 text-xs font-mono ptah-c-ai_card_url">aistudio.google.com/app/apikey</p>
                 </div>
                 <div class="rounded-md ptah-c-ai_card p-3 shadow-sm">
-                    <p class="font-semibold ptah-c-ai_card_ttl">Ollama (Local)</p>
+                    <p class="font-semibold ptah-c-ai_card_ttl">Ollama ({{ __('ptah::ui.ai_provider_local') }})</p>
                     <p class="mt-1 text-xs ptah-c-ai_card_desc">{{ __('ptah::ui.ai_config_how_to_ollama') }}</p>
                     <p class="mt-1 text-xs font-mono ptah-c-ai_card_url">ollama.com — {{ __('ptah::ui.ai_config_api_key_optional') }}</p>
                 </div>
@@ -226,7 +226,7 @@
                     <x-forge-input
                         wire:model="model"
                         label="{{ __('ptah::ui.ai_config_model') }}"
-                        placeholder="e.g. gpt-4o-mini"
+                        :placeholder="__('ptah::ui.cfg_eg').' gpt-4o-mini'"
                         required
                         :error="$errors->first('model')"
                     />

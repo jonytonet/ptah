@@ -6,7 +6,8 @@
 import { langEn, langPtBR } from './lang';
 
 const extraEn = {
-    title: 'CRUD Config',
+    // The modal's title (1.68.0): it was "CRUD Config" over "Configurar CRUD" — two languages, one meaning.
+    title: 'Configure CRUD',
     button: 'Config',
     globalScope: 'global (default)',
     brand: 'ptah • crud engine',
@@ -120,10 +121,30 @@ const extraEn = {
     gatePlaceholder: 'e.g. admin or manage-:name',
     formOf: 'New …',
     formOfF: 'New …',
+    // Placeholder examples of the editor's fields (1.68.0: they were fixed in Portuguese).
+    phEg: 'e.g.',
+    /** The sample field of the placeholder syntax (`%field%`). */
+    phFieldToken: 'field',
+    phMethodSig: 'Namespace\\Class\\method',
+    phOr: 'or',
+    phSupplier: 'Supplier',
+    phAddress: 'Address',
+    phViewDetails: 'View details',
+    phOrderItems: 'Order items',
+    phSearch: 'Search...',
+    phDbField: 'db_field or relation.field',
+    phLinkUrl: '/orders/%id%/detail',
+    phActionValue: 'link: /orders/%id%  |  livewire: approve(%id%)  |  js: confirm(%id%)',
+    phRoutine: 'pageMyRoutine',
+    phMethod: 'App\Services\MyService\formatValue(%field%)',
+    phRoute: '/route/%id%',
+    phInList: 'active,inactive,pending',
+    phNotInList: 'deleted,archived',
+    phText: 'text',
 };
 
 const extraPtBR: typeof extraEn = {
-    title: 'CRUD Config',
+    title: 'Configurar CRUD',
     button: 'Config',
     globalScope: 'global (padrão)',
     brand: 'ptah • crud engine',
@@ -237,6 +258,24 @@ const extraPtBR: typeof extraEn = {
     gatePlaceholder: 'ex: admin ou manage-:name',
     formOf: 'Novo …',
     formOfF: 'Nova …',
+    phEg: 'ex:',
+    phFieldToken: 'campo',
+    phMethodSig: 'Namespace\\Classe\\metodo',
+    phOr: 'ou',
+    phSupplier: 'Fornecedor',
+    phAddress: 'Endereço',
+    phViewDetails: 'Ver detalhes',
+    phOrderItems: 'Itens do pedido',
+    phSearch: 'Buscar...',
+    phDbField: 'campo_db ou relation.campo',
+    phLinkUrl: '/pedidos/%id%/detalhe',
+    phActionValue: 'link: /pedidos/%id%  |  livewire: approve(%id%)  |  js: confirm(%id%)',
+    phRoutine: 'pageMinhaRotina',
+    phMethod: 'App\Services\MyService\formatValue(%campo%)',
+    phRoute: '/rota/%id%',
+    phInList: 'ativo,inativo,pendente',
+    phNotInList: 'deletado,arquivado',
+    phText: 'texto',
 };
 
 const en = { ...langEn, ...extraEn };

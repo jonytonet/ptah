@@ -234,7 +234,7 @@ input[type='color'].pc-input { padding: 2px; height: 2.5rem; }
 .pc-table tbody tr:hover td { background: var(--pc-bg-soft); }
 .pc-table tfoot td { background: var(--pc-bg-soft); font-weight: 600; color: var(--pc-text-strong); }
 .pc-th-btn { all: unset; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
-.pc-th-btn:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 2px; }
+.pc-th-btn:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 2px; }
 .pc-sort { font-size: 0.625rem; opacity: 0.35; }
 .pc-sort--on { opacity: 1; color: var(--pc-accent-ink, var(--pc-primary)); }
 .pc-col-check { width: 1%; }
@@ -274,7 +274,7 @@ input[type='color'].pc-input { padding: 2px; height: 2.5rem; }
 .pc-switch-track::after { content: ''; position: absolute; top: 50%; left: .25rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); transform: translateY(-50%); transition: transform .2s; }
 .pc-switch input:checked + .pc-switch-track { background: var(--pc-primary); }
 .pc-switch input:checked + .pc-switch-track::after { transform: translate(1.25rem, -50%); }
-.pc-switch input:focus-visible + .pc-switch-track { outline: 2px solid var(--pc-primary); outline-offset: 2px; }
+.pc-switch input:focus-visible + .pc-switch-track { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 2px; }
 
 .pc-combo { position: relative; }
 .pc-combo-list {
@@ -700,7 +700,7 @@ textarea.pf-control { min-height: 5.25rem; resize: vertical; }
 .pa-foot { margin: 1.5rem 0 0; text-align: center; font-size: 0.875rem; color: var(--ptah-text-muted, #5a6473); }
 .pa-copy { margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--ptah-text-muted, #5a6473); }
 /* The profile page (livewire/auth/profile): each tab a card, forms max-w-lg. */
-.pa-profile .pf-card { margin-top: 1rem; }
+.pa-profile .pf-card { max-width: 40rem; margin-top: 1rem; }
 .pa-narrow { max-width: 32rem; }
 .pa-gap { margin-bottom: 1.25rem; }
 .pa-gap-sm { margin-bottom: 0.75rem; }
@@ -788,7 +788,7 @@ textarea.pf-control { min-height: 5.25rem; resize: vertical; }
 .pd-stat:hover { border-color: color-mix(in srgb, var(--ptah-primary, #5b21b6) 40%, transparent); }
 .pd-stat-text { flex: 1; min-width: 0; }
 .pd-stat-title { margin: 0; font-size: 0.875rem; font-weight: 500; color: var(--ptah-text-faint, #5e636a); }
-.pd-stat-value { margin: 0.25rem 0 0; font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: var(--ptah-text-strong, #0f172a); overflow-wrap: anywhere; }
+.pd-stat-value { margin: 0.25rem 0 0; font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: var(--ptah-text-strong, #0f172a); overflow-wrap: break-word; }
 .pd-stat-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 3rem; height: 3rem; margin-left: 1rem; border-radius: 0.375rem; --pd-c: var(--ptah-primary, var(--color-primary, #5b21b6)); background: color-mix(in srgb, var(--pd-c) 10%, transparent); color: var(--pd-c); }
 .pd-stat[data-color="success"] .pd-stat-icon { --pd-c: var(--color-success, #10b981); }
 .pd-stat-icon .pc-ico { width: 1.5rem; height: 1.5rem; }
@@ -1282,7 +1282,7 @@ button.pl-bell-item:disabled { cursor: default; }
 
 .pc-image-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
 .pc-image-pick { position: relative; cursor: pointer; }
-.pc-image-pick:focus-within { outline: 2px solid var(--pc-primary); outline-offset: 2px; }
+.pc-image-pick:focus-within { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 2px; }
 .pc-image-busy { margin: 0; }
 .pc-image-remove { border: 0; background: transparent; padding: 0; font: inherit; font-size: 0.75rem; color: var(--pc-danger-ink, var(--pc-danger)); cursor: pointer; }
 .pc-image-preview { margin-top: 10px; }
@@ -1336,7 +1336,7 @@ button.pl-bell-item:disabled { cursor: default; }
     --pc-thead-bg: var(--ptah-panel, #f8fafc);
     --pc-sticky-bg: var(--pc-bg);
     --pc-sticky-hover: var(--pc-bg-hover);
-    --pc-sticky-shadow: -4px 0 6px -4px rgba(15, 23, 42, .08);
+    --pc-sticky-shadow: -6px 0 8px -4px rgba(15, 23, 42, .16);
     --pc-card-shadow: 0 1px 2px rgba(15, 23, 42, .04);
     --pc-dd-shadow: 0 10px 15px -3px rgba(15, 23, 42, .08), 0 4px 6px -4px rgba(15, 23, 42, .08), 0 0 0 1px rgba(15, 23, 42, .04);
 }
@@ -1369,7 +1369,8 @@ button.pl-bell-item:disabled { cursor: default; }
     --pc-thead-bg: color-mix(in srgb, var(--ptah-panel, #172033) 80%, transparent);
     --pc-sticky-bg: var(--pc-canvas);
     --pc-sticky-hover: color-mix(in srgb, var(--pc-bg-hover) 30%, var(--pc-canvas));
-    --pc-sticky-shadow: -4px 0 6px -4px rgba(0, 0, 0, .3);
+    --pc-sticky-shadow: -6px 0 8px -4px rgba(0, 0, 0, .55);
+    --pc-hexbadge-ink: #fff;
     --pc-card-shadow: none;
     --pc-dd-shadow: 0 10px 15px -3px rgba(0, 0, 0, .4), 0 4px 6px -4px rgba(0, 0, 0, .4);
 }
@@ -1440,7 +1441,7 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-seg { display: inline-flex; overflow: hidden; border: 1px solid var(--pc-control-line); border-radius: .375rem; background: var(--pc-bg); }
 .pc-seg-btn { display: inline-flex; align-items: center; justify-content: center; height: calc(var(--pc-control-h) - 2px); padding: 0 var(--pc-control-px); border: 0; background: transparent; color: var(--pc-text-2); cursor: pointer; transition: background-color .15s, color .15s; }
 .pc-seg-btn:hover { background: var(--pc-bg-hover); }
-.pc-seg-btn:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: -2px; }
+.pc-seg-btn:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: -2px; }
 .pc-seg-btn[aria-pressed='true'] { background: var(--pc-on-bg); color: var(--pc-on-ink); }
 /* Per-page select (.ptah-c-perpage). */
 .pc-perpage { height: var(--pc-control-h); padding: 0 .5rem; border: 1px solid var(--ptah-line-field, var(--pc-line-field)); border-radius: .375rem; background: var(--pc-field-muted); color: var(--pc-text-2); font: inherit; font-size: var(--pc-control-fs); cursor: pointer; }
@@ -1504,12 +1505,23 @@ button.pl-bell-item:disabled { cursor: default; }
     color: var(--pc-text-muted); font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; text-align: start; white-space: nowrap;
 }
 .pc-grid th.pc-th-narrow { width: 2rem; min-width: 0; }
-.pc-th-in { display: flex; align-items: center; gap: .375rem; }
-.pc-th-grip { display: inline-flex; color: var(--pc-text-muted); opacity: 0; cursor: grab; transition: opacity .15s; }
-.pc-grid th:hover .pc-th-grip { opacity: .6; }
+.pc-th-in { position: relative; display: flex; align-items: center; gap: .375rem; }
+/* The grip sits in the th's left padding, out of the flow (1.68.0): in the flow
+   its 12px + the gap pushed every label ~18px off its column and widened the
+   table ~180px, hiding the last column. The whole th stays draggable. */
+.pc-th-grip { position: absolute; left: -.75rem; top: 50%; display: inline-flex; color: var(--pc-text-muted); opacity: 0; cursor: grab; transform: translateY(-50%); transition: opacity .15s; }
+.pc-grid th:hover .pc-th-grip, .pc-grid th:focus-within .pc-th-grip { opacity: .6; }
+/* The label follows the column's alignment (numbers to the right). */
+.pc-grid th.pc-align-right .pc-th-sort, .pc-grid th.pc-align-right .pc-th-label { justify-content: flex-end; text-align: right; }
+.pc-grid th.pc-align-center .pc-th-sort, .pc-grid th.pc-align-center .pc-th-label { justify-content: center; text-align: center; }
+.pc-grid td.pc-align-right { font-variant-numeric: tabular-nums; }
+/* Badge with a hex colour (colsRendererBadges color "#f59e0b"): the raw hex as
+   the text was 1.8:1 on a light row. The ink is the hex darkened (lightened in
+   dark mode); a painted row sets --pc-hexbadge-ink for its own background. */
+.pc-hexbadge { background: color-mix(in srgb, var(--pb) 8%, transparent); color: color-mix(in srgb, var(--pb) 45%, var(--pc-hexbadge-ink, #000)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pb) 25%, transparent); }
 .pc-th-sort { flex: 1; display: inline-flex; align-items: center; gap: .25rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; letter-spacing: inherit; text-transform: inherit; cursor: pointer; user-select: none; }
 .pc-th-sort:hover { color: var(--pc-accent-ink); }
-.pc-th-sort:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 2px; }
+.pc-th-sort:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 2px; }
 .pc-sort-on { color: var(--pc-accent-ink); }
 .pc-sort-idle { color: var(--pc-text-muted); }
 .pc-grid th.pc-th-dragging { opacity: .45; }
@@ -1530,12 +1542,31 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-tr:hover .pc-sticky { background: var(--pc-sticky-hover); }
 .pc-tr--selected .pc-sticky { background: var(--pc-on-bg-2); }
 .pc-grid .pc-th-action { width: 1%; min-width: 0; text-align: center; }
+/* More to scroll (1.68.0): a wide listing (15 columns of /sales need ~1.7k px)
+   scrolls sideways, and the column that runs under the fixed actions cell read
+   as cut off — its header (and sort arrow) hidden, no hint that more follows.
+   While the grid can still scroll right, the content fades into the fixed cell;
+   at the end of the scroll (or with nothing to scroll: the timeline is inactive)
+   the fade goes. Scroll-driven animation; without it, only the shadow as before.
+   Same rule as .ptah-c-sticky_cell of ptah-components.css. */
+@supports (animation-timeline: scroll()) {
+    .pc-grid-wrap { scroll-timeline: --pc-grid-x x; }
+    .pc-grid .pc-sticky::before { content: ''; position: absolute; top: 0; bottom: 0; right: 100%; width: 1.75rem; pointer-events: none; background: linear-gradient(to left, var(--pc-sticky-fade, var(--pc-sticky-bg)), transparent); opacity: 0; animation: pc-more-x linear both; animation-timeline: --pc-grid-x; }
+    .pc-grid th.pc-sticky { --pc-sticky-fade: var(--ptah-panel, #f8fafc); }
+    .ptah-dark .pc-grid th.pc-sticky, .dark .pc-grid th.pc-sticky { --pc-sticky-fade: color-mix(in srgb, var(--ptah-panel, #172033) 80%, var(--pc-canvas)); }
+    .pc-tr:hover .pc-sticky { --pc-sticky-fade: var(--pc-sticky-hover); }
+    .pc-tr--selected .pc-sticky { --pc-sticky-fade: var(--pc-on-bg-2); }
+}
+@keyframes pc-more-x { from, 96% { opacity: 1; } to { opacity: 0; } }
 /* Row buttons: faded until the row is hovered (.ptah-row-btns). */
-.pc-row-btns { display: flex; align-items: center; justify-content: center; gap: .25rem; opacity: .35; transition: opacity .12s ease; }
+.pc-row-btns { display: flex; align-items: center; justify-content: center; gap: .25rem; opacity: .7; transition: opacity .12s ease; }
 .pc-tr:hover .pc-row-btns, .pc-row-btns:focus-within { opacity: 1; }
 @media (hover: none) { .pc-row-btns { opacity: 1; } }
 .pc-act { display: inline-flex; align-items: center; justify-content: center; padding: .5rem; border: 0; border-radius: .25rem; background: transparent; cursor: pointer; text-decoration: none; transition: color .15s, opacity .15s; }
-.pc-act:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 1px; }
+/* Focus rings read --pc-accent-ink (the accent in light, its lite tint in dark):
+   --pc-primary itself sat at 2.33:1 on the dark page (1.68.0). Every
+   `outline: 2px solid` ring of this file follows the same rule. */
+.pc-act:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 1px; }
 .pc-act--edit { color: var(--pc-accent-ink); }
 .pc-act--edit:hover, .pc-act--del:hover, .pc-act--restore:hover, .pc-act--custom:hover { opacity: .8; }
 .pc-act--dup { color: var(--pc-text-muted); }
@@ -1558,6 +1589,15 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-act--more { color: var(--pc-text-muted); }
 .pc-act--more:hover, .pc-act--more[aria-expanded='true'] { color: var(--pc-accent-ink); }
 .pc-row-sep { flex: none; width: 1px; height: 1rem; background: var(--pc-line); }
+/* A row painted by contitionStyles (1.68.0): its action icons take the row's
+   readable ink (--pc-row-ink, set by rowStyle() / RowStyle::readable()) — the
+   theme's accent, danger and muted colours sat at 1.1–1.6:1 on a light row in
+   dark mode. Hover tints the button with the ink instead of fading it, and the
+   focus ring follows the ink. Same rules as .ptah-c-act_* of ptah-components.css. */
+[style*='--pc-row-ink'] .pc-act, [style*='--pc-row-ink'] .pc-act[data-color], [style*='--pc-row-ink'] .pc-act:hover { color: var(--pc-row-ink); opacity: 1; }
+[style*='--pc-row-ink'] .pc-act:hover, [style*='--pc-row-ink'] .pc-act[aria-expanded='true'] { background: color-mix(in srgb, var(--pc-row-ink) 14%, transparent); }
+[style*='--pc-row-ink'] .pc-act:focus-visible { outline-color: var(--pc-row-ink); }
+[style*='--pc-row-ink'] .pc-row-sep { background: color-mix(in srgb, var(--pc-row-ink) 35%, transparent); }
 .pc-row-more { display: inline-flex; }
 .pc-row-btns:has(.pc-row-menu) { opacity: 1; }
 .pc-grid td.pc-sticky:has(.pc-row-menu) { z-index: 30; }
@@ -1567,7 +1607,7 @@ button.pl-bell-item:disabled { cursor: default; }
 /* Fold / unfold the column: the header button, and the 1.75rem strip that stays. */
 .pc-th-fold { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: .375rem; background: transparent; color: var(--pc-text-muted); cursor: pointer; }
 .pc-th-fold:hover { background: var(--pc-menu-hover); color: var(--pc-accent-ink); }
-.pc-th-fold:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 1px; }
+.pc-th-fold:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 1px; }
 .pc-grid .pc-sticky--folded { width: 1.75rem; min-width: 1.75rem; max-width: 1.75rem; padding-inline: .125rem; }
 @keyframes pc-fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) { .pc-row-btns { animation: pc-fade-in .12s ease-out; } }
@@ -1648,7 +1688,7 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-dialog-foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
 .pc-dbtn { padding: .5rem 1rem; border: 0; border-radius: .375rem; background: transparent; color: var(--pc-text-2); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
 .pc-dbtn:hover { background: var(--pc-ghost); }
-.pc-dbtn:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 1px; }
+.pc-dbtn:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 1px; }
 .pc-dbtn--danger { background: var(--color-danger-dark, #dc2626); color: var(--pc-on-accent); }
 .pc-dbtn--danger:hover { background: var(--color-danger-dark, #dc2626); opacity: .9; }
 .pc-dbtn--primary { background: var(--pc-primary); color: var(--pc-on-accent); }
@@ -1670,18 +1710,37 @@ button.pl-bell-item:disabled { cursor: default; }
 @keyframes pc-spin { to { transform: rotate(360deg); } }
 
 /* Server-rendered badges in cells: the Tailwind 50/700 palette of
-   HasCrudRenderers::badgeColorClasses stays light on a dark page; give them
-   the dark tint the tokens give every other chip. */
+   HasCrudRenderers::badgeColorClasses (the named colours green … gray).
+   Light: the same values as the print view, so a stack whose Tailwind build
+   never saw these classes (the Rust and Vue apps) still colours them.
+   Dark: they stayed light on a dark page; give them the dark tint the tokens give
+   every other chip. Inside a painted row the text takes the row's readable ink
+   (--pc-row-ink, inherited from the <tr>/card): the dark-mode shades sat at
+   1.3–3.5:1 on a light or a dark painted row (1.68.0). The -300 shades keep
+   ≥ 4.5:1 on the plain dark row, hover and zebra included (indigo-400 was 4.9,
+   red-400 4.47 on a hovered row). */
+.pc-root .bg-green-50 { background-color: #f0fdf4; } .pc-root .text-green-700 { color: #15803d; }
+.pc-root .bg-yellow-50 { background-color: #fefce8; } .pc-root .text-yellow-800 { color: #854d0e; }
+.pc-root .bg-red-50 { background-color: #fef2f2; } .pc-root .text-red-700 { color: #b91c1c; }
+.pc-root .bg-blue-50 { background-color: #eff6ff; } .pc-root .text-blue-700 { color: #1d4ed8; }
+.pc-root .bg-indigo-50 { background-color: #eef2ff; } .pc-root .text-indigo-700 { color: #4338ca; }
+.pc-root .bg-purple-50 { background-color: #faf5ff; } .pc-root .text-purple-700 { color: #7e22ce; }
+.pc-root .bg-pink-50 { background-color: #fdf2f8; } .pc-root .text-pink-700 { color: #be185d; }
+.pc-root .bg-gray-50 { background-color: #f9fafb; } .pc-root .text-gray-600 { color: #4b5563; }
 .ptah-dark .pc-root :is(.bg-green-50, .bg-yellow-50, .bg-red-50, .bg-blue-50, .bg-indigo-50, .bg-purple-50, .bg-pink-50, .bg-gray-50),
 .dark .pc-root :is(.bg-green-50, .bg-yellow-50, .bg-red-50, .bg-blue-50, .bg-indigo-50, .bg-purple-50, .bg-pink-50, .bg-gray-50) { background-color: color-mix(in srgb, currentColor 14%, transparent); }
-.ptah-dark .pc-root .text-green-700, .dark .pc-root .text-green-700 { color: #4ade80; }
-.ptah-dark .pc-root .text-yellow-800, .dark .pc-root .text-yellow-800 { color: #facc15; }
-.ptah-dark .pc-root .text-red-700, .dark .pc-root .text-red-700 { color: #f87171; }
-.ptah-dark .pc-root .text-blue-700, .dark .pc-root .text-blue-700 { color: #60a5fa; }
-.ptah-dark .pc-root .text-indigo-700, .dark .pc-root .text-indigo-700 { color: #818cf8; }
-.ptah-dark .pc-root .text-purple-700, .dark .pc-root .text-purple-700 { color: #c084fc; }
-.ptah-dark .pc-root .text-pink-700, .dark .pc-root .text-pink-700 { color: #f472b6; }
-.ptah-dark .pc-root .text-gray-600, .dark .pc-root .text-gray-600 { color: #cbd5e1; }
+.ptah-dark .pc-root .text-green-700, .dark .pc-root .text-green-700 { color: var(--pc-row-ink, #4ade80); }
+.ptah-dark .pc-root .text-yellow-800, .dark .pc-root .text-yellow-800 { color: var(--pc-row-ink, #facc15); }
+.ptah-dark .pc-root .text-red-700, .dark .pc-root .text-red-700 { color: var(--pc-row-ink, #fca5a5); }
+.ptah-dark .pc-root .text-blue-700, .dark .pc-root .text-blue-700 { color: var(--pc-row-ink, #93c5fd); }
+.ptah-dark .pc-root .text-indigo-700, .dark .pc-root .text-indigo-700 { color: var(--pc-row-ink, #a5b4fc); }
+.ptah-dark .pc-root .text-purple-700, .dark .pc-root .text-purple-700 { color: var(--pc-row-ink, #d8b4fe); }
+.ptah-dark .pc-root .text-pink-700, .dark .pc-root .text-pink-700 { color: var(--pc-row-ink, #f9a8d4); }
+.ptah-dark .pc-root .text-gray-600, .dark .pc-root .text-gray-600 { color: var(--pc-row-ink, #cbd5e1); }
+/* The colour renderer's code (`■ teal`, `#ef4444`): text-gray-700 is a light-theme
+   colour, 1.73:1 on the dark page and 1.03:1 on a dark painted row. It takes the
+   row's ink, else the theme's secondary text. Same rule in ptah-components.css. */
+.pc-root code.text-gray-700 { color: var(--pc-row-ink, var(--pc-text-2)); }
 
 /* Card footer buttons (_cards: `p-2 -m-1`), configured actions first. */
 .pc-card-btns { display: flex; align-items: center; justify-content: flex-end; gap: .25rem; }
@@ -1754,7 +1813,7 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-card:hover { box-shadow: 0 4px 6px -1px rgba(15, 23, 42, .1), 0 2px 4px -2px rgba(15, 23, 42, .1); }
 .pc-card--link { cursor: pointer; }
 .pc-card--selected { background: var(--pc-on-bg-2); box-shadow: inset 2px 0 0 var(--pc-accent-ink); }
-.pc-card:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 2px; }
+.pc-card:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 2px; }
 .pc-card-head { display: flex; align-items: flex-start; gap: .625rem; margin-bottom: .75rem; }
 .pc-card-head input[type='checkbox'] { margin-top: .125rem; }
 .pc-card-heading { flex: 1; min-width: 0; }
@@ -1775,14 +1834,13 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-kanban[aria-busy='true'] { opacity: .7; }
 .pc-kanban-error { flex: 0 0 100%; }
 .pc-kanban-col { display: flex; flex: 0 0 18rem; flex-direction: column; border: 1px solid var(--pc-line); border-radius: .375rem; background: var(--pc-sunken); }
-.pc-kanban-col--over { outline: 2px solid var(--pc-primary); outline-offset: -2px; }
+.pc-kanban-col--over { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: -2px; }
 .pc-kanban-head { display: flex; align-items: center; justify-content: space-between; padding: .5rem .75rem; border-bottom: 1px solid var(--pc-hairline); background: var(--ptah-panel, var(--pc-bg-soft)); border-radius: .375rem .375rem 0 0; }
 .pc-kanban-ttl { display: flex; align-items: center; gap: .25rem; margin: 0; color: var(--pc-text-strong); font-size: .875rem; font-weight: 600; }
 .pc-kanban-count { color: var(--pc-text-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
 .pc-kanban-list { display: flex; flex-direction: column; gap: .5rem; min-height: 4rem; margin: 0; padding: .5rem; list-style: none; }
 .pc-kanban-card { padding: .5rem; border: 1px solid var(--pc-hairline); border-radius: .375rem; background: var(--pc-bg); font-size: .875rem; }
 .pc-kanban-card[draggable='true'] { cursor: grab; }
-.pc-kanban-col--locked .pc-kanban-card { opacity: .75; }
 .pc-kanban-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ptah-text, var(--pc-text)); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
 .pc-kanban-open:hover, .pc-kanban-open:focus-visible { text-decoration: underline; outline: none; }
 .pc-kanban-sub { margin: .125rem 0 0; overflow: hidden; color: var(--pc-text-muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -1803,7 +1861,9 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-cal[aria-busy='true'] { opacity: .7; }
 .pc-cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid var(--pc-hairline); background: var(--ptah-panel, var(--pc-bg-soft)); border-radius: .375rem .375rem 0 0; }
 .pc-cal-center { display: flex; align-items: center; gap: .5rem; }
-.pc-cal-ttl { margin: 0; color: var(--pc-text-strong); font-size: .875rem; font-weight: 600; text-transform: capitalize; }
+/* Only the first letter (1.68.0): capitalize made "Dezembro De 2026". */
+.pc-cal-ttl { margin: 0; color: var(--pc-text-strong); font-size: .875rem; font-weight: 600; }
+.pc-cal-ttl::first-letter { text-transform: uppercase; }
 /* forge-button dark flat sm. */
 .pc-cal-btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; padding: .375rem .75rem; border: 0; border-radius: .375rem; background: transparent; color: var(--pc-text-strong); font: inherit; font-size: .75rem; font-weight: 600; line-height: 1rem; cursor: pointer; transition: background-color .15s; }
 .pc-cal-btn:hover { background: var(--pc-ghost); }
@@ -1931,7 +1991,8 @@ button.pl-bell-item:disabled { cursor: default; }
 /* forge-input's label (block text-xs font-medium mb-1) … */
 .pc-fm .pc-label { display: block; margin: 0 0 .25rem; color: var(--pc-text-2); font-size: .75rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
 /* … and the custom fields' (block mb-1.5 text-xs font-semibold uppercase tracking-wide ptah-c-form_lbl). */
-.pc-fm .pc-label--caps { margin-bottom: .375rem; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; }
+/* One label style in the form (1.68.0): the custom blocks no longer shout in caps. */
+.pc-fm .pc-label--caps { margin-bottom: .375rem; }
 .ptah-dark .pc-fm .pc-label, .dark .pc-fm .pc-label { color: var(--pc-text-muted); }
 .pc-fm .pc-required { margin-left: .125rem; color: var(--pc-danger-ink, var(--pc-danger)); }
 .pc-fm .pc-input {
@@ -2075,7 +2136,7 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-fp .pc-fp-block input.pc-fp-in, .pc-fp .pc-fp-block select.pc-fp-in { height: var(--pc-control-h, 2.25rem); font-size: .875rem; }
 .pc-fp .pc-fp-block-clear { position: absolute; top: .55rem; right: .65rem; display: inline-block; padding: 0; border: 0; border-radius: .25rem; background: transparent; color: var(--pc-text-muted); font: inherit; font-size: .75rem; cursor: pointer; transition: color .15s; }
 .pc-fp .pc-fp-block-clear:hover { color: var(--pc-accent-ink, var(--pc-primary)); }
-.pc-fp .pc-fp-block-clear:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 2px; }
+.pc-fp .pc-fp-block-clear:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 2px; }
 .pc-fp-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .875rem 1.25rem; border-bottom: 1px solid var(--pc-hairline, var(--pc-line)); border-radius: .5rem .5rem 0 0; background: var(--ptah-panel, var(--pc-bg-soft)); }
 .ptah-dark .pc-fp-hd, .dark .pc-fp-hd { background: color-mix(in srgb, var(--ptah-panel, var(--pc-bg-soft)) 60%, transparent); }
 .pc-fp-hd-side { display: flex; align-items: center; gap: .5rem; }
@@ -2083,9 +2144,10 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-fp-ttl { margin: 0; color: var(--ptah-text, var(--pc-text)); font-size: .875rem; font-weight: 600; }
 .pc-fp-count { padding: .125rem .5rem; border: 1px solid var(--pc-on-line, var(--pc-primary)); border-radius: 9999px; background: var(--pc-on-bg-2, var(--pc-primary-soft)); color: var(--pc-accent-ink, var(--pc-primary)); font-size: .75rem; font-weight: 500; }
 /* forge-button flat danger sm */
-.pc-fp-clear { display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .75rem; border: 0; border-radius: .375rem; background: transparent; color: var(--pc-danger-ink, var(--pc-danger)); font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; transition: background-color .15s; }
-.pc-fp-clear:hover { background: color-mix(in srgb, var(--pc-danger) 10%, transparent); }
-.pc-fp-clear:focus-visible { outline: 2px solid var(--pc-danger); outline-offset: 1px; }
+/* "Limpar tudo": neutral, as the chips' .pc-chips-clear (1.68.0: red read as "delete"). */
+.pc-fp-clear { display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .75rem; border: 0; border-radius: .375rem; background: transparent; color: var(--pc-text-muted); font: inherit; font-size: .75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; transition: background-color .15s, color .15s; }
+.pc-fp-clear:hover { background: var(--pc-bg-hover); color: var(--pc-text-strong); }
+.pc-fp-clear:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 1px; }
 .pc-fp-body { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
 .pc-fp-section { margin: 0 0 .5rem; color: var(--pc-text-faint, var(--pc-text-muted)); font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 .pc-fp-chips { display: flex; flex-wrap: wrap; gap: .375rem; }
@@ -2093,7 +2155,7 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-fp-ql:hover { border-color: var(--pc-on-line, var(--pc-primary)); color: var(--pc-accent-ink, var(--pc-primary)); }
 .pc-fp-ql[aria-pressed='true'] { border-color: var(--pc-primary); background: var(--pc-primary); color: var(--pc-on-accent, #fff); }
 .pc-fp-ql[aria-pressed='true']:hover { background: var(--ptah-primary-deep, color-mix(in srgb, var(--pc-primary) 80%, #000)); color: var(--pc-on-accent, #fff); }
-.pc-fp-ql:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 1px; }
+.pc-fp-ql:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 1px; }
 .pc-fp-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 1rem; row-gap: .75rem; }
 @media (min-width: 640px) { .pc-fp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pc-fp-wide { grid-column: span 2; } }
 @media (min-width: 1024px) { .pc-fp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -2166,7 +2228,7 @@ select.pc-fp-select { height: calc(var(--pc-control-h, 2.25rem) + .25rem); paddi
 .ptah-dark .pc-fp-ft, .dark .pc-fp-ft { background: color-mix(in srgb, var(--ptah-panel, var(--pc-bg-soft)) 40%, transparent); }
 .pc-fp-save { display: inline-flex; align-items: center; gap: .25rem; padding: 0; border: 0; background: transparent; color: var(--pc-text-muted); font: inherit; font-size: .75rem; cursor: pointer; transition: color .15s; }
 .pc-fp-save:hover { color: var(--pc-accent-ink, var(--pc-primary)); }
-.pc-fp-save:focus-visible, .pc-fp-save-cancel:focus-visible, .pc-fp-hist:focus-visible, .pc-fp-sv-load:focus-visible, .pc-fp-sv-del:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 1px; }
+.pc-fp-save:focus-visible, .pc-fp-save-cancel:focus-visible, .pc-fp-hist:focus-visible, .pc-fp-sv-load:focus-visible, .pc-fp-sv-del:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 1px; }
 .pc-fp-hist-clear { margin-left: .25rem; }
 .pc-fp-save-form { display: flex; align-items: center; gap: .5rem; width: 100%; }
 .pc-fp-save-in { flex: 1; min-width: 0; padding: .375rem .75rem; border: 1px solid var(--pc-line-control, var(--pc-line)); border-radius: .375rem; background: var(--pc-field-muted, var(--pc-bg)); color: var(--pc-text-field, var(--pc-text-strong)); font: inherit; font-size: .875rem; transition: border-color .15s, box-shadow .15s; }
@@ -2188,7 +2250,7 @@ select.pc-fp-select { height: calc(var(--pc-control-h, 2.25rem) + .25rem); paddi
 .pc-urlbanner-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
 .pc-urlbanner-btn { margin-left: auto; display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .625rem; border: 1px solid var(--pc-control-line, var(--pc-line)); border-radius: .375rem; background: var(--pc-bg); color: var(--pc-text-2, var(--pc-text)); font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; transition: background-color .15s; }
 .pc-urlbanner-btn:hover { background: var(--pc-bg-hover); }
-.pc-urlbanner-btn:focus-visible { outline: 2px solid var(--pc-primary); outline-offset: 1px; }
+.pc-urlbanner-btn:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: 1px; }
 
 /* ── Copy / filter buttons over a cell (core/crud/cell-actions) ──────────── */
 .pc-cell-actions { position: fixed; z-index: 60; display: none; gap: 4px; }
@@ -2257,15 +2319,22 @@ select.pc-fp-select { height: calc(var(--pc-control-h, 2.25rem) + .25rem); paddi
 .pa-ai-chat-root .pa-ai-chat-panel { position: relative; display: flex; flex-direction: column; width: 24rem; max-width: calc(100vw - 2rem); max-height: min(35rem, calc(100vh - 6.25rem)); overflow: hidden; border: 1px solid var(--pc-line); border-radius: 1rem; background: var(--pc-bg); color: var(--pc-text); box-shadow: var(--pc-shadow); }
 .pa-ai-chat-root .pa-ai-chat-panel--expanded { position: fixed; inset: 0; width: 100%; max-width: none; max-height: none; border-radius: 0; }
 .pa-ai-chat-head { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: .75rem 1rem; background: var(--pc-primary); color: var(--pc-on-primary); }
-.pa-ai-chat-head-btn { padding: .25rem; border: 0; border-radius: .25rem; background: transparent; color: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+.pa-ai-chat-head-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; padding: .25rem; border: 0; border-radius: .375rem; background: transparent; color: inherit; font-size: 1rem; line-height: 1; cursor: pointer; transition: background-color .15s; }
+.pa-ai-chat-head-btn:hover { background: rgb(255 255 255 / .15); }
+.pa-ai-chat-head-btn:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .pa-ai-chat-bar { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; padding: .5rem .75rem; border-bottom: 1px solid var(--pc-line); }
 .pa-ai-chat-list { display: flex; flex: 1; flex-direction: column; gap: .75rem; padding: .75rem 1rem; overflow-y: auto; }
 .pa-ai-chat-user { align-self: flex-end; max-width: 85%; padding: .5rem .75rem; border-radius: 1rem .25rem 1rem 1rem; background: var(--pc-primary); color: var(--pc-on-primary); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pa-ai-chat-bot { align-self: flex-start; max-width: 85%; padding: .5rem .75rem; border-radius: .25rem 1rem 1rem 1rem; background: var(--pc-bg-soft); font-size: .875rem; overflow-wrap: anywhere; }
+/* A table in an answer (markdown): it came with no style at all. */
+.pa-ai-chat-bot table { display: block; max-width: 100%; margin: .5rem 0; overflow-x: auto; border-collapse: collapse; font-size: .75rem; }
+.pa-ai-chat-bot th, .pa-ai-chat-bot td { padding: .25rem .5rem; border: 1px solid var(--pc-line); text-align: left; vertical-align: top; overflow-wrap: normal; }
+.pa-ai-chat-bot th { background: var(--pc-bg); color: var(--pc-text-muted); font-weight: 600; }
 .pa-ai-chat-chip { display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; padding: .125rem .375rem; border: 1px solid var(--pc-line); border-radius: .375rem; font-size: .75rem; }
 .pa-ai-chat-error { padding: .5rem .75rem; border: 1px solid var(--pc-danger); border-radius: .5rem; color: var(--pc-danger-ink, var(--pc-danger)); font-size: .75rem; }
 .pa-ai-chat-foot { flex-shrink: 0; padding: .75rem; border-top: 1px solid var(--pc-line); }
 .pa-ai-chat-input { flex: 1; min-height: 2.375rem; max-height: 8rem; padding: .5rem .75rem; border: 1px solid var(--pc-line-field, var(--pc-line)); border-radius: .75rem; background: var(--pc-bg); color: var(--pc-text); font-size: .875rem; resize: none; }
+.pa-ai-chat-input:focus { outline: none; border-color: var(--pc-primary); box-shadow: 0 0 0 3px var(--pc-ring); }
 .pa-ai-chat-send { flex-shrink: 0; width: 2.25rem; height: 2.25rem; border: 0; border-radius: .75rem; background: var(--pc-primary); color: var(--pc-on-primary); cursor: pointer; }
 .pa-ai-chat-hint { margin: .375rem 0 0; text-align: center; font-size: .75rem; color: var(--pc-text-muted); }
 .pa-ai-chat-drop { position: absolute; inset: .5rem; z-index: 10; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--pc-primary); border-radius: .75rem; background: var(--pc-bg); font-size: .875rem; pointer-events: none; }
@@ -2284,9 +2353,15 @@ select.pc-fp-select { height: calc(var(--pc-control-h, 2.25rem) + .25rem); paddi
 .pa-menu-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .375rem; background: var(--pc-bg-soft); font-size: 1.25rem; }
 .pa-menu-error { margin: .25rem 0 0; font-size: .75rem; color: var(--pc-danger-ink, var(--pc-danger)); }
 .pa-menu-section { padding: 1rem; border: 1px solid var(--pc-line); border-radius: var(--pc-radius); background: var(--pc-bg); }
-.pa-menu-row[data-inactive] { opacity: .5; }
+/* An inactive item: its content recedes, its buttons do not (1.68.0: the whole
+   row at 50% put the toggle and the edit/delete buttons under 4.5:1). */
+.pa-menu-row[data-inactive] td:not(.pc-col-actions):not(.pa-menu-status), .pa-menu-row[data-inactive] .pa-menu-pill { color: var(--pc-text-muted); }
+.pa-menu-row[data-inactive] .pa-menu-icon { opacity: .55; }
+.pa-menu-icon--row { width: 1.75rem; height: 1.75rem; font-size: 1.125rem; vertical-align: middle; }
 .pa-menu-toggle { padding: .125rem .625rem; font-size: .75rem; color: var(--pc-danger-ink, var(--pc-danger)); }
-.pa-menu-toggle[data-active] { color: var(--pc-success); }
+/* Light: the theme's success green is 2.5:1 on white; a darker green reads. */
+.pa-menu-toggle[data-active] { color: #047857; }
+.dark .pa-menu-toggle[data-active], .ptah-dark .pa-menu-toggle[data-active], [data-theme='dark'] .pa-menu-toggle[data-active] { color: var(--pc-success); }
 .pa-exp-status { display: inline-block; padding: .125rem .5rem; border-radius: 999px; background: var(--pf-c); color: var(--pf-on); font-size: .75rem; font-weight: 500; }
 .pa-exp-th[data-align="left"] { text-align: left; }
 .pa-exp-th[data-align="center"] { text-align: center; }
@@ -2304,7 +2379,7 @@ select.pc-fp-select { height: calc(var(--pc-control-h, 2.25rem) + .25rem); paddi
 .pa-ai-guide-text { font-size: .75rem; margin: 0.25rem 0 0; }
 .pa-ai-guide-url { font-size: .75rem; margin: 0.25rem 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .pa-text-xs { font-size: .75rem; }
-.pa-muted { margin: 0; font-size: .75rem; color: var(--pc-text-muted); }
+.pa-muted { margin: 0; font-size: .75rem; color: var(--pc-text-muted); font-variant-emoji: text; }
 .pa-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .75rem; }
 .pa-nowrap { white-space: nowrap; }
 .pa-ai-card-summary { margin: 0; font-weight: 600; }

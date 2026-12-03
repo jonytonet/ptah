@@ -157,6 +157,7 @@ class DashboardChartsTest extends TestCase
     #[Test]
     public function a_breakdown_never_groups_by_a_hidden_attribute_or_a_model_method(): void
     {
+        config(['app.debug' => true]); // the detail of the definition (1.68.0: only in debug)
         $this->assertStringContainsString('cannot be grouped', (string) $this->widget(['type' => 'breakdown', 'group_by' => 'secret_note'])['error']);
         $this->assertStringContainsString('not a valid column', (string) $this->widget(['type' => 'breakdown', 'group_by' => 'delete.x;'])['error']);
         $this->assertSame(1, ChartSale::query()->where('company_id', 2)->count(), 'Um metodo do Model nao pode ser chamado.');

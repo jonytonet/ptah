@@ -307,12 +307,27 @@ export function rowStyle(style: string | null | undefined): Record<string, strin
     // A conditional style that paints the row (`background-color:#fef3c7`) and
     // says nothing of the text (1.67.7): in dark mode the light text of the
     // theme sat on the light row at 1.3:1. The text follows the row's colour.
+    //
+    // 1.68.0: the fixed actions cell follows the painted row (it kept the
+    // theme's surface), the native checkboxes take the row's scheme (black boxes
+    // on a light row in dark mode), and a hex badge picks its ink for the row.
+    // RowStyle::readable() (PHP, Blade) appends the same declarations.
     const background = out.backgroundColor ?? out.background;
-    if (background && !out.color) {
-        const lum = luminance(background);
-        if (lum !== null) {
-            out.color = lum > 0.4 ? '#1e293b' : '#f8fafc';
+    const lum = background ? luminance(background) : null;
+    if (background && lum !== null) {
+        const light = lum > 0.4;
+        if (!out.color) {
+            out.color = light ? '#1e293b' : '#f8fafc';
         }
+        out.colorScheme = light ? 'light' : 'dark';
+        out['--pc-sticky-bg'] = background;
+        out['--pc-sticky-hover'] = background;
+        out['--pc-hexbadge-ink'] = light ? '#000' : '#fff';
+        // 1.68.0: the row's readable ink (the rule's own text colour, or the
+        // one chosen above) for the action icons of the row — the theme's
+        // accent, danger and muted colours sat at 1.1–1.6:1 on a light row in
+        // dark mode. ptah-ui.css: `[style*='--pc-row-ink'] .pc-act`.
+        out['--pc-row-ink'] = out.color;
     }
 
     return out;

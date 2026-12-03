@@ -52,6 +52,21 @@ final class ExportCell
         return $value;
     }
 
+    /**
+     * A number with the separators of the locale (`ptah::ui.number_dec_point`
+     * and `number_thousands`): `1.253,08` in pt_BR, `1,253.08` in en.
+     */
+    public static function number(float|int|string $value, int $decimals): string
+    {
+        return number_format((float) $value, $decimals, (string) __('ptah::ui.number_dec_point'), (string) __('ptah::ui.number_thousands'));
+    }
+
+    /** A boolean as the locale's Yes/No (`ptah::ui.bool_yes` / `bool_no`). */
+    public static function bool(bool $value): string
+    {
+        return (string) __($value ? 'ptah::ui.bool_yes' : 'ptah::ui.bool_no');
+    }
+
     /** `d/m/Y` for a `date` column, `d/m/Y H:i:s` for the others. */
     public static function dateFormat(array $column): string
     {
@@ -71,7 +86,7 @@ final class ExportCell
             return (string) ($value ?? '');
         }
 
-        return number_format((float) $value, ($total['aggregate'] ?? '') === 'count' ? 0 : 2, ',', '.');
+        return self::number($value, ($total['aggregate'] ?? '') === 'count' ? 0 : 2);
     }
 
     /**

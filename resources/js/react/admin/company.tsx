@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { forgetSnapshots, PtahApi } from '../../core';
+import { forgetSnapshots, PtahApi, words } from '../../core';
 import { badgeColor, companies, companySwitcher, companyWords, departments, nextSort, rangeText, switchCompany, TAX_TYPES } from '../../core/admin/company';
 import type { AdminListing, AdminListQuery, AdminResource, AdminResult, CompanyForm, CompanyRow, CompanyWords, DepartmentForm, DepartmentRow, SwitcherState } from '../../core/admin/company';
 import { ForgeAlert, ForgeButton, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeSelect, ForgeSwitch, ForgeTextarea, forgeToast, ForgeToastHost } from '../forge';
@@ -18,7 +18,7 @@ export interface CompanyScreenProps {
 }
 
 const toast = (messages: { text: string; level: string }[]) => messages.forEach((message) => forgeToast(message.text, message.level));
-const failure = (error: unknown) => (error instanceof Error ? error.message : 'Error');
+const failure = (error: unknown) => (error instanceof Error && error.message ? error.message : words().error);
 
 const EditIcon = () => (
     <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">

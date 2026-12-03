@@ -7,6 +7,7 @@ namespace Ptah\Tests\Feature\Dashboard;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Services\DashboardService;
@@ -122,9 +123,32 @@ class DashboardWidgetsTest extends TestCase
     #[Test]
     public function a_bad_definition_fails_as_the_widget_not_as_sql(): void
     {
+        // The detail of the definition comes only in debug (1.68.0).
+        config(['app.debug' => true]);
         $this->assertStringContainsString('not a valid column', (string) $this->widget(['type' => 'stat', 'aggregate' => 'sum', 'field' => 'total; drop table x'])['error']);
         $this->assertStringContainsString('not allowed', (string) $this->widget(['type' => 'stat', 'where' => [['status', 'or 1=1 --', 'x']]])['error']);
         $this->assertStringContainsString('does not exist', (string) app(DashboardService::class)->compute(['type' => 'stat', 'model' => 'App\\Nope', 'cache' => 0])['error']);
+    }
+
+    #[Test]
+    public function outside_debug_a_failed_widget_shows_the_translated_message_and_logs_the_detail(): void
+    {
+        // 1.68.0: the dashboard showed 'Model "App\Nope" does not exist.' in
+        // English to whoever opened it; the detail goes to the log.
+        config(['app.debug' => false]);
+        Log::spy();
+
+        $error = app(DashboardService::class)->compute(['type' => 'stat', 'model' => 'App\\Nope', 'cache' => 0])['error'];
+
+        $this->assertSame(trans('ptah::ui.dashboard_widget_error'), $error);
+        Log::shouldHaveReceived('warning')->withArgs(
+            fn (string $message, array $context): bool => str_contains((string) ($context['error'] ?? ''), 'does not exist'),
+        )->once();
+
+        config(['app.debug' => true]);
+        $debug = (string) app(DashboardService::class)->compute(['type' => 'stat', 'model' => 'App\\Nope', 'cache' => 0])['error'];
+        $this->assertStringStartsWith(trans('ptah::ui.dashboard_widget_error').' (', $debug);
+        $this->assertStringContainsString('does not exist', $debug);
     }
 
     #[Test]

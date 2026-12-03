@@ -283,7 +283,7 @@ class UserPermissionList extends Component
     public function addRole(): void
     {
         if (! $this->newRoleId) {
-            $this->dispatch('ptah-toast', title: 'Selecione um role.', color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_select_role'), color: 'danger');
 
             return;
         }
@@ -295,12 +295,12 @@ class UserPermissionList extends Component
         try {
             $companyIds = $this->newCompanyId ? [$this->newCompanyId] : [];
             $this->permissionService->syncRole($this->bindingUserId, $this->newRoleId, $companyIds);
-            $this->dispatch('ptah-toast', title: 'Role adicionado.', color: 'success');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_role_added'), color: 'success');
             $this->newRoleId = 0;
             $this->newCompanyId = 0;
             $this->loadAssignedRoles();
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Erro: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_error', ['message' => $e->getMessage()]), color: 'danger');
         }
     }
 
@@ -312,17 +312,17 @@ class UserPermissionList extends Component
             $ur = UserRole::query()->where('user_id', $this->bindingUserId)->findOrFail($userRoleId);
 
             if ($ur->role?->is_master) {
-                $this->dispatch('ptah-toast', title: 'Cannot remove the MASTER role from a user directly.', color: 'danger');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.acl_master_cannot_remove'), color: 'danger');
 
                 return;
             }
 
             $ur->delete();
-            $this->dispatch('ptah-toast', title: 'Role removido.', color: 'success');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_role_removed'), color: 'success');
             $this->loadAssignedRoles();
             $this->permissionService->clearCache($this->bindingUserId);
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Erro: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_error', ['message' => $e->getMessage()]), color: 'danger');
         }
     }
 

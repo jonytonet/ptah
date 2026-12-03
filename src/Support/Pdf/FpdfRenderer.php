@@ -158,9 +158,9 @@ final class FpdfRenderer implements PdfRenderer
             $value = ExportCell::value($row, $column);
 
             $cells[] = match (true) {
-                ! empty($column['cents']) && is_numeric($value) => number_format((float) $value / 100, 2, ',', '.'),
+                ! empty($column['cents']) && is_numeric($value) => ExportCell::number((float) $value / 100, 2),
                 $value instanceof \DateTimeInterface => $value->format(ExportCell::dateFormat($column)),
-                is_bool($value) => $value ? 'Sim' : 'Não',
+                is_bool($value) => ExportCell::bool($value),
                 is_string($value) && mb_strlen($value) > 100 => mb_substr($value, 0, 100).'...',
                 is_array($value) || is_object($value) => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 default => (string) ($value ?? '-'),

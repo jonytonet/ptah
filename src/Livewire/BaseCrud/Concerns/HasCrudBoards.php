@@ -143,7 +143,7 @@ trait HasCrudBoards
     }
 
     /**
-     * @return list<array{label: string, value: string, total: int, cards: list<array{id: mixed, title: string, subtitle: string}>}>
+     * @return list<array{label: string, value: string, total: int, cards: list<array{id: mixed, title: string, subtitle: string, style: string}>}>
      */
     #[ServerOnly]
     public function kanbanColumns(): array
@@ -169,7 +169,7 @@ trait HasCrudBoards
                 'label' => (string) $label,
                 'value' => $value,
                 'total' => $total,
-                'cards' => $query->limit($limit)->get()->map(fn (Model $r) => $this->boardCard($r, 'kanbanConfig'))->all(),
+                'cards' => $query->limit($limit)->get()->map(fn (Model $r) => $this->kanbanCard($r))->all(),
             ];
         }
 
@@ -186,11 +186,26 @@ trait HasCrudBoards
                 'label' => (string) trans('ptah::ui.kanban_other'),
                 'value' => self::KANBAN_OTHER,
                 'total' => $total,
-                'cards' => $query->limit($limit)->get()->map(fn (Model $r) => $this->boardCard($r, 'kanbanConfig'))->all(),
+                'cards' => $query->limit($limit)->get()->map(fn (Model $r) => $this->kanbanCard($r))->all(),
             ];
         }
 
         return $columns;
+    }
+
+    /**
+     * A kanban card: boardCard() plus the row's `contitionStyles` style (1.68.0),
+     * the same getRowStyle() the table row and the card view are painted with
+     * ('' when no rule matches). Every card gets it — a locked column's and the
+     * "no valid value" column's too, as their rows in the table are painted.
+     * The raw style: the view adds the readable text colour (RowStyle::readable,
+     * `rowStyle()` in the React/Vue clients).
+     *
+     * @return array{id: mixed, title: string, subtitle: string, style: string}
+     */
+    private function kanbanCard(Model $record): array
+    {
+        return $this->boardCard($record, 'kanbanConfig') + ['style' => $this->getRowStyle($record)];
     }
 
     /**

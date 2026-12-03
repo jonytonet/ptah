@@ -25,7 +25,7 @@ describe('crud config editor (React)', () => {
     it('loads the document: tabs with counts, the columns table, the route badge', async () => {
         await open();
 
-        expect(screen.getByRole('dialog', { name: 'CRUD Config' })).toBeTruthy();
+        expect(screen.getByRole('dialog', { name: 'Configure CRUD' })).toBeTruthy();
         expect(screen.getByRole('tab', { name: 'Actions (1)' })).toBeTruthy();
         expect(screen.getByRole('tab', { name: 'Notifications (0)' })).toBeTruthy();
         expect(screen.getByText('/items')).toBeTruthy();
@@ -239,7 +239,7 @@ describe('crud config editor (React)', () => {
         click('Save Configuration');
         expect((await screen.findByText(/Invalid column type "bogus"/)).closest('[role="alert"]')).toBeTruthy();
         expect(onSaved).not.toHaveBeenCalled();
-        expect(screen.getByRole('dialog', { name: 'CRUD Config' })).toBeTruthy();
+        expect(screen.getByRole('dialog', { name: 'Configure CRUD' })).toBeTruthy();
     });
 
     it('previews the form from the columns being edited', async () => {
@@ -278,6 +278,6 @@ describe('crud config button (React)', () => {
         click('Save Configuration');
 
         await waitFor(() => expect(crud.savePreferences).toHaveBeenCalledWith({}));
-        expect(screen.queryByRole('dialog', { name: 'CRUD Config' })).toBeNull();
+        expect(screen.queryByRole('dialog', { name: 'Configure CRUD' })).toBeNull();
     });
 });

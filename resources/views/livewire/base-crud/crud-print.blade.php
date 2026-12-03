@@ -105,6 +105,7 @@
         [class*="bg-pink-50"]   { background: #fdf2f8; } [class*="text-pink-700"]   { color: #be185d; }
         [class*="bg-gray-50"]   { background: #f9fafb; } [class*="text-gray-600"]   { color: #4b5563; }
         [class*="ring-1"] { box-shadow: inset 0 0 0 1px rgba(100,116,139,.25); }
+        .pc-hexbadge { background: color-mix(in srgb, var(--pb) 8%, transparent); color: color-mix(in srgb, var(--pb) 45%, #000); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pb) 25%, transparent); }
         .print-table a { color: #1d4ed8; text-decoration: none; }
         code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
 
@@ -139,7 +140,7 @@
             <h1>{{ $title }}</h1>
             <div class="doc-meta">
                 <span><strong>{{ __('ptah::ui.print_generated_at') }}:</strong> {{ $generatedAt }}</span>
-                <span><strong>{{ __('ptah::ui.print_total_records') }}:</strong> {{ number_format($totalRecords, 0, ',', '.') }}</span>
+                <span><strong>{{ __('ptah::ui.print_total_records') }}:</strong> {{ \Ptah\Support\ExportCell::number($totalRecords, 0) }}</span>
             </div>
 
             <div class="doc-filters">
@@ -151,7 +152,7 @@
             </div>
 
             @if ($truncated)
-                <div class="truncated-note">{{ __('ptah::ui.print_truncated', ['n' => number_format($maxRows, 0, ',', '.')]) }}</div>
+                <div class="truncated-note">{{ __('ptah::ui.print_truncated', ['n' => \Ptah\Support\ExportCell::number($maxRows, 0)]) }}</div>
             @endif
         </div>
 

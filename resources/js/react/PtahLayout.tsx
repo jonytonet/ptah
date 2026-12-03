@@ -115,13 +115,22 @@ function PanelIcon({ collapsed }: { collapsed: boolean }) {
     );
 }
 
-/** The logo of the brand: the image (and its dark variant), or the accent square with the initial. */
+/**
+ * The logo of the brand: the image (and its dark variant), or the accent square with the initial.
+ * A logo already shows the brand: the name beside it is for screen readers only
+ * (`brandNameClass`), so the images are decorative — the name is announced once.
+ */
+/** The brand name beside the mark: visually hidden when a logo image shows the brand (1.68.0). */
+function brandNameClass(base: string, shell: Shell): string {
+    return shell.brand.logo ? `${base} pc-sr-only` : base;
+}
+
 function BrandMark({ shell, name, size }: { shell: Shell; name: string; size: 'bar' | 'side' }) {
     if (shell.brand.logo) {
         return (
             <>
-                <img className={`pl-logo pl-logo--${size}${shell.brand.logo_dark ? ' pl-logo--light' : ''}`} src={shell.brand.logo} alt={name} />
-                {shell.brand.logo_dark && <img className={`pl-logo pl-logo--${size} pl-logo--dark`} src={shell.brand.logo_dark} alt={name} />}
+                <img className={`pl-logo pl-logo--${size}${shell.brand.logo_dark ? ' pl-logo--light' : ''}`} src={shell.brand.logo} alt="" />
+                {shell.brand.logo_dark && <img className={`pl-logo pl-logo--${size} pl-logo--dark`} src={shell.brand.logo_dark} alt="" />}
             </>
         );
     }
@@ -253,7 +262,7 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
                 {/* Under the navbar, as in forge-sidebar: the bar above shows the brand. */}
                 <div className="pl-brand">
                     <BrandMark shell={shell} name={name} size="side" />
-                    <span className="pl-brand-name">{brand ?? name}</span>
+                    <span className={brandNameClass('pl-brand-name', shell)}>{brand ?? name}</span>
                 </div>
 
                 {personal.organizing && <OrganizeBar menu={personal} t={t} />}
@@ -328,7 +337,7 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
                     </button>
                     <a className="pl-topbar-brand" href="/">
                         <BrandMark shell={shell} name={name} size="bar" />
-                        <span className="pl-topbar-name">{brand ?? name}</span>
+                        <span className={brandNameClass('pl-topbar-name', shell)}>{brand ?? name}</span>
                     </a>
                 </div>
 

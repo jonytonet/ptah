@@ -388,12 +388,18 @@ class ContrastGuardTest extends TestCase
         );
 
         // --- 20. .ptah-c-act_del — row "delete" icon vs the sticky action cell bg ---
-        // Both scopes already passed today (raw --color-danger, invariant across scope) — pinned
-        // here so a future edit can't silently regress it while "fixing" the other three icons.
-        if (! preg_match('/\.ptah-c-act_del\s*\{[^}]*color:\s*var\(--color-danger\)/', $css)
-            || ! preg_match('/\.ptah-dark \.ptah-c-act_del\s*\{[^}]*color:\s*var\(--color-danger\)/', $css)) {
-            throw new RuntimeException('ContrastGuardTest: .ptah-c-act_del no longer derives its color from var(--color-danger) in both scopes.');
+        // 1.68.0: raw --color-danger "passed" here (3.76 / 4.74) but the row buttons rest at
+        // opacity .7 (.ptah-row-btns), and in the browser the icon measured 2.62:1 (light) and
+        // 2.85:1 (dark). The ink is now --ptah-danger-strong / --ptah-danger-lite (the pair
+        // .pc-act--del of ptah-ui.css uses) and the pairs below flatten the .7 rest opacity.
+        if (! preg_match('/\.ptah-c-act_del\s*\{[^}]*color:\s*var\(--ptah-danger-strong\)/', $css)
+            || ! preg_match('/\.ptah-dark \.ptah-c-act_del\s*\{[^}]*color:\s*var\(--ptah-danger-lite\)/', $css)) {
+            throw new RuntimeException('ContrastGuardTest: .ptah-c-act_del no longer takes --ptah-danger-strong (light) / --ptah-danger-lite (dark); raw --color-danger at the .7 rest opacity is 2.62:1.');
         }
+        if (! preg_match('/\.ptah-base-crud tbody tr\.ptah-c-tr \.ptah-row-btns\s*\{[^}]*opacity:\s*(0?\.\d+)/', $css, $restOpacityMatch)) {
+            throw new RuntimeException('ContrastGuardTest: could not read the rest opacity of .ptah-row-btns.');
+        }
+        $rowBtnsRest = (float) $restOpacityMatch[1];
         $colorDanger = self::extractHex($forge, '/--color-danger:\s*(#[0-9a-fA-F]{6})/', 'forge.css --color-danger');
 
         // --- 22. Logout button label (sidebar footer AND navbar dropdown) ---
@@ -638,8 +644,8 @@ class ContrastGuardTest extends TestCase
             // the fallback that applies when the host declares no --color-success-dark.
             '19. act_restore (light, themed --color-success-dark) vs sticky cell bg — icon' => [$actRestoreThemed, '#ffffff', 3.0],
             '19. act_restore (light, fallback) vs sticky cell bg — icon' => [$actRestoreFallback, '#ffffff', 3.0],
-            '20. act_del (light) vs sticky cell bg — icon' => [$colorDanger, '#ffffff', 3.0],
-            '20. act_del (dark) vs sticky cell dark bg — icon' => [$colorDanger, '#0f172a', 3.0],
+            '20. act_del (light) at the .ptah-row-btns rest opacity vs sticky cell bg — icon' => [self::compositeHex($logoutInkLight, $rowBtnsRest, '#ffffff'), '#ffffff', 3.0],
+            '20. act_del (dark) at the .ptah-row-btns rest opacity vs sticky cell dark bg — icon' => [self::compositeHex($logoutInkDark, $rowBtnsRest, '#0f172a'), '#0f172a', 3.0],
             '23. navbar username (dark) vs the chip HOVER background — text' => [$navUsernameDark, $navHoverBg, 4.5],
             '23. navbar avatar initial (dark) vs its opaque tint — text' => [$avatarInkDark, $avatarBgDark, 4.5],
             // One recipe, so one set of pairs covers the sidebar footer and the navbar
@@ -892,6 +898,68 @@ class ContrastGuardTest extends TestCase
                 sprintf('act_edit (dark, %s) primary-lite %s vs sticky cell dark bg #0f172a = %.2f:1, below 3.0:1 (icon).', $origin, $lite, $darkRatio)
             );
         }
+    }
+
+    /**
+     * 1.68.0: the focus ring of the row buttons. edit / duplicate / restore / delete had
+     * none (the browser's auto ring in currentColor), and custom / "⋯" drew raw
+     * --ptah-primary, 2.33:1 on the dark page. Light keeps the accent, dark takes the
+     * lite tint; both are recomputed for both default primaries.
+     */
+    #[Test]
+    public function row_action_focus_ring_passes_the_non_text_floor_in_both_themes(): void
+    {
+        $css = self::css();
+
+        foreach (['edit', 'dup', 'restore', 'del'] as $act) {
+            $this->assertMatchesRegularExpression(
+                '/\.ptah-c-act_'.$act.':focus-visible[^{}]*\{[^}]*outline:\s*2px solid var\(--ptah-primary\)/',
+                $css,
+                ".ptah-c-act_{$act}:focus-visible lost its 2px accent ring (the browser's auto ring was 3.41:1 on delete)."
+            );
+        }
+        foreach (['edit', 'dup', 'restore', 'del', 'custom', 'more'] as $act) {
+            $this->assertMatchesRegularExpression(
+                '/\.ptah-dark \.ptah-c-act_'.$act.':focus-visible[^{}]*\{[^}]*outline-color:\s*var\(--ptah-primary-lite\)/',
+                $css,
+                ".ptah-dark .ptah-c-act_{$act}:focus-visible no longer takes --ptah-primary-lite (raw primary is 2.33:1 on the dark page)."
+            );
+        }
+
+        if (! preg_match('/--ptah-primary-lite:\s*color-mix\(in srgb, var\(--ptah-primary\) (\d+)%, #ffffff\);/', $css, $m)) {
+            throw new RuntimeException('ContrastGuardTest: could not find the --ptah-primary-lite color-mix() declaration.');
+        }
+        foreach ([self::configPrimaryDefault(), self::extractHex(self::forgeCss(), '/--color-primary:\s*(#[0-9a-fA-F]{6})/', 'forge.css --color-primary')] as $primary) {
+            $this->assertGreaterThanOrEqual(3.0, self::contrastRatio($primary, '#ffffff'), "focus ring (light) {$primary} on #ffffff");
+            $lite = self::mixWithWhite($primary, ((int) $m[1]) / 100);
+            $this->assertGreaterThanOrEqual(3.0, self::contrastRatio($lite, '#0f172a'), "focus ring (dark) {$lite} on #0f172a");
+        }
+    }
+
+    /**
+     * 1.68.0: two inks that ignored a painted row. The `columns`-mode action column
+     * (_row-action.blade.php, text-{colour}) kept the Tailwind colour; the colour
+     * renderer's `<code class="text-gray-700">` (`■ teal`) was 1.73:1 on the dark page and
+     * 1.03:1 on a dark painted row. Both read the row's --pc-row-ink now.
+     */
+    #[Test]
+    public function columns_mode_actions_and_the_colour_code_follow_the_row_ink(): void
+    {
+        $css = self::css();
+        $partial = (string) file_get_contents(dirname(__DIR__, 3).'/resources/views/livewire/base-crud/partials/_row-action.blade.php');
+
+        $this->assertMatchesRegularExpression("/default => 'ptah-c-act_inline /", $partial, 'The inline (columns-mode) action lost its ptah-c-act_inline hook.');
+        $this->assertMatchesRegularExpression('/\[style\*="--pc-row-ink"\] \.ptah-c-act_inline,\s*\[style\*="--pc-row-ink"\] \.ptah-c-act_inline:hover\s*\{[^}]*color:\s*var\(--pc-row-ink\);\s*opacity:\s*1/', $css);
+        $this->assertMatchesRegularExpression('/\[style\*="--pc-row-ink"\] \.ptah-c-act_inline:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--pc-row-ink\)/', $css);
+        // Dark page, plain row: text-primary was 2.66:1; the row's ink still wins on a painted one.
+        $this->assertMatchesRegularExpression('/\.ptah-dark \.ptah-c-act_inline\.text-primary\s*\{\s*color:\s*var\(--pc-row-ink, var\(--ptah-primary-lite\)\)/', $css);
+        $this->assertMatchesRegularExpression('/\.ptah-base-crud code\.text-gray-700\s*\{\s*color:\s*var\(--pc-row-ink, var\(--ptah-text-secondary\)\)/', $css);
+
+        // The fallback itself: --ptah-text-secondary on the plain row of each theme.
+        $this->assertSame(1, preg_match('/:root\s*\{[^}]*--ptah-text-secondary:\s*(#[0-9a-fA-F]{6})/', $css, $light));
+        $this->assertSame(1, preg_match('/\.ptah-dark\s*\{[^}]*--ptah-text-secondary:\s*(#[0-9a-fA-F]{6})/', $css, $dark));
+        $this->assertGreaterThanOrEqual(4.5, self::contrastRatio($light[1], '#ffffff'));
+        $this->assertGreaterThanOrEqual(4.5, self::contrastRatio($dark[1], '#0f172a'));
     }
 
     /**

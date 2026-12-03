@@ -73,7 +73,8 @@
     $raClass = match ($raMode) {
         'cell' => 'ptah-c-act_custom p-2 rounded transition-colors',
         'menuitem' => 'ptah-c-act_menuitem flex w-full items-center gap-2 px-3 py-2 text-sm text-left',
-        default => 'transition-colors text-'.$actionColor.' hover:opacity-75',
+        // ptah-c-act_inline (1.68.0): a painted row gives it its ink (ptah-components.css).
+        default => 'ptah-c-act_inline transition-colors text-'.$actionColor.' hover:opacity-75',
     };
     $raIconHtml = $actionIcon !== '' ? '<i class="'.e($actionIcon).' text-base" aria-hidden="true"></i>' : '';
     $raInner = match ($raMode) {

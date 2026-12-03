@@ -680,7 +680,7 @@
                 },
                 {
                     "name": "emptyMessage",
-                    "default": "'Nenhum registro encontrado.'"
+                    "default": "null"
                 }
             ]
         },

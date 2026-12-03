@@ -50,7 +50,8 @@ const screenProps = {
     locale: { type: String, default: undefined },
 };
 
-const failure = (error: unknown) => (error instanceof Error ? error.message : 'Error');
+/** The server's own message; a bare `HTTP 500` or a broken connection reads as the screen's generic error, in its language. */
+const failure = (error: unknown, fallback: string) => (error instanceof Error && error.message && !/^HTTP \d+$/.test(error.message) ? error.message : fallback);
 
 let forms = 0;
 
@@ -97,7 +98,7 @@ export const PtahAiModels = defineComponent({
                 providers.value = next.providers?.length ? next.providers : AI_PROVIDERS;
                 loadError.value = null;
             } catch (error) {
-                loadError.value = failure(error);
+                loadError.value = failure(error, t.value.loadError);
             } finally {
                 loading.value = false;
             }
@@ -139,7 +140,7 @@ export const PtahAiModels = defineComponent({
                 answer.value = null;
                 modal.value = true;
             } catch (error) {
-                banner.value = { ok: false, text: failure(error) };
+                banner.value = { ok: false, text: failure(error, t.value.chatError) };
             }
         };
 
@@ -154,7 +155,7 @@ export const PtahAiModels = defineComponent({
                     await load();
                 }
             } catch (error) {
-                answer.value = { ok: false, error: failure(error), errors: {}, messages: [] };
+                answer.value = { ok: false, error: failure(error, t.value.chatError), errors: {}, messages: [] };
             } finally {
                 saving.value = false;
             }
@@ -169,7 +170,7 @@ export const PtahAiModels = defineComponent({
                 report(await deleteAiModel(client, deleteId.value));
                 await load();
             } catch (error) {
-                banner.value = { ok: false, text: failure(error) };
+                banner.value = { ok: false, text: failure(error, t.value.chatError) };
             } finally {
                 deleting.value = false;
                 deleteId.value = null;
@@ -181,7 +182,7 @@ export const PtahAiModels = defineComponent({
                 report(await setDefaultAiModel(client, id));
                 await load();
             } catch (error) {
-                banner.value = { ok: false, text: failure(error) };
+                banner.value = { ok: false, text: failure(error, t.value.chatError) };
             }
         };
 
@@ -307,7 +308,7 @@ export const PtahAiModels = defineComponent({
                                     answer.value && !answer.value.ok && answer.value.error ? h('div', { class: 'pc-form-field--wide' }, [h(ForgeAlert, { type: 'danger' }, () => answer.value?.error)]) : null,
                                     h(ForgeInput, { label: w.name, required: true, modelValue: f.name, error: errors.name, 'onUpdate:modelValue': (name: string) => set({ name }) }),
                                     h(ForgeSelect, { label: w.provider, required: true, options: providers.value, modelValue: f.provider, error: errors.provider, 'onUpdate:modelValue': (value: string | number | null) => set({ provider: String(value ?? '') }) }),
-                                    h(ForgeInput, { label: w.model, required: true, placeholder: 'e.g. gpt-4o-mini', modelValue: f.model, error: errors.model, 'onUpdate:modelValue': (model: string) => set({ model }) }),
+                                    h(ForgeInput, { label: w.model, required: true, placeholder: w.modelPlaceholder, modelValue: f.model, error: errors.model, 'onUpdate:modelValue': (model: string) => set({ model }) }),
                                     h(ForgeInput, {
                                         label: keyHint ? `${w.apiKey} (${keyHint})` : w.apiKey,
                                         required: keyHint === null,
@@ -573,7 +574,7 @@ export const PtahAiChat = defineComponent({
                 }
             } catch (caught) {
                 if (!controller.signal.aborted) {
-                    error.value = failure(caught);
+                    error.value = failure(caught, t.value.chatError);
                 }
             } finally {
                 if (abort === controller) {
@@ -593,7 +594,7 @@ export const PtahAiChat = defineComponent({
                     conversations.value = list.conversations;
                     historyLimit.value = list.limit;
                 } catch (caught) {
-                    error.value = failure(caught);
+                    error.value = failure(caught, t.value.chatError);
                 }
             }
         };
@@ -604,7 +605,7 @@ export const PtahAiChat = defineComponent({
                 conversations.value = list.conversations;
                 historyLimit.value = list.limit;
             } catch (caught) {
-                error.value = failure(caught);
+                error.value = failure(caught, t.value.chatError);
             }
         };
 
@@ -626,7 +627,7 @@ export const PtahAiChat = defineComponent({
                 const fresh = await newConversation(client);
                 conversationId.value = fresh.conversation_id;
             } catch (caught) {
-                error.value = failure(caught);
+                error.value = failure(caught, t.value.chatError);
 
                 return;
             }
@@ -651,7 +652,7 @@ export const PtahAiChat = defineComponent({
                     error.value = outcome.error || t.value.chatError;
                 }
             } catch (caught) {
-                error.value = failure(caught);
+                error.value = failure(caught, t.value.chatError);
             } finally {
                 busyCard.value = false;
             }

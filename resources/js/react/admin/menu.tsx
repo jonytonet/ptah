@@ -23,6 +23,7 @@ import {
     toggleMenuItem,
 } from '../../core/admin/menu';
 import type { AdminMessage, MenuForm, MenuGroupOption, MenuListing, MenuListState, MenuSort, MenuWords, SettingField, SettingScope, SettingsPayload } from '../../core/admin/menu';
+import { Icon } from '../icons';
 import { ForgeAlert, ForgeButton, ForgeCheckbox, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeRadio, ForgeSelect, ForgeSpinner, ForgeSwitch, ForgeTextarea, forgeToast, ForgeToastHost } from '../forge';
 
 export interface MenuAdminProps {
@@ -201,11 +202,16 @@ export function PtahMenuAdmin({ api, locale }: MenuAdminProps) {
             <ForgePageHeader title={t.menuTitle} subtitle={t.menuSubtitle} />
 
             <div className="pc-toolbar">
-                <ForgeButton size="sm" onClick={openCreate}>
-                    + {t.newItem}
-                </ForgeButton>
+                {/* The same "Novo" button and search box as the CRUD toolbar (1.68.0). */}
+                <button type="button" className="pc-tbtn pc-tbtn--primary" onClick={openCreate}>
+                    <Icon name="plus" />
+                    {t.newItem}
+                </button>
                 <div className="pc-search">
-                    <ForgeInput type="search" aria-label={t.searchLabel} placeholder={t.searchPlaceholder} value={search} onChange={setSearch} />
+                    <label className="pc-search-box">
+                        <Icon name="search" />
+                        <input type="search" className="pc-search-input" aria-label={t.searchLabel} placeholder={t.searchPlaceholder} value={search} onChange={(event) => setSearch(event.target.value)} />
+                    </label>
                 </div>
                 <div className="pa-menu-field">
                     <ForgeSelect
@@ -267,7 +273,9 @@ export function PtahMenuAdmin({ api, locale }: MenuAdminProps) {
                             {rows.map((row) => (
                                 <tr key={row.id} className="pa-menu-row" data-inactive={row.is_active ? undefined : 'true'}>
                                     <td className="pc-align-center" title={row.icon}>
-                                        <i className={row.icon || 'bx bx-circle'} aria-hidden="true" />
+                                        <span className="pa-menu-icon pa-menu-icon--row">
+                                            <i className={row.icon || 'bx bx-circle'} aria-hidden="true" />
+                                        </span>
                                     </td>
                                     <td className="pa-fw-medium">{row.text}</td>
                                     <td>
@@ -282,7 +290,7 @@ export function PtahMenuAdmin({ api, locale }: MenuAdminProps) {
                                     <td className="pc-align-center">
                                         <span className="pa-menu-pill">{row.link_order}</span>
                                     </td>
-                                    <td className="pc-align-center">
+                                    <td className="pc-align-center pa-menu-status">
                                         <button
                                             type="button"
                                             className="pc-btn pa-menu-toggle"

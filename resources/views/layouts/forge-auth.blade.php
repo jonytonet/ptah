@@ -100,6 +100,11 @@
     @endif
 
     @stack('styles')
+    {{-- Optional web font (1.68.0, ptah.theme.font_url = PTAH_FONT_URL): ptah forces no
+         font on the host; a URL set here is linked, the host's CSS names the family. --}}
+    @if (is_string($ptahFontUrl = config('ptah.theme.font_url')) && $ptahFontUrl !== '')
+        <link href="{{ $ptahFontUrl }}" rel="stylesheet">
+    @endif
 </head>
 <body{{ \Ptah\Support\CssFramework::scopeAttribute() }} class="min-h-screen ptah-c-auth_bg flex flex-col items-center justify-center p-4 font-sans antialiased">
 
@@ -136,7 +141,7 @@
 
     {{-- Footer --}}
     <p class="mt-6 text-sm ptah-c-muted">
-        &copy; {{ date('Y') }} {{ config('app.name', 'Ptah') }}. Todos os direitos reservados.
+        &copy; {{ date('Y') }} {{ config('app.name', 'Ptah') }}. {{ __('ptah::ui.auth_rights_reserved') }}
     </p>
 
     {{-- Alpine Collapse plugin — required for x-collapse (sidebar sub-menus) --}}

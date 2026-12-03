@@ -203,6 +203,30 @@ APP_FAKER_LOCALE=en_US
 For a Brazilian Portuguese interface, set `APP_LOCALE=pt_BR` (and
 `APP_FAKER_LOCALE=pt_BR`).
 
+**Choosing the language (en / pt_BR).** ptah follows the application locale
+(`app()->getLocale()`), so `APP_LOCALE` is the switch. To have ptah impose its
+own language over the host's, set `PTAH_FORCE_LOCALE=true` and
+`PTAH_LOCALE=en|pt_BR` (see [Configuration.md](Configuration.md)). The language
+is global for the application — there is no per-user language preference.
+Since 1.68.0 everything the user sees follows it:
+
+- the Livewire screens, the `forge-*` components, the auth pages, the 2FA
+  e-mail, the error pages and the print/PDF view (`ptah::ui.*`);
+- the React/Vue screens of `@ptah-ui/kit` — they read `<html lang>`, which ptah's
+  layouts write from the locale;
+- toasts, validation messages (422), API error messages and the export: in
+  `en` a boolean is `Yes`/`No` and numbers use `1,253.08` (`1.253,08` in
+  pt_BR), in the sheet, the PDF and the dashboard numbers.
+
+What does not change with the language, on purpose: dates stay `d/m/Y`, money
+columns keep their currency's convention (`money_brl` is `R$ 1.253,08`), the
+data and the labels you write in the CrudConfig, and the console output of the
+`ptah:*` commands (English). Tests keep it that way: `UiTranslationKeysExistTest`
+(every `ptah::ui.*` used in `src/` and `resources/views` exists in both
+languages, and both files have the same keys), `BladeHardcodedTextTest` (no
+visible text hard-coded in the package views) and `ScreenLanguageRenderTest`
+(screens rendered in en and pt_BR carry no word of the other language).
+
 **Laravel's own messages in pt_BR (1.54.0).** Laravel ships only `en`: with
 `APP_LOCALE=pt_BR`, every message of Laravel's validator — ptah's login and
 profile, custom screens, your FormRequests and forms — and the login/reset

@@ -19,6 +19,7 @@ import type {
     DashboardPage,
     Widget,
 } from './types';
+import { words } from './i18n';
 
 export interface ApiOptions {
     /** Where the API is mounted: ptah.crud_api.prefix. */
@@ -201,7 +202,8 @@ export class PtahApi {
 
         // 422 carries the answer (validation errors, a refusal with its reason).
         if (!response.ok && response.status !== 422) {
-            const message = (json as { message?: string } | null)?.message || `HTTP ${response.status}`;
+            // No message from the server: the generic error in the page language, not a bare "HTTP 500".
+            const message = (json as { message?: string } | null)?.message || words().error;
             throw new ApiError(response.status, message, json);
         }
 
@@ -310,7 +312,7 @@ export class PtahApi {
     async savePersonalMenu(url: string, layer: Partial<PersonalLayer>): Promise<unknown> {
         const answer = await this.request<{ data?: unknown } | null>('PUT', url, layer, true);
         if (!answer || answer.data === undefined) {
-            throw new ApiError(422, 'HTTP 422', answer);
+            throw new ApiError(422, words().error, answer);
         }
 
         return answer.data;

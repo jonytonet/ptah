@@ -347,7 +347,7 @@ export function textParts(text: string): TextPart[] {
 /** "1–20 of 45" */
 export const rangeText = (template: string, meta: AdminMeta) => template.replace(':first', String(meta.from)).replace(':last', String(meta.to)).replace(':total', String(meta.total));
 
-/** The code samples of the guide, as the Livewire screen shows them (one language for both locales). */
+/** The code samples of the guide, as the Livewire screen shows them (pt_BR; GUIDE_CODE_EN below is the English one). */
 export const GUIDE_CODE: { caption: string; code: string }[] = [
     {
         caption: 'resources/views/vendas/index.blade.php — Helper ptah_can()',
@@ -488,6 +488,147 @@ export const GUIDE_MATRIX_EXAMPLE: [string, boolean, boolean, boolean, boolean][
     ['vendas.exportar', true, false, false, false],
 ];
 
+/** The same samples in English (1.68.0: the guide followed the page language everywhere but here). */
+export const GUIDE_CODE_EN: { caption: string; code: string }[] = [
+    {
+        caption: 'resources/views/sales/index.blade.php — Helper ptah_can()',
+        code: `// Check the read permission
+@if (ptah_can('sales.export', 'read'))
+    <button>Export CSV</button>
+@endif
+
+// Check the create permission
+@if (ptah_can('sales.create-order', 'create'))
+    <button wire:click="newOrder">+ New Order</button>
+@endif
+
+// Check with an explicit company scope
+@if (ptah_can('sales.view-discount', 'read', companyId: $company->id))
+    <span>Discount: {{ $order->discount }}%</span>
+@endif
+
+// QUALIFIED key — use "page::obj_key" when the same obj_key exists on
+// more than one Page (PermissionService::KEY_QUALIFIER = '::'). Without it the
+// duplicated obj_key only resolves through the BARE map, which is global — not per page.
+@if (ptah_can('sales::export', 'read'))
+    <button>Export (only the "sales" Page)</button>
+@endif
+
+// Full signature:
+// ptah_can(string $objectKey, string $action, mixed $user = null, ?int $companyId = null): bool`,
+    },
+    {
+        caption: 'routes/web.php — Middleware ptah.can',
+        code: `// Protect a single route — checks can_read
+Route::get('/sales/export', [SalesController::class, 'export'])
+    ->middleware('ptah.can:sales.export,read');
+
+// Protect the create route — checks can_create
+Route::post('/sales/orders', [OrderController::class, 'store'])
+    ->middleware('ptah.can:sales.create-order,create');
+
+// OPTIONAL 3rd parameter: explicit companyId (without it, uses session/auth)
+Route::get('/reports/sales', [ReportController::class, 'index'])
+    ->middleware('ptah.can:reports.sales,read,1');
+
+// action is OPTIONAL — when omitted, the middleware assumes 'read'
+Route::middleware(['auth', 'ptah.can:admin.users'])
+    ->group(function () {
+        Route::resource('users', UserController::class);
+    });
+
+// A qualified key works here too — '::' never collides with the
+// ':'/',' parsing of the middleware parameters
+Route::get('/finance/export', [FinanceController::class, 'export'])
+    ->middleware('ptah.can:finance::toolbar::export,read');
+
+// Syntax: 'ptah.can:{obj_key},{action?},{companyId?}'
+// Actions: read | create | update | delete (default: read)`,
+    },
+    {
+        caption: 'app/Http/Controllers/OrderController.php — PermissionServiceContract',
+        code: `// Using the contract directly through dependency injection
+use Ptah\\Contracts\\PermissionServiceContract;
+
+class OrderController extends Controller
+{
+    public function store(Request $request, PermissionServiceContract $permissions)
+    {
+        // check(mixed $user, string $objectKey, string $action, ?int $companyId = null): bool
+        // — it is NOT can(userId:, key:, action:); that method does not exist in the contract.
+        if (! $permissions->check(auth()->user(), 'sales.create-order', 'create')) {
+            abort(403, 'Not allowed to create orders');
+        }
+
+        // ... create the order
+    }
+}
+
+// Or through the facade, outside a constructor:
+use Ptah\\Facades\\Permission;
+
+Permission::check(auth()->user(), 'sales.create-order', 'create');`,
+    },
+    {
+        caption: 'app/Livewire/Sales/OrderList.php — Livewire component (outside the BaseCrud)',
+        code: `class OrderList extends Component
+{
+    public function delete(int $id): void
+    {
+        // No dedicated trait in the package — check with the helper and abort
+        // by hand.
+        if (! ptah_can('sales.create-order', 'delete')) {
+            abort(403);
+        }
+
+        Order::destroy($id);
+    }
+
+    public function render(): View
+    {
+        return view('livewire.sales.order-list', [
+            // In Blade: @if (ptah_can('sales.export', 'read'))
+            'canExport' => ptah_can('sales.export', 'read'),
+        ]);
+    }
+}
+
+// This is NOT a BaseCrud (Ptah\\Livewire\\BaseCrud\\BaseCrud): there, just
+// set 'permissions.permissionIdentifier' in the CrudConfig — the component
+// itself gates create/update/delete and also 'read': render() aborts with
+// 403 before the listing queries the database. Without a permissionIdentifier
+// configured, the CRUD is open (grants are not consulted).`,
+    },
+    {
+        caption: '.env — Ptah module settings',
+        code: `# Enable the Ptah modules
+PTAH_MODULE_AUTH=true
+PTAH_MODULE_COMPANY=true
+PTAH_MODULE_PERMISSIONS=true
+
+# Permission audit — there is no "maximum number of records": the
+# ptah_permission_audits table grows without a ceiling until you schedule the pruning.
+PTAH_PERMISSION_AUDIT=true                  # logs GRANTED accesses (default: false)
+PTAH_PERMISSION_AUDIT_DENIED=true           # also logs DENIED ones (default: true)
+PTAH_PERMISSION_AUDIT_MASTER=false          # logs MASTER accesses (default: false)
+PTAH_PERMISSION_AUDIT_RETENTION_DAYS=90     # window used by "ptah:audit-prune"
+
+# Cache of the permission map (recommended on)
+PTAH_PERMISSION_CACHE=true
+PTAH_PERMISSION_CACHE_TTL=3600
+
+# Schedule the pruning (DESTRUCTIVE command — review before running in production):
+#   php artisan ptah:audit-prune --days=90`,
+    },
+];
+
+/** The "Standard seller" example of step 3, in English. */
+export const GUIDE_MATRIX_EXAMPLE_EN: [string, boolean, boolean, boolean, boolean][] = [
+    ['sales.create-order', true, true, true, false],
+    ['sales.view-discount', false, false, false, false],
+    ['sales.export', true, false, false, false],
+];
+
 // ── Words ───────────────────────────────────────────────────────────────────
 
 const en = {
@@ -604,16 +745,16 @@ const en = {
         ],
         archTitle: 'Architecture — How concepts relate',
         arch: [
-            { icon: '🏢', title: 'Departments', desc: 'Optional logical grouping of Roles', example: 'ex: IT, Sales, Finance' },
-            { icon: '🎭', title: 'Roles / Profiles', desc: 'Carries permissions per object', example: 'ex: Admin, Seller, Support' },
-            { icon: '📄', title: 'Pages + Objects', desc: 'What can be controlled', example: 'ex: /sales, "Export" button, "Discount" field' },
-            { icon: '👤', title: 'Users', desc: 'Receive Roles per Company', example: 'ex: John — Admin in Company A' },
-            { icon: '🏭', title: 'Companies', desc: 'Binding scope (optional)', example: 'ex: Multi-tenant or Global' },
+            { icon: '🏢', title: 'Departments', desc: 'Optional logical grouping of Roles', example: 'e.g. IT, Sales, Finance' },
+            { icon: '🎭', title: 'Roles / Profiles', desc: 'Carries permissions per object', example: 'e.g. Admin, Seller, Support' },
+            { icon: '📄', title: 'Pages + Objects', desc: 'What can be controlled', example: 'e.g. /sales, "Export" button, "Discount" field' },
+            { icon: '👤', title: 'Users', desc: 'Receive Roles per Company', example: 'e.g. John — Admin in Company A' },
+            { icon: '🏭', title: 'Companies', desc: 'Binding scope (optional)', example: 'e.g. Multi-tenant or Global' },
         ],
         conceptsTitle: 'Core concepts',
         concepts: [
-            { icon: '🎭', title: 'Role (Profile)', body: 'A Role is a set of permissions. Instead of giving permissions directly to the user, you create a Role with the permissions and assign the Role to the user.', chips: ['Admin', 'Vendedor', '👑 MASTER'], warn: '' },
-            { icon: '📄', title: 'Page', body: 'Represents a module or route in the system. Each Page contains **Objects** — individual elements whose access can be controlled (buttons, fields, links, actions).', chips: ['admin.vendas', 'admin.estoque'], warn: '' },
+            { icon: '🎭', title: 'Role (Profile)', body: 'A Role is a set of permissions. Instead of giving permissions directly to the user, you create a Role with the permissions and assign the Role to the user.', chips: ['Admin', 'Seller', '👑 MASTER'], warn: '' },
+            { icon: '📄', title: 'Page', body: 'Represents a module or route in the system. Each Page contains **Objects** — individual elements whose access can be controlled (buttons, fields, links, actions).', chips: ['admin.sales', 'admin.inventory'], warn: '' },
             { icon: '🔑', title: 'Object + Permission', body: 'An Object is a granular element within a Page. Each object has 4 permission flags: **Read, Create, Edit, Delete**. A Role can have partial permission (read-only, for example).', chips: [], warn: '' },
             {
                 icon: '👑',
@@ -660,12 +801,20 @@ const en = {
         s2Title: 'Register Pages and Objects',
         s2Desc: 'Register the system modules and what can be controlled in them.',
         s2Btn: 'Go to Pages →',
-        s2Body: 'A **Page** represents a module or section of the system (ex: `admin.sales`). Each page can have multiple **Objects** — representing granular elements such as buttons, fields or actions. An `obj_key` is only unique within its own Page (more precisely, Page + section); if the same `obj_key` exists on another Page, use the QUALIFIED key `page::obj_key` (or `page::section::obj_key`) to disambiguate — see the **Code Examples** tab.',
+        s2Body: 'A **Page** represents a module or section of the system (e.g. `admin.sales`). Each page can have multiple **Objects** — representing granular elements such as buttons, fields or actions. An `obj_key` is only unique within its own Page (more precisely, Page + section); if the same `obj_key` exists on another Page, use the QUALIFIED key `page::obj_key` (or `page::section::obj_key`) to disambiguate — see the **Code Examples** tab.',
         s2PageTitle: '📄 Page Example',
         s2PageSlug: 'Slug',
         s2PageName: 'Name',
         s2PageIcon: 'Icon',
-        s2PageNameValue: 'Módulo de Vendas',
+        s2PageNameValue: 'Sales Module',
+        s2PageSlugValue: 'admin.sales',
+        s2Objects: [
+            ['sales.create-order', 'button'],
+            ['sales.view-discount', 'field'],
+            ['sales.export', 'action'],
+        ] as [string, string][],
+        matrixExample: GUIDE_MATRIX_EXAMPLE_EN,
+        code: GUIDE_CODE_EN,
         s2ObjTitle: '🔑 Objects of this Page',
         s3Title: 'Create Roles and define permissions',
         s3Desc: 'Create access profiles and configure which objects each profile can access.',
@@ -880,6 +1029,14 @@ const ptBR: RolesWords = {
         s2PageName: 'Nome',
         s2PageIcon: 'Ícone',
         s2PageNameValue: 'Módulo de Vendas',
+        s2PageSlugValue: 'admin.vendas',
+        s2Objects: [
+            ['vendas.criar-pedido', 'button'],
+            ['vendas.ver-desconto', 'field'],
+            ['vendas.exportar', 'action'],
+        ],
+        matrixExample: GUIDE_MATRIX_EXAMPLE,
+        code: GUIDE_CODE,
         s2ObjTitle: '🔑 Objetos desta Página',
         s3Title: 'Criar Roles e definir permissões',
         s3Desc: 'Crie os perfis de acesso e configure quais objetos cada perfil pode acessar.',

@@ -644,7 +644,8 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 }
 /* Botões de ação ficam opacos no hover da linha */
 .ptah-base-crud tbody tr.ptah-c-tr .ptah-row-btns {
-    opacity: 0.35;
+    /* .7, not .35 (1.68.0): at rest the buttons were under 3:1. */
+    opacity: 0.7;
     transition: opacity .12s ease;
 }
 .ptah-base-crud tbody tr.ptah-c-tr:hover .ptah-row-btns,
@@ -834,12 +835,15 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
    border-left + a subtle left shadow give it the edge of a FIXED column instead of a
    panel floating over the row — without these two, content scrolling underneath reads
    as "detached" rather than "pinned". */
-.ptah-c-sticky_cell                                              { background-color: var(--ptah-surface); border-left: 1px solid var(--ptah-line); box-shadow: -4px 0 6px -4px rgba(15,23,42,.08); }
+/* --pc-sticky-bg / --pc-sticky-hover: a row painted by contitionStyles hands its
+   background down (RowStyle::readable, 1.68.0) — the fixed cell followed the theme's
+   surface and cut the painted row short. The shadow is deeper too (1.68.0). */
+.ptah-c-sticky_cell                                              { background-color: var(--pc-sticky-bg, var(--ptah-surface)); border-left: 1px solid var(--ptah-line); box-shadow: -6px 0 8px -4px rgba(15,23,42,.16); }
 /* Dark rows are transparent (see .ptah-c-tr above) over the page canvas (#0f172a), not
    --ptah-surface (#1e293b) — using --ptah-surface here made the sticky column visibly
    lighter than the row it belongs to (a seam). --ptah-canvas matches what a dark row
    actually renders as, so the opaque sticky cell blends in instead of floating on top. */
-.ptah-dark .ptah-c-sticky_cell                                   { background-color: var(--ptah-canvas); border-left: 1px solid var(--ptah-line); box-shadow: -4px 0 6px -4px rgba(0,0,0,.3); }
+.ptah-dark .ptah-c-sticky_cell                                   { background-color: var(--pc-sticky-bg, var(--ptah-canvas)); border-left: 1px solid var(--ptah-line); box-shadow: -6px 0 8px -4px rgba(0,0,0,.55); }
 
 /* Sticky action column HEADER — must be OPAQUE, because .ptah-c-thead is translucent in
    dark (color-mix(panel 80%, transparent)) and a sticky <th> that lets horizontally
@@ -853,10 +857,10 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
    rendered colour as its neighbours, but opaque. Light needs no such trick — the header
    is already opaque there. Same banding as the rest of the header (2px bottom rule) plus
    the sticky column's own left edge, matching .ptah-c-sticky_cell. */
-.ptah-c-sticky_th            { background-color: var(--ptah-panel); border-bottom: 2px solid var(--ptah-line-strong); border-left: 1px solid var(--ptah-line); box-shadow: -4px 0 6px -4px rgba(15,23,42,.08); }
-.ptah-dark .ptah-c-sticky_th { background-color: color-mix(in srgb, var(--ptah-panel) 80%, var(--ptah-canvas)); border-bottom: 2px solid var(--ptah-line-strong); border-left: 1px solid var(--ptah-line); box-shadow: -4px 0 6px -4px rgba(0,0,0,.3); }
+.ptah-c-sticky_th            { background-color: var(--ptah-panel); border-bottom: 2px solid var(--ptah-line-strong); border-left: 1px solid var(--ptah-line); box-shadow: -6px 0 8px -4px rgba(15,23,42,.16); }
+.ptah-dark .ptah-c-sticky_th { background-color: color-mix(in srgb, var(--ptah-panel) 80%, var(--ptah-canvas)); border-bottom: 2px solid var(--ptah-line-strong); border-left: 1px solid var(--ptah-line); box-shadow: -6px 0 8px -4px rgba(0,0,0,.55); }
 
-.ptah-c-tbody_div > *:hover .ptah-c-sticky_cell                  { background-color: var(--ptah-surface-hover); }
+.ptah-c-tbody_div > *:hover .ptah-c-sticky_cell                  { background-color: var(--pc-sticky-hover, var(--ptah-surface-hover)); }
 /* 30%, matching .ptah-dark .ptah-c-tr:hover exactly (both composite --ptah-surface-hover
    over the same canvas backdrop) — now that the resting state above tracks the canvas
    too, the hover tint must use the same mix ratio as the row or it reintroduces the
@@ -864,12 +868,39 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 /* Mixed with the CANVAS, not `transparent` (1.46.3): same rendered colour as the
    hovered row, but OPAQUE — at 30% over transparent the content scrolling under
    the sticky column showed through it on hover (a badge behind the buttons). */
-.ptah-dark .ptah-c-tbody_div > *:hover .ptah-c-sticky_cell       { background-color: color-mix(in srgb, var(--ptah-surface-hover) 30%, var(--ptah-canvas)); }
+.ptah-dark .ptah-c-tbody_div > *:hover .ptah-c-sticky_cell       { background-color: var(--pc-sticky-hover, color-mix(in srgb, var(--ptah-surface-hover) 30%, var(--ptah-canvas))); }
 .ptah-c-tr_selected .ptah-c-sticky_cell,
 .ptah-c-tr_selected:hover .ptah-c-sticky_cell                    { background-color: var(--ptah-primary-softer); }
 /* --ptah-primary-soft-d is 25% over transparent: opaque here, same colour (1.46.3). */
 .ptah-dark .ptah-c-tr_selected .ptah-c-sticky_cell,
 .ptah-dark .ptah-c-tr_selected:hover .ptah-c-sticky_cell         { background-color: color-mix(in srgb, var(--ptah-primary) 25%, var(--ptah-canvas)); }
+
+/* More to scroll (1.68.0): a wide listing scrolls sideways, and the column that runs
+   under the fixed actions cell read as cut off — its header (and sort arrow) hidden, no
+   hint that more follows. While the table can still scroll right, the content fades
+   into the fixed cell; at the end of the scroll (or with nothing to scroll: the
+   timeline is inactive) the fade goes. Scroll-driven animation; without it, only the
+   shadow as before. --pc-sticky-fade = the fixed cell's own background in each state.
+   Same rule as `.pc-sticky::before` of ptah-ui.css. */
+@supports (animation-timeline: scroll()) {
+    .ptah-c-tbl_wrap { scroll-timeline: --ptah-tbl-x x; }
+    .ptah-c-sticky_cell, .ptah-c-sticky_th { --pc-sticky-fade: var(--pc-sticky-bg, var(--ptah-surface)); }
+    .ptah-dark .ptah-c-sticky_cell { --pc-sticky-fade: var(--pc-sticky-bg, var(--ptah-canvas)); }
+    .ptah-c-sticky_th { --pc-sticky-fade: var(--ptah-panel); }
+    .ptah-dark .ptah-c-sticky_th { --pc-sticky-fade: color-mix(in srgb, var(--ptah-panel) 80%, var(--ptah-canvas)); }
+    .ptah-c-tbody_div > *:hover .ptah-c-sticky_cell { --pc-sticky-fade: var(--pc-sticky-hover, var(--ptah-surface-hover)); }
+    .ptah-dark .ptah-c-tbody_div > *:hover .ptah-c-sticky_cell { --pc-sticky-fade: var(--pc-sticky-hover, color-mix(in srgb, var(--ptah-surface-hover) 30%, var(--ptah-canvas))); }
+    .ptah-c-tr_selected .ptah-c-sticky_cell,
+    .ptah-c-tr_selected:hover .ptah-c-sticky_cell { --pc-sticky-fade: var(--ptah-primary-softer); }
+    .ptah-dark .ptah-c-tr_selected .ptah-c-sticky_cell,
+    .ptah-dark .ptah-c-tr_selected:hover .ptah-c-sticky_cell { --pc-sticky-fade: color-mix(in srgb, var(--ptah-primary) 25%, var(--ptah-canvas)); }
+    .ptah-c-sticky_cell::before, .ptah-c-sticky_th::before {
+        content: ''; position: absolute; top: 0; bottom: 0; right: 100%; width: 1.75rem; pointer-events: none;
+        background: linear-gradient(to left, var(--pc-sticky-fade), transparent);
+        opacity: 0; animation: ptah-more-x linear both; animation-timeline: --ptah-tbl-x;
+    }
+}
+@keyframes ptah-more-x { from, 96% { opacity: 1; } to { opacity: 0; } }
 
 /* Row action icons (edit / duplicate / restore / delete) — none had a dark: variant,
    so at least one always failed the 3:1 AA floor for icons depending on theme. Colors
@@ -897,9 +928,27 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 .ptah-c-act_restore:hover      { opacity: .8; }
 .ptah-dark .ptah-c-act_restore { color: var(--color-success); }
 
-.ptah-c-act_del            { color: var(--color-danger); }
+/* Delete (1.68.0): raw --color-danger measured 2.62:1 (light) / 2.85:1 (dark) in a
+   plain row — the row buttons rest at opacity .7 (.ptah-row-btns), which the figures
+   above ignored. The ink is the danger token darkened / lightened, the same pair as
+   .pc-act--del of ptah-ui.css (React/Vue): 3.46:1 / 4.69:1 at rest, hover above. */
+.ptah-c-act_del            { color: var(--ptah-danger-strong); }
 .ptah-c-act_del:hover      { opacity: .8; }
-.ptah-dark .ptah-c-act_del { color: var(--color-danger); }
+.ptah-dark .ptah-c-act_del { color: var(--ptah-danger-lite); }
+/* Focus ring of the row buttons (1.68.0): edit / duplicate / restore / delete had none
+   (the browser's auto ring in currentColor, 3.41:1 on delete); custom / "⋯" used raw
+   --ptah-primary, 2.33:1 on the dark page. The accent in light, its lite tint in dark,
+   as .pc-act:focus-visible of ptah-ui.css. A painted row overrides it below. */
+.ptah-c-act_edit:focus-visible,
+.ptah-c-act_dup:focus-visible,
+.ptah-c-act_restore:focus-visible,
+.ptah-c-act_del:focus-visible { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+.ptah-dark .ptah-c-act_edit:focus-visible,
+.ptah-dark .ptah-c-act_dup:focus-visible,
+.ptah-dark .ptah-c-act_restore:focus-visible,
+.ptah-dark .ptah-c-act_del:focus-visible,
+.ptah-dark .ptah-c-act_custom:focus-visible,
+.ptah-dark .ptah-c-act_more:focus-visible { outline-color: var(--ptah-primary-lite); }
 
 /* ── The fixed actions column, 1.64.0 ─────────────────────────────────────
    Custom actions beside the default buttons (same 32x32 target), coloured by
@@ -909,7 +958,8 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 .ptah-dark .ptah-c-act_custom            { color: var(--ptah-primary-lite); }
 .ptah-c-act_custom[data-color="success"] { color: var(--color-success-dark, #047857); }
 .ptah-dark .ptah-c-act_custom[data-color="success"] { color: var(--color-success); }
-.ptah-c-act_custom[data-color="danger"]  { color: var(--color-danger); }
+.ptah-c-act_custom[data-color="danger"]  { color: var(--ptah-danger-strong); }
+.ptah-dark .ptah-c-act_custom[data-color="danger"] { color: var(--ptah-danger-lite); }
 .ptah-c-act_custom[data-color="warn"],
 .ptah-c-act_custom[data-color="warning"] { color: var(--color-warn-dark, #b45309); }
 .ptah-dark .ptah-c-act_custom[data-color="warn"],
@@ -923,6 +973,57 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 .ptah-c-act_more[aria-expanded="true"]   { color: var(--ptah-text-strong); background-color: var(--ptah-menu-hover); }
 .ptah-c-act_custom:focus-visible,
 .ptah-c-act_more:focus-visible           { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+/* A row painted by contitionStyles (1.68.0): the action icons take the row's readable
+   ink (--pc-row-ink, RowStyle::readable / rowStyle()) — the colours above sat at
+   1.1-1.6:1 on a light row in dark mode. Hover tints the button with the ink instead of
+   fading it; the focus ring follows the ink. Same rules as `.pc-act` of ptah-ui.css. */
+/* One selector per class (no :is() list): NeutralTokenBaselineTest keys each
+   comma-separated selector, and a list would land on the plain .ptah-c-act_* keys.
+   The [data-color] / :hover forms beat .ptah-dark .ptah-c-act_custom[data-color=…]
+   and the :hover fades above by coming later at the same or higher specificity. */
+[style*="--pc-row-ink"] .ptah-c-act_edit,
+[style*="--pc-row-ink"] .ptah-c-act_edit:hover,
+[style*="--pc-row-ink"] .ptah-c-act_dup,
+[style*="--pc-row-ink"] .ptah-c-act_dup:hover,
+[style*="--pc-row-ink"] .ptah-c-act_restore,
+[style*="--pc-row-ink"] .ptah-c-act_restore:hover,
+[style*="--pc-row-ink"] .ptah-c-act_del,
+[style*="--pc-row-ink"] .ptah-c-act_del:hover,
+[style*="--pc-row-ink"] .ptah-c-act_custom,
+[style*="--pc-row-ink"] .ptah-c-act_custom[data-color],
+[style*="--pc-row-ink"] .ptah-c-act_custom:hover,
+[style*="--pc-row-ink"] .ptah-c-act_more,
+[style*="--pc-row-ink"] .ptah-c-act_more:hover,
+[style*="--pc-row-ink"] .ptah-c-act_more[aria-expanded="true"] { color: var(--pc-row-ink); opacity: 1; }
+[style*="--pc-row-ink"] .ptah-c-act_edit:hover,
+[style*="--pc-row-ink"] .ptah-c-act_dup:hover,
+[style*="--pc-row-ink"] .ptah-c-act_restore:hover,
+[style*="--pc-row-ink"] .ptah-c-act_del:hover,
+[style*="--pc-row-ink"] .ptah-c-act_custom:hover,
+[style*="--pc-row-ink"] .ptah-c-act_more:hover,
+[style*="--pc-row-ink"] .ptah-c-act_more[aria-expanded="true"] { background-color: color-mix(in srgb, var(--pc-row-ink) 14%, transparent); }
+[style*="--pc-row-ink"] .ptah-c-act_edit:focus-visible,
+[style*="--pc-row-ink"] .ptah-c-act_dup:focus-visible,
+[style*="--pc-row-ink"] .ptah-c-act_restore:focus-visible,
+[style*="--pc-row-ink"] .ptah-c-act_del:focus-visible,
+[style*="--pc-row-ink"] .ptah-c-act_custom:focus-visible,
+[style*="--pc-row-ink"] .ptah-c-act_more:focus-visible { outline: 2px solid var(--pc-row-ink); outline-offset: 1px; }
+[style*="--pc-row-ink"] .ptah-c-act_divider { background-color: color-mix(in srgb, var(--pc-row-ink) 35%, transparent); }
+/* Action columns in `columns` mode (_row-action.blade.php, mode inline: text-{colour}
+   hover:opacity-75) take the row's ink too (1.68.0) — they kept the Tailwind colour
+   on a painted row. */
+[style*="--pc-row-ink"] .ptah-c-act_inline,
+[style*="--pc-row-ink"] .ptah-c-act_inline:hover { color: var(--pc-row-ink); opacity: 1; }
+[style*="--pc-row-ink"] .ptah-c-act_inline:focus-visible { outline: 2px solid var(--pc-row-ink); outline-offset: 1px; }
+/* Dark page, plain row: text-primary was 2.66:1 and text-dark near invisible. The
+   row's ink still wins inside a painted row (var() fallback, not the cascade). */
+.ptah-dark .ptah-c-act_inline.text-primary { color: var(--pc-row-ink, var(--ptah-primary-lite)); }
+.ptah-dark .ptah-c-act_inline.text-dark    { color: var(--pc-row-ink, var(--ptah-text-strong)); }
+/* The colour renderer's code (`■ teal`, `#ef4444`, HasCrudRenderers::renderColor):
+   text-gray-700 is a light-theme colour, 1.73:1 on the dark page and 1.03:1 on a dark
+   painted row (1.68.0). It takes the row's ink, else the theme's secondary text.
+   Same rule as `.pc-root code.text-gray-700` of ptah-ui.css. */
+.ptah-base-crud code.text-gray-700 { color: var(--pc-row-ink, var(--ptah-text-secondary)); }
 /* ── The filter panel: one block per filter, lit when it filters (1.64.2) ──
    In the dialog and in the accordion (three per row there, as before). */
 [data-ptah-filter-modal] [data-ptah-filter-stack] { row-gap: .625rem; }
@@ -4365,3 +4466,10 @@ html[data-ptah-fontsize="grande"]  { font-size: 112.5%; }
 .ptah-c-skel_card            { border-color: var(--ptah-line-strong); background-color: var(--ptah-surface); }
 .ptah-dark .ptah-c-skel_card { border-color: var(--ptah-line-strong); background-color: var(--ptah-surface); }
 
+/* Badge with a hex colour (colsRendererBadges color "#f59e0b", 1.68.0): the raw hex as the
+   text was 1.8:1 on a light row. HasCrudRenderers::renderBadgeShape emits
+   class="pc-hexbadge" style="--pb:#hex"; the ink is the hex darkened (lightened in dark
+   mode, --pc-hexbadge-ink) and a row painted by contitionStyles sets the ink for its own
+   background (RowStyle::readable). Same rule as @ptah-ui/kit's ptah-ui.css. */
+.pc-hexbadge { background: color-mix(in srgb, var(--pb) 8%, transparent); color: color-mix(in srgb, var(--pb) 45%, var(--pc-hexbadge-ink, #000)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pb) 25%, transparent); }
+.ptah-dark { --pc-hexbadge-ink: #fff; }

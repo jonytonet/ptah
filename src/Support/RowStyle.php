@@ -22,9 +22,11 @@ final class RowStyle
     private const LIGHT_THRESHOLD = 0.4;
 
     /**
-     * The style with `color:` appended when it paints a readable-colour background
-     * and chooses no text colour. Anything else (no background, a colour that
-     * cannot be read such as `var(--x)`, a colour the rule set) comes back as is.
+     * The style of a row that paints a readable-colour background, with `color:`
+     * appended when the rule chooses no text colour, and (1.68.0) the declarations
+     * `rowStyle()` adds: color-scheme, --pc-sticky-bg / --pc-sticky-hover,
+     * --pc-hexbadge-ink and --pc-row-ink. Anything else (no background, a colour that cannot be
+     * read such as `var(--x)`) comes back as is.
      */
     public static function readable(string $style): string
     {
@@ -42,10 +44,6 @@ final class RowStyle
             }
         }
 
-        if (($declarations['color'] ?? '') !== '') {
-            return $style;
-        }
-
         $background = $declarations['background-color'] ?? $declarations['background'] ?? '';
         $lum = $background !== '' ? self::luminance($background) : null;
 
@@ -53,9 +51,23 @@ final class RowStyle
             return $style;
         }
 
-        $color = $lum > self::LIGHT_THRESHOLD ? self::DARK_TEXT : self::LIGHT_TEXT;
+        $light = $lum > self::LIGHT_THRESHOLD;
+        $ink = ($declarations['color'] ?? '') !== '' ? $declarations['color'] : ($light ? self::DARK_TEXT : self::LIGHT_TEXT);
+        $extra = ($declarations['color'] ?? '') !== '' ? '' : ';color:'.$ink;
 
-        return rtrim(rtrim($style), ';').';color:'.$color;
+        // 1.68.0: the fixed actions cell follows the painted row (it kept the
+        // theme's surface), the native checkboxes take the row's scheme (black
+        // boxes on a light row in dark mode) and a hex badge picks its ink for
+        // the row. `$background` passed luminance(): a bare #hex or rgb().
+        $extra .= ';color-scheme:'.($light ? 'light' : 'dark')
+            .';--pc-sticky-bg:'.$background.';--pc-sticky-hover:'.$background
+            .';--pc-hexbadge-ink:'.($light ? '#000' : '#fff')
+            // 1.68.0: the row's readable ink for its action icons (the theme's
+            // accent / danger / muted sat at 1.1-1.6:1 on a light row in dark
+            // mode) — ptah-components.css: `[style*="--pc-row-ink"] .ptah-c-act_*`.
+            .';--pc-row-ink:'.$ink;
+
+        return rtrim(rtrim($style), ';').$extra;
     }
 
     /** Relative luminance (WCAG) of a `#rgb`, `#rrggbb` or `rgb()` colour; null for anything else. */

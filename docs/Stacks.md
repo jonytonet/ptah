@@ -43,6 +43,11 @@ The front-end sources live in the Composer package
 the `@ptah` alias: there is one version, and `composer update` updates both
 sides.
 
+The same front end is also published on npm as
+[`@ptah-ui/kit`](https://www.npmjs.com/package/@ptah-ui/kit) (`@ptah-ui/kit/react`,
+`@ptah-ui/kit/vue`, `@ptah-ui/kit/core`, `@ptah-ui/kit/ui.css`) — what the Rust
+port installs. A ptah PHP host does not need it: keep the `@ptah` alias.
+
 ## Generating screens
 
 `ptah:forge` follows `ptah.stack`:

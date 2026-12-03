@@ -99,15 +99,15 @@ class DepartmentList extends Component
 
             if ($this->isEditing) {
                 Department::findOrFail($this->editingId)->update($data);
-                $this->dispatch('ptah-toast', title: 'Department updated.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.department_updated'), color: 'success');
             } else {
                 Department::create($data);
-                $this->dispatch('ptah-toast', title: 'Department created.', color: 'success');
+                $this->dispatch('ptah-toast', title: __('ptah::ui.department_created'), color: 'success');
             }
 
             $this->showModal = false;
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Error: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_error', ['message' => $e->getMessage()]), color: 'danger');
         }
     }
 
@@ -121,9 +121,9 @@ class DepartmentList extends Component
     {
         try {
             Department::findOrFail($this->deleteId)->delete();
-            $this->dispatch('ptah-toast', title: 'Department deleted.', color: 'success');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.department_deleted'), color: 'success');
         } catch (\Throwable $e) {
-            $this->dispatch('ptah-toast', title: 'Error: '.$e->getMessage(), color: 'danger');
+            $this->dispatch('ptah-toast', title: __('ptah::ui.acl_error', ['message' => $e->getMessage()]), color: 'danger');
         }
 
         $this->showDeleteModal = false;

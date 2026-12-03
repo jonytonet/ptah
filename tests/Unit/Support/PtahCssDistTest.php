@@ -139,4 +139,31 @@ class PtahCssDistTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/(?<!:root)\[data-bs-theme=dark\] \*/', $css, 'dark: must answer :root[data-bs-theme=dark] only, like the token alias.');
         $this->assertMatchesRegularExpression('/:root:has\(> body:is\(\.ptah-scope, \[data-ptah-scope\]\)\) \{\s*scroll-behavior: auto;/', $css);
     }
+
+    /**
+     * 1.68.0 (review leftovers): on a row painted by contitionStyles the action
+     * icons take the row ink (RowStyle::readable sets --pc-row-ink), and a wide
+     * table fades its content into the fixed actions cell while it can still
+     * scroll right. Both must survive the build (attribute selector, @supports,
+     * scroll timeline) as written.
+     */
+    #[Test]
+    public function the_painted_row_ink_and_the_scroll_fade_reach_the_stylesheet(): void
+    {
+        $css = self::dist();
+
+        foreach (['edit', 'dup', 'restore', 'del', 'custom', 'more'] as $action) {
+            $this->assertStringContainsString('[style*="--pc-row-ink"] .ptah-c-act_'.$action.',', $css, $action);
+            $this->assertStringContainsString('[style*="--pc-row-ink"] .ptah-c-act_'.$action.':focus-visible', $css, $action);
+        }
+        $this->assertMatchesRegularExpression('/\[style\*="--pc-row-ink"\] \.ptah-c-act_more\[aria-expanded="true"\] \{\s*color: var\(--pc-row-ink\);\s*opacity: 1;/', $css);
+        $this->assertMatchesRegularExpression('/@supports \(animation-timeline: scroll\(\)\) \{\s*\.ptah-c-tbl_wrap \{\s*scroll-timeline: --ptah-tbl-x x;/', $css);
+        // The build may write `:before` and reorder the declarations.
+        $this->assertMatchesRegularExpression('/\.ptah-c-sticky_cell::?before, \.ptah-c-sticky_th::?before \{([^}]*)\}/', $css);
+        preg_match('/\.ptah-c-sticky_cell::?before, \.ptah-c-sticky_th::?before \{([^}]*)\}/', $css, $fade);
+        foreach (['right: 100%;', 'opacity: 0;', 'pointer-events: none;', 'animation-timeline: --ptah-tbl-x;'] as $declaration) {
+            $this->assertStringContainsString($declaration, $fade[1]);
+        }
+        $this->assertMatchesRegularExpression('/@keyframes ptah-more-x \{\s*from, 96% \{\s*opacity: 1;\s*\}\s*to \{\s*opacity: 0;/', $css);
+    }
 }

@@ -138,7 +138,7 @@ class CrudExport extends DefaultValueBinder implements FromQuery, ShouldAutoSize
 
         // Formatar booleanos
         if (is_bool($value)) {
-            return $value ? 'Sim' : 'Não';
+            return ExportCell::bool($value);
         }
 
         // Formatar valores de select/enum se necessário

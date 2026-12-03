@@ -32,8 +32,13 @@
     'rows'         => null,
     'searchable'   => false,
     'sortable'     => false,
-    'emptyMessage' => 'Nenhum registro encontrado.',
+    'emptyMessage' => null,
 ])
+
+@php
+    // Padrao traduzido: 'Nenhum registro encontrado.' fixo aparecia em pt com PTAH_LOCALE=en.
+    $emptyMessage ??= __('ptah::ui.empty_records_found');
+@endphp
 
 @if ($rows === null)
 <div {{ $attributes->merge(['class' => 'ptah-table-wrapper']) }}>
@@ -106,7 +111,7 @@
                 <input
                     type="search"
                     x-model="search"
-                    placeholder="Buscar..."
+                    placeholder="{{ __('ptah::ui.search_placeholder') }}"
                     class="w-full max-w-xs pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md
                            focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                 />
@@ -157,7 +162,7 @@
                         </th>
                     @endforeach
                     @isset($actions)
-                        <th class="px-4 py-3 text-right text-xs font-semibold ptah-c-th_text uppercase tracking-wider">Actions</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold ptah-c-th_text uppercase tracking-wider">{{ __('ptah::ui.col_actions') }}</th>
                     @endisset
                 </tr>
             </thead>

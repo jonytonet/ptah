@@ -104,10 +104,14 @@ class MenuList extends Component
         ];
     }
 
-    protected $messages = [
-        'text.required' => 'The menu text is required.',
-        'parent_id.exists' => 'The selected parent group does not exist.',
-    ];
+    /** @return array<string, string> */
+    protected function messages(): array
+    {
+        return [
+            'text.required' => (string) __('ptah::ui.menu_text_required'),
+            'parent_id.exists' => (string) __('ptah::ui.menu_parent_missing'),
+        ];
+    }
 
     // ── Lifecycle ──────────────────────────────────────────────────────
     public function updatingSearch(): void

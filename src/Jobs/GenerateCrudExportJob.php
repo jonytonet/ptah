@@ -80,7 +80,7 @@ class GenerateCrudExportJob implements ShouldQueue
         // loadable Eloquent model (code can change between queueing and the
         // worker picking the job up).
         if ($modelClass === '' || ! class_exists($modelClass) || ! is_subclass_of($modelClass, Model::class)) {
-            $this->markFailed($export, "Ptah export: model [{$modelClass}] could not be resolved.");
+            $this->markFailed($export, (string) __('ptah::ui.export_failed_model', ['model' => $modelClass]));
 
             return;
         }
@@ -120,7 +120,7 @@ class GenerateCrudExportJob implements ShouldQueue
         // exports/pdf.blade.php) — exactly what an owner denied on every
         // column would otherwise still get.
         if ($columns === []) {
-            $this->markFailed($export, 'No exportable column is authorized for the export owner.');
+            $this->markFailed($export, (string) __('ptah::ui.export_failed_no_columns'));
 
             return;
         }

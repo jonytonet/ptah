@@ -338,7 +338,7 @@
     @else
         <x-forge-alert type="warning">
             {{ __('ptah::ui.crud_no_config') }} <strong>{{ $model }}</strong>.
-            Execute <code>php artisan ptah:forge {{ $model }}</code> para gerar.
+            {!! __('ptah::ui.crud_no_config_run', ['cmd' => '<code>php artisan ptah:forge '.e($model).'</code>']) !!}
         </x-forge-alert>
     @endif
 

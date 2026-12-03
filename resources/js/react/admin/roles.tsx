@@ -18,8 +18,6 @@ import {
     getMatrix,
     getRole,
     groupMatrix,
-    GUIDE_CODE,
-    GUIDE_MATRIX_EXAMPLE,
     listObjects,
     listPages,
     listRoles,
@@ -899,7 +897,7 @@ export function PtahPermissionGuide({ api, locale, urls }: PermissionGuideProps)
                                 <tr>
                                     <th scope="row">{g.s2PageSlug}</th>
                                     <td>
-                                        <code>admin.vendas</code>
+                                        <code>{g.s2PageSlugValue}</code>
                                     </td>
                                 </tr>
                                 <tr>
@@ -915,11 +913,7 @@ export function PtahPermissionGuide({ api, locale, urls }: PermissionGuideProps)
                     </ForgeCard>
                     <ForgeCard header={g.s2ObjTitle}>
                         <ul className="pa-list-bare">
-                            {[
-                                ['vendas.criar-pedido', 'button'],
-                                ['vendas.ver-desconto', 'field'],
-                                ['vendas.exportar', 'action'],
-                            ].map(([key, type]) => (
+                            {g.s2Objects.map(([key, type]) => (
                                 <li key={key} className="pa-row">
                                     <code>{key}</code>
                                     <span>{type}</span>
@@ -944,7 +938,7 @@ export function PtahPermissionGuide({ api, locale, urls }: PermissionGuideProps)
                         </tr>
                     </thead>
                     <tbody>
-                        {GUIDE_MATRIX_EXAMPLE.map(([key, ...flags]) => (
+                        {g.matrixExample.map(([key, ...flags]) => (
                             <tr key={key}>
                                 <td>
                                     <code>{key}</code>
@@ -1008,7 +1002,7 @@ export function PtahPermissionGuide({ api, locale, urls }: PermissionGuideProps)
 
     const code = (
         <div className="pa-col-g4">
-            {GUIDE_CODE.map((sample) => (
+            {g.code.map((sample) => (
                 <figure key={sample.caption} className="pa-flat">
                     <figcaption>
                         <code>{sample.caption}</code>

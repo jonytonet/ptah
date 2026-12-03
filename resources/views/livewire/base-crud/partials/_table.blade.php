@@ -50,6 +50,8 @@
                             $isSortable  = !str_contains($colField, '.') && empty($col['colsMetodoCustom']);
                             $savedWidth  = $columnWidths[$colField] ?? null;
                             $thStyle     = $savedWidth ? "width:{$savedWidth}px;min-width:60px;" : 'min-width:60px;';
+                            // The label follows the column (1.68.0): numbers to the right.
+                            $thJustify   = match ($colAlign) { 'text-end', 'text-right' => 'justify-end text-right', 'text-center' => 'justify-center text-center', default => '' };
                         @endphp
                         <th class="group/th relative px-3 py-3 text-xs font-semibold uppercase tracking-wider whitespace-nowrap ptah-c-th_text {{ $colAlign }} ptah-sortable-col"
                             data-column="{{ $colField }}"
@@ -62,9 +64,11 @@
                             ondragover="ptahColDragOver(event)"
                             ondrop="ptahColDragDrop(event, '{{ $crudTitle }}')"
                             ondragend="ptahColDragEnd(event)">
-                            <div class="flex items-center gap-1.5">
-                                {{-- Grip (initia o drag) — visible only while hovering the header --}}
-                                <span class="text-gray-300 transition-opacity select-none ptah-drag-grip shrink-0 cursor-grab hover:text-gray-500 opacity-0 group-hover/th:opacity-100"
+                            <div class="relative flex items-center gap-1.5">
+                                {{-- Grip (initia o drag) — visible only while hovering the header. In the
+                                     th's left padding, out of the flow (1.68.0): in the flow it pushed every
+                                     label ~18px off its column and widened the table, hiding the last one. --}}
+                                <span class="absolute -left-3 top-1/2 -translate-y-1/2 text-gray-300 transition-opacity select-none ptah-drag-grip shrink-0 cursor-grab hover:text-gray-500 opacity-0 group-hover/th:opacity-100 group-focus-within/th:opacity-100"
                                       title="{{ __('ptah::ui.col_drag_title') }}">
                                     <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                                         <circle cx="7" cy="5"  r="1.5"/><circle cx="13" cy="5"  r="1.5"/>
@@ -75,7 +79,7 @@
                                 {{-- Label (sort) — a real button so keyboard users can sort --}}
                                 @if ($isSortable)
                                     <button type="button" wire:click.stop="sortBy('{{ $colSortBy }}')"
-                                        class="flex-1 inline-flex items-center gap-1 cursor-pointer select-none ptah-c-sort_hover bg-transparent border-0 p-0 text-inherit font-semibold uppercase tracking-wider text-xs"
+                                        class="flex-1 inline-flex items-center gap-1 {{ $thJustify }} cursor-pointer select-none ptah-c-sort_hover bg-transparent border-0 p-0 text-inherit font-semibold uppercase tracking-wider text-xs"
                                         aria-label="{{ __('ptah::ui.sort_by_column', ['column' => $colLabel]) }}">
                                         {{ $colLabel }}
                                         @if ($sort === $colSortBy)
@@ -89,7 +93,7 @@
                                         @endif
                                     </button>
                                 @else
-                                    <span class="flex-1 inline-flex items-center gap-1">{{ $colLabel }}</span>
+                                    <span class="flex-1 inline-flex items-center gap-1 {{ $thJustify }}">{{ $colLabel }}</span>
                                 @endif
                             </div>
                             {{-- Resize handle (wider hitbox, thin visual on hover) --}}
@@ -259,7 +263,7 @@
                                     ? "width:{$cellSavedW}px;min-width:60px;"
                                     : (! empty($col['colsMinWidth']) ? 'min-width:' . $col['colsMinWidth'] . ';' : '');
                             @endphp
-                            <td class="px-3 py-(--ptah-row-py) whitespace-nowrap {{ $cellAlign }} {{ $reverse ? 'font-medium' : '' }}"
+                            <td class="px-3 py-(--ptah-row-py) whitespace-nowrap {{ $cellAlign }} {{ in_array($cellAlign, ['text-end', 'text-right'], true) ? 'tabular-nums' : '' }} {{ $reverse ? 'font-medium' : '' }}"
                                 @if($cellMinWidth) style="{{ $cellMinWidth }}" @endif
                                 @if(in_array($col['colsIsFilterable'] ?? false, [true, 'S', 1, '1'], true)) data-ptah-filter-field="{{ $cellField }}" @endif>
                                 {!! $this->formatCell($col, $row) !!}

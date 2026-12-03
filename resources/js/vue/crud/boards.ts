@@ -20,6 +20,7 @@ import {
     getCalendar,
     getKanban,
     isNarrow,
+    kanbanCardPaint,
     listKey,
     monthTitle,
     moveCard,
@@ -315,12 +316,14 @@ export const PtahCrudKanban = defineComponent({
                             const id = String(card.id);
                             const movable = current.can_move && targets.length > 0;
                             const selectId = `pc-kanban-move-${id}`;
+                            const paint = kanbanCardPaint(card);
 
                             return h(
                                 'li',
                                 {
                                     key: id,
                                     class: 'pc-kanban-card',
+                                    style: paint.card,
                                     draggable: movable ? 'true' : undefined,
                                     onDragstart: movable
                                         ? (event: DragEvent) => {
@@ -336,8 +339,8 @@ export const PtahCrudKanban = defineComponent({
                                         : undefined,
                                 },
                                 [
-                                    h('button', { type: 'button', class: 'pc-kanban-open', onClick: () => void props.crud.openEdit(card.id) }, card.title),
-                                    card.subtitle !== '' ? h('p', { class: 'pc-kanban-sub' }, card.subtitle) : null,
+                                    h('button', { type: 'button', class: 'pc-kanban-open', style: paint.title, onClick: () => void props.crud.openEdit(card.id) }, card.title),
+                                    card.subtitle !== '' ? h('p', { class: 'pc-kanban-sub', style: paint.subtitle }, card.subtitle) : null,
                                     ...(movable
                                         ? [
                                               h('label', { for: selectId, class: 'pc-sr-only' }, words.moveTo),
@@ -439,7 +442,7 @@ export const PtahCrudCalendar = defineComponent({
             { immediate: true },
         );
 
-        const nav = (label: string, text: string, onClick: () => void) => h('button', { type: 'button', class: 'pc-cal-btn', 'aria-label': label, title: label, onClick }, text);
+        const nav = (label: string, glyph: 'chevronLeft' | 'chevronRight', onClick: () => void) => h('button', { type: 'button', class: 'pc-cal-btn', 'aria-label': label, title: label, onClick }, [icon(glyph, 16, 2.25)]);
 
         return () => {
             if (!on.value) {
@@ -453,7 +456,7 @@ export const PtahCrudCalendar = defineComponent({
 
             return h('div', { class: 'pc-cal', 'aria-busy': loading.value ? 'true' : 'false' }, [
                 h('header', { class: 'pc-cal-head' }, [
-                    nav(words.calendarPrev, '‹', () => void load(-1)),
+                    nav(words.calendarPrev, 'chevronLeft', () => void load(-1)),
                     h('div', { class: 'pc-cal-center' }, [
                         h('h3', { class: 'pc-cal-ttl' }, monthTitle(current.month, props.locale)),
                         h(
@@ -469,7 +472,7 @@ export const PtahCrudCalendar = defineComponent({
                             words.calendarToday,
                         ),
                     ]),
-                    nav(words.calendarNext, '›', () => void load(1)),
+                    nav(words.calendarNext, 'chevronRight', () => void load(1)),
                 ]),
                 error.value ? h(ForgeAlert, { color: 'danger' }, () => error.value) : null,
                 current.overflow ? h('div', { class: 'pc-cal-alert' }, [h(ForgeAlert, { color: 'warn' }, () => words.calendarOverflow)]) : null,

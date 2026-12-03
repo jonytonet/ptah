@@ -56,7 +56,7 @@ function useAction() {
 
             return answer;
         } catch (error) {
-            const answer: AuthResult = { ok: false, error: error instanceof Error ? error.message : 'Error' };
+            const answer: AuthResult = { ok: false, error: error instanceof Error && error.message ? error.message : words().error };
             setResult(answer);
 
             return answer;
@@ -391,7 +391,7 @@ function ProfileTab({ client, profile, p, took }: TabProps) {
             <form className="pa-form pa-narrow" onSubmit={save} noValidate>
                 {action.error && <ForgeAlert type="danger">{action.error}</ForgeAlert>}
                 <ForgeInput label={p.name} name="name" required value={name} error={action.errors.name} onChange={setName} />
-                <ForgeInput label="E-mail" type="email" name="email" required value={email} error={action.errors.email} onChange={setEmail} />
+                <ForgeInput label={p.emailTitle} type="email" name="email" required value={email} error={action.errors.email} onChange={setEmail} />
                 {/* Asked only when the e-mail changes, by the server; the field is always there, as on Livewire. */}
                 <ForgeInput label={p.emailPassword} type="password" name="email_password" autoComplete="current-password" value={password} error={action.errors.current_password} onChange={setPassword} />
                 <div>
@@ -494,7 +494,7 @@ function TwoFactorTab({ client, profile, t, p, took }: TabProps) {
                                     <>
                                         <p className="pa-text">{p.scanQr}</p>
                                         <div className="pa-qr-box">
-                                            <img className="pa-qr" src={setup.qr} alt="QR Code 2FA" />
+                                            <img className="pa-qr" src={setup.qr} alt={p.qrAlt} />
                                         </div>
                                     </>
                                 )}
@@ -551,7 +551,7 @@ function TwoFactorTab({ client, profile, t, p, took }: TabProps) {
             ) : (
                 <div className="pa-narrow pa-stack">
                     <ForgeAlert type="success">
-                        {p.twoFactorActive} ({profile.two_factor.type === 'totp' ? p.authenticator : 'E-mail'}).
+                        {p.twoFactorActive} ({profile.two_factor.type === 'totp' ? p.authenticator : p.emailTitle}).
                     </ForgeAlert>
                     {codes.length > 0 ? (
                         <div>

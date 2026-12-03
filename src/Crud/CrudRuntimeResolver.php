@@ -29,7 +29,7 @@ class CrudRuntimeResolver
         abort_unless($definition->allows($request), 403);
 
         $crud = CrudRuntime::for($definition, $request, $restore);
-        abort_unless($crud->hasConfig(), 404, "Screen '{$screen}' has no CRUD config.");
+        abort_unless($crud->hasConfig(), 404, __('ptah::ui.crud_screen_no_config', ['screen' => $screen]));
 
         $permissions = $crud->permissions();
         abort_unless($permissions['canRead'], 403, trans('ptah::ui.permission_denied'));

@@ -127,7 +127,7 @@ class ModuleScreensToastFeedbackTest extends TestCase
         $html = Livewire::test(UserPermissionList::class)
             ->call('openUserModal', 1, 'Someone')
             ->call('addRole')
-            ->assertDispatched('ptah-toast', title: 'Selecione um role.', color: 'danger')
+            ->assertDispatched('ptah-toast', title: 'Select a role.', color: 'danger')
             ->html();
 
         $this->assertStringNotContainsString('successMsg', $html);

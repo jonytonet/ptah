@@ -193,13 +193,13 @@ class MenuApiController extends Controller
         $errors = [];
 
         if (! in_array($sort, self::SORTABLE, true)) {
-            $errors['sort'] = 'The sort column must be one of: '.implode(', ', self::SORTABLE).'.';
+            $errors['sort'] = (string) __('ptah::ui.menu_sort_invalid', ['columns' => implode(', ', self::SORTABLE)]);
         }
         if (! in_array($direction, ['asc', 'desc'], true)) {
-            $errors['direction'] = 'The direction must be asc or desc.';
+            $errors['direction'] = (string) __('ptah::ui.menu_direction_invalid');
         }
         if ($type !== '' && ! in_array($type, self::TYPES, true)) {
-            $errors['type'] = 'The type must be menuLink or menuGroup.';
+            $errors['type'] = (string) __('ptah::ui.menu_type_invalid');
         }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
