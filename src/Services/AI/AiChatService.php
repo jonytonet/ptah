@@ -519,8 +519,10 @@ class AiChatService
         if ($conversationId && $userId) {
             $conversation = $this->loadConversation($conversationId, $userId);
         } elseif ($userId) {
-            // Authenticated without an explicit conversation ID → always create a new record
-            $conversation = AiConversation::create([
+            // Authenticated without an explicit conversation ID → a new record, but
+            // only in memory: persistTurn() saves it. A turn that fails must not
+            // leave an empty conversation in the history.
+            $conversation = new AiConversation([
                 'user_id' => $userId,
                 'session_id' => $sessionId,
                 'messages' => [],
@@ -530,9 +532,9 @@ class AiChatService
             $conversation = $this->getOrCreateConversation($sessionId);
         }
 
-        // Set title from first message
+        // Set title from first message (saved with the turn, by persistTurn()).
         if (! $conversation->title) {
-            $conversation->update(['title' => Str::limit($message, 60)]);
+            $conversation->title = Str::limit($message, 60);
         }
 
         // O corte vale so para o CONTEXTO mandado ao modelo. O registro guarda
@@ -671,7 +673,7 @@ class AiChatService
         // mensagens mais antigas, e a conversa reaberta perdia o comeco
         // (1.44.2, PetPlace). Lido de novo do banco: outro turno pode ter
         // gravado entre a preparacao e aqui.
-        $stored = $conversation->fresh()->messages ?? [];
+        $stored = $conversation->exists ? ($conversation->fresh()->messages ?? []) : [];
         $assistant = ['role' => 'assistant', 'content' => $finalText];
         // O que as tools devolveram neste turno, para o proximo turno ainda
         // ter a previa que a pessoa esta confirmando (1.44.3). O widget nao
@@ -696,12 +698,12 @@ class AiChatService
             $newMessages = array_slice($newMessages, -$maxStored);
         }
 
-        $conversation->update([
+        $conversation->fill([
             'messages' => $newMessages,
             'provider_used' => $config->provider,
             'model_used' => $config->model,
             'tokens_used' => $conversation->tokens_used + $inputTokens + $outputTokens,
-        ]);
+        ])->save();
 
         if ($confirmations !== []) {
             app(AiConfirmationService::class)->bindToConversation($confirmations, (int) $conversation->id);

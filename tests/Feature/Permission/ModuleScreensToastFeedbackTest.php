@@ -157,6 +157,26 @@ class ModuleScreensToastFeedbackTest extends TestCase
     }
 
     #[Test]
+    public function menu_list_toggling_an_id_that_does_not_exist_says_so_instead_of_throwing(): void
+    {
+        Livewire::test(MenuList::class)
+            ->call('toggleActive', 987654)
+            ->assertOk()
+            ->assertDispatched('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger');
+    }
+
+    #[Test]
+    public function menu_list_editing_an_id_that_does_not_exist_says_so_and_keeps_the_modal_closed(): void
+    {
+        Livewire::test(MenuList::class)
+            ->call('edit', 987654)
+            ->assertOk()
+            ->assertDispatched('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger')
+            ->assertSet('showModal', false)
+            ->assertSet('isEditing', false);
+    }
+
+    #[Test]
     public function company_list_dispatches_a_success_toast_on_create(): void
     {
         $html = Livewire::test(CompanyList::class)

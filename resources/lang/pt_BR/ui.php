@@ -1747,6 +1747,9 @@ return [
     // -------------------------------------------------------------------------
     // Módulo AI Agent
     // -------------------------------------------------------------------------
+    'ai_widget_no_provider' => 'O assistente não está disponível: nenhum provedor de IA está ativo. Peça a um administrador para ativar um.',
+    'ai_config_created' => 'Provedor de IA adicionado.',
+    'ai_config_updated' => 'Provedor de IA atualizado.',
     'ai_error_auth' => 'O provedor de IA recusou a credencial. Verifique a chave de API salva para este provedor.',
     'ai_error_endpoint' => 'O endereço do provedor de IA não foi encontrado. Verifique o endpoint salvo para este provedor.',
     'ai_error_rate_limit' => 'O provedor de IA está limitando as requisições. Aguarde um instante e tente de novo.',

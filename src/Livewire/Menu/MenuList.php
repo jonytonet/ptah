@@ -142,7 +142,14 @@ class MenuList extends Component
 
     public function edit(int $id): void
     {
-        $menu = Menu::findOrFail($id);
+        $menu = Menu::find($id);
+
+        if (! $menu) {
+            $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger');
+
+            return;
+        }
+
         $this->editingId = $id;
         $this->text = $menu->text;
         $this->url = $menu->url ?? '';
@@ -197,7 +204,14 @@ class MenuList extends Component
 
     public function toggleActive(int $id): void
     {
-        $menu = Menu::findOrFail($id);
+        $menu = Menu::find($id);
+
+        if (! $menu) {
+            $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger');
+
+            return;
+        }
+
         $menu->update(['is_active' => ! $menu->is_active]);
         app(MenuService::class)->clearCache();
         $this->dispatch('ptah-toast', title: trans($menu->is_active ? 'ptah::ui.menu_item_activated' : 'ptah::ui.menu_item_deactivated'), color: 'success');

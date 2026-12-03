@@ -77,6 +77,7 @@ class MenuApiController extends Controller
     /** One item, as the edit modal opens it, with the groups it may move under (never itself). */
     public function show(int $id): JsonResponse
     {
+        abort_unless(Menu::query()->whereKey($id)->exists(), 404);
         $page = HeadlessMenuList::headless();
         $page->run('edit', ['id' => $id]);
 
@@ -97,6 +98,7 @@ class MenuApiController extends Controller
     {
         // edit() first: it loads the stored values and puts the component in
         // "editing" mode, as the click on the pencil does.
+        abort_unless(Menu::query()->whereKey($id)->exists(), 404);
         $page = HeadlessMenuList::headless();
         $page->run('edit', ['id' => $id]);
         $this->fill($page, $request);
@@ -107,6 +109,7 @@ class MenuApiController extends Controller
 
     public function toggle(int $id): JsonResponse
     {
+        abort_unless(Menu::query()->whereKey($id)->exists(), 404);
         $page = HeadlessMenuList::headless();
         $page->run('toggleActive', ['id' => $id]);
 

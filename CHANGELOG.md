@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.67.5] - 2026-12-03
+
+### Fixed
+
+- **Three AI translation keys did not exist.** `ptah::ui.ai_widget_no_provider`, `ai_config_created` and `ai_config_updated` were used (the widget, `AiChatService`, `AiApiController`, the provider screen) but defined in neither `en` nor `pt_BR`, so the user read the raw key: a toast `ptah::ui.ai_config_created` after saving a provider, and `GET /ptah/api/admin/ai/chat/conversations` with no active provider answered `404` with the message `ptah::ui.ai_widget_no_provider`. The three keys exist now (en + pt_BR). A new test scans `src/` for every literal `ptah::ui.xxx` and requires it in both languages (a key built with a variable is ignored); it found no other missing key.
+- **A failed first turn left an empty conversation in the history.** `AiChatService::prepareTurn()` created the `AiConversation` (and saved its title) before calling the provider, while `persistTurn()` only runs on success, so a provider error on the first message left an empty conversation in the history and the user's message was lost. A new conversation is only built in memory now and is saved, with its title and the first turn, by `persistTurn()`; a failed turn creates nothing, in `send()`, `stream()` (widget and headless SSE) and `runCommand()`. The title of an existing untitled conversation is saved with the turn as well.
+- **The menu screen threw on an id that no longer exists.** `MenuList::toggleActive()` and `edit()` used `findOrFail()` without a catch, so a removed id raised `ModelNotFoundException` in Livewire. Both show the `ptah::ui.menu_not_found` toast now, as `delete()` does (`edit()` leaves the modal closed). The headless API keeps answering `404` for `show`, `update`, `toggle` and `destroy` — now through an explicit existence check in `MenuApiController`, since the Livewire component no longer throws.
+- New regression tests in `UiTranslationKeysExistTest`, `AiFailedFirstTurnLeavesNoConversationTest` and `ModuleScreensToastFeedbackTest`.
+- Found while porting ptah to Rust (`laravel-ptah`).
+
 ## [1.67.4] - 2026-12-02
 
 ### Fixed

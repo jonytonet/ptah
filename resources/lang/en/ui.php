@@ -1746,6 +1746,9 @@ return [
     // -------------------------------------------------------------------------
     // AI Agent Module
     // -------------------------------------------------------------------------
+    'ai_widget_no_provider' => 'The assistant is not available: no AI provider is active. Ask an administrator to activate one.',
+    'ai_config_created' => 'AI provider added.',
+    'ai_config_updated' => 'AI provider updated.',
     'ai_error_auth' => 'The AI provider rejected the credential. Check the API key saved for this provider.',
     'ai_error_endpoint' => 'The AI provider address was not found. Check the endpoint saved for this provider.',
     'ai_error_rate_limit' => 'The AI provider is throttling requests. Wait a moment and try again.',
