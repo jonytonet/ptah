@@ -260,7 +260,8 @@ trait HasCrudBoards
     /** Opens a given month (`Y-m`), as the empty month's "Go to" does (1.61.0). */
     public function calendarGoTo(string $month): void
     {
-        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) === 1) {
+        // Mesma faixa (1900-2199) de calendarStart(): 0000/9999 ficavam gravados.
+        if (preg_match('/^(19|20|21)\d{2}-(0[1-9]|1[0-2])$/', $month) === 1) {
             $this->calendarMonth = $month;
         }
     }

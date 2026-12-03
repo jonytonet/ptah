@@ -180,6 +180,25 @@ class GenerateCrudExportJobTest extends TestCase
     }
 
     #[Test]
+    public function a_database_error_in_failed_is_not_shown_to_the_owner_unless_debug(): void
+    {
+        $sql = 'SQLSTATE[HY000]: General error: 1 no such table: secret_table (Connection: sqlite, SQL: select * from secret_table)';
+
+        config(['app.debug' => false]);
+        $export = $this->makeExport();
+        (new GenerateCrudExportJob($export->id))->failed(new \PDOException($sql));
+        $this->assertSame(trans('ptah::ui.export_error_generic'), $export->refresh()->error);
+
+        // Outras falhas (e o PDO em debug) seguem como eram.
+        (new GenerateCrudExportJob($export->id))->failed(new \RuntimeException('Disk full'));
+        $this->assertSame('Disk full', $export->refresh()->error);
+
+        config(['app.debug' => true]);
+        (new GenerateCrudExportJob($export->id))->failed(new \PDOException($sql));
+        $this->assertSame($sql, $export->refresh()->error);
+    }
+
+    #[Test]
     public function it_marks_the_export_failed_when_the_model_cannot_be_resolved(): void
     {
         $export = $this->makeExport([

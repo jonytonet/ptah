@@ -107,6 +107,23 @@ class ConfigRelabelCommandTest extends TestCase
     }
 
     #[Test]
+    public function all_skips_action_columns_instead_of_renaming_the_button_to_id(): void
+    {
+        $this->seedConfig('Widget', [
+            ['colsNomeFisico' => 'id', 'colsNomeLogico' => 'Ações', 'colsTipo' => 'action'],
+            ['colsNomeFisico' => 'titulo', 'colsNomeLogico' => 'Meu Título', 'colsTipo' => 'text'],
+        ]);
+
+        $this->artisan('ptah:config:relabel --all')
+            ->expectsConfirmation('Apply the relabeling above?', 'yes')
+            ->assertExitCode(0);
+
+        $cols = CrudConfig::where('model', 'Widget')->first()->config['cols'];
+        $this->assertSame('Ações', $cols[0]['colsNomeLogico']);
+        $this->assertSame('Titulo', $cols[1]['colsNomeLogico']);
+    }
+
+    #[Test]
     public function a_failure_mid_batch_rolls_back_the_whole_run(): void
     {
         $this->seedConfig('Widget1', [

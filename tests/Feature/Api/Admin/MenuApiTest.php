@@ -6,6 +6,7 @@ namespace Ptah\Tests\Feature\Api\Admin;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Models\Menu;
@@ -254,8 +255,24 @@ class MenuApiTest extends TestCase
         $this->assertSoftDeleted('menus', ['id' => $group->id]);
         $this->assertNull($child->fresh()->parent_id);
 
-        // An id that is gone is the component's own failure toast.
-        $this->deleteJson(self::MENU.'/'.$group->id)->assertStatus(422)->assertJsonPath('ok', false);
+        // An id that is gone is a 404, like show/update/toggle (it used to be
+        // a 422 carrying Eloquent's "No query results for model [...]").
+        $this->deleteJson(self::MENU.'/'.$group->id)->assertNotFound();
+    }
+
+    #[Test]
+    public function the_search_ignores_case_in_the_sql_itself(): void
+    {
+        $this->item(['text' => 'Alfa']);
+        $this->item(['text' => 'Beta']);
+        $this->signIn();
+
+        // `like` e sensivel a caixa no PostgreSQL: o SQL compara LOWER dos dois lados.
+        DB::enableQueryLog();
+        $this->assertSame(['Alfa'], array_column($this->getJson(self::MENU.'?search=ALF')->json('data'), 'text'));
+        $sql = implode(' | ', array_column(DB::getQueryLog(), 'query'));
+
+        $this->assertStringContainsString('LOWER("text") like ?', $sql);
     }
 
     // ── Settings ────────────────────────────────────────────────────────────

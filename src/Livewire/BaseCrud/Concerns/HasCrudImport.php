@@ -111,7 +111,11 @@ trait HasCrudImport
         try {
             $table = $this->readImportFile();
         } catch (\Throwable $e) {
-            $this->addError('importFile', trans('ptah::ui.import_unreadable', ['message' => $e->getMessage()]));
+            report($e);
+            // A mensagem do PhpSpreadsheet traz caminho/detalhe interno: so em debug.
+            $this->addError('importFile', config('app.debug')
+                ? trans('ptah::ui.import_unreadable', ['message' => $e->getMessage()])
+                : trans('ptah::ui.import_unreadable_generic'));
 
             return;
         }

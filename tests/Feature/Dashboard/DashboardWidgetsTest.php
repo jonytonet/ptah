@@ -112,6 +112,14 @@ class DashboardWidgetsTest extends TestCase
     }
 
     #[Test]
+    public function latest_shows_a_date_cast_attribute_formatted_instead_of_an_empty_cell(): void
+    {
+        $latest = $this->widget(['type' => 'latest', 'columns' => ['code', 'created_at'], 'limit' => 2]);
+
+        $this->assertSame([['A3', '24/09/2026 09:00:00'], ['A1', '24/09/2026 08:00:00']], $latest['rows']);
+    }
+
+    #[Test]
     public function a_bad_definition_fails_as_the_widget_not_as_sql(): void
     {
         $this->assertStringContainsString('not a valid column', (string) $this->widget(['type' => 'stat', 'aggregate' => 'sum', 'field' => 'total; drop table x'])['error']);

@@ -375,10 +375,25 @@ final class DashboardService
         $limit = max(1, min(50, (int) ($w['limit'] ?? 5)));
 
         $rows = $query->orderByDesc($orderBy)->limit($limit)->get()
-            ->map(fn (Model $r) => array_map(fn (string $c) => is_scalar($r->getAttribute($c)) ? (string) $r->getAttribute($c) : '', $columns))
+            ->map(fn (Model $r) => array_map(fn (string $c) => $this->cell($r->getAttribute($c)), $columns))
             ->all();
 
         return ['columns' => $columns, 'rows' => $rows];
+    }
+
+    /**
+     * Um valor de atributo como texto da celula. Datas (cast `datetime`/`date`
+     * entregam Carbon) saem como o resto do pacote as mostra, d/m/Y H:i:s;
+     * objeto com __toString vai por string; o resto que nao e escalar fica vazio.
+     */
+    private function cell(mixed $value): string
+    {
+        return match (true) {
+            $value instanceof \DateTimeInterface => $value->format('d/m/Y H:i:s'),
+            $value instanceof \Stringable => (string) $value,
+            is_scalar($value) => (string) $value,
+            default => '',
+        };
     }
 
     /**

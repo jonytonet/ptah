@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Livewire\Menu;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -221,6 +222,9 @@ class MenuList extends Component
             app(MenuService::class)->clearCache();
             $this->dispatch('ptah-toast', title: 'Item deleted.', color: 'success');
 
+        } catch (ModelNotFoundException) {
+            // Id que nao existe (mais): sem o "No query results for model [...]" do Eloquent.
+            $this->dispatch('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger');
         } catch (\Throwable $e) {
             $this->dispatch('ptah-toast', title: 'Erro ao excluir: '.$e->getMessage(), color: 'danger');
         }
@@ -298,7 +302,11 @@ class MenuList extends Component
     public function render()
     {
         $rows = Menu::withoutTrashed()
-            ->when($this->search, fn ($q) => $q->where('text', 'like', "%{$this->search}%"))
+            // LOWER dos dois lados: `like` diferencia maiusculas no PostgreSQL.
+            ->when($this->search, fn ($q) => $q->whereRaw(
+                'LOWER('.$q->getQuery()->getGrammar()->wrap('text').') like ?',
+                ['%'.mb_strtolower($this->search).'%']
+            ))
             ->when($this->typeFilter, fn ($q) => $q->where('type', $this->typeFilter))
             ->with('parent:id,text')
             ->orderBy($this->sort, $this->direction)

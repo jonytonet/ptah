@@ -142,6 +142,26 @@ PHP);
     }
 
     #[Test]
+    public function migrations_forged_in_sequence_get_strictly_increasing_timestamps(): void
+    {
+        // Como o ptah:blueprint chama o forge: varias entidades no mesmo segundo,
+        // na ordem das FKs (pai antes do filho).
+        $stamps = [];
+        foreach (['Parentone', 'Childone', 'Grandchildone'] as $entity) {
+            $this->artisan('ptah:forge', ['entity' => $entity, '--fields' => 'name:string', '--no-menu' => true])->assertSuccessful();
+
+            $files = glob($this->tmpPath.'/database/migrations/*create_'.strtolower($entity).'s_table*');
+            $this->assertCount(1, $files);
+            $stamps[] = substr(basename($files[0]), 0, 17);
+        }
+
+        $sorted = $stamps;
+        sort($sorted);
+        $this->assertSame($sorted, $stamps, 'A ordem dos arquivos tem de ser a ordem de geracao.');
+        $this->assertCount(3, array_unique($stamps), 'Dois carimbos iguais ficam ordenados pelo nome do arquivo, nao pela FK.');
+    }
+
+    #[Test]
     public function it_supports_subfolder_entities(): void
     {
         $this->artisan('ptah:forge', [

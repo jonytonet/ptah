@@ -175,6 +175,11 @@ trait HasCrudDeletion
             'message' => $e->getMessage(),
         ]);
 
+        // Erro de banco carrega SQL, tabela e valores (ex.: violacao de FK): so em debug.
+        if ($e instanceof \PDOException && ! config('app.debug')) {
+            return trans('ptah::ui.crud_delete_error_generic');
+        }
+
         return trans('ptah::ui.crud_delete_refused', ['message' => $e->getMessage()]);
     }
 

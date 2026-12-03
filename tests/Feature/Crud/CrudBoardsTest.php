@@ -345,5 +345,10 @@ class CrudBoardsTest extends TestCase
 
         // A month the server would not read is ignored.
         $crud->call('calendarGoTo', '2026-13')->assertSet('calendarMonth', '2026-09');
+
+        // Fora de 1900-2199 (a faixa do calendarStart) tambem: 0000 e 9999 nao ficam gravados.
+        $crud->call('calendarGoTo', '0000-05')->assertSet('calendarMonth', '2026-09');
+        $crud->call('calendarGoTo', '9999-05')->assertSet('calendarMonth', '2026-09');
+        $crud->call('calendarGoTo', '2199-12')->assertSet('calendarMonth', '2199-12');
     }
 }

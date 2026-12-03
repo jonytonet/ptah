@@ -92,7 +92,9 @@ class ConfigRelabelCommand extends Command
             $changes = [];
 
             foreach ($cols as $index => $col) {
-                if (empty($col['colsNomeFisico'])) {
+                // Coluna de acao (botoes da linha) nao e campo: o "nome fisico"
+                // dela e um marcador, e --all a renomeava para "Id".
+                if (empty($col['colsNomeFisico']) || ($col['colsTipo'] ?? '') === 'action') {
                     continue;
                 }
 

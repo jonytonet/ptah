@@ -6,6 +6,7 @@ namespace Ptah\Commands\Config;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Services\Crud\CrudConfigService;
 use Ptah\Support\ModelKey;
 
@@ -42,6 +43,7 @@ class ConfigImportAllCommand extends Command
 
         $imported = 0;
         $skipped = 0;
+        $refused = [];
 
         foreach ($files as $file) {
             $payload = json_decode((string) File::get($file), true);
@@ -56,13 +58,28 @@ class ConfigImportAllCommand extends Command
             $model = ModelKey::canonical((string) $payload['model']);
             $route = (string) ($payload['route'] ?? '');
 
-            $service->save($model, $payload['config'], $route);
+            try {
+                $service->save($model, $payload['config'], $route);
+            } catch (ConfigValidationException $e) {
+                // Uma config recusada nao interrompe as proximas: entra na lista.
+                $this->line('  <fg=red>refused</> '.basename($file).': '.$e->getMessage());
+                $refused[] = basename($file);
+
+                continue;
+            }
+
             $this->line("  <fg=green>imported</> {$model}".($route !== '' ? " @{$route}" : ''));
             $imported++;
         }
 
         $this->newLine();
         $this->info("Imported {$imported} config(s)".($skipped > 0 ? ", skipped {$skipped}" : '')." from {$dir}");
+
+        if ($refused !== []) {
+            $this->error('Refused '.count($refused).' config(s) that failed validation: '.implode(', ', $refused));
+
+            return self::FAILURE;
+        }
 
         return self::SUCCESS;
     }

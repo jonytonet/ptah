@@ -190,7 +190,11 @@ class GenerateCrudExportJob implements ShouldQueue
         $export = Export::find($this->exportId);
 
         if ($export) {
-            $this->markFailed($export, $e->getMessage());
+            // O erro aparece para o dono do export: SQL/valores de um erro de banco so em debug.
+            $this->markFailed(
+                $export,
+                $e instanceof \PDOException && ! config('app.debug') ? trans('ptah::ui.export_error_generic') : $e->getMessage()
+            );
         }
     }
 

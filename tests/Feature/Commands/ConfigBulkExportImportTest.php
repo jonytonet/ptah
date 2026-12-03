@@ -89,6 +89,24 @@ class ConfigBulkExportImportTest extends TestCase
     }
 
     #[Test]
+    public function an_invalid_config_is_refused_without_stopping_the_ones_after_it(): void
+    {
+        File::ensureDirectoryExists($this->dir);
+        File::put($this->dir.'/a.json', json_encode(['model' => 'Catalog/Alpha', 'route' => '', 'config' => ['cols' => [['colsNomeFisico' => 'name']]]]));
+        File::put($this->dir.'/b-invalid.json', json_encode(['model' => 'Catalog/Beta', 'route' => '', 'config' => ['cols' => [['colsNomeFisico' => 'name', 'colsTipo' => 'not-a-type']]]]));
+        File::put($this->dir.'/c.json', json_encode(['model' => 'Catalog/Gamma', 'route' => '', 'config' => ['cols' => [['colsNomeFisico' => 'name']]]]));
+
+        $this->artisan('ptah:config:import-all', ['path' => $this->dir])
+            ->expectsOutputToContain('refused')
+            ->expectsOutputToContain('b-invalid.json')
+            ->assertExitCode(1);
+
+        $this->assertDatabaseHas('crud_configs', ['model' => 'Catalog/Alpha']);
+        $this->assertDatabaseMissing('crud_configs', ['model' => 'Catalog/Beta']);
+        $this->assertDatabaseHas('crud_configs', ['model' => 'Catalog/Gamma']);
+    }
+
+    #[Test]
     public function import_from_a_missing_directory_fails_cleanly(): void
     {
         $this->artisan('ptah:config:import-all', ['path' => $this->dir.'/nope'])->assertExitCode(1);

@@ -119,6 +119,8 @@ class MenuApiController extends Controller
     {
         // The two steps of the confirmation modal, in one request.
         $page = HeadlessMenuList::headless();
+        // As outras rotas por id (show/update/toggle) ja respondem 404 a um id que nao existe.
+        abort_unless(Menu::query()->whereKey($id)->exists(), 404);
         $page->run('confirmDelete', ['id' => $id]);
         $page->run('delete');
 

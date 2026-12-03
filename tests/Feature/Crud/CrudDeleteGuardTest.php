@@ -38,6 +38,10 @@ class GuardedBrand extends Model implements GuardsDeletion
                 throw new \RuntimeException('estoque vinculado');
             }
 
+            if (self::$deleting === 'pdo') {
+                throw new \PDOException('SQLSTATE[23000]: Integrity constraint violation: FOREIGN KEY constraint failed (table guarded_brands)');
+            }
+
             return null;
         });
     }
@@ -172,6 +176,22 @@ class CrudDeleteGuardTest extends TestCase
         $crud = $this->crud()->call('confirmDelete', $brand->id)->call('deleteRecord');
 
         $this->assertRefused($crud, $brand, trans('ptah::ui.crud_delete_refused', ['message' => 'estoque vinculado']));
+    }
+
+    #[Test]
+    public function a_database_error_on_delete_shows_the_friendly_message_unless_debug(): void
+    {
+        GuardedBrand::$deleting = 'pdo';
+        $brand = GuardedBrand::create(['name' => 'Acme']);
+
+        config(['app.debug' => false]);
+        $crud = $this->crud()->call('confirmDelete', $brand->id)->call('deleteRecord');
+        $this->assertRefused($crud, $brand, trans('ptah::ui.crud_delete_error_generic'));
+
+        // Em debug o detalhe aparece, como no salvar.
+        config(['app.debug' => true]);
+        $crud = $this->crud()->call('confirmDelete', $brand->id)->call('deleteRecord');
+        $this->assertRefused($crud, $brand, trans('ptah::ui.crud_delete_refused', ['message' => 'SQLSTATE[23000]: Integrity constraint violation: FOREIGN KEY constraint failed (table guarded_brands)']));
     }
 
     #[Test]

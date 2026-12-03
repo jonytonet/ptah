@@ -7,6 +7,25 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.67.3] - 2026-12-02
+
+### Fixed
+
+- **The `latest` dashboard widget left a date cell empty.** A `datetime`/`date` cast (and `created_at`) is a Carbon, which is not scalar, so the cell was `''`. A `DateTimeInterface` is shown as `d/m/Y H:i:s` now (the format the exports and the API displays already use); any other object with `__toString()` goes through its string.
+- **The config editor did not match `-ies` plurals when resolving a JOIN.** `resolveJoinDefaults()` only knew "+s" and "-s", so `category.name` (or `x.category.name`) never became `categories.name`, and the same for `address` / `addresses`. It uses Laravel's `Str::plural()` / `Str::singular()` on top of the old rule now; what matched before still matches.
+- **`ptah:config:relabel --all` renamed the action column's button to "Id".** The action column's `colsNomeFisico` is only a marker. Columns with `colsTipo: action` are skipped.
+- **The `ptah:config` permissions wizard erased the section it found.** It replaced `permissions` with only the answers, dropping `permissionIdentifier` and the `show*Button` flags. It merges into the existing section now; an action left unanswered keeps its gate.
+- **`ptah:config <Model> --no-interaction` never ended.** `confirm('Configure a column?')` returns its default (`true`) without a terminal and the column wizard returned `null` (empty field name), so the loop spun forever. It stops at the first `null` when the input is not interactive.
+- **`ptah:config:import-all` stopped at the first invalid config.** A `ConfigValidationException` aborted the run halfway, leaving the rest unimported. The invalid file is listed as `refused`, the next ones are imported, and the command exits with `1` if any was refused (the valid ones stay imported).
+- **`ptah:blueprint` could generate migrations out of FK order.** `ptah:forge` stamped `date('Y_m_d_His')`, so entities forged in the same second shared a stamp and were ordered by file name, not by foreign key. The stamp is strictly increasing within the process now (a repeated or older second advances one second past the last).
+- **The menu screen's search was case-sensitive on PostgreSQL.** `like` is, there. It compares `LOWER(text)` with the lower-cased term now, on every database.
+- **Deleting a menu item that does not exist showed Eloquent's "No query results for model [Ptah\Models\Menu] N".** The toast is `ptah::ui.menu_not_found` now. `DELETE /ptah/api/admin/menu/{id}` answers `404` for an id that is gone (it was a `422` carrying that text), as `show`, `update` and `toggle` already did.
+- **The import's "file could not be read" showed the PhpSpreadsheet message.** Unless `app.debug`, the user reads `ptah::ui.import_unreadable_generic` and the exception goes to the log through `report()`.
+- **A database error on delete showed its SQL to the user.** A refused delete (`crud_delete_refused`) printed `$e->getMessage()` — a foreign-key violation carries table and column names. Like the save, a `PDOException` shows `ptah::ui.crud_delete_error_generic` unless `app.debug`; a hook's, a `deleting` event's or the model's own message is still shown. The same for the `error` of a failed queued export (`ptah::ui.export_error_generic`), which the owner reads in the notification bell.
+- **`calendarGoTo()` accepted years `0000` and `9999`.** It reads the same range as the month the server renders, `1900`–`2199`.
+- New regression tests in `DashboardWidgetsTest`, `ConfigEditorJoinPluralTest`, `ConfigRelabelCommandTest`, `ConfigWizardFixesTest`, `ConfigBulkExportImportTest`, `ScaffoldCommandTest`, `MenuApiTest`, `ModuleScreensToastFeedbackTest`, `CrudImportTest`, `CrudDeleteGuardTest`, `GenerateCrudExportJobTest` and `CrudBoardsTest`.
+- Found while porting ptah to Rust (`laravel-ptah`).
+
 ## [1.67.2] - 2026-12-02
 
 ### Fixed

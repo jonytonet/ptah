@@ -82,6 +82,7 @@ return [
     'import_step_done' => 'Done',
     'import_upload_hint' => 'CSV or Excel (.xlsx). The first row must be the column headers. Up to :max rows.',
     'import_unreadable' => 'The file could not be read: :message',
+    'import_unreadable_generic' => 'The file could not be read. Check that it is a valid CSV or Excel (.xlsx) file.',
     'import_empty' => 'The file has no data rows below the header.',
     'import_too_many' => 'The file has :rows rows; this screen imports up to :max at a time.',
     'import_map_hint' => 'Match each spreadsheet column to a field. Columns left as "Ignore" are not imported.',
@@ -199,6 +200,8 @@ return [
     'toast_saved' => 'Record saved successfully',
     'toast_deleted' => 'Record deleted',
     'crud_delete_refused' => 'Not deleted: :message',
+    'crud_delete_error_generic' => 'Not deleted: the record could not be removed. Try again; if it happens again, tell the administrator.',
+    'export_error_generic' => 'The export could not be generated. Try again; if it happens again, tell the administrator.',
     'crud_delete_not_done' => 'The record was not deleted — a rule of the system refused it.',
     'bulk_toast_delete_refused' => ':n record(s) not deleted: :reason',
     'bulk_toast_delete_refused_more' => '(and :n other reason(s))',
@@ -381,6 +384,7 @@ return [
     */
     'menu_url_unsafe' => 'The URL must be http(s), mailto:, tel: or a relative path.',
     'menu_parent_cycle' => 'The parent group cannot be the item itself or an item below it.',
+    'menu_not_found' => 'Menu item not found. It may have been deleted already.',
     'permission_denied' => 'You do not have permission to perform this action.',
 
     /*

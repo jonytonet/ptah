@@ -148,6 +148,15 @@ class ModuleScreensToastFeedbackTest extends TestCase
     }
 
     #[Test]
+    public function menu_list_deleting_an_id_that_does_not_exist_says_so_without_the_model_class(): void
+    {
+        Livewire::test(MenuList::class)
+            ->call('confirmDelete', 987654)
+            ->call('delete')
+            ->assertDispatched('ptah-toast', title: trans('ptah::ui.menu_not_found'), color: 'danger');
+    }
+
+    #[Test]
     public function company_list_dispatches_a_success_toast_on_create(): void
     {
         $html = Livewire::test(CompanyList::class)

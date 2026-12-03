@@ -7,6 +7,7 @@ namespace Ptah\Tests\Feature\Crud;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -324,6 +325,29 @@ class CrudImportTest extends TestCase
         }
 
         $this->assertSame(12.5, (float) ImpProduct::where('sku', 'X-1')->value('price'));
+    }
+
+    #[Test]
+    public function an_unreadable_spreadsheet_shows_a_friendly_message_and_is_reported(): void
+    {
+        $sheet = new Spreadsheet;
+        $sheet->getActiveSheet()->fromArray([['SKU', 'Nome'], ['X-1', 'Chave']]);
+        $path = sys_get_temp_dir().'/ptah-import-'.uniqid().'.xlsx';
+        (new Xlsx($sheet))->save($path);
+        // Um .xlsx cortado: passa na validacao de tipo e o PhpSpreadsheet recusa ao ler.
+        $broken = substr((string) file_get_contents($path), 0, 300);
+        @unlink($path);
+
+        Exceptions::fake();
+        config(['app.debug' => false]);
+        $crud = $this->crud()
+            ->call('openImport')
+            ->set('importFile', UploadedFile::fake()->createWithContent('quebrada.xlsx', $broken));
+
+        $message = (string) ($crud->errors()->first('importFile') ?? '');
+        $this->assertSame(__('ptah::ui.import_unreadable_generic'), $message);
+        // A excecao original tem de ir para o log (report), nao para a tela.
+        Exceptions::assertReportedCount(1);
     }
 
     #[Test]

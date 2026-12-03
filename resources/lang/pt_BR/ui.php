@@ -83,6 +83,7 @@ return [
     'import_step_done' => 'Concluído',
     'import_upload_hint' => 'CSV ou Excel (.xlsx). A primeira linha deve ter os nomes das colunas. Até :max linhas.',
     'import_unreadable' => 'Não foi possível ler o arquivo: :message',
+    'import_unreadable_generic' => 'Não foi possível ler o arquivo. Confira se é um CSV ou Excel (.xlsx) válido.',
     'import_empty' => 'O arquivo não tem linhas de dados abaixo do cabeçalho.',
     'import_too_many' => 'O arquivo tem :rows linhas; esta tela importa até :max por vez.',
     'import_map_hint' => 'Associe cada coluna da planilha a um campo. Colunas marcadas como "Ignorar" não são importadas.',
@@ -200,6 +201,8 @@ return [
     'toast_saved' => 'Registro salvo com sucesso',
     'toast_deleted' => 'Registro excluído',
     'crud_delete_refused' => 'Não excluído: :message',
+    'crud_delete_error_generic' => 'Não excluído: não foi possível remover o registro. Tente de novo; se voltar a acontecer, avise o administrador.',
+    'export_error_generic' => 'Não foi possível gerar a exportação. Tente de novo; se voltar a acontecer, avise o administrador.',
     'crud_delete_not_done' => 'O registro não foi excluído — uma regra do sistema recusou.',
     'bulk_toast_delete_refused' => ':n registro(s) não excluído(s): :reason',
     'bulk_toast_delete_refused_more' => '(e mais :n motivo(s))',
@@ -382,6 +385,7 @@ return [
     */
     'menu_url_unsafe' => 'A URL precisa ser http(s), mailto:, tel: ou um caminho relativo.',
     'menu_parent_cycle' => 'O grupo pai não pode ser o próprio item nem um item abaixo dele.',
+    'menu_not_found' => 'Item de menu não encontrado. Ele pode já ter sido excluído.',
     'permission_denied' => 'Você não tem permissão para realizar esta ação.',
 
     /*

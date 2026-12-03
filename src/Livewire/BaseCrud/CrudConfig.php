@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ptah\Livewire\BaseCrud;
 
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -645,7 +646,7 @@ class CrudConfig extends Component
             $resolved = null;
             foreach ($this->joins as $join) {
                 $table = $join['table'] ?? '';
-                if ($table === $lastRel || $table === $lastRel.'s' || rtrim($table, 's') === $lastRel) {
+                if ($table === $lastRel || self::sameWordSingularOrPlural($table, $lastRel)) {
                     $resolved = $table;
                     break;
                 }
@@ -682,7 +683,7 @@ class CrudConfig extends Component
                 if ($table === $relation) {
                     break; // already correct — it is table.column
                 }
-                if ($table === $relation.'s' || rtrim($table, 's') === $relation) {
+                if (self::sameWordSingularOrPlural($table, $relation)) {
                     $fieldData['colsSource'] = "{$table}.{$col}";
                     $fieldData['colsGravar'] = false;
                     break;
@@ -691,6 +692,19 @@ class CrudConfig extends Component
         }
 
         return $fieldData;
+    }
+
+    /**
+     * A tabela e a relacao sao a mesma palavra, uma no singular e a outra no
+     * plural? As regras antigas ("s" no fim) mais as do Laravel, que cobrem
+     * "category" <-> "categories" e "address" <-> "addresses".
+     */
+    private static function sameWordSingularOrPlural(string $table, string $relation): bool
+    {
+        return $table === $relation.'s'
+            || rtrim($table, 's') === $relation
+            || $table === Str::plural($relation)
+            || Str::singular($table) === $relation;
     }
 
     public function cancelEditField(): void

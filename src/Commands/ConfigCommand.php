@@ -474,6 +474,12 @@ class ConfigCommand extends Command
             while ($this->confirm('Configure a column?', true)) {
                 $column = $columnWizard->run($modelClass);
 
+                // Sem interacao (-n) confirm() devolve o padrao (true) e o
+                // assistente devolve null (nome do campo vazio): o laco nunca acabava.
+                if ($column === null && ! $this->input->isInteractive()) {
+                    break;
+                }
+
                 if ($column) {
                     $outcome = $this->upsertColumn($column);
                     $this->info("✓ Column '{$column['colsNomeFisico']}' {$outcome}.");
@@ -572,7 +578,10 @@ class ConfigCommand extends Command
         if (in_array('permissions', $sections) && $this->confirm('Configure permissions?', false)) {
             $this->newLine();
             $generalWizard = new GeneralWizard($this);
-            $this->config['permissions'] = $generalWizard->runPermissions($this->config['permissions'] ?? []);
+            // Mescla: o assistente devolve so o que foi respondido, e trocar a
+            // secao inteira apagava permissionIdentifier e os show*Button.
+            $existing = (array) ($this->config['permissions'] ?? []);
+            $this->config['permissions'] = array_merge($existing, $generalWizard->runPermissions($existing));
             $this->info('✓ Permissions configured.');
         }
 
