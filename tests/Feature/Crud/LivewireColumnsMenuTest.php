@@ -122,6 +122,25 @@ class LivewireColumnsMenuTest extends TestCase
     }
 
     #[Test]
+    public function the_header_drag_keeps_the_hidden_column_and_id_in_their_place(): void
+    {
+        // The header only has the visible columns: before 1.69.0 the hidden
+        // `status` (and `id` when off screen) fell to the end of the saved order.
+        $crud = $this->crud();
+        $crud->set('formDataColumns.status', false)->call('updateColumns');
+        $crud->call('reorderVisibleColumns', ['amount', 'name']);
+
+        // Config order: id, name, status, amount — `status` stays third.
+        $this->assertSame(['id', 'amount', 'status', 'name'], $crud->get('columnOrder'));
+
+        $crud->call('reorderVisibleColumns', ['name', 'nope', 7, 'amount']);
+        $this->assertSame(['id', 'name', 'status', 'amount'], $crud->get('columnOrder'));
+
+        $crud->call('reorderVisibleColumns', []);
+        $this->assertSame(['id', 'name', 'status', 'amount'], $crud->get('columnOrder'));
+    }
+
+    #[Test]
     public function a_move_out_of_range_or_of_an_unknown_column_changes_nothing(): void
     {
         $crud = $this->crud()

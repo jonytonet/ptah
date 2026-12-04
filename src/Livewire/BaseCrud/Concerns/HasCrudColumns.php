@@ -26,6 +26,36 @@ trait HasCrudColumns
     }
 
     /**
+     * The header drag (_scripts.blade.php) knows only the columns on screen:
+     * their new order goes into the slots they hold in the full order, so a
+     * hidden column and `id` keep their place instead of falling to the end
+     * of the saved order (1.69.0). Same slot rule as moveColumn().
+     *
+     * @param  array<int, mixed>  $visibleOrder
+     */
+    public function reorderVisibleColumns(array $visibleOrder): void
+    {
+        $full = $this->columnMenuOrder();
+        $given = array_values(array_unique(array_filter(
+            $visibleOrder,
+            fn ($field) => is_string($field) && in_array($field, $full, true)
+        )));
+
+        if ($given === []) {
+            return;
+        }
+
+        $slots = array_flip($given);
+        $next = 0;
+        $order = [];
+        foreach ($full as $item) {
+            $order[] = isset($slots[$item]) ? $given[$next++] : $item;
+        }
+
+        $this->reorderColumns($order);
+    }
+
+    /**
      * Saves the width of a column resized by the user.
      * Called via $wire.call('saveColumnWidth', 'field', 150) from JS. A null
      * width is the double-click on the resize edge (_scripts.blade.php): the

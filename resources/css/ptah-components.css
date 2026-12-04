@@ -553,6 +553,9 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 .ptah-sortable-col.ptah-dragging   { opacity: .45; }
 .ptah-sortable-col.ptah-drag-over  { outline: 2px solid var(--ptah-primary, #5b21b6); outline-offset: -2px; }
 .ptah-drag-grip                    { touch-action: none; }
+/* The header grip: theme tokens, not text-gray-300/500 (1.69.0). */
+th .ptah-drag-grip                 { color: var(--ptah-text-muted); }
+th .ptah-drag-grip:hover           { color: var(--ptah-text-secondary); }
 
 #ptah-resize-indicator {
     position: fixed; top: 0; bottom: 0; width: 2px;

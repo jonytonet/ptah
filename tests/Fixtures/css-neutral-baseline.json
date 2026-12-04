@@ -2359,5 +2359,7 @@
     "mark.ptah-hl|light|background-color": "#fef08a",
     "mark.ptah-hl|light|border-radius": "2px",
     "mark.ptah-hl|light|color": "inherit",
-    "mark.ptah-hl|light|padding": "0 2px"
+    "mark.ptah-hl|light|padding": "0 2px",
+    "th .ptah-drag-grip:hover|light|color": "#475569",
+    "th .ptah-drag-grip|light|color": "#5a5f65"
 }

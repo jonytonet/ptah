@@ -68,7 +68,7 @@
                                 {{-- Grip (initia o drag) — visible only while hovering the header. In the
                                      th's left padding, out of the flow (1.68.0): in the flow it pushed every
                                      label ~18px off its column and widened the table, hiding the last one. --}}
-                                <span class="absolute -left-3 top-1/2 -translate-y-1/2 text-gray-300 transition-opacity select-none ptah-drag-grip shrink-0 cursor-grab hover:text-gray-500 opacity-0 group-hover/th:opacity-100 group-focus-within/th:opacity-100"
+                                <span class="absolute -left-3 top-1/2 -translate-y-1/2 transition-opacity select-none ptah-drag-grip shrink-0 cursor-grab opacity-0 group-hover/th:opacity-100 group-focus-within/th:opacity-100"
                                       title="{{ __('ptah::ui.col_drag_title') }}">
                                     <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                                         <circle cx="7" cy="5"  r="1.5"/><circle cx="13" cy="5"  r="1.5"/>

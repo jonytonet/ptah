@@ -12,7 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - **The Livewire "Columns" menu is the React/Vue one.** The toolbar's menu had only "Show all" / "Hide all" and a checkbox per column, in the config's order; the columns could only be reordered by dragging the table header. It now has, like `PtahCrudColumnsMenu`: "Show all", "Hide all" and **"Reset layout"** on top (confirmed; every column visible, no saved order, no saved widths — what `POST {screen}/columns/reset` does), and each column with a **drag handle (⠿)**, its checkbox, its label and **↑/↓ buttons** (↑ disabled on the first, ↓ on the last, labelled "Move :label up/down"; after a move the focus stays on the button). The list follows the user's order. New public methods `moveColumn(string $field, int $to)` and `resetColumnLayout()`, and `columnMenu()` (`#[ServerOnly]`): the list the menu shows — every column but `id`, action columns, denied columns and the model's `$hidden` attributes. `GET {screen}/columns` now answers through it, so both stacks list the same columns in the same order.
-- **Same preferences record.** Everything is saved where the HeadlessApi reads it (`column_order`, `columns`, `column_widths`): a move on the Livewire screen is the React/Vue menu's order and the other way round. A move keeps `id` and the hidden columns in their place (ptah-ui's `moveColumn()` rule); the header drag still sends only the visible ones.
+- **Same preferences record.** Everything is saved where the HeadlessApi reads it (`column_order`, `columns`, `column_widths`): a move on the Livewire screen is the React/Vue menu's order and the other way round. A move keeps `id` and the hidden columns in their place (ptah-ui's `moveColumn()` rule); the header drag now keeps them too (see Fixed).
 - The Columns button's accessible name carries the hidden count ("Columns (2 hidden)"), and the menu is a labelled group, `aria-busy` while saving.
 - New keys `col_reset_layout`, `col_reset_confirm`, `col_move_up`, `col_move_down`, `col_drag_hint`, `col_hidden_count`, `col_none` (en and pt_BR, the texts of ptah-ui's `extrasWords`); CSS `.ptah-c-col_dd*` on tokens (light and dark).
 - New tests: `LivewireColumnsMenuTest`.
@@ -20,6 +20,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - **The hidden-columns badge counts what the menu offers.** `hiddenColumnsCount` no longer counts a `$hidden` model attribute or an action column (which the menu never lists), the same number the React/Vue badge shows.
+
+### Fixed
+
+- **Dragging a table header sent the hidden columns to the end.** The header knows only the columns on screen, and `reorderColumns()` saved that list as the whole order: a hidden column (and `id` when off screen) fell behind every other one, in the Livewire screen and in the React/Vue menu that reads the same record. The header drag now calls `reorderVisibleColumns()`, which puts the new order into the slots the visible columns hold and leaves the others where they were (the menu's `moveColumn()` rule). `reorderColumns()` is unchanged for callers that send the whole order.
+- **The header's drag grip had fixed greys** (`text-gray-300` / `hover:text-gray-500`), outside the theme: it now uses `--ptah-text-muted` / `--ptah-text-secondary` (`th .ptah-drag-grip`), so it follows the tone and dark mode.
+- Tests: `LivewireColumnsMenuTest::the_header_drag_keeps_the_hidden_column_and_id_in_their_place`.
 
 ---
 

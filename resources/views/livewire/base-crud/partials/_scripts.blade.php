@@ -424,7 +424,7 @@
 
         // Persistir via Livewire
         const wire = findWire(crudId);
-        if (wire) wire.call('reorderColumns', currOrder);
+        if (wire) wire.call('reorderVisibleColumns', currOrder);
     };
 
     window.ptahColDragEnd = function (e) {
