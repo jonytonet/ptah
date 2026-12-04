@@ -268,29 +268,11 @@ class ExtrasApiController extends Controller
      */
     private function columnList(CrudRuntime $crud): array
     {
-        // preferences() already drops action columns, denied columns and
-        // `$hidden` attributes — the same set the menu may name.
-        $preferences = $crud->preferences();
-        $visible = (array) $preferences['columns'];
-        $labels = [];
-
-        foreach ($crud->crudConfig['cols'] ?? [] as $col) {
-            $field = (string) ($col['colsNomeFisico'] ?? '');
-            if (array_key_exists($field, $visible) && $field !== 'id') {
-                $labels[$field] = (string) ($col['colsNomeLogico'] ?? $field);
-            }
-        }
-
-        $order = array_values(array_unique(array_merge(
-            array_values(array_filter($preferences['column_order'], fn ($field) => isset($labels[$field]))),
-            array_keys($labels),
-        )));
-
-        return array_map(fn (string $field) => [
-            'field' => $field,
-            'label' => $labels[$field],
-            'visible' => (bool) $visible[$field],
-        ], $order);
+        // The engine's own list (1.69.0): the Livewire toolbar's menu reads
+        // the very same one, so both stacks show the same columns in the same
+        // order. It already drops action columns, `id`, denied columns and
+        // `$hidden` attributes.
+        return $crud->columnMenu();
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────

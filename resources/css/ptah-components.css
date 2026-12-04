@@ -2189,6 +2189,20 @@ html { scrollbar-gutter: stable; } /* reserva o espaço da scrollbar: evita layo
 .ptah-dark .ptah-c-col_dd_item { color: var(--ptah-text); }
 .ptah-dark .ptah-c-col_dd_item:hover { background-color: color-mix(in srgb, var(--ptah-menu-hover) 60%, transparent); }
 
+/* ── Column menu: reorder (1.69.0, the React/Vue .pc-cols-* menu) ── */
+.ptah-c-col_dd                  { min-width: 15rem; max-width: 22rem; max-height: 20rem; }
+.ptah-c-col_dd_btn:disabled     { opacity: .5; cursor: not-allowed; }
+.ptah-c-col_dd_list             { margin: 0; padding: 0; list-style: none; }
+.ptah-c-col_dd_item[data-dragging] { opacity: .5; }
+.ptah-c-col_dd_item[data-over]  { box-shadow: inset 0 2px 0 var(--ptah-primary); }
+.ptah-c-col_dd_grip             { color: var(--ptah-text-muted); cursor: grab; }
+.ptah-c-col_dd_empty            { color: var(--ptah-text-muted); }
+.ptah-c-col_dd_move             { background: transparent; color: var(--ptah-icon-muted); cursor: pointer; }
+.ptah-c-col_dd_move:hover:not(:disabled) { background-color: var(--ptah-control-ghost); color: var(--ptah-text-strong); }
+.ptah-c-col_dd_move:focus-visible,
+.ptah-c-col_dd_btn:focus-visible { outline: 2px solid var(--ptah-primary); outline-offset: 1px; }
+.ptah-c-col_dd_move:disabled    { opacity: .3; cursor: default; }
+
 /* ── Toolbar: trash button active (showing trashed) ── */
 .ptah-c-btn_trash_on            { background-color: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 .ptah-c-btn_trash_on:hover      { background-color: #fee2e2; }

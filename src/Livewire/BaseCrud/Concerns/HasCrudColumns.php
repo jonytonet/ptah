@@ -103,6 +103,112 @@ trait HasCrudColumns
         $this->savePreferences();
     }
 
+    // ── Columns menu (1.69.0) ─────────────────────────────────────────────────
+
+    /**
+     * "Reset layout" of the columns menu: every column visible, no saved
+     * order, no saved widths — what `POST /crud/{screen}/columns/reset` does
+     * for the React and Vue screens, in the same preferences record.
+     */
+    public function resetColumnLayout(): void
+    {
+        $this->columnOrder = [];
+        $this->columnWidths = [];
+        $this->resetColumnsToDefault();
+    }
+
+    /**
+     * Moves one column of the menu to another menu position (the ↑/↓ buttons
+     * and the drag inside the menu). The columns the menu does not list (`id`)
+     * keep their place, and the hidden ones keep theirs too — the header drag
+     * only knows the visible columns. Same rule as ptah-ui's `moveColumn()`.
+     */
+    public function moveColumn(string $field, int $to): void
+    {
+        $shown = array_column($this->columnMenu(), 'field');
+        $from = array_search($field, $shown, true);
+
+        if ($from === false || $to < 0 || $to >= count($shown) || $from === $to) {
+            return;
+        }
+
+        $moved = $shown;
+        array_splice($moved, $from, 1);
+        array_splice($moved, $to, 0, [$field]);
+
+        $slots = array_flip($shown);
+        $next = 0;
+        $order = [];
+        foreach ($this->columnMenuOrder() as $item) {
+            $order[] = isset($slots[$item]) ? $moved[$next++] : $item;
+        }
+
+        $this->reorderColumns($order);
+    }
+
+    /**
+     * Every column the user may show or hide, in the order the user sees
+     * them, with its label: the columns menu of every stack (the Livewire
+     * toolbar and `GET /crud/{screen}/columns`). Action columns, `id`, a
+     * column the model `$hidden`s and a denied column are not offered.
+     *
+     * @return list<array{field: string, label: string, visible: bool}>
+     */
+    #[ServerOnly]
+    public function columnMenu(): array
+    {
+        $labels = [];
+        foreach ($this->crudConfig['cols'] ?? [] as $col) {
+            $field = (string) ($col['colsNomeFisico'] ?? '');
+            if ($field !== '' && $field !== 'id' && ($col['colsTipo'] ?? '') !== 'action' && array_key_exists($field, $this->formDataColumns)) {
+                $labels[$field] = (string) ($col['colsNomeLogico'] ?? $field);
+            }
+        }
+
+        $out = [];
+        foreach ($this->columnMenuOrder() as $field) {
+            if (isset($labels[$field])) {
+                $out[] = ['field' => $field, 'label' => $labels[$field], 'visible' => (bool) $this->formDataColumns[$field]];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Every field of the visibility map the user may arrange, in display
+     * order: the saved order first, then the rest as the config lists them —
+     * ptah-ui's `fullOrder()` over the API's `preferences.columns`.
+     *
+     * @return list<string>
+     */
+    protected function columnMenuOrder(): array
+    {
+        // The screen's data columns (a key of the map may be another screen's
+        // of the same model), minus what the model `$hidden`s.
+        $columns = [];
+        foreach ($this->crudConfig['cols'] ?? [] as $col) {
+            $field = (string) ($col['colsNomeFisico'] ?? '');
+            if ($field !== '' && ($col['colsTipo'] ?? '') !== 'action') {
+                $columns[$field] = true;
+            }
+        }
+        foreach ($this->hiddenModelAttributes() as $hidden) {
+            unset($columns[$hidden]);
+        }
+        $known = array_values(array_filter(
+            array_map('strval', array_keys($this->formDataColumns)),
+            fn (string $field) => isset($columns[$field])
+        ));
+
+        $saved = array_values(array_unique(array_filter(
+            $this->columnOrder,
+            fn ($field) => is_string($field) && in_array($field, $known, true)
+        )));
+
+        return array_merge($saved, array_values(array_diff($known, $saved)));
+    }
+
     // ── Counts ────────────────────────────────────────────────────────────────
 
     protected function updateHiddenColumnsCount(): void
@@ -117,9 +223,13 @@ trait HasCrudColumns
             unset($this->formDataColumns[$denied]);
         }
 
-        $this->hiddenColumnsCount = (int) count(
-            array_filter($this->formDataColumns, fn ($v) => ! $v)
-        );
+        // Over the columns the user can arrange (1.69.0): an action column or
+        // a `$hidden` attribute is no column of the menu, and the React/Vue
+        // badge (the API's `preferences.columns`) never counted them.
+        $this->hiddenColumnsCount = count(array_filter(
+            $this->columnMenuOrder(),
+            fn (string $field) => ! $this->formDataColumns[$field]
+        ));
     }
 
     // ── Visible column list ───────────────────────────────────────────────────

@@ -296,27 +296,50 @@
             </div>
         @endif
 
-        {{-- Colunas (visibilidade) --}}
+        {{-- Colunas: mostrar/ocultar, mostrar todas, ocultar todas, restaurar
+             o padrão e reordenar — arrastando pela alça ou pelas setas ↑/↓
+             (1.69.0, o mesmo menu das telas React/Vue, nas mesmas
+             preferências: columnMenu() é a lista que a API também responde). --}}
         @if (!empty($formDataColumns))
-            <div class="ptah-c-toolbar_more_item relative" x-data="{ open: false }" @keydown.escape.window="open = false">
-                <button @click="open = !open"
+            @php $menuColumns = $this->columnMenu(); $lastMenuColumn = count($menuColumns) - 1; @endphp
+            <div class="ptah-c-toolbar_more_item relative"
+                 x-data="{
+                     open: false,
+                     dragging: null,
+                     over: null,
+                     move(field, to, dir) {
+                         this.$wire.moveColumn(field, to).then(() => this.$nextTick(() => {
+                             {{-- O botão usado volta a ter o foco; na ponta, o outro. --}}
+                             const item = [...this.$root.querySelectorAll('[data-col-item]')].find((el) => el.dataset.colItem === field);
+                             const button = item?.querySelector('[data-col-move=' + dir + ']:not(:disabled)') ?? item?.querySelector('[data-col-move]:not(:disabled)');
+                             button?.focus();
+                         }));
+                     },
+                     drop(field, to) {
+                         if (this.dragging && this.dragging !== field) this.$wire.moveColumn(this.dragging, to);
+                         this.dragging = null;
+                         this.over = null;
+                     },
+                 }"
+                 @keydown.escape.window="open = false">
+                <button type="button" @click="open = !open"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-all duration-150 focus:outline-none ptah-c-control
                            {{ $hiddenColumnsCount > 0 ? 'ptah-c-btn_col_on' : 'ptah-c-btn' }}"
                     title="{{ __('ptah::ui.btn_columns') }}"
-                    aria-label="{{ __('ptah::ui.btn_columns') }}"
+                    aria-label="{{ $hiddenColumnsCount > 0 ? __('ptah::ui.btn_columns').' ('.__('ptah::ui.col_hidden_count', ['count' => $hiddenColumnsCount]).')' : __('ptah::ui.btn_columns') }}"
                     aria-haspopup="true"
                     :aria-expanded="open">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M3 10h18M3 14h18M10 6v12M14 6v12"/>
                     </svg>
                     <span class="ptah-c-btn_label">{{ __('ptah::ui.btn_columns') }}</span>
                     @if ($hiddenColumnsCount > 0)
-                        <span class="inline-flex items-center justify-center w-4 h-4 text-xs leading-none text-dark rounded-full bg-warn">
+                        <span class="inline-flex items-center justify-center w-4 h-4 text-xs leading-none text-dark rounded-full bg-warn" aria-hidden="true">
                             {{ $hiddenColumnsCount }}
                         </span>
                     @endif
-                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
@@ -324,31 +347,78 @@
                      x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                      x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
                      style="transform-origin: top right"
-                     class="absolute right-0 mt-1.5 border rounded-lg z-20 min-w-[220px] py-2 max-h-80 overflow-y-auto ptah-c-dd">
+                     role="group" aria-label="{{ __('ptah::ui.btn_columns') }}"
+                     wire:loading.attr="aria-busy" wire:target="moveColumn,showAllColumns,hideAllColumns,resetColumnLayout,updateColumns"
+                     class="absolute right-0 mt-1.5 border rounded-lg z-20 py-2 overflow-y-auto ptah-c-dd ptah-c-col_dd">
                     {{-- Ações rápidas --}}
                     <div class="flex gap-2 px-3 pb-2 mb-1 border-b ptah-c-dd_sep">
-                        <button wire:click="showAllColumns" @click="open = false"
-                            class="flex-1 py-1 text-xs text-center transition-colors rounded ptah-c-col_dd_btn">
+                        <button type="button" wire:click="showAllColumns" @click="open = false" @disabled($menuColumns === [])
+                            class="flex-1 px-1.5 py-1 text-xs text-center whitespace-nowrap transition-colors rounded ptah-c-col_dd_btn">
                             {{ __('ptah::ui.col_show_all') }}
                         </button>
-                        <button wire:click="hideAllColumns" @click="open = false"
-                            class="flex-1 py-1 text-xs text-center transition-colors rounded ptah-c-col_dd_btn">
+                        <button type="button" wire:click="hideAllColumns" @click="open = false" @disabled($menuColumns === [])
+                            class="flex-1 px-1.5 py-1 text-xs text-center whitespace-nowrap transition-colors rounded ptah-c-col_dd_btn">
                             {{ __('ptah::ui.col_hide_all') }}
                         </button>
+                        {{-- Confirmado pelo Alpine, não por wire:confirm: a página não leva um
+                             wire:confirm que nenhuma ação de linha pediu (CrudRowActionGuardsTest). --}}
+                        <button type="button" data-col-reset @click="if (window.confirm(@js(__('ptah::ui.col_reset_confirm')))) $wire.resetColumnLayout()"
+                            class="flex-1 px-1.5 py-1 text-xs text-center whitespace-nowrap transition-colors rounded ptah-c-col_dd_btn">
+                            {{ __('ptah::ui.col_reset_layout') }}
+                        </button>
                     </div>
-                    {{-- Lista de colunas --}}
-                    @foreach ($crudConfig['cols'] ?? [] as $col)
-                        @if (($col['colsTipo'] ?? '') !== 'action' && ($col['colsNomeFisico'] ?? '') !== 'id')
-                            @php $colField = $col['colsNomeFisico']; @endphp
-                            <label class="flex items-center gap-2.5 px-3 py-1.5 cursor-pointer ptah-c-col_dd_item">
-                                <input type="checkbox"
-                                    wire:model.live="formDataColumns.{{ $colField }}"
-                                    wire:change="updateColumns"
-                                    class="rounded cursor-pointer text-primary focus:ring-primary/30">
-                                <span class="text-sm select-none ptah-c-dd_item">{{ $col['colsNomeLogico'] ?? $colField }}</span>
-                            </label>
-                        @endif
-                    @endforeach
+                    @if ($menuColumns === [])
+                        <p class="px-3 py-2 text-sm ptah-c-col_dd_empty">{{ __('ptah::ui.col_none') }}</p>
+                    @else
+                        {{-- Lista de colunas, na ordem que o usuário vê --}}
+                        <ul class="ptah-c-col_dd_list" aria-label="{{ __('ptah::ui.col_drag_hint') }}">
+                            @foreach ($menuColumns as $menuIndex => $menuCol)
+                                @php
+                                    $colField = $menuCol['field'];
+                                    $colLabel = $menuCol['label'];
+                                    $upLabel = __('ptah::ui.col_move_up', ['label' => $colLabel]);
+                                    $downLabel = __('ptah::ui.col_move_down', ['label' => $colLabel]);
+                                @endphp
+                                <li wire:key="col-menu-{{ $colField }}"
+                                    data-col-item="{{ $colField }}"
+                                    draggable="true"
+                                    @dragstart="dragging = @js($colField); $event.dataTransfer.effectAllowed = 'move'; $event.dataTransfer.setData('text/plain', @js($colField))"
+                                    @dragover.prevent="over = @js($colField)"
+                                    @drop.prevent="drop(@js($colField), {{ $menuIndex }})"
+                                    @dragend="dragging = null; over = null"
+                                    :data-dragging="dragging === @js($colField) ? 'true' : null"
+                                    :data-over="over === @js($colField) && dragging !== @js($colField) ? 'true' : null"
+                                    class="flex items-center gap-1.5 pl-3 pr-2 ptah-c-col_dd_item">
+                                    <span class="select-none ptah-c-col_dd_grip" aria-hidden="true" title="{{ __('ptah::ui.col_drag_hint') }}">⠿</span>
+                                    <label class="flex items-center flex-1 gap-2.5 py-1.5 cursor-pointer select-none">
+                                        <input type="checkbox"
+                                            wire:model.live="formDataColumns.{{ $colField }}"
+                                            wire:change="updateColumns"
+                                            class="rounded cursor-pointer text-primary focus:ring-primary/30">
+                                        <span class="text-sm ptah-c-dd_item">{{ $colLabel }}</span>
+                                    </label>
+                                    <button type="button" data-col-move="up"
+                                        @click="move(@js($colField), {{ $menuIndex - 1 }}, 'up')"
+                                        @disabled($menuIndex === 0)
+                                        aria-label="{{ $upLabel }}" title="{{ $upLabel }}"
+                                        class="inline-flex p-1 rounded ptah-c-col_dd_move">
+                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button" data-col-move="down"
+                                        @click="move(@js($colField), {{ $menuIndex + 1 }}, 'down')"
+                                        @disabled($menuIndex === $lastMenuColumn)
+                                        aria-label="{{ $downLabel }}" title="{{ $downLabel }}"
+                                        class="inline-flex p-1 rounded ptah-c-col_dd_move">
+                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </button>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
             </div>
         @endif

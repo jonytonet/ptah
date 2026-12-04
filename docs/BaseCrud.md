@@ -1210,6 +1210,10 @@ compare as 0 in MySQL).
 <button wire:click="showAllColumns()">Show All</button>
 <button wire:click="hideAllColumns()">Hide All</button>
 <button wire:click="resetColumnsToDefault()">Reset</button>
+<button wire:click="resetColumnLayout()">Reset layout</button>  {{-- also forgets order and widths --}}
+
+{{-- Reorder: move a column to a position of the menu (1.69.0) --}}
+<button wire:click="moveColumn('name', 0)">Move up</button>
 
 {{-- Counter --}}
 @if ($hiddenColumnsCount > 0)
@@ -1224,6 +1228,17 @@ In the table view, use the computed `visibleCols` passed by `render()`:
     <th>{{ $col['colsNomeLogico'] }}</th>
 @endforeach
 ```
+
+The toolbar's **Columns** menu (1.69.0, the same as the React/Vue screens):
+"Show all", "Hide all" and "Reset layout" (confirmed; every column visible, no
+saved order, no saved widths) on top; each column with a drag handle (⠿), its
+checkbox and ↑/↓ buttons (↑ disabled on the first, ↓ on the last; focus stays
+on the button). `columnMenu()` is the list it shows — every column but `id`,
+action columns, denied columns and `$hidden` attributes, in the user's order —
+and `GET {screen}/columns` answers the same list. A move keeps the hidden
+columns and `id` in their place. Everything is saved in the same preferences
+record the HeadlessApi reads (`column_order`, `columns`, `column_widths`), so
+switching between Livewire and React/Vue keeps the choice.
 
 ---
 
