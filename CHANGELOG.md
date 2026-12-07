@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.69.1] - 2026-12-07
+
+### Security
+
+- **`colsMetodoRaw: true` printed the record's value unescaped when the method did not run.** With a `colsMetodoCustom` that is not a `Class\method(...)` pattern, `resolveCustomMethod()` returned the raw value and `formatCell()` handed it to `{!! !!}` as trusted HTML — a stored value like `<script>` ran in the listing. `colsMetodoRaw` trusts the method's output only: when the method does not run (bad pattern, missing class or method, an exception) the cell is the value escaped, whatever `colsMetodoRaw` says.
+
+### Fixed
+
+- **A `colsMetodoCustom` whose class or method does not exist showed the value escaped twice** (`Tom & Jerry` → `Tom &amp;amp; Jerry` on screen): `resolveCustomMethod()` escaped it and `formatCell()` escaped it again. `resolveCustomMethod()` now returns `null` when the method did not run, and `formatCell()` escapes the value once. Same behaviour as the Rust port's `cell_method` ([laravel-rust-ptah](https://github.com/jonytonet/laravel-rust-ptah) 0.2.0), where the difference was found.
+- Tests: `CrudRenderersTest::a_custom_method_that_does_not_exist_shows_the_value_escaped_once`, `raw_does_not_unescape_the_value_when_the_method_did_not_run`.
+
+---
+
 ## [1.69.0] - 2026-12-04
 
 ### Added

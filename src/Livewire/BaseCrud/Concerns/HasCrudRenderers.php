@@ -59,6 +59,14 @@ trait HasCrudRenderers
         if (! empty($col['colsMetodoCustom'])) {
             $result = $this->resolveCustomMethod($col['colsMetodoCustom'], $row, $value);
 
+            // The method did not run (bad pattern, missing class/method, an
+            // exception): the plain value, escaped exactly once — whatever
+            // colsMetodoRaw says, since raw only trusts the method's OUTPUT
+            // (1.69.1: it was escaped twice, or not at all with raw).
+            if ($result === null) {
+                return e((string) Scalar::of($value));
+            }
+
             // colsMetodoRaw: true → returns raw HTML (explicit opt-in, trusts developer)
             return ($col['colsMetodoRaw'] ?? false) ? $result : e($result);
         }
@@ -835,12 +843,14 @@ trait HasCrudRenderers
      *   "Path\Service\method(%field1%, %field2%, 'literal')"    → N arguments
      *
      * The prefix "App\Services\" is added automatically.
-     * Always returns (string) — use colsMetodoRaw: true for raw HTML output.
+     * Returns the method's result as a string, or null when it did not run
+     * (bad pattern, missing class or method, an exception) — formatCell()
+     * then shows the escaped value. Use colsMetodoRaw: true for raw HTML output.
      */
-    protected function resolveCustomMethod(string $pattern, mixed $row, mixed $value): string
+    protected function resolveCustomMethod(string $pattern, mixed $row, mixed $value): ?string
     {
         if (! preg_match('/^(.+)\\\\(\w+)\((.*)\)$/', $pattern, $m)) {
-            return (string) $value;
+            return null;
         }
 
         $classPath = $m[1];
@@ -895,10 +905,10 @@ trait HasCrudRenderers
                 return (string) $result;
             }
         } catch (\Throwable) {
-            // Fail silently and return the original value
+            // Fail silently: formatCell() shows the escaped value
         }
 
-        return e((string) $value);
+        return null;
     }
 
     // ── Row actions (colsTipo = action) ─────────────────────────────────────────

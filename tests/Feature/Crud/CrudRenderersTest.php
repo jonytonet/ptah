@@ -439,4 +439,34 @@ class CrudRenderersTest extends TestCase
         $this->assertStringContainsString('dataset.qr', $html);
         $this->assertStringNotContainsString("text:'", $html);
     }
+
+    // ── colsMetodoCustom that did not run (1.69.1) ───────────────────────────
+
+    #[Test]
+    public function a_custom_method_that_does_not_exist_shows_the_value_escaped_once(): void
+    {
+        // Before 1.69.1 resolveCustomMethod() escaped and formatCell() escaped
+        // again: "Tom & Jerry" came out as "Tom &amp;amp; Jerry".
+        $html = $this->format(
+            ['colsMetodoCustom' => 'NoSuchService\\format()'],
+            ['field' => 'Tom & Jerry <b>'],
+        );
+
+        $this->assertSame('Tom &amp; Jerry &lt;b&gt;', $html);
+    }
+
+    #[Test]
+    public function raw_does_not_unescape_the_value_when_the_method_did_not_run(): void
+    {
+        // colsMetodoRaw trusts the METHOD's output, never the record's value:
+        // a bad pattern used to hand the raw value straight to {!! !!}.
+        foreach (['not a method pattern', 'NoSuchService\\format()'] as $pattern) {
+            $html = $this->format(
+                ['colsMetodoCustom' => $pattern, 'colsMetodoRaw' => true],
+                ['field' => '<script>alert(1)</script>'],
+            );
+
+            $this->assertSame('&lt;script&gt;alert(1)&lt;/script&gt;', $html, $pattern);
+        }
+    }
 }
