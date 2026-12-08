@@ -13,6 +13,7 @@ use Ptah\Services\Crud\FormValidatorService;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\CrudScreenRoute;
 use Ptah\Support\RelationPath;
+use Ptah\Support\SelectOptions;
 use Ptah\Support\StyleRule;
 
 /**
@@ -76,6 +77,15 @@ trait HasCrudLifecycle
      */
     private function applyColumnPermissions(array $config): array
     {
+        // A text `colsSelect` ("open:Aberto,closed:Fechado", or a bare list)
+        // is read as the label => value map every reader expects: the listing
+        // crashed on it (array_flip) and the API sent no options (1.69.2).
+        foreach ($config['cols'] ?? [] as $i => $col) {
+            if (is_array($col) && is_string($col['colsSelect'] ?? null) && trim($col['colsSelect']) !== '') {
+                $config['cols'][$i]['colsSelect'] = SelectOptions::normalize($col['colsSelect']);
+            }
+        }
+
         $result = $this->columnPermissionService->apply(
             $config['cols'] ?? [],
             null,

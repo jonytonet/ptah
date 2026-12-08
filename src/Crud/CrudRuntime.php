@@ -22,6 +22,7 @@ use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
 use Ptah\Support\SafeUrl;
 use Ptah\Support\Scalar;
+use Ptah\Support\SelectOptions;
 use Ptah\Support\UploadDisk;
 
 /**
@@ -635,7 +636,10 @@ final class CrudRuntime extends BaseCrud
             foreach ($columns as $col) {
                 $value = Scalar::of($this->getCellValue($col, $row));
                 $cells[(string) ($col['colsNomeFisico'] ?? '')] = [
-                    'value' => is_scalar($value) || $value === null ? $value : $this->cellDateValue($col, $row, $value),
+                    // A password never reaches the browser: not even its hash in
+                    // `value` (the `html` is already ••••••; 1.69.2).
+                    'value' => ($col['colsTipo'] ?? '') === 'password' ? null
+                        : (is_scalar($value) || $value === null ? $value : $this->cellDateValue($col, $row, $value)),
                     'html' => $this->formatCell($col, $row),
                 ];
             }
@@ -1332,6 +1336,11 @@ final class CrudRuntime extends BaseCrud
      */
     private static function options(mixed $select): ?array
     {
+        // A text `colsSelect` too, as the Rust port reads it (also normalised
+        // when the config loads; 1.69.2).
+        if (is_string($select)) {
+            $select = SelectOptions::normalize($select);
+        }
         if (! is_array($select) || $select === []) {
             return null;
         }

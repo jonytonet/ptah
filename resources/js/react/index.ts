@@ -23,6 +23,8 @@ export { PtahCrudColumnResizer, PtahCrudColumnsMenu, PtahCrudDetailRow, PtahCrud
 export { PtahCrudFilterBadges, PtahCrudFilterPanel, PtahCrudSearchHistory, PtahCrudUrlFilters } from './crud/filters';
 export { PtahCrudImport, PtahCrudImportButton } from './crud/import';
 export { PtahCrudAttachments, PtahCrudHistory, PtahCrudRecordButtons } from './crud/records';
+export { PtahConfirmDialog, PtahCrudModal } from './crud/modal';
+export type { PtahConfirmDialogProps, PtahCrudModalProps } from './crud/modal';
 export { mountPtah, PtahApp } from './app';
 export { PtahPageHead } from './page-head';
 export type { PtahAppProps } from './app';

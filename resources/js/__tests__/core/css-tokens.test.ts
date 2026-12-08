@@ -165,3 +165,23 @@ describe('ptah-ui.css review fixes (1.68.0)', () => {
         expect(rule('.pc-kanban-col--locked .pc-kanban-card')).toBe('');
     });
 });
+
+// 0.1.1: the ring of the server-rendered badges (Sim/Não, status chips). The classes come from
+// HasCrudRenderers::badgeColorClasses / render.rs badge_colors; a stack whose Tailwind build
+// never scanned that HTML drew them without the border.
+describe('server badge ring', () => {
+    const css = readFileSync(resolve(__dirname, '../../ptah-ui.css'), 'utf8');
+    const rings = ['green-600/20', 'yellow-600/20', 'red-600/10', 'blue-700/10', 'indigo-700/10', 'purple-700/10', 'pink-700/10', 'gray-500/10'];
+
+    it('draws an inset ring for ring-1 ring-inset', () => {
+        expect(css).toMatch(/\.pc-root \.ring-1\.ring-inset \{ box-shadow: inset 0 0 0 1px var\(--pc-badge-ring/);
+    });
+
+    it.each(rings)('colours ring-%s', (ring) => {
+        expect(css).toContain(`.pc-root .ring-${ring.replace('/', '\\/')} { --pc-badge-ring:`);
+    });
+
+    it('follows the text colour in dark mode', () => {
+        expect(css).toMatch(/\.ptah-dark \.pc-root \.ring-1\.ring-inset, \.dark \.pc-root \.ring-1\.ring-inset \{ box-shadow: inset 0 0 0 1px color-mix\(in srgb, currentColor/);
+    });
+});

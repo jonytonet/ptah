@@ -7,6 +7,28 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+Found while porting a real app to the Rust package (laravel-rust-ptah) and comparing both sides.
+
+### Security
+
+- **The React/Vue listing sent a password column's stored hash in `cells.value`** (the `html` was
+  already `••••••`). The `value` of a `colsTipo: password` cell is now `null`.
+
+### Fixed
+
+- **A text `colsSelect` (`"open:Aberto,closed:Fechado"`, or a bare list) crashed the listing**
+  (`array_flip()` on a string) and gave the API form no options. It is read as the label => value map
+  when the config loads (`SelectOptions::normalize`, the parser the CLI already used), as the Rust port
+  reads it.
+- @ptah-ui/kit (copy in `resources/js`): `PtahCrudModal` and `PtahConfirmDialog` are exported, and the
+  Yes/No badges get their ring (`ring-1 ring-inset ring-*`) in apps whose Tailwind does not scan the
+  server's HTML.
+- Tests: `HubPortFeedbackApiTest`.
+
+---
+
 ## [1.69.1] - 2026-12-07
 
 ### Security

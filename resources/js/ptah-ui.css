@@ -1737,6 +1737,20 @@ button.pl-bell-item:disabled { cursor: default; }
 .ptah-dark .pc-root .text-purple-700, .dark .pc-root .text-purple-700 { color: var(--pc-row-ink, #d8b4fe); }
 .ptah-dark .pc-root .text-pink-700, .dark .pc-root .text-pink-700 { color: var(--pc-row-ink, #f9a8d4); }
 .ptah-dark .pc-root .text-gray-600, .dark .pc-root .text-gray-600 { color: var(--pc-row-ink, #cbd5e1); }
+/* The ring of those badges (`ring-1 ring-inset ring-{color}/{alpha}`, the border of the
+   Sim/Não and status chips): the Tailwind classes only exist where a build scanned the
+   server's HTML, so the Rust and Vue apps drew them borderless. Same colours and alphas as
+   badgeColorClasses; dark follows the text colour, as the tint above does. */
+.pc-root .ring-1.ring-inset { box-shadow: inset 0 0 0 1px var(--pc-badge-ring, transparent); }
+.pc-root .ring-green-600\/20 { --pc-badge-ring: color-mix(in srgb, #16a34a 20%, transparent); }
+.pc-root .ring-yellow-600\/20 { --pc-badge-ring: color-mix(in srgb, #ca8a04 20%, transparent); }
+.pc-root .ring-red-600\/10 { --pc-badge-ring: color-mix(in srgb, #dc2626 10%, transparent); }
+.pc-root .ring-blue-700\/10 { --pc-badge-ring: color-mix(in srgb, #1d4ed8 10%, transparent); }
+.pc-root .ring-indigo-700\/10 { --pc-badge-ring: color-mix(in srgb, #4338ca 10%, transparent); }
+.pc-root .ring-purple-700\/10 { --pc-badge-ring: color-mix(in srgb, #7e22ce 10%, transparent); }
+.pc-root .ring-pink-700\/10 { --pc-badge-ring: color-mix(in srgb, #be185d 10%, transparent); }
+.pc-root .ring-gray-500\/10 { --pc-badge-ring: color-mix(in srgb, #6b7280 10%, transparent); }
+.ptah-dark .pc-root .ring-1.ring-inset, .dark .pc-root .ring-1.ring-inset { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
 /* The colour renderer's code (`■ teal`, `#ef4444`): text-gray-700 is a light-theme
    colour, 1.73:1 on the dark page and 1.03:1 on a dark painted row. It takes the
    row's ink, else the theme's secondary text. Same rule in ptah-components.css. */
