@@ -80,8 +80,11 @@ trait HasCrudLifecycle
         // A text `colsSelect` ("open:Aberto,closed:Fechado", or a bare list)
         // is read as the label => value map every reader expects: the listing
         // crashed on it (array_flip) and the API sent no options (1.69.2).
+        // Not the field editor's edit state ("Sim;1;;Não;0"), which its own
+        // readers handle.
         foreach ($config['cols'] ?? [] as $i => $col) {
-            if (is_array($col) && is_string($col['colsSelect'] ?? null) && trim($col['colsSelect']) !== '') {
+            if (is_array($col) && is_string($col['colsSelect'] ?? null) && trim($col['colsSelect']) !== ''
+                && ! str_contains($col['colsSelect'], ';')) {
                 $config['cols'][$i]['colsSelect'] = SelectOptions::normalize($col['colsSelect']);
             }
         }

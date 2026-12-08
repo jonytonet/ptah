@@ -1338,7 +1338,7 @@ final class CrudRuntime extends BaseCrud
     {
         // A text `colsSelect` too, as the Rust port reads it (also normalised
         // when the config loads; 1.69.2).
-        if (is_string($select)) {
+        if (is_string($select) && ! str_contains($select, ';')) {
             $select = SelectOptions::normalize($select);
         }
         if (! is_array($select) || $select === []) {
