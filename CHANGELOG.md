@@ -7,7 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased]
+## [1.69.2] - 2026-12-08
 
 Found while porting a real app to the Rust package (laravel-rust-ptah) and comparing both sides.
 
