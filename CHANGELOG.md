@@ -7,7 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased]
+## [1.69.3] - 2026-12-09
 
 ### Fixed
 
@@ -23,6 +23,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - `kanbanConfig.columns`: the board's own column order (a list of values; the rest follow).
+- `colsSelectOrder` in the JSON schema (IDE completion), and `colsSelect` accepts a list there.
 - Tests: `SelectOrderTest`.
 
 ---

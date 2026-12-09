@@ -333,8 +333,15 @@
                         "description": "Included in the text search"
                     },
                     "colsSelect": {
-                        "type": "object",
-                        "description": "Select options as a label => value map"
+                        "type": [
+                            "object",
+                            "array"
+                        ],
+                        "description": "Select options as a label => value map, or a list ([{\"value\", \"label\"}]) that keeps its order"
+                    },
+                    "colsSelectOrder": {
+                        "type": "array",
+                        "description": "The options' values (or labels) in order: the json column re-orders a map's keys. The config editor writes it on save"
                     },
                     "colsSource": {
                         "description": "Read by the runtime — see docs/Configuration.md"
@@ -484,6 +491,7 @@
                                 "colsSdValueColumn",
                                 "colsSearchable",
                                 "colsSelect",
+                                "colsSelectOrder",
                                 "colsSource",
                                 "colsTipo",
                                 "colsUploadAllowedTypes",
