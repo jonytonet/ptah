@@ -11,6 +11,7 @@ use Ptah\Crud\CrudRuntime;
 use Ptah\Crud\CrudRuntimeResolver;
 use Ptah\Support\FilterRule;
 use Ptah\Support\Scalar;
+use Ptah\Support\UrlFilterText;
 
 /**
  * The filter panel of the BaseCrud for the React and Vue stacks (1.59.0).
@@ -122,12 +123,13 @@ class FiltersApiController extends Controller
 
         $data = [];
         foreach ($crud->urlFilters as $field => $spec) {
-            $items = is_array($spec['val'] ?? null) ? $spec['val'] : [$spec['val'] ?? ''];
+            $col = collect($crud->crudConfig['cols'] ?? [])->firstWhere('colsNomeFisico', (string) $field);
             $data[] = [
                 'field' => (string) $field,
                 'label' => $labels[(string) $field] ?? (string) $field,
                 'op' => (string) ($spec['op'] ?? '='),
-                'value' => implode(', ', array_map('strval', array_filter($items, 'is_scalar'))),
+                // The banner's text (1.70.1): option labels, operator in words.
+                'value' => UrlFilterText::of(is_array($col) ? $col : null, $spec),
             ];
         }
 

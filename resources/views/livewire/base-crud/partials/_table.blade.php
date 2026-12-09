@@ -206,12 +206,7 @@
                 @endif
                 @php
                     $rowStyle = \Ptah\Support\RowStyle::readable($this->getRowStyle($row));
-                    $rowLink  = null;
-                    if (!empty($crudConfig['configLinkLinha'])) {
-                        $id = $row->id ?? null;
-                        $rowLink = $id ? \Ptah\Support\SafeUrl::sanitize(str_replace('%id%', (string) $id, $crudConfig['configLinkLinha']), '') : null;
-                        $rowLink = $rowLink !== '' ? $rowLink : null;
-                    }
+                    $rowLink  = $this->rowLinkFor($row);
                 @endphp
 
                 <tr style="{{ $rowStyle }}"

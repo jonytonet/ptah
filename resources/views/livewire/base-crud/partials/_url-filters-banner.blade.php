@@ -12,15 +12,9 @@
                 @php
                     $col = collect($crudConfig['cols'] ?? [])->firstWhere('colsNomeFisico', $field);
                     $label = $col['colsNomeLogico'] ?? $field;
-                    $rawVal = $spec['val'] ?? '';
-                    // Defensive: never assume a flat scalar list — stringify
-                    // only scalar items and drop anything else, so a residual
-                    // nested structure can never blow up implode()/(string).
-                    $items = is_array($rawVal) ? $rawVal : [$rawVal];
-                    $value = collect($items)
-                        ->filter(fn ($v) => is_scalar($v))
-                        ->map(fn ($v) => (string) $v)
-                        ->implode(', ');
+                    // The option's label, as the table shows it, and the
+                    // operator in words (1.70.1). Only scalar items are read.
+                    $value = \Ptah\Support\UrlFilterText::of(is_array($col) ? $col : null, $spec);
                 @endphp
                 <span class="ptah-c-chip">
                     <span class="opacity-60 mr-0.5">{{ $label }}:</span>

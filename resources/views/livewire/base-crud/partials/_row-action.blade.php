@@ -37,15 +37,7 @@
     // action the value would land inside a JS expression, so those keep %id%
     // only. A denied column or a $hidden attribute is never substituted.
     if ($actionType === 'link') {
-        $actionNever = array_merge($this->deniedColumns, $this->hiddenModelAttributes());
-        $actionStr = preg_replace_callback('/%([A-Za-z_][A-Za-z0-9_]*)%/', function ($m) use ($row, $actionNever) {
-            if (in_array($m[1], $actionNever, true)) {
-                return '';
-            }
-            $v = \Ptah\Support\Scalar::of(data_get($row, $m[1]));
-
-            return is_scalar($v) ? rawurlencode((string) $v) : '';
-        }, $actionStr) ?? $actionStr;
+        $actionStr = (string) \Ptah\Support\RowTemplate::fill($actionStr, $row, array_merge($this->deniedColumns, $this->hiddenModelAttributes()));
     }
 
     // Blocks dangerous URL schemes on link actions. HTML escaping does NOT

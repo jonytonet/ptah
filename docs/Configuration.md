@@ -2868,7 +2868,7 @@ ignored by the screen.
 | `companyField` | string | `'company_id'` | Column for the multi-tenant filter |
 | `quickDateColumn` | string | `'created_at'` | Column the quick date filter uses |
 | `tableClass` / `theadClass` | string | `'table'` / `'ptah-c-thead'` | Classes of the `<table>` / `<thead>`. They **replace** the defaults (they do not add to them); an empty string removes the default class |
-| `configLinkLinha` | string | — | Row link template (`/products/%id%`) |
+| `configLinkLinha` | string | — | Row link template (`/products/%id%`, `/pets/%pet_id%`): `%field%` is filled like a link row action — URL-encoded, never a denied or `$hidden` column; a field that comes out empty gives the row no link (1.70.1) |
 | `groupBy` / `groupBreak` | string | `null` | Group rows / group break with subtotals |
 | `groupBreakPeriod` | string | `null` | `day` \| `month` \| `year`: break a date column by period (1.55.0) |
 | `groupByAggregates` | array | `[]` | With `groupBy`: `[{"field": "fee", "aggregate": "sum", "alias"?: "fee"}]` — sum/count/avg/min/max per group, under the alias (1.57.0) |

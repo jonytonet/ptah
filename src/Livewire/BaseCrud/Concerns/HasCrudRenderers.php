@@ -11,6 +11,7 @@ use Ptah\Support\ActionVisibility;
 use Ptah\Support\ExportCell;
 use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
+use Ptah\Support\RowTemplate;
 use Ptah\Support\SafeUrl;
 use Ptah\Support\Scalar;
 use Ptah\Support\ServerOnly;
@@ -938,6 +939,30 @@ trait HasCrudRenderers
             $this->crudConfig['cols'] ?? [],
             fn ($col) => is_array($col) && ($col['colsTipo'] ?? '') === 'action' && $this->rowActionAllowed($col)
         ));
+    }
+
+    /**
+     * Where a click on this row goes (`configLinkLinha`) — the table, the
+     * cards and the React/Vue API. `%field%` is filled like a link row action
+     * (RowTemplate: URL-encoded, never a denied or $hidden column); a field
+     * that comes out empty, or a row with no id, gives no link (1.70.1 —
+     * `/pets/%pet_id%` was followed literally). A URL whose scheme could run
+     * something is dropped (SafeUrl).
+     */
+    #[ServerOnly]
+    public function rowLinkFor(mixed $row): ?string
+    {
+        $template = $this->crudConfig['configLinkLinha'] ?? null;
+        $id = $row instanceof Model ? $row->getKey() : data_get($row, 'id');
+
+        if (! is_string($template) || trim($template) === '' || ! is_scalar($id) || (string) $id === '' || (string) $id === '0') {
+            return null;
+        }
+
+        $link = RowTemplate::fill($template, $row, array_merge($this->deniedColumns, $this->hiddenModelAttributes()), nullOnEmpty: true);
+        $link = $link === null ? '' : SafeUrl::sanitize($link, '');
+
+        return $link !== '' ? $link : null;
     }
 
     /**

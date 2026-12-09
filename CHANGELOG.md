@@ -9,6 +9,20 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`%field%` in the row link** (`configLinkLinha`, PetPlace): only `%id%` was replaced, so
+  `/pets/%pet_id%` was followed literally. The row link now fills `%field%` like a link row action
+  (the new `RowTemplate`: URL-encoded, never a denied or `$hidden` column), and a field that comes
+  out empty or null leaves the row without a link instead of pointing at `/clients/`. Table, cards
+  and the React/Vue API (`link`). A `false` field now fills as `0` (it was empty) in a link row action
+  too, as in the Rust package.
+- **The "Link filters" banner showed the stored values** (`pending, partial, overdue`). It now shows
+  the option labels, as the table does (`colsRendererBadges` / `colsSelect`, Yes/No on a boolean
+  column), and the operator in words: `Status: except Delivered, Cancelled` for `!=` / `NOT IN`,
+  `contains …`, `a – b`. The React/Vue API's `/url` sends the same text in `value`, so the kit
+  needs no update.
+
 ## [1.70.0] - 2026-12-09
 
 ### Added

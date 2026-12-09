@@ -1080,6 +1080,11 @@ list falls back to `=`. `BETWEEN` on a non-numeric/non-date column is discarded
   on clear.
 - A yellow **"Filtros do link"** banner shows the active link filters with a
   **Clear** button (`clearUrlFilters()`); clearing restores the saved prefs.
+  Since 1.70.1 it shows each value as the table does — the `label` of the
+  `colsRendererBadges` item or of the `colsSelect` option, Yes/No on a boolean
+  column — and the operator in words: `Status: except Delivered, Cancelled`
+  (`!=` / `NOT IN`), `contains …` (`LIKE`), `a – b` (`BETWEEN`). The React/Vue
+  API's `/url` sends the same text in `value`.
 - Applying any filter through the **panel** (or a quick date)
   also drops the URL filters — the user decides.
 - **Whitelist:** only columns flagged `colsIsFilterable` plus custom-filter
@@ -1214,6 +1219,13 @@ in the form is saved as `''`. On numbers and dates it is NULL only (`''` would
 compare as 0 in MySQL).
 - **Selecting text:** dragging **on the text** selects it; dragging on the
   empty part of a cell scrolls a wide table, as before.
+- **Clickable rows** (`configLinkLinha`): the template takes `%field%` like a
+  link row action (1.70.1) — `/pets/%pet_id%`, `/store/orders?order=%id%`. Each
+  value is URL-encoded; a column denied to the user or in the model's `$hidden`
+  is never substituted; a field that comes out empty or null leaves the row
+  **without a link** (never `/clients/`). The listing reads every column of the
+  table, so the field need not be a visible column. Table, cards and the
+  React/Vue API (`link`); a URL with an unsafe scheme is dropped.
 - **Clickable rows** (`configLinkLinha`): a click that ends a text selection
   inside the row does not open the record. A double-click on a word still opens
   it — use the copy button there.

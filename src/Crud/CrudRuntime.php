@@ -21,6 +21,7 @@ use Ptah\Support\BroadcastListener;
 use Ptah\Support\GroupSubtotal;
 use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
+use Ptah\Support\RowTemplate;
 use Ptah\Support\SafeUrl;
 use Ptah\Support\Scalar;
 use Ptah\Support\SelectOptions;
@@ -650,7 +651,7 @@ final class CrudRuntime extends BaseCrud
                 'cells' => $cells,
                 'style' => $this->getRowStyle($row) ?: null,
                 'actions' => $this->rowActions($row),
-                'link' => $this->rowLink($row),
+                'link' => $this->rowLinkFor($row),
                 'trashed' => $row instanceof Model && method_exists($row, 'trashed') && $row->trashed(),
             ];
         }
@@ -955,15 +956,7 @@ final class CrudRuntime extends BaseCrud
 
             if ($type === 'link') {
                 // %field% only in a link, URL-encoded; never a denied or $hidden one.
-                $never = array_merge($this->deniedColumns, $this->hiddenModelAttributes());
-                $value = preg_replace_callback('/%([A-Za-z_][A-Za-z0-9_]*)%/', function (array $m) use ($row, $never) {
-                    if (in_array($m[1], $never, true)) {
-                        return '';
-                    }
-                    $v = Scalar::of(data_get($row, $m[1]));
-
-                    return is_scalar($v) ? rawurlencode((string) $v) : '';
-                }, $value) ?? $value;
+                $value = (string) RowTemplate::fill($value, $row, array_merge($this->deniedColumns, $this->hiddenModelAttributes()));
 
                 if (! SafeUrl::isSafe($value)) {
                     $value = '#';
@@ -988,25 +981,6 @@ final class CrudRuntime extends BaseCrud
         }
 
         return $out;
-    }
-
-    /**
-     * Where a click on the row goes (`configLinkLinha`), as _table/_cards
-     * build it: only `%id%` is replaced, and a URL whose scheme could run
-     * something is dropped (SafeUrl) — null, no link, never `#`.
-     */
-    private function rowLink(mixed $row): ?string
-    {
-        $template = $this->crudConfig['configLinkLinha'] ?? null;
-        $id = $row instanceof Model ? $row->getKey() : ($row['id'] ?? null);
-
-        if (! is_string($template) || $template === '' || ! is_scalar($id) || (string) $id === '' || (string) $id === '0') {
-            return null;
-        }
-
-        $link = SafeUrl::sanitize(str_replace('%id%', (string) $id, $template), '');
-
-        return $link !== '' ? $link : null;
     }
 
     /**

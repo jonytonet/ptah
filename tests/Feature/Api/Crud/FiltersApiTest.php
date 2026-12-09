@@ -206,7 +206,8 @@ class FiltersApiTest extends TestCase
             ->assertOk()->json('data');
 
         $this->assertSame([
-            ['field' => 'status', 'label' => 'Situação', 'op' => '=', 'value' => 'archived'],
+            // The option's label, as the table shows it (1.70.1).
+            ['field' => 'status', 'label' => 'Situação', 'op' => '=', 'value' => 'Arquivado'],
             // A forged operator falls back to "=".
             ['field' => 'name', 'label' => 'Nome', 'op' => '=', 'value' => 'Al'],
             ['field' => 'amount', 'label' => 'Valor', 'op' => 'IN', 'value' => '10, 30'],
