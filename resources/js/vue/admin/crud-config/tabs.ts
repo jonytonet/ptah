@@ -246,7 +246,7 @@ export const ActionsTab = defineComponent({
                         h('h4', { class: 'pa-cc-title' }, editing >= 0 ? t.cfg_act_form_editing : t.cfg_act_form_new),
                         editing >= 0 ? runButton(editor, state, 'cancelEditAction', t.cfg_act_cancel_edit, { color: 'light' }) : null,
                     ]),
-                    sectionForm(editor, state, 'action', actionBlocks(ctx)),
+                    sectionForm(editor, state, 'action', actionBlocks(ctx, state.forms.action)),
                     notice(state, 'action'),
                     h('div', { class: 'pa-cc-tab-foot' }, [runButton(editor, state, 'addAction', editing >= 0 ? t.cfg_act_btn_save : t.cfg_act_btn_add)]),
                 ]),

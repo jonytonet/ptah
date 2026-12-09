@@ -711,6 +711,14 @@ function CardFooter({ crud, state, t, row, renderActions }: { crud: CrudControll
             {row.actions.map((action, index) => {
                 const content = action.icon ? <i className={action.icon} aria-hidden="true" /> : action.label || '→';
 
+                if (action.disabled) {
+                    return (
+                        <button key={index} type="button" className="pc-act pc-act--custom" data-color={action.color || undefined} disabled aria-disabled="true" title={action.reason || action.label} aria-label={action.label} onClick={(event) => event.stopPropagation()}>
+                            {content}
+                        </button>
+                    );
+                }
+
                 return action.type === 'link' ? (
                     <a
                         key={index}

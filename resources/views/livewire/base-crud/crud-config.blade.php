@@ -1726,6 +1726,67 @@
                                         placeholder="{{ __('ptah::ui.row_action_confirm') }}" class="cfg-input" />
                                 </div>
                             </div>
+
+                            {{-- actionVisibleWhen (1.70.0): the row decides whether the action shows. --}}
+                            <div class="space-y-2 pt-2">
+                                <label class="cfg-label">{{ __('ptah::ui.cfg_act_visible_when_label') }}</label>
+                                <p class="text-[11px] ptah-c-muted">{{ __('ptah::ui.cfg_act_visible_when_hint') }}</p>
+                                @foreach (($formDataAction['_visibleRules'] ?? []) as $vi => $vrule)
+                                    <div class="grid grid-cols-[1fr_auto_1fr_auto] gap-2 items-center" wire:key="cfg-visible-rule-{{ $vi }}">
+                                        <input type="text" wire:model="formDataAction._visibleRules.{{ $vi }}.field"
+                                            title="{{ __('ptah::ui.cfg_act_visible_when_hint') }}"
+                                            placeholder="{{ __('ptah::ui.cfg_eg') }} status" aria-label="{{ __('ptah::ui.cfg_style_field_label') }}"
+                                            class="font-mono cfg-input" />
+                                        <select wire:model="formDataAction._visibleRules.{{ $vi }}.condition"
+                                            title="{{ __('ptah::ui.cfg_style_op_label') }}"
+                                            aria-label="{{ __('ptah::ui.cfg_style_op_label') }}" class="cfg-input">
+                                            <option value="==">{{ __('ptah::ui.op_eq2') }}</option>
+                                            <option value="!=">{{ __('ptah::ui.op_neq') }}</option>
+                                            <option value=">">{{ __('ptah::ui.op_gt') }}</option>
+                                            <option value="<">{{ __('ptah::ui.op_lt') }}</option>
+                                            <option value=">=">{{ __('ptah::ui.op_gte') }}</option>
+                                            <option value="<=">{{ __('ptah::ui.op_lte') }}</option>
+                                            <option value="in">{{ __('ptah::ui.cfg_op_in_list') }}</option>
+                                            <option value="not in">{{ __('ptah::ui.cfg_op_not_in_list') }}</option>
+                                        </select>
+                                        <input type="text" wire:model="formDataAction._visibleRules.{{ $vi }}.value"
+                                            title="{{ __('ptah::ui.cfg_style_val_label') }}"
+                                            placeholder="{{ __('ptah::ui.cfg_eg') }} pending, partial" aria-label="{{ __('ptah::ui.cfg_style_val_label') }}"
+                                            class="font-mono cfg-input" />
+                                        <button type="button" wire:click="removeVisibleRule({{ $vi }})"
+                                            class="p-1 ptah-c-muted hover:text-danger" aria-label="{{ __('ptah::ui.cfg_act_visible_remove_rule') }}" title="{{ __('ptah::ui.cfg_act_visible_remove_rule') }}">
+                                            <i class="bx bx-x" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                @endforeach
+                                <button type="button" wire:click="addVisibleRule" class="text-xs font-semibold text-primary hover:underline">
+                                    + {{ __('ptah::ui.cfg_act_visible_add_rule') }}
+                                </button>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                                    <div>
+                                        <label class="cfg-label">{{ __('ptah::ui.cfg_act_visible_class_label') }}</label>
+                                        <input type="text" wire:model="formDataAction._visibleClass"
+                                            title="{{ __('ptah::ui.cfg_act_visible_class_label') }}"
+                                            placeholder="@App\CrudActions\CanSettle" class="font-mono cfg-input" />
+                                    </div>
+                                    <div>
+                                        <label class="cfg-label">{{ __('ptah::ui.cfg_act_when_hidden_label') }}</label>
+                                        <select wire:model.live="formDataAction.actionWhenHidden" class="cfg-input"
+                                            title="{{ __('ptah::ui.cfg_act_when_hidden_label') }}">
+                                            <option value="hide">{{ __('ptah::ui.cfg_act_when_hidden_hide') }}</option>
+                                            <option value="disable">{{ __('ptah::ui.cfg_act_when_hidden_disable') }}</option>
+                                        </select>
+                                    </div>
+                                    @if (($formDataAction['actionWhenHidden'] ?? 'hide') === 'disable')
+                                        <div>
+                                            <label class="cfg-label">{{ __('ptah::ui.cfg_act_disabled_reason_label') }}</label>
+                                            <input type="text" wire:model="formDataAction.actionDisabledReason"
+                                                title="{{ __('ptah::ui.cfg_act_disabled_reason_label') }}"
+                                                placeholder="{{ __('ptah::ui.row_action_unavailable') }}" class="cfg-input" />
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
                             <div class="flex justify-end pt-2 border-t border-slate-100">
                                 <button wire:click="addAction"
                                     class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white transition-colors {{ $editingActionIndex >= 0 ? 'bg-primary hover:bg-primary' : 'bg-primary hover:bg-primary-light' }} rounded-md">

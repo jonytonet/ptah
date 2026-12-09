@@ -5,7 +5,7 @@
  */
 import { defineComponent, h } from 'vue';
 import type { PropType, VNode } from 'vue';
-import { cssStyle, text, truthy } from '../../../core/admin/crud-config';
+import { cssStyle, isListCondition, splitList, text, truthy, visibleWhenOf, visibleWhenValue } from '../../../core/admin/crud-config';
 import type { FormBlock, FormNode, GuideCard } from '../../../core/admin/crud-config';
 import { ForgeAlert, ForgeCheckbox, ForgeInput, ForgeRadio, ForgeSelect, ForgeTextarea } from '../../forge';
 
@@ -76,6 +76,45 @@ function badges(node: Extract<FormNode, { kind: 'badges' }>, read: Read, write: 
             ]);
         }),
         h('div', [h('button', { type: 'button', class: 'pc-btn', onClick: () => write(node.key, [...list, { value: '', label: '', color: 'gray', icon: '' }]) }, w.add)]),
+    ]);
+}
+
+/** An action's `actionVisibleWhen`: a list of rules (AND), or the class that decides. */
+function rules(node: Extract<FormNode, { kind: 'rules' }>, read: Read, write: Write): VNode {
+    const { rules: list, klass } = visibleWhenOf(read(node.key));
+    const w = node.words;
+    const store = (next: typeof list) => write(node.key, visibleWhenValue(next, ''));
+    const update = (index: number, patch: Partial<(typeof list)[number]>) => store(list.map((rule, at) => (at === index ? { ...rule, ...patch } : rule)));
+    const change = (index: number, condition: string) => {
+        const value = list[index].value;
+        update(index, { condition, value: isListCondition(condition) ? (Array.isArray(value) ? value : splitList(value)) : Array.isArray(value) ? value.join(', ') : value });
+    };
+
+    return h('fieldset', { class: 'pa-fieldset-grid' }, [
+        h('legend', { class: 'pf-field-label' }, node.label),
+        hint(node.hint),
+        ...(klass === ''
+            ? list.map((rule, index) =>
+                  h('div', { key: index, class: 'pa-flex-wrap-center-g2' }, [
+                      h('input', { class: 'pf-control pa-mono pa-flex-120', 'aria-label': `${w.field} ${index + 1}`, placeholder: w.field, value: rule.field, onInput: (event: Event) => update(index, { field: (event.target as HTMLInputElement).value }) }),
+                      h(
+                          'select',
+                          { class: 'pf-control pa-flex-120', 'aria-label': `${w.condition} ${index + 1}`, value: rule.condition, onChange: (event: Event) => change(index, (event.target as HTMLSelectElement).value) },
+                          node.conditions.map((option) => h('option', { key: option.value, value: option.value, selected: option.value === rule.condition }, option.label)),
+                      ),
+                      h('input', {
+                          class: 'pf-control pa-mono pa-flex-120',
+                          'aria-label': `${w.value} ${index + 1}`,
+                          placeholder: isListCondition(rule.condition) ? w.list : w.value,
+                          value: Array.isArray(rule.value) ? rule.value.join(', ') : rule.value,
+                          onInput: (event: Event) => update(index, { value: isListCondition(rule.condition) ? splitList((event.target as HTMLInputElement).value) : (event.target as HTMLInputElement).value }),
+                      }),
+                      h('button', { type: 'button', class: 'pc-icon-btn pc-icon-btn--danger', 'aria-label': `${w.remove} ${index + 1}`, onClick: () => store(list.filter((_, at) => at !== index)) }, '✕'),
+                  ]),
+              )
+            : []),
+        klass === '' ? h('div', [h('button', { type: 'button', class: 'pc-btn', onClick: () => store([...list, { field: '', condition: '==', value: '' }]) }, w.add)]) : null,
+        h(ForgeInput, { label: w.klass, modelValue: klass, message: klass === '' ? w.klassHint : w.klassClear, 'data-mono': 'true', 'onUpdate:modelValue': (next: string) => write(node.key, visibleWhenValue(list, next)) }),
     ]);
 }
 
@@ -222,6 +261,8 @@ export function renderNode(node: FormNode, read: Read, write: Write): VNode | nu
             ]);
         case 'badges':
             return badges(node, read, write);
+        case 'rules':
+            return rules(node, read, write);
         default:
             return null;
     }

@@ -8,7 +8,7 @@ import { ApiError } from '../../api';
 import type { PtahApi } from '../../api';
 import { ACTION_SECTION, audienceCount, fetchConfig, firstErrors, previewConfig, runConfigAction, saveConfig } from './client';
 import type { ActionResult, ConfigAction, ConfigDocument, ConfigEntry, ConfigHints, ConfigPayload, ConfigSection, ConfigSettings, PreviewResult, SaveResult } from './client';
-import { notAppliedText, writeValue } from './forms';
+import { notAppliedText, tidyActionForm, writeValue } from './forms';
 import type { CrudConfigWords } from './words';
 
 export interface EditorState {
@@ -138,7 +138,7 @@ export class ConfigEditor {
 
         let result: ActionResult;
         try {
-            result = await runConfigAction(this.api, this.screen, action, { document, form: this.state.forms[section], editing: this.state.editing[section], ...args });
+            result = await runConfigAction(this.api, this.screen, action, { document, form: section === 'action' ? tidyActionForm(this.state.forms[section]) : this.state.forms[section], editing: this.state.editing[section], ...args });
         } catch (error) {
             this.set({ busy: null, error: this.failure(error) });
 

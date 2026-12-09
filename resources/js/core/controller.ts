@@ -796,7 +796,7 @@ export class CrudController {
 
     /** Runs a configured row action. A link navigates by itself (it is an `<a>`). */
     runAction(row: Row, action: RowAction): void {
-        if (action.type === 'action') {
+        if (action.type === 'action' && !action.disabled) {
             this.options.onAction?.(action.value, row, action);
         }
     }

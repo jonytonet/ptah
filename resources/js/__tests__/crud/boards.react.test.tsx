@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveView, rowNavigator } from '../../core/crud/boards';
 import { PtahCrudCalendar, PtahCrudCards, PtahCrudKanban, PtahCrudViewSwitch } from '../../react/crud/boards';
 import { PtahCrud } from '../../react/PtahCrud';
@@ -330,5 +330,21 @@ describe('row link and responsive cards (React)', () => {
         render(<PtahCrud screen="tasks" api={fakeBoards().api} locale="pt_BR" toastMs={0} remember={false} />);
         expect(await screen.findByRole('article', { name: '#1' })).toBeTruthy();
         expect(screen.queryByRole('table')).toBeNull();
+    });
+});
+
+describe('a disabled row action on a card (React)', () => {
+    it('is disabled, titled with the reason, and a click neither asks nor acts', async () => {
+        const crud = await fakeBoards({ disabledAction: true }).controller();
+        const run = vi.spyOn(crud, 'runAction');
+        render(<PtahCrudCards crud={crud} locale="pt_BR" />);
+
+        const button = screen.getByRole('button', { name: 'Aprovar' }) as HTMLButtonElement;
+        expect(button.disabled).toBe(true);
+        expect(button.getAttribute('aria-disabled')).toBe('true');
+        expect(button.getAttribute('title')).toBe('Já aprovada');
+        fireEvent.click(button);
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(run).not.toHaveBeenCalled();
     });
 });

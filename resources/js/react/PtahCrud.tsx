@@ -736,6 +736,15 @@ function ActionButton({ crud, row, action, w }: { crud: CrudController; row: Row
     const content = action.icon ? <i className={action.icon} aria-hidden="true" /> : action.label || (action.type === 'link' ? '→' : '▶');
     const color = action.color && action.color !== 'primary' ? action.color : undefined;
 
+    if (action.disabled) {
+        // Neither a link nor an action: nothing to follow, nothing to confirm.
+        return (
+            <button type="button" className="pc-act pc-act--custom" data-color={color} disabled aria-disabled="true" title={action.reason || action.label} aria-label={action.label || undefined} onClick={(event) => event.stopPropagation()}>
+                {content}
+            </button>
+        );
+    }
+
     if (action.type === 'link') {
         return (
             <a
@@ -802,7 +811,7 @@ function RowActionsMenu({ crud, row, actions, w }: { crud: CrudController; row: 
     const button = useRef<HTMLButtonElement>(null);
     const wrap = useRef<HTMLSpanElement>(null);
     const panel = useFloating<HTMLDivElement>(button, open, false, { menu: true });
-    const items = () => Array.from(panel.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const items = () => Array.from(panel.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? []);
 
     useEffect(() => {
         if (open) {
@@ -869,7 +878,11 @@ function RowActionsMenu({ crud, row, actions, w }: { crud: CrudController; row: 
             {open && (
                 <div ref={panel} id={id} className="pc-dd pc-row-menu" role="menu" aria-label={w.rowActionsMore}>
                     {actions.map((action, index) =>
-                        action.type === 'link' ? (
+                        action.disabled ? (
+                            <button key={index} type="button" className="pc-dd-item" role="menuitem" tabIndex={-1} disabled aria-disabled="true" title={action.reason || action.label} onClick={(event) => event.stopPropagation()}>
+                                {content(action)}
+                            </button>
+                        ) : action.type === 'link' ? (
                             <a
                                 key={index}
                                 className="pc-dd-item"

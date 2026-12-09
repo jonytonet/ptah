@@ -1586,6 +1586,9 @@ button.pl-bell-item:disabled { cursor: default; }
 /* Row actions in the fixed column (1.64.0): custom icons as big as the default ones, a divider, the "⋯" menu. */
 .pc-row-btns .pc-act--custom { min-width: 2rem; min-height: 2rem; padding: .5rem; }
 .pc-row-btns .pc-act--custom i { line-height: 1; }
+.pc-act:disabled, .pc-act[aria-disabled='true'], .pc-dd-item:disabled, .pc-dd-item[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }
+.pc-act:disabled:hover, .pc-act[aria-disabled='true']:hover { opacity: .5; }
+.pc-dd-item:disabled:hover, .pc-dd-item[aria-disabled='true']:hover { background: transparent; }
 .pc-act--more { color: var(--pc-text-muted); }
 .pc-act--more:hover, .pc-act--more[aria-expanded='true'] { color: var(--pc-accent-ink); }
 .pc-row-sep { flex: none; width: 1px; height: 1rem; background: var(--pc-line); }
@@ -1595,6 +1598,7 @@ button.pl-bell-item:disabled { cursor: default; }
    dark mode. Hover tints the button with the ink instead of fading it, and the
    focus ring follows the ink. Same rules as .ptah-c-act_* of ptah-components.css. */
 [style*='--pc-row-ink'] .pc-act, [style*='--pc-row-ink'] .pc-act[data-color], [style*='--pc-row-ink'] .pc-act:hover { color: var(--pc-row-ink); opacity: 1; }
+[style*='--pc-row-ink'] .pc-act:disabled, [style*='--pc-row-ink'] .pc-act[aria-disabled='true'] { opacity: .5; }
 [style*='--pc-row-ink'] .pc-act:hover, [style*='--pc-row-ink'] .pc-act[aria-expanded='true'] { background: color-mix(in srgb, var(--pc-row-ink) 14%, transparent); }
 [style*='--pc-row-ink'] .pc-act:focus-visible { outline-color: var(--pc-row-ink); }
 [style*='--pc-row-ink'] .pc-row-sep { background: color-mix(in srgb, var(--pc-row-ink) 35%, transparent); }

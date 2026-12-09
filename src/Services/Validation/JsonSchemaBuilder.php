@@ -6,6 +6,7 @@ namespace Ptah\Services\Validation;
 
 use Ptah\Commands\Config\Parsers\GeneralParser;
 use Ptah\Enums\CrudConfigEnums;
+use Ptah\Support\ActionVisibility;
 use Ptah\Support\ColumnKeys;
 use Ptah\Support\FilterRule;
 use Ptah\Support\StyleRule;
@@ -137,6 +138,23 @@ class JsonSchemaBuilder
             'actionIcon' => ['type' => 'string', 'description' => 'Boxicons name, e.g. bx-check'],
             'actionColor' => ['type' => 'string', 'enum' => CrudConfigEnums::ACTION_COLORS],
             'actionConfirm' => ['type' => 'boolean'],
+            'actionVisibleWhen' => [
+                'description' => 'Show the action only on rows where every rule holds (AND), or "@App\\Class" with __invoke(Model $row): bool. Missing field, denied/hidden column or unknown condition: hidden',
+                'oneOf' => [
+                    ['type' => 'string', 'pattern' => '^@'],
+                    ['type' => 'array', 'items' => [
+                        'type' => 'object',
+                        'required' => ['field'],
+                        'properties' => [
+                            'field' => ['type' => 'string'],
+                            'condition' => ['type' => 'string', 'enum' => ActionVisibility::CONDITIONS],
+                            'value' => ['description' => 'A list for "in" / "not in"'],
+                        ],
+                    ]],
+                ],
+            ],
+            'actionWhenHidden' => ['type' => 'string', 'enum' => ['hide', 'disable'], 'description' => 'disable: draw the action disabled instead of hiding it'],
+            'actionDisabledReason' => ['type' => 'string', 'description' => 'The disabled action\'s tooltip (default: "Not available for this record.")'],
         ];
 
         $properties = $typed;

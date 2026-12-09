@@ -279,7 +279,7 @@ export function ActionsTab({ editor, state, t, ctx }: TabProps) {
                     <h4 className="pa-cc-title">{editing >= 0 ? t.cfg_act_form_editing : t.cfg_act_form_new}</h4>
                     {editing >= 0 && <RunButton editor={editor} state={state} action="cancelEditAction" label={t.cfg_act_cancel_edit} color="light" />}
                 </div>
-                <SectionForm editor={editor} state={state} section="action" blocks={actionBlocks(ctx)} />
+                <SectionForm editor={editor} state={state} section="action" blocks={actionBlocks(ctx, state.forms.action)} />
                 <Notice state={state} section="action" />
                 <div className="pa-cc-tab-foot">
                     <RunButton editor={editor} state={state} action="addAction" label={editing >= 0 ? t.cfg_act_btn_save : t.cfg_act_btn_add} />

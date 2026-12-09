@@ -5,7 +5,7 @@
  */
 import { useId } from 'react';
 import type { ReactNode } from 'react';
-import { cssStyle, text, truthy } from '../../../core/admin/crud-config';
+import { cssStyle, isListCondition, splitList, text, truthy, visibleWhenOf, visibleWhenValue } from '../../../core/admin/crud-config';
 import type { FormBlock, FormNode, GuideCard } from '../../../core/admin/crud-config';
 import { ForgeAlert, ForgeCheckbox, ForgeInput, ForgeRadio, ForgeSelect, ForgeTextarea } from '../../forge';
 
@@ -107,6 +107,56 @@ function Badges({ node, read, write }: { node: Extract<FormNode, { kind: 'badges
                     {w.add}
                 </button>
             </div>
+        </fieldset>
+    );
+}
+
+/** An action's `actionVisibleWhen`: a list of rules (AND), or the class that decides. */
+function Rules({ node, read, write }: { node: Extract<FormNode, { kind: 'rules' }>; read: Read; write: Write }) {
+    const { rules, klass } = visibleWhenOf(read(node.key));
+    const w = node.words;
+    const store = (next: typeof rules) => write(node.key, visibleWhenValue(next, ''));
+    const update = (index: number, patch: Partial<(typeof rules)[number]>) => store(rules.map((rule, at) => (at === index ? { ...rule, ...patch } : rule)));
+    const change = (index: number, condition: string) => {
+        const value = rules[index].value;
+        update(index, { condition, value: isListCondition(condition) ? (Array.isArray(value) ? value : splitList(value)) : Array.isArray(value) ? value.join(', ') : value });
+    };
+
+    return (
+        <fieldset className="pa-fieldset-grid">
+            <legend className="pf-field-label">{node.label}</legend>
+            <Hint text={node.hint} />
+            {klass === '' &&
+                rules.map((rule, index) => (
+                    <div key={index} className="pa-flex-wrap-center-g2">
+                        <input className="pf-control pa-mono pa-flex-120" aria-label={`${w.field} ${index + 1}`} placeholder={w.field} value={rule.field} onChange={(event) => update(index, { field: event.target.value })} />
+                        <select className="pf-control pa-flex-120" aria-label={`${w.condition} ${index + 1}`} value={rule.condition} onChange={(event) => change(index, event.target.value)}>
+                            {node.conditions.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                        <input
+                            className="pf-control pa-mono pa-flex-120"
+                            aria-label={`${w.value} ${index + 1}`}
+                            placeholder={isListCondition(rule.condition) ? w.list : w.value}
+                            value={Array.isArray(rule.value) ? rule.value.join(', ') : rule.value}
+                            onChange={(event) => update(index, { value: isListCondition(rule.condition) ? splitList(event.target.value) : event.target.value })}
+                        />
+                        <button type="button" className="pc-icon-btn pc-icon-btn--danger" aria-label={`${w.remove} ${index + 1}`} onClick={() => store(rules.filter((_, at) => at !== index))}>
+                            ✕
+                        </button>
+                    </div>
+                ))}
+            {klass === '' && (
+                <div>
+                    <button type="button" className="pc-btn" onClick={() => store([...rules, { field: '', condition: '==', value: '' }])}>
+                        {w.add}
+                    </button>
+                </div>
+            )}
+            <ForgeInput label={w.klass} value={klass} message={klass === '' ? w.klassHint : w.klassClear} data-mono="true" onChange={(next) => write(node.key, visibleWhenValue(rules, next))} />
         </fieldset>
     );
 }
@@ -303,6 +353,8 @@ export function Node({ node, read, write }: { node: FormNode; read: Read; write:
             );
         case 'badges':
             return <Badges node={node} read={read} write={write} />;
+        case 'rules':
+            return <Rules node={node} read={read} write={write} />;
         default:
             return null;
     }

@@ -614,6 +614,24 @@ export const PtahCrudCards = defineComponent({
                 ...row.actions.map((action, index) => {
                     const content = action.icon ? h('i', { class: action.icon, 'aria-hidden': 'true' }) : action.label || '→';
 
+                    if (action.disabled) {
+                        return h(
+                            'button',
+                            {
+                                key: index,
+                                type: 'button',
+                                class: 'pc-act pc-act--custom',
+                                'data-color': action.color || undefined,
+                                disabled: true,
+                                'aria-disabled': 'true',
+                                title: action.reason || action.label,
+                                'aria-label': action.label,
+                                onClick: (event: MouseEvent) => event.stopPropagation(),
+                            },
+                            [content],
+                        );
+                    }
+
                     return action.type === 'link'
                         ? h(
                               'a',

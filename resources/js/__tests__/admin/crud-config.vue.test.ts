@@ -280,4 +280,68 @@ describe('crud config button (Vue)', () => {
         await waitFor(() => expect(crud.savePreferences).toHaveBeenCalledWith({}));
         expect(screen.queryByRole('dialog', { name: 'Configure CRUD' })).toBeNull();
     });
+
+    it('row action visibility: the rules, the list value and the disable mode make the round trip', async () => {
+        const { calls } = await open();
+        await click('Actions (1)', 'tab');
+
+        await type('Action Name', 'Aprovar');
+        await click('+ Add rule');
+        await type('Field of the row 1', 'status');
+        await type('Value 1', 'draft');
+        await click('+ Add rule');
+        await type('Field of the row 2', 'kind');
+        await fireEvent.update(screen.getByLabelText('Condition 2'), 'in');
+        await type('Value 2', 'a, b');
+        await click('+ Add rule');
+        await click('Remove rule 3');
+        await click('Show it disabled', 'radio');
+        await type('Reason', 'Not yet');
+        await click('+ Add Action');
+        await screen.findByRole('tab', { name: 'Actions (2)' });
+
+        expect(lastCall(calls, 'POST', /actions\/addAction$/)?.body).toMatchObject({
+            form: {
+                actionVisibleWhen: [
+                    { field: 'status', condition: '==', value: 'draft' },
+                    { field: 'kind', condition: 'in', value: ['a', 'b'] },
+                ],
+                actionWhenHidden: 'disable',
+                actionDisabledReason: 'Not yet',
+            },
+        });
+
+        await click('Edit: Aprovar');
+        await waitFor(() => expect((screen.getByLabelText('Value 2') as HTMLInputElement).value).toBe('a, b'));
+        expect((screen.getByLabelText('Field of the row 1') as HTMLInputElement).value).toBe('status');
+        expect((screen.getByLabelText('Condition 2') as HTMLSelectElement).value).toBe('in');
+        expect((screen.getByLabelText('Reason') as HTMLInputElement).value).toBe('Not yet');
+    });
+
+    it('row action visibility: a class replaces the rules; defaults and empty values are not written', async () => {
+        const { calls } = await open();
+        await click('Actions (1)', 'tab');
+
+        await type('Action Name', 'Aprovar');
+        await click('+ Add rule');
+        await type('Field of the row 1', '');
+        await click('Show it disabled', 'radio');
+        await type('Reason', 'Not yet');
+        await click('Hide the action', 'radio');
+        // No reason field while hiding; the rule without a field is dropped on the way out.
+        expect(screen.queryByLabelText('Reason')).toBeNull();
+        await click('+ Add Action');
+        await screen.findByRole('tab', { name: 'Actions (2)' });
+        const form = (lastCall(calls, 'POST', /actions\/addAction$/)?.body as { form: Record<string, unknown> }).form;
+        expect(Object.keys(form)).not.toContain('actionVisibleWhen');
+        expect(Object.keys(form)).not.toContain('actionWhenHidden');
+        expect(Object.keys(form)).not.toContain('actionDisabledReason');
+
+        await type('Action Name', 'Liberar');
+        await type(/Class that decides/, '@App\\Rules\\CanRelease');
+        expect(screen.queryByRole('button', { name: '+ Add rule' })).toBeNull();
+        await click('+ Add Action');
+        await screen.findByRole('tab', { name: 'Actions (3)' });
+        expect(lastCall(calls, 'POST', /actions\/addAction$/)?.body).toMatchObject({ form: { actionVisibleWhen: '@App\\Rules\\CanRelease' } });
+    });
 });

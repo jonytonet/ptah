@@ -161,6 +161,10 @@ export interface RowAction {
     icon: string | null;
     color: string;
     confirm: string | null;
+    /** The server says the row does not allow it now (`actionWhenHidden: disable`); older servers omit it. */
+    disabled?: boolean;
+    /** Why it is disabled (`actionDisabledReason`), shown as the title. */
+    reason?: string | null;
 }
 
 export type RowId = number | string;

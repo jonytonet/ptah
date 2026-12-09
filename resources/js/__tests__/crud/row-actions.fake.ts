@@ -3,6 +3,9 @@ import { schema } from '../fake-api';
 
 export const action = (label: string, icon: string | null = 'bx bx-star'): RowAction => ({ label, type: 'action', value: label.toLowerCase(), icon, color: 'primary', confirm: null });
 
+/** What the server sends for an action it disables (actionWhenHidden: disable): no value, the reason. */
+export const disabled = (label: string, type = 'action'): RowAction => ({ ...action(label), type, value: '', disabled: true, reason: 'Sem saldo' });
+
 export const one = [action('Imprimir')];
 export const three = [action('Imprimir'), action('Enviar'), action('Arquivar')];
 

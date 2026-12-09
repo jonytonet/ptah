@@ -22,8 +22,11 @@ const onLink = (event: MouseEvent) => {
 </script>
 
 <template>
+    <button v-if="action.disabled" type="button" class="pc-act pc-act--custom" :data-color="color" disabled aria-disabled="true" :title="action.reason || action.label" :aria-label="action.label || undefined" @click.stop>
+        <i v-if="action.icon" :class="action.icon" aria-hidden="true" /><template v-else>{{ fallback }}</template>
+    </button>
     <a
-        v-if="action.type === 'link'"
+        v-else-if="action.type === 'link'"
         class="pc-act pc-act--custom"
         :data-color="color"
         :href="action.value"

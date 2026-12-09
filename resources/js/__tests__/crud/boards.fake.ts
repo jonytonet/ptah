@@ -27,6 +27,8 @@ export interface BoardsFakeOptions {
     /** The board answers 403. */
     forbidden?: boolean;
     empty?: boolean;
+    /** Task 1's action comes disabled by the server, with its reason. */
+    disabledAction?: boolean;
     overflow?: boolean;
     canUpdate?: boolean;
     /** `ptah.crud.responsive_cards` (default on). */
@@ -106,7 +108,7 @@ export function fakeBoards(options: BoardsFakeOptions = {}) {
             status: { value: task.status, html: label(task.status) },
         },
         style: styleOf(task),
-        actions: task.id === 1 ? [{ label: 'Aprovar', type: 'action', value: 'approve', icon: null, color: 'primary', confirm: 'Aprovar esta tarefa?' }] : [],
+        actions: task.id === 1 ? [{ label: 'Aprovar', type: 'action', value: 'approve', icon: null, color: 'primary', confirm: 'Aprovar esta tarefa?', ...(options.disabledAction ? { disabled: true, reason: 'Já aprovada', value: '' } : {}) }] : [],
         // configLinkLinha on task 2 only.
         link: task.id === 2 ? '/tarefas/2' : null,
         trashed: false,

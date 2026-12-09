@@ -3562,6 +3562,51 @@ Letters work in either case (Caps Lock on), since 1.64.0.
 
 ---
 
+## Row actions only on the rows that call for them (1.70.0)
+
+`actionVisibleWhen` on a `colsTipo: action` column shows the action only on the rows that match. Without it, the action shows on every row, as before.
+
+**Rules**: a list of `{field, condition, value}`, all of which must hold (AND). The conditions are the ones of the conditional row styles (`==`, `!=`, `>`, `<`, `>=`, `<=`, `*`, and the aliases `eq`, `ne`, `gt`…) plus `in` and `not in`, whose value is a list (or `"a,b"`). `==`/`!=`/`in` compare as text and `>`/`<` as numbers, like `contitionStyles`. A rule without a condition means `==`.
+
+```json
+{
+  "colsTipo": "action", "colsNomeLogico": "Settle",
+  "actionType": "livewire", "actionValue": "settle(%id%)", "actionIcon": "bx bx-check",
+  "actionVisibleWhen": [
+    { "field": "status", "condition": "in", "value": ["pending", "partial"] },
+    { "field": "total", "condition": ">", "value": 0 }
+  ]
+}
+```
+
+**A class that decides**: `"actionVisibleWhen": "@App\\CrudActions\\CanSettle"`, a class with `__invoke(Model $row): bool`, resolved from the container (so it can take dependencies). For a rule that does not fit in fields: a date, a relation, the user.
+
+```php
+final class CanSettle
+{
+    public function __invoke(Model $row): bool
+    {
+        return $row->status === 'pending' && $row->due_date->isFuture();
+    }
+}
+```
+
+**Disabled instead of hidden**: `"actionWhenHidden": "disable"` draws the action where it does not apply, greyed out and not clickable, with `actionDisabledReason` as its tooltip (default: "Not available for this record."). The reason is also read by screen readers.
+
+**It fails closed.** The action does not show when:
+- the row does not have the rule's field;
+- the field is a column denied to the user, or in the model's `$hidden`;
+- the condition is unknown;
+- the class does not exist (logged once) or throws (reported).
+
+This is a screen matter only: the method or route the action calls must still check the record on the server.
+
+- The editor (Actions tab) has the rules, the class, "when it does not apply" (hide / disable) and the reason. `ptah:config` asks for them as text: `status in pending|partial; total > 0`.
+- In the React/Vue API, a hidden action does not come in the row's `actions`; a disabled one comes with `disabled: true`, its `reason`, and an empty `value`.
+- Livewire, React and Vue; table, cards and the "⋯" menu.
+
+---
+
 ## Row actions: the fixed actions column (1.64.0)
 
 `PTAH_CRUD_ROW_ACTIONS` (`ptah.crud.row_actions`):

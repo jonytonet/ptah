@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 import type { Row } from '../../core/types';
 import { resolveView, rowNavigator } from '../../core/crud/boards';
@@ -346,5 +346,21 @@ describe('row link, responsive cards and card buttons (Vue)', () => {
         // The configured action asks first, in the screen's own dialog.
         await fireEvent.click(within(card).getByRole('button', { name: 'Aprovar' }));
         expect(await screen.findByText('Aprovar esta tarefa?')).toBeTruthy();
+    });
+});
+
+describe('a disabled row action on a card (Vue)', () => {
+    it('is disabled, titled with the reason, and a click neither asks nor acts', async () => {
+        const crud = await fakeBoards({ disabledAction: true }).controller();
+        const run = vi.spyOn(crud, 'runAction');
+        render(PtahCrudCards, { props: { crud, locale: 'pt_BR' } });
+
+        const button = screen.getByRole('button', { name: 'Aprovar' }) as HTMLButtonElement;
+        expect(button.disabled).toBe(true);
+        expect(button.getAttribute('aria-disabled')).toBe('true');
+        expect(button.getAttribute('title')).toBe('Já aprovada');
+        await fireEvent.click(button);
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(run).not.toHaveBeenCalled();
     });
 });

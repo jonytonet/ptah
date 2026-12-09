@@ -85,10 +85,27 @@
     $raAttrs = $raMode === 'inline'
         ? ''
         : ($raMode === 'menuitem' ? 'role="menuitem" tabindex="-1"' : 'aria-label="'.e($raLabel).'" data-color="'.e($raColor).'"');
+
+    // actionVisibleWhen (1.70.0): the row decides whether the action shows,
+    // shows disabled (actionWhenHidden: disable) or not at all.
+    $raState = $this->rowActionState($col, $row);
 @endphp
 
-@if ($actionStr && $this->rowActionAllowed($col))
-    @if ($actionType === 'link')
+@if ($actionStr && $this->rowActionAllowed($col) && $raState !== \Ptah\Support\ActionVisibility::HIDE)
+    @if ($raState === \Ptah\Support\ActionVisibility::DISABLE)
+        @php $raReason = \Ptah\Support\ActionVisibility::reason($col); @endphp
+        <button type="button" disabled aria-disabled="true"
+            @click.stop
+            class="{{ $raClass }} ptah-c-act_disabled opacity-40 cursor-not-allowed" {!! $raAttrs !!}
+            title="{{ $raReason }}">
+            @if ($raInner !== null)
+                {!! $raInner !!}
+            @else
+                {{ $actionTitle ?: '▶' }}
+            @endif
+            <span class="sr-only">{{ $raReason }}</span>
+        </button>
+    @elseif ($actionType === 'link')
         <a href="{{ $actionStr }}"
             @click.stop
             @if ($actionConfirm !== null) onclick="return confirm({{ json_encode($actionConfirm) }})" @endif

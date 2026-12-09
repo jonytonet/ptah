@@ -26,6 +26,10 @@
                     "actionConfirm": {
                         "type": "boolean"
                     },
+                    "actionDisabledReason": {
+                        "type": "string",
+                        "description": "The disabled action's tooltip (default: \"Not available for this record.\")"
+                    },
                     "actionIcon": {
                         "type": "string",
                         "description": "Boxicons name, e.g. bx-check"
@@ -42,6 +46,54 @@
                     "actionValue": {
                         "type": "string",
                         "description": "Livewire call, URL or JS; %field% is replaced by the row value"
+                    },
+                    "actionVisibleWhen": {
+                        "description": "Show the action only on rows where every rule holds (AND), or \"@App\\Class\" with __invoke(Model $row): bool. Missing field, denied/hidden column or unknown condition: hidden",
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^@"
+                            },
+                            {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "field"
+                                    ],
+                                    "properties": {
+                                        "field": {
+                                            "type": "string"
+                                        },
+                                        "condition": {
+                                            "type": "string",
+                                            "enum": [
+                                                "==",
+                                                "!=",
+                                                ">",
+                                                "<",
+                                                ">=",
+                                                "<=",
+                                                "*",
+                                                "in",
+                                                "not in"
+                                            ]
+                                        },
+                                        "value": {
+                                            "description": "A list for \"in\" / \"not in\""
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "actionWhenHidden": {
+                        "type": "string",
+                        "enum": [
+                            "hide",
+                            "disable"
+                        ],
+                        "description": "disable: draw the action disabled instead of hiding it"
                     },
                     "colsAlign": {
                         "description": "Read by the runtime — see docs/Configuration.md"
@@ -404,9 +456,12 @@
                             "enum": [
                                 "actionColor",
                                 "actionConfirm",
+                                "actionDisabledReason",
                                 "actionIcon",
                                 "actionType",
                                 "actionValue",
+                                "actionVisibleWhen",
+                                "actionWhenHidden",
                                 "colsAlign",
                                 "colsCellClass",
                                 "colsCellIcon",

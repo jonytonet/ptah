@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Ptah\Crud\Concerns\FiltersRuntime;
 use Ptah\Livewire\BaseCrud\BaseCrud;
 use Ptah\Models\Attachment;
+use Ptah\Support\ActionVisibility;
 use Ptah\Support\BroadcastListener;
 use Ptah\Support\GroupSubtotal;
 use Ptah\Support\IconClass;
@@ -936,6 +937,14 @@ final class CrudRuntime extends BaseCrud
                 continue;
             }
 
+            // actionVisibleWhen (1.70.0): hidden ones do not come; a disabled
+            // one comes with nothing to run and its reason.
+            $state = $this->rowActionState($col, $row);
+            if ($state === ActionVisibility::HIDE) {
+                continue;
+            }
+            $disabled = $state === ActionVisibility::DISABLE;
+
             $type = (string) ($col['actionType'] ?? 'javascript');
             $rowId = $row instanceof Model ? $row->getKey() : ($row['id'] ?? 0);
             $value = str_replace('%id%', (string) $rowId, (string) ($col['actionValue'] ?? ($col['actionCall'] ?? '')));
@@ -970,7 +979,12 @@ final class CrudRuntime extends BaseCrud
                 'icon' => IconClass::normalize((string) (($col['actionIcon'] ?? '') ?: ($col['actionIcone'] ?? ''))) ?: null,
                 'color' => (string) ($col['actionColor'] ?? 'primary'),
                 'confirm' => $this->rowActionConfirm($col),
+                'disabled' => $disabled,
+                'reason' => $disabled ? ActionVisibility::reason($col) : null,
             ];
+            if ($disabled) {
+                $out[array_key_last($out)]['value'] = '';
+            }
         }
 
         return $out;

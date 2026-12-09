@@ -39,6 +39,7 @@ export type FormNode =
     | { kind: 'check'; key: string; label: string; tip?: string; hint?: string; wide?: boolean }
     | { kind: 'select'; key: string; label: string; tip?: string; options: Opt[]; searchable?: boolean; hint?: string; wide?: boolean }
     | { kind: 'radio'; key: string; label: string; options: Opt[] }
+    | { kind: 'rules'; key: string; label: string; hint?: string; conditions: Opt[]; words: { field: string; condition: string; value: string; add: string; remove: string; list: string; klass: string; klassHint: string; klassClear: string } }
     | { kind: 'note'; tone: 'info' | 'warn' | 'muted' | 'danger'; title?: string; text?: string; items?: string[]; collapsible?: boolean }
     | { kind: 'guide'; title: string; open?: boolean; intro?: string; cards: GuideCard[]; foot?: string }
     | { kind: 'heading'; text: string }
@@ -96,6 +97,10 @@ export function readValue(source: ConfigEntry | ConfigSettings, key: string): un
         return found === undefined ? '' : found.slice(prefix.length);
     }
 
+    if (key === 'actionWhenHidden') {
+        return entry[key] === 'disable' ? 'disable' : 'hide';
+    }
+
     return entry[key];
 }
 
@@ -119,7 +124,71 @@ export function writeValue<T extends ConfigEntry | ConfigSettings>(source: T, ke
         return { ...entry, colsValidations: next } as unknown as T;
     }
 
+    // The action's visibility keys are written only when they say something: no empty value, no default.
+    if (value === undefined || (key === 'actionWhenHidden' && value !== 'disable') || (key === 'actionDisabledReason' && text(value) === '')) {
+        const next = { ...entry };
+        delete next[key];
+        if (key === 'actionWhenHidden') {
+            delete next.actionDisabledReason;
+        }
+
+        return next as unknown as T;
+    }
+
     return { ...entry, [key]: value } as unknown as T;
+}
+
+/** One rule of an action's `actionVisibleWhen`: the row's `field` against `value` (a list for `in` / `not in`). */
+export interface VisibleRule {
+    field: string;
+    condition: string;
+    value: string | string[];
+}
+
+/** The conditions of a visibility rule: the style operators and the two list ones. */
+export const VISIBLE_CONDITIONS = ['==', '!=', '>', '<', '>=', '<=', '*', 'in', 'not in'];
+
+export const isListCondition = (condition: string): boolean => condition === 'in' || condition === 'not in';
+
+/** `a, b` as the list `['a', 'b']` — empty entries stay while typing and are dropped by tidyActionForm(). */
+export const splitList = (value: string): string[] => value.split(',').map((item) => item.trim());
+
+/** What `actionVisibleWhen` holds, as the editor draws it: a rule list, or the class that decides. */
+export function visibleWhenOf(raw: unknown): { rules: VisibleRule[]; klass: string } {
+    if (typeof raw === 'string') {
+        return { rules: [], klass: raw };
+    }
+    const rules = (Array.isArray(raw) ? raw : []).map((item): VisibleRule => {
+        const rule = (item ?? {}) as Record<string, unknown>;
+        const condition = text(rule.condition) || '==';
+
+        return { field: text(rule.field), condition, value: isListCondition(condition) ? (Array.isArray(rule.value) ? rule.value.map((entry) => text(entry)) : splitList(text(rule.value))) : text(rule.value) };
+    });
+
+    return { rules, klass: '' };
+}
+
+/** The value to store: the class when there is one, else the rules; undefined (key dropped) when none. */
+export function visibleWhenValue(rules: VisibleRule[], klass: string): string | VisibleRule[] | undefined {
+    if (klass.trim() !== '') {
+        return klass;
+    }
+
+    return rules.length > 0 ? rules : undefined;
+}
+
+/** The sub-form of an action as it goes to the server: rules without a field and empty list entries are dropped. */
+export function tidyActionForm(form: ConfigEntry): ConfigEntry {
+    const raw = form.actionVisibleWhen;
+    if (!Array.isArray(raw)) {
+        return form;
+    }
+    const rules = visibleWhenOf(raw)
+        .rules.filter((rule) => rule.field.trim() !== '')
+        .map((rule) => ({ field: rule.field.trim(), condition: rule.condition, value: Array.isArray(rule.value) ? rule.value.filter((item) => item !== '') : rule.value }));
+    const { actionVisibleWhen: _rules, ...rest } = form;
+
+    return rules.length > 0 ? { ...rest, actionVisibleWhen: rules } : rest;
 }
 
 /** A CSS declaration list (`a:b;c:d`) as a style object; camelCase keys for React. */
@@ -618,9 +687,12 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
 
 // ── Actions, filters, styles, joins, notifications ──────────────────────────
 
-export function actionBlocks(ctx: BuildContext): FormBlock[] {
+export function actionBlocks(ctx: BuildContext, form: ConfigEntry = {}): FormBlock[] {
     const { t } = ctx;
     const tip = (key: string) => word(t, `cfg_tip_${key}`, '');
+    const conditionLabels: Record<string, string> = { in: t.visibleCondIn, 'not in': t.visibleCondNotIn, '*': '*' };
+    const conditions = VISIBLE_CONDITIONS.map((value) => ({ value, label: conditionLabels[value] ?? word(t, OPERATOR_WORDS[value] ?? value, value) }));
+    const reason: FormNode[] = readValue(form, 'actionWhenHidden') === 'disable' ? [{ kind: 'text', key: 'actionDisabledReason', label: t.visibleReasonLabel, hint: t.visibleReasonHint, wide: true }] : [];
 
     return [
         {
@@ -633,6 +705,21 @@ export function actionBlocks(ctx: BuildContext): FormBlock[] {
                 { kind: 'text', key: 'actionPermission', label: t.cfg_act_permission_label, tip: tip('action_permission'), placeholder: eg(t, 'agenda:update'), mono: true },
                 { kind: 'check', key: 'actionConfirm', label: t.cfg_act_confirm_label, tip: tip('action_confirm') },
                 { kind: 'text', key: 'actionConfirmMessage', label: t.cfg_act_confirm_message_label, tip: tip('action_confirm_message'), placeholder: t.row_action_confirm },
+            ],
+        },
+        {
+            columns: 1,
+            nodes: [
+                {
+                    kind: 'rules',
+                    key: 'actionVisibleWhen',
+                    label: t.visibleWhenLabel,
+                    hint: t.visibleWhenHint,
+                    conditions,
+                    words: { field: t.visibleRuleField, condition: t.visibleRuleCondition, value: t.visibleRuleValue, add: t.visibleRuleAdd, remove: t.visibleRuleRemove, list: t.visibleListHint, klass: t.visibleClassLabel, klassHint: t.visibleClassHint, klassClear: t.visibleClassClear },
+                },
+                { kind: 'radio', key: 'actionWhenHidden', label: t.visibleWhenHiddenLabel, options: [{ value: 'hide', label: t.visibleHide }, { value: 'disable', label: t.visibleDisable }] },
+                ...reason,
             ],
         },
     ];

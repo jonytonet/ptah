@@ -4,7 +4,7 @@ import { screenWords } from '../../core/crud/screen';
 import { NO_FEATURES } from '../../core/types';
 import { PtahCrud } from '../../react';
 import { fakeApi } from '../fake-api';
-import { one, readOnly, three, withSchema } from './row-actions.fake';
+import { action, disabled, one, readOnly, three, withSchema } from './row-actions.fake';
 
 afterEach(cleanup);
 
@@ -160,5 +160,45 @@ describe('row actions in the fixed column (React, 1.64.0)', () => {
 
             expect(puts(calls)).toHaveLength(0);
         });
+    });
+
+    for (const [kind, name] of [['action', 'Imprimir'], ['link', 'Abrir']]) {
+        it(`a disabled ${kind}: disabled and aria-disabled, the reason as title, a click does nothing`, async () => {
+            const onAction = vi.fn();
+            await mount([disabled(name, kind)], { onAction });
+            const cell = lastCell(firstRow());
+
+            const button = within(cell).getByRole('button', { name }) as HTMLButtonElement;
+            expect(button.disabled).toBe(true);
+            expect(button.getAttribute('aria-disabled')).toBe('true');
+            expect(button.getAttribute('title')).toBe('Sem saldo');
+            expect(button.getAttribute('href')).toBeNull();
+            fireEvent.click(button);
+            expect(onAction).not.toHaveBeenCalled();
+            // The edit button next to it still works.
+            expect((within(cell).getByRole('button', { name: w.edit }) as HTMLButtonElement).disabled).toBe(false);
+        });
+    }
+
+    it('a disabled action without a reason keeps its label as the title', async () => {
+        await mount([{ ...disabled('Imprimir'), reason: null }]);
+
+        expect(within(lastCell(firstRow())).getByRole('button', { name: 'Imprimir' }).getAttribute('title')).toBe('Imprimir');
+    });
+
+    it('a disabled action in the menu: marked, skipped by the arrows, and it does not act', async () => {
+        const onAction = vi.fn();
+        await mount([action('Imprimir'), disabled('Enviar'), action('Arquivar')], { onAction });
+        const cell = lastCell(firstRow());
+
+        fireEvent.click(within(cell).getByRole('button', { name: w.rowActionsMore }));
+        const items = within(cell).getAllByRole('menuitem') as HTMLButtonElement[];
+        expect(items.map((item) => item.disabled)).toEqual([false, true, false]);
+        expect(items[1]!.getAttribute('aria-disabled')).toBe('true');
+        expect(items[1]!.getAttribute('title')).toBe('Sem saldo');
+
+        fireEvent.click(items[1]!);
+        expect(onAction).not.toHaveBeenCalled();
+        expect(within(cell).getByRole('menu')).toBeTruthy();
     });
 });

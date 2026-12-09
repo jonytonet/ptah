@@ -22,7 +22,7 @@ const button = ref<HTMLButtonElement | null>(null);
 const panel = ref<HTMLElement | null>(null);
 useFloating(button, panel, () => open.value, () => false, { menu: true });
 
-const items = () => Array.from(panel.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+const items = () => Array.from(panel.value?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? []);
 
 const outside = (event: MouseEvent) => {
     if (!wrap.value?.contains(event.target as Node)) {
@@ -82,7 +82,10 @@ const fallback = (action: RowAction) => action.label || (action.type === 'link' 
         </button>
         <div v-if="open" :id="id" ref="panel" class="pc-dd pc-row-menu" role="menu" :aria-label="w.rowActionsMore">
             <template v-for="(action, index) in actions" :key="index">
-                <a v-if="action.type === 'link'" class="pc-dd-item" role="menuitem" tabindex="-1" :href="action.value" @click="onLink($event, action)">
+                <button v-if="action.disabled" type="button" class="pc-dd-item" role="menuitem" tabindex="-1" disabled aria-disabled="true" :title="action.reason || action.label" @click.stop>
+                    <i v-if="action.icon" :class="action.icon" aria-hidden="true" />{{ fallback(action) }}
+                </button>
+                <a v-else-if="action.type === 'link'" class="pc-dd-item" role="menuitem" tabindex="-1" :href="action.value" @click="onLink($event, action)">
                     <i v-if="action.icon" :class="action.icon" aria-hidden="true" />{{ fallback(action) }}
                 </a>
                 <button v-else type="button" class="pc-dd-item" role="menuitem" tabindex="-1" @click="run(action)">

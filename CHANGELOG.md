@@ -7,6 +7,28 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+## [1.70.0] - 2026-12-09
+
+### Added
+
+- **A row action only on the rows that call for it** (PetPlace's request): `actionVisibleWhen` on a
+  `colsTipo: action` column.
+  - A list of `{field, condition, value}` rules, ANDed. The conditions are the row styles' ones plus
+    `in` and `not in`.
+  - Or `"@App\\CrudActions\\CanSettle"`, a class with `__invoke(Model $row): bool`.
+  - `actionWhenHidden: "disable"` draws it disabled instead, with `actionDisabledReason` as the
+    tooltip.
+  - It fails closed: a field the row lacks, a denied or `$hidden` column, an unknown condition, or a
+    class that is missing or throws all hide the action.
+  - Table, cards and the "⋯" menu. In the React/Vue API a hidden action is left out, and a disabled
+    one comes with `disabled: true`, `reason` and an empty `value`.
+  - The config editor, `ptah:config`'s wizard and the JSON schema know the three keys.
+  - See "Row actions only on the rows that call for them" in `docs/BaseCrud.md`.
+
+---
+
 ## [1.69.3] - 2026-12-09
 
 ### Fixed

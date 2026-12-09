@@ -16,6 +16,7 @@ use Ptah\Services\Crud\CrudConfigService;
 use Ptah\Services\Notification\CrudNotificationDispatcher;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Services\Permission\PermissionService;
+use Ptah\Support\ActionVisibility;
 use Ptah\Support\BroadcastListener;
 use Ptah\Support\CrudScreenRoute;
 use Ptah\Support\Scalar;
@@ -801,6 +802,17 @@ class CrudConfig extends Component
         // Remove empty fields so that defaults are not overwritten
         $data = array_filter($this->formDataAction, fn ($v) => $v !== '' && $v !== null);
 
+        // actionVisibleWhen (1.70.0): the edit state is `_visibleRules` (one row
+        // per rule, list values typed as "a, b") or `_visibleClass` ("@App\X").
+        $when = $this->visibleWhenFromEditor();
+        unset($data['_visibleRules'], $data['_visibleClass'], $data['_visibleOriginal'], $data['actionVisibleWhen']);
+        if ($when !== null) {
+            $data['actionVisibleWhen'] = $when;
+        }
+        if (($data['actionWhenHidden'] ?? 'hide') !== 'disable') {
+            unset($data['actionWhenHidden'], $data['actionDisabledReason']);
+        }
+
         $merged = array_merge([
             'actionType' => 'link',
             'actionValue' => '',
@@ -833,6 +845,119 @@ class CrudConfig extends Component
 
         $this->formDataAction = $this->formEditFields[$index];
         $this->editingActionIndex = $index;
+
+        // actionVisibleWhen → the editor's rows (1.70.0).
+        $when = $this->formDataAction['actionVisibleWhen'] ?? null;
+        $this->formDataAction['_visibleOriginal'] = $when;
+        $this->formDataAction['_visibleClass'] = is_string($when) ? $when : '';
+        $this->formDataAction['_visibleRules'] = [];
+        if (is_array($when)) {
+            foreach (array_is_list($when) ? $when : [$when] as $rule) {
+                if (! is_array($rule)) {
+                    continue;
+                }
+                $value = $rule['value'] ?? '';
+                $this->formDataAction['_visibleRules'][] = [
+                    'field' => (string) ($rule['field'] ?? ''),
+                    'condition' => (string) ($rule['condition'] ?? '=='),
+                    'value' => is_array($value) ? implode(', ', array_map(fn ($v) => Scalar::text($v), $value)) : Scalar::text($value),
+                ];
+            }
+        }
+    }
+
+    /** A rule row for `actionVisibleWhen` in the action form (1.70.0). */
+    public function addVisibleRule(): void
+    {
+        $this->formDataAction['_visibleRules'][] = ['field' => '', 'condition' => '==', 'value' => ''];
+    }
+
+    public function removeVisibleRule(int $index): void
+    {
+        $rules = $this->formDataAction['_visibleRules'] ?? [];
+        array_splice($rules, $index, 1);
+        $this->formDataAction['_visibleRules'] = array_values($rules);
+    }
+
+    /**
+     * The `actionVisibleWhen` the form describes: the class when given, else
+     * the complete rule rows (an `in`/`not in` value becomes a list); null
+     * when there is nothing to save.
+     *
+     * @return string|list<array{field: string, condition: string, value: mixed}>|null
+     */
+    private function visibleWhenFromEditor(): string|array|null
+    {
+        // The React/Vue editor (and the admin API) writes `actionVisibleWhen`
+        // itself: when it differs from what the action opened with, or there
+        // are no editor rows, that value wins.
+        $direct = $this->formDataAction['actionVisibleWhen'] ?? null;
+        $edited = $direct !== ($this->formDataAction['_visibleOriginal'] ?? null);
+        $hasRows = array_key_exists('_visibleRules', $this->formDataAction) || array_key_exists('_visibleClass', $this->formDataAction);
+        if ($edited || ! $hasRows) {
+            return self::cleanVisibleWhen($direct);
+        }
+
+        $class = trim((string) ($this->formDataAction['_visibleClass'] ?? ''));
+        if ($class !== '') {
+            return '@'.ltrim($class, '@');
+        }
+
+        $rules = [];
+        foreach ((array) ($this->formDataAction['_visibleRules'] ?? []) as $row) {
+            $field = trim((string) ($row['field'] ?? ''));
+            $condition = (string) ($row['condition'] ?? '==');
+            if ($field === '' || ! in_array($condition, ActionVisibility::CONDITIONS, true)) {
+                continue;
+            }
+            $value = (string) ($row['value'] ?? '');
+            $rules[] = [
+                'field' => $field,
+                'condition' => $condition,
+                'value' => in_array($condition, ['in', 'not in'], true)
+                    ? array_values(array_filter(array_map('trim', explode(',', $value)), fn ($v) => $v !== ''))
+                    : $value,
+            ];
+        }
+
+        return $rules === [] ? null : $rules;
+    }
+
+    /**
+     * An `actionVisibleWhen` as a client sent it: "@Class", or the rules with
+     * a field and a known condition ("a, b" in a list one becomes a list).
+     *
+     * @return string|list<array{field: string, condition: string, value: mixed}>|null
+     */
+    private static function cleanVisibleWhen(mixed $when): string|array|null
+    {
+        if (is_string($when)) {
+            $when = trim($when);
+
+            return $when === '' ? null : '@'.ltrim($when, '@');
+        }
+        if (! is_array($when) || $when === []) {
+            return null;
+        }
+
+        $rules = [];
+        foreach (array_is_list($when) ? $when : [$when] as $rule) {
+            $field = is_array($rule) ? trim((string) ($rule['field'] ?? '')) : '';
+            $condition = is_array($rule) ? (string) ($rule['condition'] ?? '==') : '';
+            if ($field === '' || ! in_array($condition, ActionVisibility::CONDITIONS, true)) {
+                continue;
+            }
+            $value = $rule['value'] ?? '';
+            if (in_array($condition, ['in', 'not in'], true)) {
+                $value = array_values(array_filter(
+                    array_map(fn ($v) => trim(is_scalar($v) ? (string) $v : ''), is_array($value) ? $value : explode(',', (string) $value)),
+                    fn ($v) => $v !== ''
+                ));
+            }
+            $rules[] = ['field' => $field, 'condition' => $condition, 'value' => $value];
+        }
+
+        return $rules === [] ? null : $rules;
     }
 
     public function cancelEditAction(): void

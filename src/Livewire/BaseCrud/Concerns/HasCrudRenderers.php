@@ -7,6 +7,7 @@ namespace Ptah\Livewire\BaseCrud\Concerns;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Ptah\Support\ActionVisibility;
 use Ptah\Support\ExportCell;
 use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
@@ -937,6 +938,18 @@ trait HasCrudRenderers
             $this->crudConfig['cols'] ?? [],
             fn ($col) => is_array($col) && ($col['colsTipo'] ?? '') === 'action' && $this->rowActionAllowed($col)
         ));
+    }
+
+    /**
+     * Whether this row action shows on THIS row (1.70.0, `actionVisibleWhen`):
+     * ActionVisibility::SHOW, HIDE or DISABLE. `rowActionAllowed()` decides
+     * for the user; this decides for the row — a denied column or a $hidden
+     * attribute never satisfies a rule.
+     */
+    #[ServerOnly]
+    public function rowActionState(array $col, mixed $row): string
+    {
+        return ActionVisibility::state($col, $row, array_merge($this->deniedColumns, $this->hiddenModelAttributes()));
     }
 
     /**
