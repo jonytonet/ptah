@@ -7,6 +7,26 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- **Select options and board columns came out in the database's order, not the configured one.**
+  `crud_configs.config` is a `json` column: MySQL (and PostgreSQL's `jsonb`) re-orders the keys of a
+  JSON object by length, so a `colsSelect` map such as `{"Aguardando pagamento": …, "Pronto": …}`
+  came back shortest label first — in the form, the filters and the kanban board (PetPlace's store
+  orders board showed "Entregue, Cancelado, Em separação…" instead of the flow). The order is now
+  read from a list, in this precedence: `colsSelectOrder`, then `colsRendererBadges`, then
+  `colsSelect` written as a list (`SelectOptions::ordered`, applied when the config loads). The config
+  editor opens the options in that order and writes `colsSelectOrder` on save, as the Rust port does.
+
+### Added
+
+- `kanbanConfig.columns`: the board's own column order (a list of values; the rest follow).
+- Tests: `SelectOrderTest`.
+
+---
+
 ## [1.69.2] - 2026-12-08
 
 Found while porting a real app to the Rust package (laravel-rust-ptah) and comparing both sides.

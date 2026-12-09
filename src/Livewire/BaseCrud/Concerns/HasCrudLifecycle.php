@@ -81,12 +81,15 @@ trait HasCrudLifecycle
         // is read as the label => value map every reader expects: the listing
         // crashed on it (array_flip) and the API sent no options (1.69.2).
         // Not the field editor's edit state ("Sim;1;;Não;0"), which its own
-        // readers handle.
+        // readers handle. And in the order the person wrote them: the json
+        // column re-orders a map's keys, so the order comes from
+        // colsSelectOrder / colsRendererBadges / a list (1.69.3).
         foreach ($config['cols'] ?? [] as $i => $col) {
-            if (is_array($col) && is_string($col['colsSelect'] ?? null) && trim($col['colsSelect']) !== ''
-                && ! str_contains($col['colsSelect'], ';')) {
-                $config['cols'][$i]['colsSelect'] = SelectOptions::normalize($col['colsSelect']);
+            if (! is_array($col) || empty($col['colsSelect'])
+                || (is_string($col['colsSelect']) && str_contains($col['colsSelect'], ';'))) {
+                continue;
             }
+            $config['cols'][$i]['colsSelect'] = SelectOptions::ordered($col);
         }
 
         $result = $this->columnPermissionService->apply(

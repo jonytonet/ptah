@@ -91,6 +91,78 @@ class SelectOptions
     }
 
     /**
+     * The options of a column in the order the person wrote them (1.69.3).
+     *
+     * `crud_configs.config` is a json column, and MySQL (and PostgreSQL's
+     * jsonb) re-orders the keys of every JSON object — by key length, then
+     * byte by byte — so `{"Pendente": 1, "Em atendimento": 2, "Ok": 3}`
+     * comes back as Ok, Pendente, Em atendimento. Lists keep their order, so
+     * the order survives in one of them, read in this precedence:
+     *
+     *   1. `colsSelectOrder`: the values (or labels) in order — what the
+     *      config editor writes next to the map, as the Rust port does;
+     *   2. `colsRendererBadges`: the badge list's `value`s;
+     *   3. `colsSelect` itself when it is a list (`[{"value", "label"}]`,
+     *      `["open", "closed"]`) or a definition string.
+     *
+     * Options not named by the order keep their place after the named ones.
+     * A label => value map keeps its values' types (`1` stays an int).
+     *
+     * @param  array<string, mixed>  $col
+     * @return array<string, mixed> label => value
+     */
+    public static function ordered(array $col): array
+    {
+        $raw = $col['colsSelect'] ?? null;
+        $options = is_string($raw) || (is_array($raw) && array_is_list($raw))
+            ? self::normalize($raw)
+            : (is_array($raw) ? $raw : []);
+        if ($options === []) {
+            return [];
+        }
+
+        $order = [];
+        if (is_array($col['colsSelectOrder'] ?? null) && $col['colsSelectOrder'] !== []) {
+            $order = array_map(fn ($v) => is_scalar($v) ? (string) $v : '', array_values($col['colsSelectOrder']));
+        } elseif (is_array($col['colsRendererBadges'] ?? null)) {
+            foreach ($col['colsRendererBadges'] as $badge) {
+                if (is_array($badge) && isset($badge['value']) && is_scalar($badge['value'])) {
+                    $order[] = (string) $badge['value'];
+                }
+            }
+        }
+
+        return self::reorder($options, $order);
+    }
+
+    /**
+     * `$options` with the ones `$order` names (by value, then by label) first,
+     * in that order; the rest after, as they were.
+     *
+     * @param  array<string, mixed>  $options  label => value
+     * @param  list<string>  $order
+     * @return array<string, mixed>
+     */
+    public static function reorder(array $options, array $order): array
+    {
+        if ($order === []) {
+            return $options;
+        }
+
+        $out = [];
+        foreach ($order as $wanted) {
+            foreach ($options as $label => $value) {
+                if (! array_key_exists($label, $out) && (Scalar::text($value) === $wanted || (string) $label === $wanted)) {
+                    $out[$label] = $value;
+                    break;
+                }
+            }
+        }
+
+        return $out + $options;
+    }
+
+    /**
      * An array can arrive in three shapes, and telling them apart matters: a
      * config saved by the visual editor is already a label => value map, while
      * a host writing config by hand may pass a plain list.

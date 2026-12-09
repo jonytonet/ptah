@@ -18,6 +18,8 @@ use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Services\Permission\PermissionService;
 use Ptah\Support\BroadcastListener;
 use Ptah\Support\CrudScreenRoute;
+use Ptah\Support\Scalar;
+use Ptah\Support\SelectOptions;
 use Ptah\Traits\SendsCrudNotifications;
 
 /**
@@ -406,7 +408,8 @@ class CrudConfig extends Component
         foreach ($cols as &$col) {
             if (isset($col['colsSelect']) && is_array($col['colsSelect'])) {
                 $parts = [];
-                foreach ($col['colsSelect'] as $k => $v) {
+                // In the saved order (colsSelectOrder), not the json column's (1.69.3).
+                foreach (SelectOptions::ordered($col) as $k => $v) {
                     $parts[] = $k.';'.$v;
                 }
                 $col['colsSelect'] = implode(';;', $parts);
@@ -1364,6 +1367,9 @@ class CrudConfig extends Component
                 && ($field['colsTipo'] ?? '') === 'select'
             ) {
                 $field['colsSelect'] = $this->parseColsSelect($field['colsSelect']);
+                // The json column re-orders a map's keys (MySQL, PostgreSQL's
+                // jsonb): the order the person chose goes alongside (1.69.3).
+                $field['colsSelectOrder'] = array_values(array_map(fn ($v) => Scalar::text($v), $field['colsSelect']));
             }
 
             // Second trap for an empty `colsPermission` tag — the first is

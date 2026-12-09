@@ -37,7 +37,7 @@ final class ColumnKeys
         'colsSDMaskTwo', 'colsSDMode', 'colsSDModel', 'colsSDOrder', 'colsSDOrderBy',
         'colsSDPlaceholder', 'colsSDService', 'colsSDServiceMethod', 'colsSDStartList',
         'colsSDTipo', 'colsSDValor', 'colsSDValueField', 'colsSdLimit', 'colsSdOrderBy',
-        'colsSdSelectColumn', 'colsSdTable', 'colsSdValueColumn', 'colsSearchable', 'colsSelect',
+        'colsSdSelectColumn', 'colsSdTable', 'colsSdValueColumn', 'colsSearchable', 'colsSelect', 'colsSelectOrder',
         'colsSource', 'colsTipo', 'colsUploadAllowedTypes',
         'colsUploadDisk', 'colsUploadMaxSize', 'colsUploadPath', 'colsValidations', 'colsValue', 'colsVisibleList',
     ];

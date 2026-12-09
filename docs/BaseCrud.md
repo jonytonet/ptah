@@ -441,7 +441,8 @@ The `CrudConfig` is retrieved from the database (`crud_configs` table) by the `C
 | `colsRelacaoNested` | `string\|null` | Dot notation for nested relations: `category.parent.name` |
 | `colsOrderBy` | `string\|null` | Actual column for ORDER BY |
 | `colsMetodoCustom` | `string\|null` | `Class\method(%field%)`, relative to `App\Services\` (the prefix is always added) |
-| `colsSelect` | `array\|null` | Select options as a **label => value** map: `{"Ativo": "1", "Inativo": "0"}` (the label is the key) |
+| `colsSelect` | `array\|null` | Select options as a **label => value** map: `{"Ativo": "1", "Inativo": "0"}` (the label is the key), or a list (`[{"value": "1", "label": "Ativo"}]`) — see [Option order](#option-order) |
+| `colsSelectOrder` | `array\|null` | The options' values (or labels) in order. The config editor writes it on save — see [Option order](#option-order) |
 | `colsSDModel` | `string\|null` | SearchDropdown model (e.g. `BusinessPartner` or FQCN) |
 | `colsSDLabel` | `string\|null` | Table field used as label (e.g. `name`) |
 | `colsSDValor` | `string\|null` | Table field used as value (e.g. `id`) |
@@ -486,6 +487,23 @@ Value of `colsTipo`:
 | `datetime-local` | Date with time (same as `datetime`) |
 | `range` | Slider |
 | `email` / `url` / `tel` | Text with the matching HTML5 keyboard and validation |
+
+#### Option order
+
+`crud_configs.config` is a `json` column, and MySQL (and PostgreSQL's `jsonb`)
+re-orders the keys of every JSON object — shortest key first — so a
+`colsSelect` map comes back out of order (`{"Pendente": 1, "Em atendimento": 2,
+"Ok": 3}` returns as Ok, Pendente, Em atendimento). Lists keep their order, so
+the form, the filters and the board read the order from, in this precedence
+(1.69.3):
+
+1. `colsSelectOrder` — the values (or labels) in order; the config editor
+   writes it next to the map on every save;
+2. `colsRendererBadges` — the badge list's `value`s;
+3. `colsSelect` itself when written as a list (`[{"value": "open", "label":
+   "Aberto"}]`, `["open", "closed"]`).
+
+Options the order does not name keep their place after the named ones.
 
 ### The `color` type
 
@@ -2343,6 +2361,20 @@ table. Turn them on in the editor (gear icon → General → Features) or:
   and the sunken column mark it), and so are the "Other values" cards. In the API, each card of
   `GET {screen}/kanban` carries `style` — the raw style or `null`, the same
   field the listing sends for a row. Calendar events are not painted.
+
+### Column order: `columns`
+
+The board's columns follow the order of the field's options (see
+[Option order](#option-order)). `kanbanConfig.columns` sets the board's own
+order — a list of values; the ones it names come first, in that order, the
+rest after:
+
+```json
+"kanbanConfig": {
+  "field": "status",
+  "columns": ["pending_payment", "payment_approved", "preparing", "ready", "delivered", "cancelled"]
+}
+```
 
 ### Workflow statuses: `locked` and `transitions`
 

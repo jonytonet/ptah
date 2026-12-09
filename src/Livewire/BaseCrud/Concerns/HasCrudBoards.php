@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Ptah\Support\RelationPath;
 use Ptah\Support\Scalar;
+use Ptah\Support\SelectOptions;
 use Ptah\Support\ServerOnly;
 
 /**
@@ -71,7 +72,14 @@ trait HasCrudBoards
 
         foreach ($this->crudConfig['cols'] ?? [] as $col) {
             if (($col['colsNomeFisico'] ?? '') === $field && ! empty($col['colsSelect']) && is_array($col['colsSelect'])) {
-                return array_map('strval', $col['colsSelect']);
+                // `kanbanConfig.columns`: the board's own order (a list of
+                // values), over the options' order (1.69.3).
+                $columns = $this->crudConfig['kanbanConfig']['columns'] ?? null;
+                $options = is_array($columns) && $columns !== []
+                    ? SelectOptions::reorder(SelectOptions::ordered($col), array_map(fn ($v) => is_scalar($v) ? (string) $v : '', array_values($columns)))
+                    : SelectOptions::ordered($col);
+
+                return array_map('strval', $options);
             }
         }
 
