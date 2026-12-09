@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.70.1] - 2026-12-09
+
 ### Fixed
 
 - **`%field%` in the row link** (`configLinkLinha`, PetPlace): only `%id%` was replaced, so
