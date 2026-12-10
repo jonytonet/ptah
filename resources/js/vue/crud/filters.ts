@@ -27,7 +27,7 @@ import {
     clearLinkFilters,
     clearSearchHistory,
     fetchSearchHistory,
-    fetchUrlFilters,
+    fetchUrlFilterBanner,
     filterFieldActive,
     filterSession,
     filtersWords,
@@ -914,6 +914,7 @@ export const PtahCrudUrlFilters = defineComponent({
         const state = usePtahCrud(crud);
         const t = computed(() => filtersWords(props.locale));
         const items = shallowRef<UrlFilter[]>([]);
+        const title = shallowRef<string | null>(null);
         const key = computed(() => JSON.stringify(linkFilters(state.value.list as FilterListState)));
         let seq = 0;
 
@@ -933,12 +934,23 @@ export const PtahCrudUrlFilters = defineComponent({
                 const mine = ++seq;
                 if (status !== 'ready' || current === '{}') {
                     items.value = [];
+                    title.value = null;
 
                     return;
                 }
-                fetchUrlFilters(crud, JSON.parse(current) as Record<string, unknown>)
-                    .then((found) => mine === seq && (items.value = found))
-                    .catch(() => mine === seq && (items.value = []));
+                fetchUrlFilterBanner(crud, JSON.parse(current) as Record<string, unknown>)
+                    .then((found) => {
+                        if (mine === seq) {
+                            items.value = found.items;
+                            title.value = found.title;
+                        }
+                    })
+                    .catch(() => {
+                        if (mine === seq) {
+                            items.value = [];
+                            title.value = null;
+                        }
+                    });
             },
             { immediate: true },
         );
@@ -952,7 +964,7 @@ export const PtahCrudUrlFilters = defineComponent({
             return h('div', { role: 'status', class: 'pc-urlbanner' }, [
                 h('span', { class: 'pc-urlbanner-icon' }, [icon('alertTriangle', 20)]),
                 h('div', { class: 'pc-urlbanner-body' }, [
-                    h('span', { class: 'pc-urlbanner-ttl' }, words.urlActive),
+                    h('span', { class: 'pc-urlbanner-ttl' }, title.value ?? words.urlActive),
                     h(
                         'span',
                         { class: 'pc-urlbanner-chips' },

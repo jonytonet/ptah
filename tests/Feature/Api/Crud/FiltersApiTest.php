@@ -216,6 +216,21 @@ class FiltersApiTest extends TestCase
         $this->assertSame([], $this->getJson(self::BASE.'/items/filters/url')->json('data'));
     }
 
+    #[Test]
+    public function the_link_filters_carry_the_screen_own_title(): void
+    {
+        // No urlFiltersTitle: null, the client keeps its default words.
+        $this->assertNull($this->getJson(self::BASE.'/items/filters/url?f[status]=archived')->assertOk()->json('title'));
+
+        $config = CrudConfig::where('model', FltItem::class)->where('route', '')->firstOrFail();
+        $config->update(['config' => array_merge($config->config, ['urlFiltersTitle' => '  Títulos em aberto  '])]);
+        $this->assertSame('Títulos em aberto', $this->getJson(self::BASE.'/items/filters/url?f[status]=archived')->json('title'));
+
+        // Blank or not a string: the default.
+        $config->update(['config' => array_merge($config->config, ['urlFiltersTitle' => ['x']])]);
+        $this->assertNull($this->getJson(self::BASE.'/items/filters/url?f[status]=archived')->json('title'));
+    }
+
     // ── filter by cell ──────────────────────────────────────────────────────
 
     #[Test]

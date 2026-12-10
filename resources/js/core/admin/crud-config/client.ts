@@ -16,6 +16,8 @@ export interface ConfigSettings {
     displayNameSingular: string;
     displayNameGender: string;
     configLinkLinha: string;
+    /** The title of the link filters banner; empty: the default (ptah 1.71.0 / laravel-rust-ptah 0.3.2). */
+    urlFiltersTitle: string;
     tableClass: string;
     theadClass: string;
     uiCompactMode: boolean;

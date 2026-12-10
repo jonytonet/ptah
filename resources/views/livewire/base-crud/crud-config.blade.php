@@ -2628,6 +2628,12 @@
                                         class="font-mono cfg-input" />
                                 </div>
                                 <div>
+                                    <label class="cfg-label">{{ __('ptah::ui.cfg_gen_url_filters_title') }}</label>
+                                    <input type="text" wire:model="urlFiltersTitle" placeholder="{{ __('ptah::ui.url_filters_active') }}"
+                                        title="{{ __('ptah::ui.cfg_tip_gen_url_filters_title') }}"
+                                        class="cfg-input" />
+                                </div>
+                                <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_table_class') }}</label>
                                     <input type="text" wire:model="tableClass" placeholder="table table-hover"
                                         title="{{ __('ptah::ui.cfg_tip_gen_table_class') }}"

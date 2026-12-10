@@ -5,7 +5,11 @@
      announced to assistive tech. --}}
 <x-forge-alert color="warn" role="status" class="mb-4">
     <div class="flex flex-wrap items-center gap-2">
-        <span class="font-semibold">{{ __('ptah::ui.url_filters_active') }}</span>
+        @php
+            // The screen's own title for the banner (urlFiltersTitle, 1.71.0).
+            $urlFiltersTitle = is_string($crudConfig['urlFiltersTitle'] ?? null) ? trim($crudConfig['urlFiltersTitle']) : '';
+        @endphp
+        <span class="font-semibold">{{ $urlFiltersTitle !== '' ? $urlFiltersTitle : __('ptah::ui.url_filters_active') }}</span>
 
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach ($urlFilters as $field => $spec)

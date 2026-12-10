@@ -133,7 +133,12 @@ class FiltersApiController extends Controller
             ];
         }
 
-        return response()->json(['data' => $data]);
+        // The screen's own title for the banner (urlFiltersTitle, 1.71.0);
+        // null: the client's default ("Filters from link").
+        $title = $crud->crudConfig['urlFiltersTitle'] ?? null;
+        $title = is_string($title) && trim($title) !== '' ? trim($title) : null;
+
+        return response()->json(['data' => $data, 'title' => $title]);
     }
 
     /**

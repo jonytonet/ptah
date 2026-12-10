@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`urlFiltersTitle`** (PetPlace): the screen's own title for the "Link filters" banner, e.g.
+  `"urlFiltersTitle": "Pending titles"`. Trimmed and shown as text; empty or missing keeps the
+  default words. Livewire banner, the visual editor (General tab, Livewire and React/Vue) and the
+  React/Vue API: `/filters/url` now answers `{ data, title }`, `title` null when not set. The kit
+  shows it from `@ptah-ui/kit` 0.2.1; an older kit ignores it and keeps the default words.
+
 ## [1.70.1] - 2026-12-09
 
 ### Fixed

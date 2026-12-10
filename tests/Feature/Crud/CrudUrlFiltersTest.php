@@ -109,6 +109,20 @@ class CrudUrlFiltersTest extends TestCase
             ->assertSeeInOrder(['Status', 'active']);
     }
 
+    #[Test]
+    public function the_banner_shows_the_screen_own_title(): void
+    {
+        $this->makeConfig(['urlFiltersTitle' => 'Títulos <b>em aberto</b>']);
+        $this->seedRows();
+
+        Livewire::withQueryParams(['f' => ['status' => 'active']])
+            ->test(BaseCrud::class, ['model' => UrlFilterStub::class])
+            // Escaped: the title is text, never HTML.
+            ->assertSee('Títulos <b>em aberto</b>')
+            ->assertDontSeeHtml('<b>em aberto</b>')
+            ->assertDontSee(__('ptah::ui.url_filters_active'));
+    }
+
     // ── (b) Explicit operator ────────────────────────────────────────────────
 
     #[Test]

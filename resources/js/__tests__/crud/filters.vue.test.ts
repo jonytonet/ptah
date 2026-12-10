@@ -325,6 +325,18 @@ describe('link filters (Vue)', () => {
         window.history.replaceState(null, '', '/');
     });
 
+    it("shows the screen's own title (urlFiltersTitle)", async () => {
+        const fake = fakeFilters({ urlTitle: 'Títulos em aberto' });
+        const crud = await fake.controller();
+        window.history.replaceState(null, '', '/items?f[status]=pending');
+        render(PtahCrudUrlFilters, { props: { crud, locale: 'pt_BR' } });
+
+        const banner = await screen.findByRole('status');
+        expect(banner.textContent).toContain('Títulos em aberto');
+        expect(banner.textContent).not.toContain('Filtros do link');
+        window.history.replaceState(null, '', '/');
+    });
+
     it('the panel takes over from the link filters', async () => {
         const fake = fakeFilters();
         const crud = await fake.controller();

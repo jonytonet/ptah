@@ -1085,6 +1085,9 @@ list falls back to `=`. `BETWEEN` on a non-numeric/non-date column is discarded
   column — and the operator in words: `Status: except Delivered, Cancelled`
   (`!=` / `NOT IN`), `contains …` (`LIKE`), `a – b` (`BETWEEN`). The React/Vue
   API's `/url` sends the same text in `value`.
+- The banner's title can be the screen's own (1.71.0): `"urlFiltersTitle": "Pending titles"`
+  in the config, or the General tab of the editor. Empty keeps "Filtros do link". The React/Vue
+  API's `/url` sends it as `title` (null when not set).
 - Applying any filter through the **panel** (or a quick date)
   also drops the URL filters — the user decides.
 - **Whitelist:** only columns flagged `colsIsFilterable` plus custom-filter

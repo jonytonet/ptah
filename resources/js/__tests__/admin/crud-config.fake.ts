@@ -45,6 +45,7 @@ const settings = (): ConfigDocument['settings'] => ({
     displayNameSingular: '',
     displayNameGender: 'm',
     configLinkLinha: '',
+    urlFiltersTitle: '',
     tableClass: '',
     theadClass: '',
     uiCompactMode: false,

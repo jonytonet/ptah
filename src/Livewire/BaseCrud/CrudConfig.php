@@ -120,6 +120,9 @@ class CrudConfig extends Component
 
     public string $configLinkLinha = '';
 
+    /** The title of the link filters banner (1.71.0); empty: the default. */
+    public string $urlFiltersTitle = '';
+
     public string $tableClass = '';
 
     public string $theadClass = '';
@@ -461,6 +464,7 @@ class CrudConfig extends Component
         $this->calendarStart = (string) ($cfg['calendarConfig']['start'] ?? '');
         $this->calendarEnd = (string) ($cfg['calendarConfig']['end'] ?? '');
         $this->configLinkLinha = $cfg['configLinkLinha'] ?? '';
+        $this->urlFiltersTitle = is_string($cfg['urlFiltersTitle'] ?? null) ? $cfg['urlFiltersTitle'] : '';
         $this->tableClass = $cfg['tableClass'] ?? '';
         $this->theadClass = $cfg['theadClass'] ?? '';
 
@@ -1361,6 +1365,7 @@ class CrudConfig extends Component
                 : null,
             'crud' => $existing['crud'] ?? $this->model,
             'configLinkLinha' => $this->configLinkLinha,
+            'urlFiltersTitle' => trim($this->urlFiltersTitle) !== '' ? trim($this->urlFiltersTitle) : null,
             'tableClass' => $this->tableClass,
             'theadClass' => $this->theadClass,
             'cols' => $this->formatFieldsForDb(),

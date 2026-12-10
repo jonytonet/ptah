@@ -62,7 +62,7 @@ export const filtersMeta: FiltersMeta = {
  * Records every call; `metaFails` answers 500 to the meta, `noFilters` a
  * screen with nothing to filter.
  */
-export function fakeFilters(options: { metaFails?: boolean; noFilters?: boolean; history?: string[]; saved?: Record<string, Record<string, unknown>>; labels?: Record<string, FilterLabel>; multiple?: string[] } = {}) {
+export function fakeFilters(options: { metaFails?: boolean; noFilters?: boolean; history?: string[]; saved?: Record<string, Record<string, unknown>>; labels?: Record<string, FilterLabel>; multiple?: string[]; urlTitle?: string } = {}) {
     const calls: FakeCall[] = [];
     let metaFails = options.metaFails ?? false;
     let history = [...(options.history ?? [])];
@@ -134,7 +134,7 @@ export function fakeFilters(options: { metaFails?: boolean; noFilters?: boolean;
                 data.push({ field: 'status', label: 'Situação', op: '=', value: status });
             }
 
-            return json(200, { data });
+            return json(200, options.urlTitle === undefined ? { data } : { data, title: options.urlTitle });
         }
         if (path === '/crud/items/filters/labels' && method === 'PUT') {
             const changes = (body?.labels ?? {}) as Record<string, FilterLabel | null>;

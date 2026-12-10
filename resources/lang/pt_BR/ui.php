@@ -1675,6 +1675,7 @@ return [
     // Aba Geral
     'cfg_gen_appearance' => 'Aparência',
     'cfg_gen_link_linha' => 'Link da Linha (colsLinkLinha)',
+    'cfg_gen_url_filters_title' => 'Título dos filtros do link (urlFiltersTitle)',
     'cfg_gen_broadcast_desc' => 'Atualiza a tabela silenciosamente quando um evento Echo é recebido.',
     'cfg_gen_display_name' => 'Nome de Exibição',
     'cfg_gen_display_name_singular' => 'Nome de um registro',
@@ -2167,6 +2168,7 @@ return [
     // Aba Geral
     'cfg_tip_gen_display_name' => 'Nome exibido no cabeçalho do modal e na toolbar. Usa o nome do próprio model quando deixado em branco.',
     'cfg_tip_gen_link_linha' => 'Padrão de URL para o link ao clicar na linha, ex: /rota/%id% — %id% ou %campo% são substituídos pelos valores do registro.',
+    'cfg_tip_gen_url_filters_title' => 'Título da faixa mostrada quando a tela abre com filtros ?f[...] vindos de um link, ex: "Títulos em aberto". Vazio: "Filtros do link".',
     'cfg_tip_gen_table_class' => 'Classes CSS extras aplicadas ao elemento <table> (ex: table table-hover).',
     'cfg_tip_gen_thead_class' => 'Classes CSS extras aplicadas ao elemento <thead>.',
     'cfg_tip_gen_compact' => 'Reduz a altura das linhas e o espaçamento para tabelas mais densas.',

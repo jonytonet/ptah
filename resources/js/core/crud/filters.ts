@@ -91,6 +91,12 @@ export interface UrlFilter {
     value: string;
 }
 
+/** The link filters banner: the filters, and the screen's own title (`urlFiltersTitle`; null: the default). */
+export interface UrlFilterBanner {
+    items: UrlFilter[];
+    title: string | null;
+}
+
 /** An active-filter chip. `key` is what removing it takes. */
 export interface FilterBadge {
     key: string;
@@ -112,11 +118,18 @@ export function fetchFiltersMeta(crud: CrudController): Promise<FiltersMeta> {
     return crud.api.call<FiltersMeta>('GET', path(crud, '/meta'));
 }
 
+/** The link filters the engine accepts, with their labels, and the banner's title (ptah 1.71.0 / laravel-rust-ptah 0.3.2). */
+export async function fetchUrlFilterBanner(crud: CrudController, f: Record<string, unknown>): Promise<UrlFilterBanner> {
+    const query = toQuery({ f });
+    const found = await crud.api.call<{ data?: UrlFilter[]; title?: string | null }>('GET', path(crud, `/url${query ? `?${query}` : ''}`));
+    const title = typeof found?.title === 'string' && found.title.trim() !== '' ? found.title.trim() : null;
+
+    return { items: found?.data ?? [], title };
+}
+
 /** The link filters the engine accepts, with their labels. */
 export async function fetchUrlFilters(crud: CrudController, f: Record<string, unknown>): Promise<UrlFilter[]> {
-    const query = toQuery({ f });
-
-    return (await crud.api.call<{ data: UrlFilter[] }>('GET', path(crud, `/url${query ? `?${query}` : ''}`)))?.data ?? [];
+    return (await fetchUrlFilterBanner(crud, f)).items;
 }
 
 /** Keeps (or forgets, with null) the labels of searchdropdown filters. */

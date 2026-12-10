@@ -27,7 +27,7 @@ import {
     clearSearchHistory,
     advancedKind,
     fetchSearchHistory,
-    fetchUrlFilters,
+    fetchUrlFilterBanner,
     filterFieldActive,
     filterSession,
     filtersWords,
@@ -52,7 +52,7 @@ import {
     toggleSelectValue,
     valuesOf,
 } from '../../core/crud/filters';
-import type { AdvancedRow, FilterLabel, FilterListState, FilterMetaItem, FilterSession, FilterSessionState, FiltersMeta, FiltersWords, UrlFilter } from '../../core/crud/filters';
+import type { AdvancedRow, FilterLabel, FilterListState, FilterMetaItem, FilterSession, FilterSessionState, FiltersMeta, FiltersWords, UrlFilterBanner } from '../../core/crud/filters';
 import { ForgeModal } from '../forge';
 import { Icon } from '../icons';
 
@@ -893,7 +893,8 @@ export function PtahCrudUrlFilters({ crud, locale, readLocation = true }: PtahCr
     const t = useMemo(() => filtersWords(locale), [locale]);
     const f = linkFilters(state.list as FilterListState);
     const key = JSON.stringify(f);
-    const [items, setItems] = useState<UrlFilter[]>([]);
+    const [banner, setBanner] = useState<UrlFilterBanner>({ items: [], title: null });
+    const items = banner.items;
 
     useEffect(() => {
         if (ready && readLocation) {
@@ -903,14 +904,14 @@ export function PtahCrudUrlFilters({ crud, locale, readLocation = true }: PtahCr
 
     useEffect(() => {
         if (!ready || key === '{}') {
-            setItems([]);
+            setBanner({ items: [], title: null });
 
             return;
         }
         let live = true;
-        fetchUrlFilters(crud, JSON.parse(key) as Record<string, unknown>)
-            .then((found) => live && setItems(found))
-            .catch(() => live && setItems([]));
+        fetchUrlFilterBanner(crud, JSON.parse(key) as Record<string, unknown>)
+            .then((found) => live && setBanner(found))
+            .catch(() => live && setBanner({ items: [], title: null }));
 
         return () => {
             live = false;
@@ -927,7 +928,7 @@ export function PtahCrudUrlFilters({ crud, locale, readLocation = true }: PtahCr
                 <Icon name="alertTriangle" size={20} />
             </span>
             <div className="pc-urlbanner-body">
-                <span className="pc-urlbanner-ttl">{t.urlActive}</span>
+                <span className="pc-urlbanner-ttl">{banner.title ?? t.urlActive}</span>
                 <span className="pc-urlbanner-chips">
                     {items.map((item) => (
                         <span key={item.field} className="pc-chip">

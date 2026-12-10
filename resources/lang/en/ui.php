@@ -1674,6 +1674,7 @@ return [
     // General tab
     'cfg_gen_appearance' => 'Appearance',
     'cfg_gen_link_linha' => 'Row Link (colsLinkLinha)',
+    'cfg_gen_url_filters_title' => 'Link filters title (urlFiltersTitle)',
     'cfg_gen_broadcast_desc' => 'Silently updates the table when an Echo event is received.',
     'cfg_gen_display_name' => 'Display Name',
     'cfg_gen_display_name_singular' => 'Name of one record',
@@ -2165,6 +2166,7 @@ return [
     // General tab
     'cfg_tip_gen_display_name' => "Name shown in the modal header and toolbar. Defaults to the model's own name when left blank.",
     'cfg_tip_gen_link_linha' => 'URL pattern for the row-click link, e.g. /route/%id% — %id% or %field% are replaced with the record values.',
+    'cfg_tip_gen_url_filters_title' => 'Title of the banner shown when the page opens with ?f[...] filters from a link, e.g. "Pending titles". Empty: "Filters from link".',
     'cfg_tip_gen_table_class' => 'Extra CSS classes applied to the <table> element (e.g. table table-hover).',
     'cfg_tip_gen_thead_class' => 'Extra CSS classes applied to the <thead> element.',
     'cfg_tip_gen_compact' => 'Reduces row height and padding for denser tables.',

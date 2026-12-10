@@ -1013,6 +1013,7 @@ export function generalBlocks(ctx: BuildContext): FormBlock[] {
                 { kind: 'text', key: 'displayNameSingular', label: t.cfg_gen_display_name_singular, tip: tip('gen_display_name_singular'), placeholder: t.cfg_gen_display_name_singular_ph },
                 { kind: 'select', key: 'displayNameGender', label: t.cfg_gen_display_name_gender, tip: tip('gen_display_name_gender'), options: optionsFor('genders', ctx) },
                 { kind: 'text', key: 'configLinkLinha', label: t.cfg_gen_link_linha, tip: tip('gen_link_linha'), placeholder: t.phRoute, mono: true },
+                { kind: 'text', key: 'urlFiltersTitle', label: t.cfg_gen_url_filters_title, tip: tip('gen_url_filters_title'), placeholder: t.urlFiltersDefault },
                 { kind: 'text', key: 'tableClass', label: t.cfg_gen_table_class, tip: tip('gen_table_class'), placeholder: 'table table-hover', mono: true },
                 { kind: 'text', key: 'theadClass', label: t.cfg_gen_thead_class, tip: tip('gen_thead_class'), mono: true },
                 { kind: 'check', key: 'uiCompactMode', label: t.cfg_gen_compact, tip: tip('gen_compact') },
