@@ -116,6 +116,10 @@
             {{ $attributes->merge([
                 'type'        => $type,
                 'placeholder' => $placeholder,
+                // A field without a label is named by its placeholder (1.71.0):
+                // a placeholder alone is not an accessible name for every
+                // screen reader and audit.
+                'aria-label'  => ($label === '' || $label === null) && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby') && (string) $placeholder !== '' ? $placeholder : null,
                 'name'        => $name,
                 // Written since 1.53.0 — the prop was consumed and dropped, so a
                 // plain (non-Livewire) form never showed its current value.

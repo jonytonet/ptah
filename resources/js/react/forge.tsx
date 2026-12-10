@@ -299,6 +299,15 @@ export interface ForgeInputProps extends Omit<InputHTMLAttributes<HTMLInputEleme
     onChange?: (value: string) => void;
 }
 
+/** A field without a label is named by its placeholder (ptah 1.71.0); an explicit name wins. */
+function placeholderName(label: unknown, rest: { placeholder?: string; 'aria-label'?: string; 'aria-labelledby'?: string }): string | undefined {
+    if (rest['aria-label'] || label || rest['aria-labelledby']) {
+        return rest['aria-label'];
+    }
+
+    return rest.placeholder || undefined;
+}
+
 export function ForgeInput({ label = '', state = 'normal', iconBefore, iconAfter, loading, message = '', error, required, onChange, id, className, ...rest }: ForgeInputProps) {
     const auto = useId();
     const inputId = id ?? auto;
@@ -325,6 +334,7 @@ export function ForgeInput({ label = '', state = 'normal', iconBefore, iconAfter
                     {...rest}
                     type={isPassword && shown ? 'text' : rest.type}
                     id={inputId}
+                    aria-label={placeholderName(label, rest)}
                     required={required}
                     className={cx('pf-control', iconBefore && 'pf-control--before', (iconAfter || loading || isPassword) && 'pf-control--after', className)}
                     aria-invalid={error ? true : undefined}
@@ -388,6 +398,7 @@ export function ForgeTextarea({ label, color = 'primary', state, helper, counter
             <textarea
                 {...rest}
                 id={fieldId}
+                aria-label={placeholderName(label, rest)}
                 rows={rows}
                 maxLength={maxLength}
                 value={value}

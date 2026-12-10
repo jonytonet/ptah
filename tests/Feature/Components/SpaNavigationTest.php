@@ -124,7 +124,7 @@ class SpaNavigationTest extends TestCase
         }
 
         // Page header back button and breadcrumb (both point at /inicio).
-        $this->assertMatchesRegularExpression('#<a href="/inicio" data-ptah-navigate\s+class="ptah-c-phdr_back#', $html);
+        $this->assertMatchesRegularExpression('#<a href="/inicio" data-ptah-navigate\s+aria-label="[^"]+" title="[^"]+"\s+class="ptah-c-phdr_back#', $html);
         $this->assertMatchesRegularExpression('#<a href="/inicio" data-ptah-navigate class="ptah-c-crumb"#', $html);
 
         // Never Livewire's own attribute: its prefetch cache races (see

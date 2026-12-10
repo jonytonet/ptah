@@ -321,6 +321,7 @@
                                             wire:keyup.debounce.300ms="filterSearchDropdown('{{ $cfField }}', $event.target.value)"
                                             @focus="$wire.openFilterDropdown('{{ $cfField }}')"
                                             placeholder="{{ $cfFilterSelected ? __('ptah::ui.filters_change') : ($cfSdSettings['placeholder'] ?: __('ptah::ui.filters_search_label', ['label' => $cfLabel])) }}"
+                                            aria-label="{{ __('ptah::ui.filters_search_label', ['label' => $cfLabel]) }}"
                                             autocomplete="off"
                                             class="w-full text-sm rounded-md px-2.5 py-2 pr-8 ptah-c-fp_input ptah-c-control"
                                         />

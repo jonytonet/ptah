@@ -290,6 +290,16 @@ export const ForgeList = defineComponent({
 
 // ── Fields (v-model) ────────────────────────────────────────────────────────
 
+/** A field without a label is named by its placeholder (ptah 1.71.0); an explicit name wins. */
+function placeholderName(label: string | null, placeholder: string, attrs: Record<string, unknown>): string | undefined {
+    const own = attrs['aria-label'];
+    if (own || label || attrs['aria-labelledby']) {
+        return typeof own === 'string' ? own : undefined;
+    }
+
+    return placeholder || undefined;
+}
+
 export const ForgeInput = defineComponent({
     name: 'ForgeInput',
     inheritAttrs: false,
@@ -332,6 +342,7 @@ export const ForgeInput = defineComponent({
                         name: props.name,
                         type: isPassword && shown.value ? 'text' : props.type,
                         placeholder: props.placeholder || undefined,
+                        'aria-label': placeholderName(props.label, props.placeholder, attrs),
                         disabled: props.disabled,
                         required: props.required,
                         value: props.modelValue ?? props.value ?? '',
@@ -391,6 +402,7 @@ export const ForgeTextarea = defineComponent({
                 props.label ? h('label', { class: 'pf-field-label', for: id }, props.label) : null,
                 h('textarea', {
                     ...attrs,
+                    'aria-label': placeholderName(props.label, props.placeholder, attrs),
                     id,
                     rows: props.rows,
                     placeholder: props.placeholder || undefined,

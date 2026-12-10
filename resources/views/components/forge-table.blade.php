@@ -111,7 +111,7 @@
                 <input
                     type="search"
                     x-model="search"
-                    placeholder="{{ __('ptah::ui.search_placeholder') }}"
+                    placeholder="{{ __('ptah::ui.search_placeholder') }}" aria-label="{{ __('ptah::ui.search') }}"
                     class="w-full max-w-xs pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md
                            focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                 />

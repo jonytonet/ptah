@@ -45,6 +45,15 @@
     // now reads the Livewire property — server changes included; without,
     // it counts what the textarea holds once Alpine is up.
     $wireModel = $attributes->wire('model')->value();
+
+    // The label names the field (1.71.0): `for` + a morph-stable id, derived
+    // like x-forge-input's (never random — the Livewire morph keys on el.id).
+    // Without a label, the placeholder names it.
+    $textareaId = $attributes->get('id')
+        ?: ($label ? 'forge-textarea-'.substr(md5($label.'|'.($attributes->get('name') ?? '').'|'.$wireModel), 0, 12) : null);
+    $ariaLabel = ! $label && ! $attributes->has('aria-label') && ! $attributes->has('aria-labelledby') && (string) $placeholder !== ''
+        ? $placeholder
+        : null;
 @endphp
 
 <div{{ \Ptah\Support\CssFramework::hostScope($attributes) }}
@@ -56,10 +65,12 @@
     @endif
     class="ptah-textarea-wrapper w-full">
     @if($label)
-        <label class="block text-xs font-medium mb-1">{{ $label }}</label>
+        <label for="{{ $textareaId }}" class="block text-xs font-medium mb-1">{{ $label }}</label>
     @endif
 
     <textarea
+        @if ($textareaId && ! $attributes->has('id')) id="{{ $textareaId }}" @endif
+        @if ($ariaLabel) aria-label="{{ $ariaLabel }}" @endif
         rows="{{ $rows }}"
         placeholder="{{ $placeholder }}"
         {{ $disabled ? 'disabled' : '' }}

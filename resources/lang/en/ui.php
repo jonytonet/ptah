@@ -19,6 +19,7 @@ return [
     'btn_view_active' => 'View active',
     'btn_view_trash' => 'View deleted',
     'btn_back' => 'Back',
+    'search' => 'Search',
     'btn_trash' => 'Trash',
     'btn_export' => 'Export',
     'btn_import' => 'Import',

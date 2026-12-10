@@ -12,7 +12,7 @@
                 <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"/>
                 </svg>
-                <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('ptah::ui.audit_search_ph') }}"
+                <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('ptah::ui.audit_search_ph') }}" aria-label="{{ __('ptah::ui.audit_search_ph') }}"
                     class="w-full py-2 pl-9 pr-4 text-sm rounded border border-slate-200 ptah-c-mod_field focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 outline-none transition-all"/>
             </div>
         </div>

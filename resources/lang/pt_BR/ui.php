@@ -20,6 +20,7 @@ return [
     'btn_view_active' => 'Ver ativos',
     'btn_view_trash' => 'Ver excluídos',
     'btn_back' => 'Voltar',
+    'search' => 'Buscar',
     'btn_trash' => 'Lixeira',
     'btn_export' => 'Exportar',
     'btn_import' => 'Importar',

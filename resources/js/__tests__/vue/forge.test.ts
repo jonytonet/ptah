@@ -199,4 +199,18 @@ describe('forge kit (Vue)', () => {
         expect(screen.getByText('Salvo').closest('.pf-toast')?.getAttribute('data-color')).toBe('success');
         expect(screen.getByText('Do evento')).toBeTruthy();
     });
+
+    it('a field without a label is named by its placeholder', () => {
+        render(ForgeInput, { props: { placeholder: 'Buscar por nome' } });
+        expect(screen.getByRole('textbox', { name: 'Buscar por nome' })).toBeTruthy();
+        cleanup();
+        render(ForgeTextarea, { props: { placeholder: 'Escreva aqui' } });
+        expect(screen.getByRole('textbox', { name: 'Escreva aqui' })).toBeTruthy();
+        cleanup();
+        render(ForgeInput, { props: { label: 'Nome', placeholder: 'x' } });
+        expect(screen.getByRole('textbox', { name: 'Nome' }).getAttribute('aria-label')).toBeNull();
+        cleanup();
+        render(ForgeInput, { props: { placeholder: 'x' }, attrs: { 'aria-label': 'Busca' } });
+        expect(screen.getByRole('textbox', { name: 'Busca' })).toBeTruthy();
+    });
 });

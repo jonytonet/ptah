@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.71.0] - 2026-12-10
+
 ### Added
 
 - **`urlFiltersTitle`** (PetPlace): the screen's own title for the "Link filters" banner, e.g.
@@ -16,6 +18,20 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   default words. Livewire banner, the visual editor (General tab, Livewire and React/Vue) and the
   React/Vue API: `/filters/url` now answers `{ data, title }`, `title` null when not set. The kit
   shows it from `@ptah-ui/kit` 0.2.1; an older kit ignores it and keeps the default words.
+
+### Fixed
+
+- **Fields and icon buttons without an accessible name** (PetPlace a11y sweep):
+  - the BaseCrud search has `aria-label` ("Search"), and so do the search boxes of `x-forge-table`
+    and of the permission screens (audit, departments, pages and their objects) and the
+    searchdropdown of the filter panel;
+  - `x-forge-input` and `x-forge-textarea` without a `label` are named by their placeholder (an
+    explicit `aria-label` / `aria-labelledby` wins) — this covers the admin lists (users, companies,
+    roles, menu, AI models);
+  - the back link of `x-forge-page-header` has `aria-label` and `title` ("Back");
+  - the `x-forge-textarea` label is tied to the field (`for` + a stable `id`, or the `id` given), as
+    `x-forge-input` does.
+  The React/Vue `ForgeInput` / `ForgeTextarea` take the placeholder as their name too.
 
 ## [1.70.1] - 2026-12-09
 

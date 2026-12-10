@@ -211,4 +211,18 @@ describe('forge kit (React)', () => {
         expect(screen.getByText('Salvo').closest('.pf-toast')?.getAttribute('data-color')).toBe('success');
         expect(screen.getByText('Do evento')).toBeTruthy();
     });
+
+    it('a field without a label is named by its placeholder', () => {
+        render(<ForgeInput placeholder="Buscar por nome" onChange={() => undefined} />);
+        expect(screen.getByRole('textbox', { name: 'Buscar por nome' })).toBeTruthy();
+        cleanup();
+        render(<ForgeTextarea placeholder="Escreva aqui" />);
+        expect(screen.getByRole('textbox', { name: 'Escreva aqui' })).toBeTruthy();
+        cleanup();
+        render(<ForgeInput label="Nome" placeholder="x" onChange={() => undefined} />);
+        expect(screen.getByRole('textbox', { name: 'Nome' }).getAttribute('aria-label')).toBeNull();
+        cleanup();
+        render(<ForgeInput aria-label="Busca" placeholder="x" onChange={() => undefined} />);
+        expect(screen.getByRole('textbox', { name: 'Busca' })).toBeTruthy();
+    });
 });
