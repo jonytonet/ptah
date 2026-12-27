@@ -9,6 +9,28 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`ptah:config --column=`: a modifier that says a default was ignored on an existing column.**
+  `status:text:nullable` did not turn `required` off, nor did `:filterable` undo `:not_filterable`,
+  and the command reported success. Every modifier and option written in the definition is applied.
+- **`ptah:config --column="id:…"` replaced a row action.** An action is stored as a column of field
+  `id`; the definition now changes only the column of that field.
+- **`ptah:config`: new options kept the order of the previous ones.** `options=` (and the wizard)
+  now writes `colsSelectOrder` with the options, so MySQL and `jsonb` do not re-order them either.
+- **`ptah:config` wizard: a select could not be saved, and badges were never drawn.** The wizard now
+  asks for the options of a select, and writes the badges as the list of `{value, color, label}` the
+  screen reads (it wrote a `value: color` map).
+- **`ptah:check` said a screen was fine when its listing query failed, and cleared the preferences of
+  the `--as` user.** The query now runs before the screen: a failure is an error with the database's
+  message, and nothing is removed.
+- **`ptah:check --write` failed on short text columns.** The sample now fits the column's length.
+- **Badges, progress bars, ratings, colors, images and links without part of their style.** Their
+  classes are written in PHP, where the application's Tailwind did not look: gray stars, a bar with
+  no color, badges with no ring. `ptah:install` now adds that file to the `@source` lines of
+  `resources/css/app.css` (an existing Livewire application adds the line shown in the installation
+  guide, then runs `npm run build`), and the React/Vue stylesheet has the classes under `.pc-root`.
+
 ## [1.71.0] - 2026-12-10
 
 ### Added

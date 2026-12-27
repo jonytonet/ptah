@@ -333,6 +333,8 @@ final class CrudScreenInspector
             return $m[1];
         }
 
+        $length = preg_match('/(?:char\w*|varying)\s*\((\d+)\)/', $full, $m) === 1 ? (int) $m[1] : null;
+
         return match (true) {
             str_contains($full, 'tinyint(1)'), $type === 'boolean', $type === 'bool' => true,
             in_array($type, ['int', 'integer', 'bigint', 'smallint', 'mediumint', 'tinyint', 'int4', 'int8', 'int2'], true) => 1,
@@ -342,7 +344,8 @@ final class CrudScreenInspector
             $type === 'time' => '12:00:00',
             in_array($type, ['json', 'jsonb'], true) => '[]',
             $type === 'uuid' => (string) Str::uuid(),
-            default => 'ptck'.substr(md5(uniqid('', true)), 0, 6),
+            // The random part first: it is what a short column keeps (`varchar(8)`).
+            default => substr(substr(md5(uniqid('', true)), 0, 6).'ptck', 0, $length),
         };
     }
 

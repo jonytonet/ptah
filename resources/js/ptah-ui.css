@@ -1741,6 +1741,58 @@ button.pl-bell-item:disabled { cursor: default; }
 .ptah-dark .pc-root .text-purple-700, .dark .pc-root .text-purple-700 { color: var(--pc-row-ink, #d8b4fe); }
 .ptah-dark .pc-root .text-pink-700, .dark .pc-root .text-pink-700 { color: var(--pc-row-ink, #f9a8d4); }
 .ptah-dark .pc-root .text-gray-600, .dark .pc-root .text-gray-600 { color: var(--pc-row-ink, #cbd5e1); }
+/* The other Tailwind classes of HasCrudRenderers (badge, pill, progress, rating, code, colour,
+   image, link): a build that never saw the server's HTML has none of them, so a chip had no
+   padding, a progress bar no height, and a rating black stars of any size. An element with a
+   responsive class is the application's own and is left to its Tailwind. */
+.pc-root .flex:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { display: flex; }
+.pc-root .inline-flex:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { display: inline-flex; }
+.pc-root .inline-block:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { display: inline-block; }
+.pc-root .items-center:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { align-items: center; }
+.pc-root .flex-1:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { flex: 1; }
+.pc-root .gap-0\.5:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { gap: .125rem; }
+.pc-root .gap-1\.5:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { gap: .375rem; }
+.pc-root .gap-2:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { gap: .5rem; }
+.pc-root .mr-1:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { margin-right: .25rem; }
+.pc-root .px-1\.5:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { padding-inline: .375rem; }
+.pc-root .px-2:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { padding-inline: .5rem; }
+.pc-root .px-2\.5:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { padding-inline: .625rem; }
+.pc-root .py-0\.5:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { padding-block: .125rem; }
+.pc-root .h-2:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { height: .5rem; }
+.pc-root .h-4:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { height: 1rem; }
+.pc-root .h-full:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { height: 100%; }
+.pc-root .w-4:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { width: 1rem; }
+.pc-root .w-9:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { width: 2.25rem; }
+.pc-root .overflow-hidden:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { overflow: hidden; }
+.pc-root .object-cover:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { object-fit: cover; }
+.pc-root .text-right:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { text-align: right; }
+.pc-root .rounded:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { border-radius: .25rem; }
+.pc-root .rounded-md:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { border-radius: .375rem; }
+.pc-root .rounded-full:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { border-radius: 9999px; }
+.pc-root .border:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { border-style: solid; border-width: 1px; }
+.pc-root .text-xs:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { font-size: .75rem; line-height: calc(1 / .75); }
+.pc-root .text-\[10px\]:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { font-size: 10px; }
+.pc-root .font-medium:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { font-weight: 500; }
+.pc-root .font-semibold:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { font-weight: 600; }
+.pc-root .font-mono:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.pc-root .tabular-nums:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { font-variant-numeric: tabular-nums; }
+.pc-root .cursor-help:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { cursor: help; }
+.pc-root .bg-gray-100:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #f3f4f6; }
+.pc-root .bg-gray-200:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #e5e7eb; }
+.pc-root .bg-blue-600:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #2563eb; }
+.pc-root .bg-green-500:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #22c55e; }
+.pc-root .bg-red-500:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #ef4444; }
+.pc-root .bg-yellow-500:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #eab308; }
+.pc-root .bg-purple-500:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #a855f7; }
+.pc-root .bg-indigo-500:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { background-color: #6366f1; }
+.pc-root .border-gray-200:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { border-color: #e5e7eb; }
+.pc-root .border-gray-300:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { border-color: #d1d5db; }
+.pc-root .text-gray-300:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { color: #d1d5db; }
+.pc-root .text-gray-800:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { color: #1f2937; }
+.pc-root .text-yellow-400:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { color: #facc15; }
+.pc-root .text-indigo-600:not([class*="sm:"], [class*="md:"], [class*="lg:"], [class*="xl:"]) { color: #4f46e5; }
+.pc-root .hover\:text-indigo-800:hover { color: #3730a3; }
+.pc-root .hover\:underline:hover { text-decoration-line: underline; }
 /* The ring of those badges (`ring-1 ring-inset ring-{color}/{alpha}`, the border of the
    Sim/Não and status chips): the Tailwind classes only exist where a build scanned the
    server's HTML, so the Rust and Vue apps drew them borderless. Same colours and alphas as

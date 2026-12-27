@@ -45,6 +45,45 @@ class ConfigWizardFixesTest extends TestCase
     }
 
     #[Test]
+    public function the_column_wizard_asks_the_options_and_writes_the_badges_the_screen_draws(): void
+    {
+        $this->artisan('ptah:config', ['model' => WizardFixStub::class, '--only' => ['columns']])
+            ->expectsConfirmation('Configure a column?', 'yes')
+            ->expectsQuestion('Field name (physical column)', 'status')
+            ->expectsQuestion('Label (display name)', 'Status')
+            ->expectsQuestion('Column type', 'select')
+            ->expectsQuestion('Text alignment', 'text-start')
+            ->expectsQuestion('Column min-width (e.g., 120px, 20%, blank for none)', '')
+            ->expectsQuestion('Placeholder text', '')
+            ->expectsQuestion('Help text', '')
+            ->expectsQuestion('Default value', '')
+            ->expectsConfirmation('Save to database?', 'yes')
+            ->expectsConfirmation('Required field?', 'no')
+            ->expectsConfirmation('Filterable?', 'yes')
+            ->expectsConfirmation('Visible in list?', 'yes')
+            ->expectsConfirmation('Editable in form?', 'yes')
+            ->expectsConfirmation('Add option?', 'yes')
+            ->expectsQuestion('Value', 'open')
+            ->expectsQuestion('Label', 'Aberto')
+            ->expectsConfirmation('Add option?', 'no')
+            ->expectsConfirmation('Configure renderer options?', 'yes')
+            ->expectsQuestion('Renderer type', 'badge')
+            ->expectsConfirmation('Add badge color mapping?', 'yes')
+            ->expectsQuestion('Value', 'open')
+            ->expectsQuestion('Color', 'green')
+            ->expectsQuestion('Label', 'Aberto')
+            ->expectsConfirmation('Add badge color mapping?', 'no')
+            ->expectsConfirmation('Add validation rules?', 'no')
+            ->expectsConfirmation('Save this column configuration?', 'yes')
+            ->expectsConfirmation('Configure a column?', 'no')
+            ->assertExitCode(0);
+
+        $column = $this->stored()['cols'][0];
+        $this->assertSame(['Aberto' => 'open'], $column['colsSelect']);
+        $this->assertSame([['value' => 'open', 'color' => 'green', 'label' => 'Aberto']], $column['colsRendererBadges']);
+    }
+
+    #[Test]
     public function the_permissions_wizard_merges_with_the_section_it_finds(): void
     {
         CrudConfig::create([

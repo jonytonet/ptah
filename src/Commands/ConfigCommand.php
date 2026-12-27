@@ -23,6 +23,7 @@ use Ptah\Services\Validation\ConfigSchemaValidator;
 use Ptah\Services\Validation\Formatters\CliErrorFormatter;
 use Ptah\Support\FilterRule;
 use Ptah\Support\ModelKey;
+use Ptah\Support\SelectOptions;
 
 class ConfigCommand extends Command
 {
@@ -319,8 +320,23 @@ class ConfigCommand extends Command
             return 'added';
         }
 
+        // The order goes with the options: the one of the previous options would
+        // sort the new ones, and a json column alone does not keep any.
+        if (! empty($column['colsSelect']) && ! isset($column['colsSelectOrder'])) {
+            $column['colsSelectOrder'] = array_values(SelectOptions::normalize($column['colsSelect']));
+
+            if ($explicit !== null) {
+                $explicit[] = 'colsSelectOrder';
+            }
+        }
+
         foreach ($this->config['cols'] ?? [] as $i => $existing) {
             if (($existing['colsNomeFisico'] ?? null) !== $field) {
+                continue;
+            }
+
+            // An action is a column of field `id`: `--column=id:…` is not about it.
+            if (($existing['colsTipo'] ?? '') === 'action' && ($column['colsTipo'] ?? '') !== 'action') {
                 continue;
             }
 

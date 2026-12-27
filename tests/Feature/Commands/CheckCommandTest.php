@@ -7,9 +7,12 @@ namespace Ptah\Tests\Feature\Commands;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Models\CrudConfig;
+use Ptah\Models\UserPreference;
+use Ptah\Support\CrudScreenInspector;
 use Ptah\Tests\TestCase;
 
 class CheckShelf extends Model
@@ -202,6 +205,33 @@ class CheckCommandTest extends TestCase
             ->assertExitCode(0);
 
         $this->assertSame(1, CheckBook::count(), 'O --write deixou registro para tras — o rollback falhou.');
+    }
+
+    #[Test]
+    public function a_listing_that_fails_is_reported_and_keeps_the_preferences(): void
+    {
+        $this->actingAs((new User)->forceFill(['id' => 9]));
+        UserPreference::set(9, 'crud.'.CheckBook::class, ['table' => ['perPage' => 50]], 'crud');
+        $this->screen(CheckBook::class, [self::col('title')], ['joins' => [['type' => 'left', 'table' => 'gone', 'first' => 'check_books.id', 'second' => 'gone.id']]]);
+
+        $this->artisan('ptah:check')
+            ->expectsOutputToContain('render: the listing failed')
+            ->assertExitCode(1);
+
+        $this->assertNotNull(UserPreference::get(9, 'crud.'.CheckBook::class), 'O check apagava as preferencias do usuario.');
+    }
+
+    #[Test]
+    public function the_sample_of_write_fits_the_column(): void
+    {
+        $sample = new \ReflectionMethod(CrudScreenInspector::class, 'sampleValue');
+        $missing = null;
+
+        foreach (['varchar(4)' => 4, 'character varying(8)' => 8, 'character(2)' => 2, 'varchar(255)' => 10, 'text' => 10] as $type => $length) {
+            $value = $sample->invokeArgs(null, [new CheckBook, 'isbn', ['type_name' => 'varchar', 'type' => $type], &$missing]);
+
+            $this->assertSame($length, strlen($value), $type);
+        }
     }
 
     #[Test]

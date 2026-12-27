@@ -162,6 +162,7 @@ class InstallCommandUpdateAppCssTest extends TestCase
         @import 'tailwindcss';
         @import '../../vendor/jonytonet/ptah/resources/css/ptah-components.css';
         @source '../../vendor/jonytonet/ptah/resources/views/**/*.blade.php';
+        @source '../../vendor/jonytonet/ptah/src/Livewire/BaseCrud/Concerns/HasCrudRenderers.php';
         @custom-variant dark (&:where(.dark, .dark *));
 
         :root {
@@ -214,6 +215,27 @@ class InstallCommandUpdateAppCssTest extends TestCase
             'O early-return de "already configured" precisa gravar o conteudo antes de retornar, '.
             'senao a correcao nunca alcanca nenhuma instalacao existente.'
         );
+    }
+
+    /**
+     * The cells (badge, progress, rating…) are drawn in PHP: without this line the
+     * host's Tailwind never builds a class that no view has.
+     */
+    #[Test]
+    public function the_cells_drawn_in_php_are_a_source_on_a_new_app_and_on_a_re_run(): void
+    {
+        $source = "@source '../../vendor/jonytonet/ptah/src/Livewire/BaseCrud/Concerns/HasCrudRenderers.php';";
+        $this->assertFileExists(__DIR__.'/../../../src/Livewire/BaseCrud/Concerns/HasCrudRenderers.php');
+
+        $views = "@import 'tailwindcss';\n@source '../../vendor/jonytonet/ptah/resources/views/**/*.blade.php';\n\n@theme {\n    --color-primary: #1e40af;\n}\n";
+        foreach (["@import 'tailwindcss';\n", $views] as $before) {
+            $this->files->put($this->appCssPath(), $before);
+
+            $this->runUpdateAppCss();
+            $this->runUpdateAppCss();
+
+            $this->assertSame(1, substr_count((string) file_get_contents($this->appCssPath()), $source));
+        }
     }
 
     #[Test]

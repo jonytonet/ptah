@@ -194,6 +194,50 @@ class ConfigSelectOptionsTest extends TestCase
     }
 
     #[Test]
+    public function a_modifier_that_says_a_default_changes_an_existing_column(): void
+    {
+        $this->configure('status:text:required:not_filterable:align=text-end');
+        $config = $this->configure('status:text:nullable:filterable:align=text-start');
+
+        $column = collect($config['cols'])->firstWhere('colsNomeFisico', 'status');
+
+        $this->assertFalse($column['colsRequired'], '`:nullable` era ignorado por ser o valor padrao.');
+        $this->assertTrue($column['colsIsFilterable']);
+        $this->assertSame('text-start', $column['colsAlign']);
+    }
+
+    #[Test]
+    public function new_options_replace_the_order_of_the_previous_ones(): void
+    {
+        CrudConfig::create(['model' => ModelKey::canonical(SelectOptionsStub::class), 'route' => '', 'config' => ['cols' => [[
+            'colsNomeFisico' => 'status', 'colsNomeLogico' => 'Status', 'colsTipo' => 'select',
+            'colsSelect' => ['Aberto' => 'open', 'Fechado' => 'closed'], 'colsSelectOrder' => ['closed', 'open'],
+        ]]]]);
+
+        $config = $this->configure('status:select:options=open:Aberto,late:Atrasado,closed:Fechado');
+
+        $this->assertSame(['open', 'late', 'closed'], $config['cols'][0]['colsSelectOrder']);
+        $this->assertSame(['Aberto', 'Atrasado', 'Fechado'], array_keys(SelectOptions::ordered($config['cols'][0])));
+    }
+
+    #[Test]
+    public function a_column_of_the_id_field_does_not_replace_an_action(): void
+    {
+        $this->artisan('ptah:config', [
+            'model' => SelectOptionsStub::class,
+            '--action' => ['Ver:link:/items/%id%'],
+            '--non-interactive' => true,
+        ])->assertExitCode(0);
+        $config = $this->configure('id:number:label=Codigo');
+
+        $this->assertSame(['action', 'number'], array_column($config['cols'], 'colsTipo'));
+        $this->assertSame('Ver', $config['cols'][0]['colsNomeLogico']);
+
+        // Uma segunda vez muda a coluna, nao cria outra.
+        $this->assertCount(2, $this->configure('id:number:label=Numero')['cols']);
+    }
+
+    #[Test]
     public function the_transient_explicit_key_marker_never_reaches_the_database(): void
     {
         // The mechanism that stops parser defaults clobbering existing values is

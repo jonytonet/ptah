@@ -16,6 +16,7 @@ use Ptah\Services\Permission\PermissionService;
 use Ptah\Support\CrudPermission;
 use Ptah\Support\CrudScreenInspector;
 use Ptah\Support\PermissionKeyScanner;
+use Ptah\Support\WhyEmptyInspector;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
@@ -149,6 +150,12 @@ class CheckCommand extends Command
         app()->instance('request', Request::create('/'.ltrim($route, '/')));
 
         try {
+            // First, because the screen answers a query that fails with an empty
+            // page (a clean render) and by clearing the user's preferences.
+            if ($error = WhyEmptyInspector::listingError($model)) {
+                return ['level' => 'error', 'message' => "render: the listing failed: {$error}"];
+            }
+
             Livewire::mount(BaseCrud::class, ['model' => $model]);
 
             return null;

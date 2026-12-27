@@ -170,14 +170,18 @@ class ColumnParser
         // `colsNomeLogico` default silently overwrote a label the user had set
         // in the visual editor every time they ran `--column=` to change
         // something else.
-        $before = $config;
+        //
+        // Collected apart rather than compared with the defaults: a modifier
+        // that SAYS a default (`:nullable`, `:filterable`) is still an answer,
+        // and comparing dropped it, so nothing could turn `required` off again.
+        $said = ['colsNomeFisico' => $field, 'colsTipo' => $type];
 
         foreach ($parts as $part) {
             if (str_contains($part, '=')) {
                 [$key, $value] = explode('=', $part, 2);
-                $config = $this->applyKeyValue($config, $key, $value);
+                $said = $this->applyKeyValue($said, $key, $value);
             } else {
-                $config = $this->applyModifier($config, $part);
+                $said = $this->applyModifier($said, $part);
             }
         }
 
@@ -195,11 +199,13 @@ class ColumnParser
         // forma de colsSelect (label => value), então derive uma da outra. Um
         // `options=` explícito continua vencendo: quem quer as opções do form
         // diferentes das cores da listagem escreve as duas.
-        if (($config['colsTipo'] ?? '') === 'select'
-            && empty($config['colsSelect'])
-            && ! empty($config['colsRendererBadges'])) {
-            $config['colsSelect'] = self::selectFromBadges($config['colsRendererBadges']);
+        if (($said['colsTipo'] ?? '') === 'select'
+            && empty($said['colsSelect'])
+            && ! empty($said['colsRendererBadges'])) {
+            $said['colsSelect'] = self::selectFromBadges($said['colsRendererBadges']);
         }
+
+        $config = array_merge($config, $said);
 
         // Toda opcao que o DSL nao conhece, para o comando avisar. A gravacao
         // continua acontecendo: um host pode guardar uma chave propria na
@@ -223,15 +229,7 @@ class ColumnParser
             }
         }
 
-        $explicit = ['colsNomeFisico', 'colsTipo'];
-
-        foreach ($config as $key => $value) {
-            if (! array_key_exists($key, $before) || $before[$key] !== $value) {
-                $explicit[] = $key;
-            }
-        }
-
-        $config[self::EXPLICIT_KEYS] = array_values(array_unique($explicit));
+        $config[self::EXPLICIT_KEYS] = array_keys($said);
 
         if ($unknown !== []) {
             $config[self::UNKNOWN_KEYS] = array_values(array_unique($unknown));

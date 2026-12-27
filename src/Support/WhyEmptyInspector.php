@@ -7,6 +7,7 @@ namespace Ptah\Support;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -45,15 +46,12 @@ final class WhyEmptyInspector
         app()->instance('request', Request::create('/'.ltrim($route, '/')));
 
         try {
-            /** @var BaseCrud $crud */
-            $crud = app('livewire')->new(BaseCrud::class);
-            app()->call([$crud, 'boot']);
-            app()->call([$crud, 'mount'], ['model' => $model] + $mountParams);
+            $crud = self::component(['model' => $model] + $mountParams);
         } finally {
             app()->instance('request', $previous);
         }
 
-        $call = fn (string $method, mixed ...$args) => \Closure::bind(fn () => $this->{$method}(...$args), $crud, BaseCrud::class)();
+        $call = self::caller($crud);
 
         $eloquent = $call('resolveEloquentModel');
         $out = [
@@ -131,6 +129,53 @@ final class WhyEmptyInspector
         }
 
         return $out;
+    }
+
+    /**
+     * What the listing query of a screen fails with, or null. For the current
+     * request, and without what rows() does about it: it shows an empty page
+     * and clears the user's preferences.
+     */
+    public static function listingError(string $model): ?string
+    {
+        $crud = self::component(['model' => $model]);
+        $call = self::caller($crud);
+        $eloquent = $call('resolveEloquentModel');
+
+        if (! $eloquent instanceof Model) {
+            return null;
+        }
+
+        try {
+            [$query, $joined] = $call('buildBaseQuery', $eloquent);
+            $call('applyGroupingAndSort', $query, $eloquent, $joined);
+            $query->paginate($call('safePerPage'));
+        } catch (QueryException $e) {
+            return self::oneLine($e->getMessage());
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $mountParams
+     */
+    private static function component(array $mountParams): BaseCrud
+    {
+        /** @var BaseCrud $crud */
+        $crud = app('livewire')->new(BaseCrud::class);
+        app()->call([$crud, 'boot']);
+        app()->call([$crud, 'mount'], $mountParams);
+
+        return $crud;
+    }
+
+    /**
+     * Calls the component's own protected methods.
+     */
+    private static function caller(BaseCrud $crud): \Closure
+    {
+        return fn (string $method, mixed ...$args) => \Closure::bind(fn () => $this->{$method}(...$args), $crud, BaseCrud::class)();
     }
 
     /**

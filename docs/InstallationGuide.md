@@ -1074,7 +1074,15 @@ Make sure `npm run dev` (or `npm run build`) is running so Vite processes the Bl
 content: [
     './resources/views/**/*.blade.php',
     './vendor/jonytonet/ptah/resources/views/**/*.blade.php',
+    './vendor/jonytonet/ptah/src/Livewire/BaseCrud/Concerns/HasCrudRenderers.php',
 ],
+```
+
+The cells of the listing (badge, progress, rating, ...) are drawn in PHP, so they need a line of their
+own, which `ptah:install` adds. If it is missing (an application installed by an earlier version), add:
+
+```css
+@source '../../vendor/jonytonet/ptah/src/Livewire/BaseCrud/Concerns/HasCrudRenderers.php';
 ```
 
 ### BaseCrud renders unstyled (no `.ptah-c-*` classes / `--ptah-*` tokens)

@@ -401,6 +401,18 @@ class InstallCommand extends Command
                 }
             }
 
+            // And for the cells drawn in PHP (badge, progress, rating…): their classes
+            // are in no view. Apart from the one above, so a re-run on an app that
+            // already has the views adds this line too.
+            if (! str_contains($content, 'HasCrudRenderers.php')) {
+                $content = (string) preg_replace(
+                    '/(@source[^\n]+\n)(?!@source)/',
+                    "$1@source '../../vendor/jonytonet/ptah/src/Livewire/BaseCrud/Concerns/HasCrudRenderers.php';\n",
+                    $content,
+                    1
+                );
+            }
+
             // Add @custom-variant dark for class-based dark mode (Tailwind v4 requires this)
             // Without it, dark: utilities respond to prefers-color-scheme (OS), not the .dark class.
             $darkVariant = '@custom-variant dark (&:where(.dark, .dark *));';

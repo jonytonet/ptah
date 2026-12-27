@@ -3,6 +3,7 @@
 namespace Ptah\Commands\Config\Wizards;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use Ptah\Commands\Config\ModelIntrospector;
 use Ptah\Enums\CrudConfigEnums;
 
@@ -31,6 +32,11 @@ class ColumnWizard
 
         if (! $column) {
             return null; // User cancelled
+        }
+
+        // A select is refused without options, and nothing asked for them.
+        if ($column['colsTipo'] === 'select') {
+            $column['colsSelect'] = $this->askSelectOptions();
         }
 
         // Step 2: Renderer Configuration
@@ -136,6 +142,29 @@ class ColumnWizard
     }
 
     /**
+     * Ask the options of a select
+     *
+     * @return array<string, string> label => value
+     */
+    protected function askSelectOptions(): array
+    {
+        $this->command->info('Enter the options:');
+        $options = [];
+
+        while ($this->command->confirm('Add option?', true)) {
+            $value = (string) $this->command->ask('Value');
+
+            if ($value === '') {
+                break;
+            }
+
+            $options[(string) $this->command->ask('Label', ucfirst($value))] = $value;
+        }
+
+        return $options;
+    }
+
+    /**
      * Ask renderer options
      */
     protected function askRendererOptions(array $column): array
@@ -173,9 +202,19 @@ class ColumnWizard
         $badges = [];
 
         while ($this->command->confirm('Add badge color mapping?', true)) {
-            $value = $this->command->ask('Value');
-            $color = $this->command->choice('Color', CrudConfigEnums::BADGE_COLORS, 0);
-            $badges[$value] = $color;
+            $value = (string) $this->command->ask('Value');
+
+            if ($value === '') {
+                break;
+            }
+
+            // A list of {value, color, label}, which is what the renderer reads:
+            // the value => color map it used to write was never drawn.
+            $badges[] = [
+                'value' => $value,
+                'color' => $this->command->choice('Color', CrudConfigEnums::BADGE_COLORS, 0),
+                'label' => $this->command->ask('Label', Str::title($value)),
+            ];
         }
 
         return ['colsRendererBadges' => $badges];
