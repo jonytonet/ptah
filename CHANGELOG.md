@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.71.1] - 2026-12-27
+
 ### Fixed
 
 - **`ptah:config --column=`: a modifier that says a default was ignored on an existing column.**
