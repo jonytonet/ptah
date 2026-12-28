@@ -615,8 +615,8 @@
         <span>PHP 8.2+</span>
         <span>Livewire · React · Vue</span>
         <span>Tailwind · Bootstrap</span>
-        <span lang="en">3,896 tests</span>
-        <span lang="pt">3.896 testes</span>
+        <span lang="en">3,898 tests</span>
+        <span lang="pt">3.898 testes</span>
         <span>MIT</span>
       </div>
       <div class="badges" data-for="rust">
@@ -813,9 +813,9 @@ laravel ptah:config <span class="k">products</span> \
           </tr>
           <tr>
             <th scope="row"><span lang="en">Version</span><span lang="pt">Versão</span></th>
-            <td>1.71.1</td>
+            <td>1.71.2</td>
             <td>0.3.4 (beta)</td>
-            <td>0.1.1 (beta)</td>
+            <td>0.1.2 (beta)</td>
           </tr>
           <tr>
             <th scope="row">Framework</th>
@@ -878,14 +878,16 @@ laravel ptah:config <span class="k">products</span> \
       <h2 lang="pt">Uma entidade, dos dois jeitos, contada arquivo por arquivo</h2>
 
       <p lang="en">
-        The task: an entity with a full CRUD screen and a REST API. Run for
-        real on the PHP package, then measured — not estimated. Token figures are
-        output bytes ÷ 4, the usual approximation.
+        The task: an entity of seven fields with a full CRUD screen and a REST API.
+        The same two commands ran in the PHP, Rust and Go packages, and what they
+        wrote was measured, not estimated. Tokens are characters ÷ 4, the usual
+        approximation. Pick a version above to see its files.
       </p>
       <p lang="pt">
-        A tarefa: uma entidade com tela CRUD completa e API REST. Executada de
-        verdade no pacote PHP, e então medida — não estimada. Os tokens são bytes de saída ÷ 4,
-        a aproximação usual.
+        A tarefa: uma entidade de sete campos com tela CRUD completa e API REST.
+        Os mesmos dois comandos rodaram nos pacotes PHP, Rust e Go, e o que eles
+        escreveram foi medido, não estimado. Os tokens são caracteres ÷ 4, a
+        aproximação usual. Escolha uma versão no topo para ver os arquivos dela.
       </p>
     </header>
 
@@ -893,51 +895,47 @@ laravel ptah:config <span class="k">products</span> \
       <div class="side">
         <h3 lang="en">Without the package — what the agent writes</h3>
         <h3 lang="pt">Sem o pacote — o que o agente escreve</h3>
-
-        <p class="sub" lang="en">The 14 files the generator produces, each measured.</p>
-        <p class="sub" lang="pt">Os 14 arquivos que o gerador produz, medidos um a um.</p>
-
-        <div style="overflow-x:auto">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" lang="en">File</th>
-                <th scope="col" lang="pt">Arquivo</th>
-                <th scope="col">chars</th>
-                <th scope="col">tokens</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="f">ProductApiController.php</td><td class="t">6,749</td><td class="t">1,687</td></tr>
-              <tr><td class="f">ProductController.php</td><td class="t">2,358</td><td class="t">590</td></tr>
-              <tr><td class="f">Product.php</td><td class="t">1,876</td><td class="t">469</td></tr>
-              <tr><td class="f">ProductDTO.php</td><td class="t">1,831</td><td class="t">458</td></tr>
-              <tr><td class="f">…create_products_table.php</td><td class="t">1,139</td><td class="t">285</td></tr>
-              <tr><td class="f">UpdateProductApiRequest.php</td><td class="t">1,031</td><td class="t">258</td></tr>
-              <tr><td class="f">CreateProductApiRequest.php</td><td class="t">989</td><td class="t">247</td></tr>
-              <tr><td class="f">ProductResource.php</td><td class="t">921</td><td class="t">230</td></tr>
-              <tr><td class="f">UpdateProductRequest.php</td><td class="t">887</td><td class="t">222</td></tr>
-              <tr><td class="f">StoreProductRequest.php</td><td class="t">828</td><td class="t">207</td></tr>
-              <tr><td class="f">index.blade.php</td><td class="t">525</td><td class="t">131</td></tr>
-              <tr><td class="f">ProductRepository.php</td><td class="t">379</td><td class="t">95</td></tr>
-              <tr><td class="f">ProductService.php</td><td class="t">332</td><td class="t">83</td></tr>
-              <tr><td class="f">…RepositoryInterface.php</td><td class="t">204</td><td class="t">51</td></tr>
-              <tr>
-                <td class="f" lang="en"><em>+ the CRUD screen, by hand</em></td>
-                <td class="f" lang="pt"><em>+ a tela CRUD, à mão</em></td>
-                <td class="t">21,883</td><td class="t">5,471</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td lang="en">Total</td>
-                <td lang="pt">Total</td>
-                <td class="t">41,932</td>
-                <td class="t">~10,480</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+        <div data-for="php">
+        <p class="sub"><span lang="en">The 17 files the generator writes or changes, each measured.</span><span lang="pt">Os 17 arquivos que o gerador escreve ou altera, medidos um a um.</span></p>
+        <div style="overflow-x:auto"><table><thead><tr><th scope="col"><span lang="en">File</span><span lang="pt">Arquivo</span></th><th scope="col">chars</th><th scope="col">tokens</th></tr></thead><tbody>
+<tr><td class="f">ArticleApiController.php</td><td class="t"><span lang="en">6,749</span><span lang="pt">6.749</span></td><td class="t"><span lang="en">1,687</span><span lang="pt">1.687</span></td></tr>
+<tr><td class="f">ArticleController.php</td><td class="t"><span lang="en">2,354</span><span lang="pt">2.354</span></td><td class="t">588</td></tr>
+<tr><td class="f">Article.php</td><td class="t"><span lang="en">1,968</span><span lang="pt">1.968</span></td><td class="t">492</td></tr>
+<tr><td class="f">ArticleDTO.php</td><td class="t"><span lang="en">1,953</span><span lang="pt">1.953</span></td><td class="t">488</td></tr>
+<tr><td class="f">…create_articles_table.php</td><td class="t"><span lang="en">1,231</span><span lang="pt">1.231</span></td><td class="t">308</td></tr>
+<tr><td class="f">UpdateArticleApiRequest.php</td><td class="t"><span lang="en">1,099</span><span lang="pt">1.099</span></td><td class="t">275</td></tr>
+<tr><td class="f">CreateArticleApiRequest.php</td><td class="t"><span lang="en">1,047</span><span lang="pt">1.047</span></td><td class="t">262</td></tr>
+<tr><td class="f">ArticleResource.php</td><td class="t">970</td><td class="t">242</td></tr>
+<tr><td class="f">UpdateArticleRequest.php</td><td class="t">925</td><td class="t">231</td></tr>
+<tr><td class="f">StoreArticleRequest.php</td><td class="t">856</td><td class="t">214</td></tr>
+<tr><td class="f">article/index.blade.php</td><td class="t">525</td><td class="t">131</td></tr>
+<tr><td class="f">routes/api.php</td><td class="t">426</td><td class="t">106</td></tr>
+<tr><td class="f">ArticleRepository.php</td><td class="t">362</td><td class="t">90</td></tr>
+<tr><td class="f">ArticleService.php</td><td class="t">316</td><td class="t">79</td></tr>
+<tr><td class="f">ArticleRepositoryInterface.php</td><td class="t">192</td><td class="t">48</td></tr>
+<tr><td class="f">AppServiceProvider.php</td><td class="t">186</td><td class="t">46</td></tr>
+<tr><td class="f">routes/web.php</td><td class="t">126</td><td class="t">32</td></tr>
+<tr><td class="f"><em><span lang="en">+ the CRUD screen, by hand</span><span lang="pt">+ a tela CRUD, à mão</span></em></td><td class="t"><span lang="en">22,437</span><span lang="pt">22.437</span></td><td class="t"><span lang="en">5,609</span><span lang="pt">5.609</span></td></tr>
+</tbody><tfoot><tr><td>Total</td><td class="t"><span lang="en">43,722</span><span lang="pt">43.722</span></td><td class="t"><span lang="en">10,930</span><span lang="pt">10.930</span></td></tr></tfoot></table></div></div><div data-for="rust">
+        <p class="sub"><span lang="en">The 6 files the generator writes or changes, each measured.</span><span lang="pt">Os 6 arquivos que o gerador escreve ou altera, medidos um a um.</span></p>
+        <div style="overflow-x:auto"><table><thead><tr><th scope="col"><span lang="en">File</span><span lang="pt">Arquivo</span></th><th scope="col">chars</th><th scope="col">tokens</th></tr></thead><tbody>
+<tr><td class="f">article_api.rs</td><td class="t"><span lang="en">2,973</span><span lang="pt">2.973</span></td><td class="t">743</td></tr>
+<tr><td class="f">…create_articles_table.rs</td><td class="t">822</td><td class="t">206</td></tr>
+<tr><td class="f">article.rs</td><td class="t">592</td><td class="t">148</td></tr>
+<tr><td class="f">routes/api.rs</td><td class="t">502</td><td class="t">126</td></tr>
+<tr><td class="f">models/mod.rs</td><td class="t">39</td><td class="t">10</td></tr>
+<tr><td class="f">handlers/mod.rs</td><td class="t">21</td><td class="t">5</td></tr>
+<tr><td class="f"><em><span lang="en">+ the CRUD screen, by hand</span><span lang="pt">+ a tela CRUD, à mão</span></em></td><td class="t"><span lang="en">22,437</span><span lang="pt">22.437</span></td><td class="t"><span lang="en">5,609</span><span lang="pt">5.609</span></td></tr>
+</tbody><tfoot><tr><td>Total</td><td class="t"><span lang="en">27,386</span><span lang="pt">27.386</span></td><td class="t"><span lang="en">6,846</span><span lang="pt">6.846</span></td></tr></tfoot></table></div></div><div data-for="go">
+        <p class="sub"><span lang="en">The 5 files the generator writes or changes, each measured.</span><span lang="pt">Os 5 arquivos que o gerador escreve ou altera, medidos um a um.</span></p>
+        <div style="overflow-x:auto"><table><thead><tr><th scope="col"><span lang="en">File</span><span lang="pt">Arquivo</span></th><th scope="col">chars</th><th scope="col">tokens</th></tr></thead><tbody>
+<tr><td class="f">articlesapi.go</td><td class="t"><span lang="en">3,590</span><span lang="pt">3.590</span></td><td class="t">898</td></tr>
+<tr><td class="f">article.go</td><td class="t">681</td><td class="t">170</td></tr>
+<tr><td class="f">…create_articles_table.go</td><td class="t">567</td><td class="t">142</td></tr>
+<tr><td class="f">routes/api.go</td><td class="t">373</td><td class="t">93</td></tr>
+<tr><td class="f">migrations.go</td><td class="t">78</td><td class="t">20</td></tr>
+<tr><td class="f"><em><span lang="en">+ the CRUD screen, by hand</span><span lang="pt">+ a tela CRUD, à mão</span></em></td><td class="t"><span lang="en">22,437</span><span lang="pt">22.437</span></td><td class="t"><span lang="en">5,609</span><span lang="pt">5.609</span></td></tr>
+</tbody><tfoot><tr><td>Total</td><td class="t"><span lang="en">27,726</span><span lang="pt">27.726</span></td><td class="t"><span lang="en">6,932</span><span lang="pt">6.932</span></td></tr></tfoot></table></div></div>
       </div>
 
       <div class="side is-with">
@@ -946,77 +944,80 @@ laravel ptah:config <span class="k">products</span> \
 
         <p class="sub" lang="en">Two commands. That is the whole input.</p>
         <p class="sub" lang="pt">Dois comandos. É toda a entrada.</p>
-
-        <div style="overflow-x:auto">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" lang="en">Command</th>
-                <th scope="col" lang="pt">Comando</th>
-                <th scope="col">chars</th>
-                <th scope="col">tokens</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="f">ptah:forge … --api</td><td class="t">~480</td><td class="t">~120</td></tr>
-              <tr><td class="f">ptah:config … --column --filter</td><td class="t">~520</td><td class="t">~130</td></tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td lang="en">Total</td>
-                <td lang="pt">Total</td>
-                <td class="t">~1,000</td>
-                <td class="t">~250</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
+        <div data-for="php" style="overflow-x:auto"><table><thead><tr><th scope="col"><span lang="en">Command</span><span lang="pt">Comando</span></th><th scope="col">chars</th><th scope="col">tokens</th></tr></thead><tbody>
+<tr><td class="f">ptah:forge Article --fields=… --api</td><td class="t">229</td><td class="t">57</td></tr>
+<tr><td class="f">ptah:config … --column --filter --style --set</td><td class="t">416</td><td class="t">104</td></tr>
+</tbody><tfoot><tr><td>Total</td><td class="t">645</td><td class="t">161</td></tr></tfoot></table></div><div data-for="rust" style="overflow-x:auto"><table><thead><tr><th scope="col"><span lang="en">Command</span><span lang="pt">Comando</span></th><th scope="col">chars</th><th scope="col">tokens</th></tr></thead><tbody>
+<tr><td class="f">ptah:forge Article --fields=… --api</td><td class="t">216</td><td class="t">54</td></tr>
+<tr><td class="f">ptah:config … --column --filter --style --set</td><td class="t">413</td><td class="t">103</td></tr>
+</tbody><tfoot><tr><td>Total</td><td class="t">629</td><td class="t">157</td></tr></tfoot></table></div><div data-for="go" style="overflow-x:auto"><table><thead><tr><th scope="col"><span lang="en">Command</span><span lang="pt">Comando</span></th><th scope="col">chars</th><th scope="col">tokens</th></tr></thead><tbody>
+<tr><td class="f">ptah:forge Article --fields=… --api</td><td class="t">214</td><td class="t">54</td></tr>
+<tr><td class="f">ptah:config … --column --filter --style --set</td><td class="t">413</td><td class="t">103</td></tr>
+</tbody><tfoot><tr><td>Total</td><td class="t">627</td><td class="t">157</td></tr></tfoot></table></div>
         <p class="sub" style="padding-top:1rem" lang="en">
-          The generated <code>index.blade.php</code> is only 525 characters because
-          it delegates to the engine. That is why the screen appears as a separate
-          line on the left: without the package, someone has to write it.
+          No file on the left draws the screen: it delegates to the engine. That is
+          why the screen is a line of its own there. Without the package, someone
+          has to write it.
         </p>
         <p class="sub" style="padding-top:1rem" lang="pt">
-          O <code>index.blade.php</code> gerado tem só 525 caracteres porque delega
-          ao motor. É por isso que a tela aparece como linha separada à esquerda:
-          sem o pacote, alguém tem que escrevê-la.
+          Nenhum arquivo à esquerda desenha a tela: ela fica com o motor. É por isso
+          que a tela é uma linha separada ali. Sem o pacote, alguém tem que
+          escrevê-la.
         </p>
       </div>
     </div>
 
-    <div class="verdict">
-      <div class="big">42×</div>
-      <p class="txt" lang="en">
-        <strong>~250 tokens against ~10,480.</strong> And the fixed cost of
-        loading the agent skill — about 8,900 tokens — pays for itself on the
-        first entity. Measured again on v1.50.0 (October 2026).
-      </p>
-      <p class="txt" lang="pt">
-        <strong>~250 tokens contra ~10.480.</strong> E o custo fixo de carregar
-        a skill do agente — cerca de 8.900 tokens — se paga na primeira
-        entidade. Medido de novo na v1.50.0 (outubro de 2026).
-      </p>
+    <div class="verdict" data-for="php">
+      <div class="big">68×</div>
+      <p class="txt" lang="en"><strong>~161 tokens against ~10,930.</strong> The agent skills cost about 9,840 tokens to load, once, and pay for themselves on the first entity.</p>
+      <p class="txt" lang="pt"><strong>~161 tokens contra ~10.930.</strong> As skills do agente custam cerca de 9.840 tokens para carregar, uma vez, e se pagam na primeira entidade.</p>
+    </div><div class="verdict" data-for="rust">
+      <div class="big">44×</div>
+      <p class="txt" lang="en"><strong>~157 tokens against ~6,850.</strong> The agent skills cost about 2,890 tokens to load, once, and pay for themselves on the first entity.</p>
+      <p class="txt" lang="pt"><strong>~157 tokens contra ~6.850.</strong> As skills do agente custam cerca de 2.890 tokens para carregar, uma vez, e se pagam na primeira entidade.</p>
+    </div><div class="verdict" data-for="go">
+      <div class="big">44×</div>
+      <p class="txt" lang="en"><strong>~157 tokens against ~6,930.</strong> The agent skills cost about 2,930 tokens to load, once, and pay for themselves on the first entity.</p>
+      <p class="txt" lang="pt"><strong>~157 tokens contra ~6.930.</strong> As skills do agente custam cerca de 2.930 tokens para carregar, uma vez, e se pagam na primeira entidade.</p>
+    </div>
+
+    <div class="scroller" style="margin-top:1.25rem">
+      <table>
+        <caption lang="en">The same work in the three packages — measured in December 2026</caption>
+        <caption lang="pt">O mesmo trabalho nos três pacotes — medido em dezembro de 2026</caption>
+        <thead><tr><th scope="col"><span lang="en">Task</span><span lang="pt">Tarefa</span></th><th scope="col">PHP</th><th scope="col">Rust</th><th scope="col">Go</th></tr></thead>
+        <tbody>
+        <tr><td><span lang="en">New entity, by hand: tokens</span><span lang="pt">Entidade nova, à mão: tokens</span></td><td class="n"><span lang="en">~10,930</span><span lang="pt">~10.930</span></td><td class="n"><span lang="en">~6,850</span><span lang="pt">~6.850</span></td><td class="n"><span lang="en">~6,930</span><span lang="pt">~6.930</span></td></tr>
+<tr><td><span lang="en">New entity, with Ptah: tokens</span><span lang="pt">Entidade nova, com o Ptah: tokens</span></td><td class="n">~161</td><td class="n">~157</td><td class="n">~157</td></tr>
+<tr><td><span lang="en">Difference</span><span lang="pt">Diferença</span></td><td class="n"><span class="win">68×</span></td><td class="n"><span class="win">44×</span></td><td class="n"><span class="win">44×</span></td></tr>
+<tr><td><span lang="en">Difference, not counting the screen</span><span lang="pt">Diferença, sem contar a tela</span></td><td class="n">33×</td><td class="n">8×</td><td class="n">8×</td></tr>
+<tr><td><span lang="en">One more column: files changed by <code>ptah:field</code></span><span lang="pt">Uma coluna a mais: arquivos alterados pelo <code>ptah:field</code></span></td><td class="n">7</td><td class="n">4</td><td class="n">5</td></tr>
+<tr><td><span lang="en">One more column: tokens typed / written</span><span lang="pt">Uma coluna a mais: tokens digitados / escritos</span></td><td class="n">16 / 263</td><td class="n">15 / 141</td><td class="n">15 / 164</td></tr>
+</tbody>
+      </table>
     </div>
 
     <p class="method" lang="en">
-      <strong>How the hand-written screen was measured.</strong>
-      The hand-written CRUD screen is not a guess: it is the average of four
-      screens inside this very package that are hand-written CRUDs — the
-      company, roles, menu and departments screens (view + Livewire component),
-      measured at 19,990 / 29,946 / 25,232 / 12,364 characters. Two caveats
-      stated on purpose: those screens may be more thorough than what someone
-      writes in a hurry, and exploration tokens are counted on neither side.
-      Halve the result and it is still ~20×.
+      <strong>How the hand-written screen was measured.</strong> It is the average of
+      four CRUD screens written by hand inside the PHP package: company, roles, menu
+      and departments (view + Livewire component), at 19,331 / 29,185 / 28,729 /
+      12,504 characters. The same figure is used for Rust and Go, although the
+      hand-written admin screens of those packages are longer. The caveats, on
+      purpose: these screens may be more thorough than what someone writes in a
+      hurry; exploration and the output of the commands are counted on neither side;
+      and in Rust and Go the generated OpenAPI file was left out of the count. PHP
+      gives the largest difference because its architecture has more layers to write.
     </p>
     <p class="method" lang="pt">
-      <strong>Como a tela escrita à mão foi medida.</strong> A tela CRUD
-      escrita à mão não é chute: é a média de quatro telas dentro deste próprio
-      pacote que são CRUDs à mão — empresas, perfis, menu e departamentos (view
-      + componente Livewire), medidas em 19.990 / 29.946 / 25.232 / 12.364
-      caracteres. Duas ressalvas ditas de propósito: essas telas podem ser mais
-      completas que o que se escreve às pressas, e tokens de exploração não
-      entram em nenhum dos lados. Divida por dois e ainda são ~20×.
+      <strong>Como a tela escrita à mão foi medida.</strong> É a média de quatro telas
+      CRUD escritas à mão dentro do pacote PHP: empresas, perfis, menu e
+      departamentos (view + componente Livewire), com 19.331 / 29.185 / 28.729 /
+      12.504 caracteres. O mesmo número vale para Rust e Go, embora as telas de
+      administração escritas à mão nesses pacotes sejam maiores. As ressalvas, de
+      propósito: essas telas podem ser mais completas que o que se escreve às
+      pressas; exploração e saída dos comandos não entram em nenhum dos lados; e em
+      Rust e Go o arquivo OpenAPI gerado ficou fora da conta. O PHP tem a maior
+      diferença porque a arquitetura dele tem mais camadas para escrever.
     </p>
   </div>
 </section>
@@ -1129,63 +1130,42 @@ laravel ptah:config <span class="k">products</span> \
 
     <div class="scroller" style="margin-top:1.25rem">
       <table>
-        <caption lang="en">Rust and Go — whole HTTP requests, one at a time, PostgreSQL in Docker on a laptop, sample data, median of 5 rounds — December 2026</caption>
-        <caption lang="pt">Rust e Go — requisições HTTP inteiras, uma por vez, PostgreSQL no Docker em um notebook, dados de exemplo, mediana de 5 rodadas — dezembro de 2026</caption>
-        <thead>
-          <tr>
-            <th scope="col" lang="en">Operation</th>
-            <th scope="col" lang="pt">Operação</th>
-            <th scope="col">Rust</th>
-            <th scope="col">Go</th>
-          </tr>
-        </thead>
+        <caption lang="en">The three packages — the same listing, the same data, whole HTTP requests, one at a time — December 2026</caption>
+        <caption lang="pt">Os três pacotes — a mesma listagem, os mesmos dados, requisições HTTP inteiras, uma por vez — dezembro de 2026</caption>
+        <thead><tr><th scope="col"><span lang="en">Operation</span><span lang="pt">Operação</span></th><th scope="col">PHP</th><th scope="col">Rust</th><th scope="col">Go</th></tr></thead>
         <tbody>
-          <tr>
-            <td><span lang="en">Listing, 16 queries</span><span lang="pt">Listagem, 16 queries</span></td>
-            <td class="n">19.9 ms</td>
-            <td class="n">20.2 ms</td>
-          </tr>
-          <tr>
-            <td><span lang="en">Listing, 11 queries</span><span lang="pt">Listagem, 11 queries</span></td>
-            <td class="n">13.6 ms</td>
-            <td class="n">14.4 ms</td>
-          </tr>
-          <tr>
-            <td><span lang="en">Page, 15 queries</span><span lang="pt">Página, 15 queries</span></td>
-            <td class="n">18.0 ms</td>
-            <td class="n">19.1 ms</td>
-          </tr>
-          <tr>
-            <td><span lang="en">Answer without the database</span><span lang="pt">Resposta sem banco</span></td>
-            <td class="n">0.15 ms</td>
-            <td class="n">0.22 ms</td>
-          </tr>
-          <tr>
-            <td><span lang="en">Memory after the load</span><span lang="pt">Memória depois da carga</span></td>
-            <td class="n">102 MB</td>
-            <td class="n">124 MB</td>
-          </tr>
-          <tr>
-            <td><span lang="en">Start of the server</span><span lang="pt">Início do servidor</span></td>
-            <td class="n">0.12 s</td>
-            <td class="n">0.21 s</td>
-          </tr>
-        </tbody>
+        <tr><td><span lang="en">Listing with totals, 1,000 rows</span><span lang="pt">Listagem com totais, 1.000 linhas</span></td><td class="n">60 ms</td><td class="n"><span lang="en">9.5</span><span lang="pt">9,5</span> ms</td><td class="n">12 ms</td></tr>
+<tr><td><span lang="en">Listing with totals, 100,000 rows</span><span lang="pt">Listagem com totais, 100.000 linhas</span></td><td class="n">118 ms</td><td class="n">67 ms</td><td class="n">81 ms</td></tr>
+<tr><td><span lang="en">Listing with totals, 1,000,000 rows</span><span lang="pt">Listagem com totais, 1.000.000 linhas</span></td><td class="n">548 ms</td><td class="n">556 ms</td><td class="n">568 ms</td></tr>
+<tr><td><span lang="en">Search in 8 columns, 1,000 rows</span><span lang="pt">Busca em 8 colunas, 1.000 linhas</span></td><td class="n">68 ms</td><td class="n">12 ms</td><td class="n">14 ms</td></tr>
+<tr><td><span lang="en">Search in 8 columns, 100,000 rows</span><span lang="pt">Busca em 8 colunas, 100.000 linhas</span></td><td class="n">327 ms</td><td class="n">439 ms</td><td class="n">378 ms</td></tr>
+<tr><td><span lang="en">Search in 8 columns, 1,000,000 rows</span><span lang="pt">Busca em 8 colunas, 1.000.000 linhas</span></td><td class="n"><span lang="en">3.3</span><span lang="pt">3,3</span> s</td><td class="n"><span lang="en">4.7</span><span lang="pt">4,7</span> s</td><td class="n"><span lang="en">4.8</span><span lang="pt">4,8</span> s</td></tr>
+<tr><td><span lang="en">16 people at once, 1,000 rows: answers per second</span><span lang="pt">16 pessoas ao mesmo tempo, 1.000 linhas: respostas por segundo</span></td><td class="n">53</td><td class="n">259</td><td class="n">192</td></tr>
+<tr><td><span lang="en">Answer without the database</span><span lang="pt">Resposta sem banco</span></td><td class="n"><span lang="en">6.5</span><span lang="pt">6,5</span> ms</td><td class="n"><span lang="en">0.2</span><span lang="pt">0,2</span> ms</td><td class="n"><span lang="en">0.4</span><span lang="pt">0,4</span> ms</td></tr>
+<tr><td><span lang="en">Memory after the load</span><span lang="pt">Memória depois da carga</span></td><td class="n">97 MB</td><td class="n">69 MB</td><td class="n">37 MB</td></tr>
+</tbody>
       </table>
     </div>
 
     <p class="method" lang="en">
-      <strong>The two tables do not compare with each other.</strong> The PHP one
-      measures the code alone, with the database in memory. The Rust and Go one
-      measures the whole request, and almost all of it is the trip to the
-      database, about 1 ms per query. Between Rust and Go it is a tie: choose by
-      the language, not by these numbers.
+      <strong>How to read it.</strong> On a small table, what counts is the start of
+      the request: PHP starts the framework every time, Rust and Go do not. As the
+      table grows, the database takes over, and at a million rows the listing takes
+      the same in the three. The search has no index to use: it looks for a piece of
+      text in eight columns, three of them in other tables. Measured in Linux
+      containers on a laptop, with PostgreSQL 17, medians of 3 to 7 rounds: PHP 8.3
+      with php-fpm, nginx and opcache, Rust and Go built for release. Your numbers
+      will differ; the proportions are what matters.
     </p>
     <p class="method" lang="pt">
-      <strong>As duas tabelas não se comparam entre si.</strong> A do PHP mede só
-      o código, com o banco em memória. A de Rust e Go mede a requisição inteira,
-      e quase tudo ali é a ida ao banco, cerca de 1 ms por query. Entre Rust e Go
-      dá empate: escolha pela linguagem, não por estes números.
+      <strong>Como ler.</strong> Em tabela pequena, o que pesa é o início da
+      requisição: o PHP inicia o framework toda vez, Rust e Go não. Conforme a tabela
+      cresce, o banco passa a mandar, e com um milhão de linhas a listagem leva o
+      mesmo tempo nos três. A busca não tem índice para usar: procura um pedaço de
+      texto em oito colunas, três delas em outras tabelas. Medido em containers Linux
+      em um notebook, com PostgreSQL 17, medianas de 3 a 7 rodadas: PHP 8.3 com
+      php-fpm, nginx e opcache, Rust e Go compilados para produção. Os seus números
+      serão outros; o que importa são as proporções.
     </p>
   </div>
 </section>
