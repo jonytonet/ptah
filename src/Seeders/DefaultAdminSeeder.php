@@ -77,7 +77,7 @@ class DefaultAdminSeeder extends Seeder
 
         // ── 4. Admin User ────────────────────────────────────────────────
         $adminEmail = config('ptah.permissions.admin_email', 'admin@admin.com');
-        $adminName = config('ptah.permissions.admin_name', 'Administrator');
+        $adminName = config('ptah.permissions.admin_name', 'Admin');
         // No insecure hardcoded fallback: generate a strong random password when
         // none is configured, and surface it so it isn't silently lost.
         $adminPassword = config('ptah.permissions.admin_password');

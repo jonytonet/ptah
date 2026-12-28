@@ -43,7 +43,7 @@ class AuditPruneCommand extends Command
             : (int) config('ptah.permissions.audit_retention_days', 90);
 
         if ($days < 1) {
-            $this->components->error("--days deve ser >= 1 (recebido: {$days}) — recusado para não apagar a tabela inteira.");
+            $this->components->error("--days must be >= 1 (got: {$days}) — refused, so as not to delete the whole table.");
 
             return self::FAILURE;
         }
@@ -56,7 +56,7 @@ class AuditPruneCommand extends Command
 
         if ($dryRun) {
             $count = $query()->count();
-            $this->components->info("Dry-run: {$count} registro(s) de auditoria anteriores a {$days} dia(s) seriam removidos (nada foi apagado).");
+            $this->components->info("Dry-run: {$count} audit record(s) older than {$days} day(s) would be removed (nothing was deleted).");
 
             return self::SUCCESS;
         }
@@ -85,12 +85,12 @@ class AuditPruneCommand extends Command
         }
 
         if ($deleted === 0) {
-            $this->components->info("Nenhum registro de auditoria anterior a {$days} dia(s) — nada a remover.");
+            $this->components->info("No audit record older than {$days} day(s) — nothing to remove.");
 
             return self::SUCCESS;
         }
 
-        $this->components->info("Removido(s) {$deleted} registro(s) de auditoria anteriores a {$days} dia(s).");
+        $this->components->info("Removed {$deleted} audit record(s) older than {$days} day(s).");
 
         return self::SUCCESS;
     }

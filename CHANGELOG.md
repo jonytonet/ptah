@@ -9,6 +9,32 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.71.3] - 2026-12-28
+
+### Fixed
+
+- **The password of the admin was hard to find.** `ptah:install` printed it in the middle of its output,
+  before the one of npm, and the Quick Start said that another command shows it. It is now in the last
+  lines of the installer.
+- **The first `ptah:forge --api` of an application failed**, and its API answered 500: it needs
+  `install:api` and the `api` module, which nothing said. The command now runs both when they are
+  missing.
+- **`ptah:install` waited forever without a terminal**, as when an AI agent runs it. Each question now
+  takes its default there.
+- **The generated menu was in Portuguese in every application.** The administration group, and names
+  such as `Product` or `Catalog`, are now in Portuguese only when `app.locale` is. Menus that exist keep
+  their labels.
+- **`ptah:forge` with a `datetime` or `timestamp` field wrote a date input**, which dropped the time. It is
+  now a date and time input, as in the Rust and Go packages. Screens that exist keep their configuration.
+- **A long name covered the icon in the cards of the dashboard.**
+
+### Changed
+
+- The admin that the installer creates is named `Admin`, not `Administrador`. `PTAH_ADMIN_NAME` changes it.
+- **`ptah:config:doctor`, `ptah:permission:why`, `ptah:audit-prune`, and `ptah:preferences:realign`
+  answer in English**, as the other commands do. A script that looks for the Portuguese text in their
+  output needs the new one. The reason codes of `ptah:permission:why` do not change.
+
 ## [1.71.2] - 2026-12-28
 
 ### Fixed

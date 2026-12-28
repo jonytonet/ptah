@@ -58,16 +58,16 @@ class CliErrorFormatterTest extends TestCase
     }
 
     #[Test]
-    public function default_format_lists_context_entries_with_localized_labels(): void
+    public function default_format_lists_context_entries_with_labels(): void
     {
         $output = $this->formatter->format($this->exception('bad column', [
             'field' => 'colsTipo',
             'available_options' => ['text', 'number'],
         ]));
 
-        $this->assertStringContainsString('Campo', $output);
+        $this->assertStringContainsString('Field', $output);
         $this->assertStringContainsString('colsTipo', $output);
-        $this->assertStringContainsString('Opções válidas', $output);
+        $this->assertStringContainsString('Valid options', $output);
         $this->assertStringContainsString('text, number', $output);
     }
 

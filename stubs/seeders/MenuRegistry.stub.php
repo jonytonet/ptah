@@ -46,24 +46,24 @@ return [
          * Este grupo é criado automaticamente pelo ptah:install.
          */
         'admin' => [
-            'text' => 'Administração',
+            'text' => 'Administration',
             'icon' => 'bx bx-cog',
             'order' => 90,
             'links' => [
                 [
-                    'text' => 'Empresas',
+                    'text' => 'Companies',
                     'url' => '/ptah-companies',
                     'icon' => 'bx bx-buildings',
                     'order' => 1,
                 ],
                 [
-                    'text' => 'Perfis de Acesso',
+                    'text' => 'Roles',
                     'url' => '/ptah-roles',
                     'icon' => 'bx bx-shield',
                     'order' => 2,
                 ],
                 [
-                    'text' => 'Controle de Acesso',
+                    'text' => 'Access Control',
                     'url' => '/ptah-users-acl',
                     'icon' => 'bx bx-lock',
                     'order' => 3,

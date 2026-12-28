@@ -53,7 +53,7 @@ class PreferencesRealignCommand extends Command
     public function handle(): int
     {
         if (! Schema::hasTable('user_preferences')) {
-            $this->components->error('A tabela user_preferences não existe — rode `php artisan migrate` primeiro.');
+            $this->components->error('The user_preferences table does not exist — run `php artisan migrate` first.');
 
             return self::FAILURE;
         }
@@ -63,11 +63,11 @@ class PreferencesRealignCommand extends Command
         $wanted = $identity->shouldConstrain() ? $identity->table : null;
 
         $this->components->twoColumnDetail('Identidade configurada', $identity->table.'.'.$identity->keyName);
-        $this->components->twoColumnDetail('FK atual', $current ?? '<nenhuma>');
-        $this->components->twoColumnDetail('FK desejada', $wanted === null ? '<nenhuma>' : $wanted.'.'.$identity->keyName);
+        $this->components->twoColumnDetail('Current FK', $current ?? '<none>');
+        $this->components->twoColumnDetail('Wanted FK', $wanted === null ? '<none>' : $wanted.'.'.$identity->keyName);
 
         if ($current === $wanted) {
-            $this->components->info('Nada a fazer: a chave estrangeira já aponta para o lugar certo.');
+            $this->components->info('Nothing to do: the foreign key already points to the right place.');
 
             return self::SUCCESS;
         }
@@ -75,12 +75,12 @@ class PreferencesRealignCommand extends Command
         if ($wanted !== null) {
             $orphans = $this->orphanCount($identity);
 
-            $this->components->twoColumnDetail('Preferências sem usuário correspondente', (string) $orphans);
+            $this->components->twoColumnDetail('Preferences without a matching user', (string) $orphans);
 
             if ($orphans > 0) {
                 $this->components->error(
-                    "Há {$orphans} preferência(s) cujo user_id não existe em [{$identity->table}]. ".
-                    'Revise e limpe manualmente antes de realinhar — este comando não apaga dado.'
+                    "There are {$orphans} preference(s) whose user_id does not exist in [{$identity->table}]. ".
+                    'Review and clean them by hand before realigning — this command deletes no data.'
                 );
                 $this->line('  Para inspecionar:');
                 $this->line("  select * from user_preferences p where p.user_id not in (select {$identity->keyName} from {$identity->table});");
@@ -90,7 +90,7 @@ class PreferencesRealignCommand extends Command
         }
 
         if ($this->option('dry-run')) {
-            $this->components->info('Dry-run: nada foi alterado.');
+            $this->components->info('Dry-run: nothing was changed.');
 
             return self::SUCCESS;
         }
@@ -118,7 +118,7 @@ class PreferencesRealignCommand extends Command
             });
         }
 
-        $this->components->info('Chave estrangeira realinhada.');
+        $this->components->info('Foreign key realigned.');
 
         return self::SUCCESS;
     }
@@ -149,14 +149,14 @@ class PreferencesRealignCommand extends Command
     private function confirmToProceed(?string $current, ?string $wanted): bool
     {
         $this->newLine();
-        $this->warn('  CONFIRMAÇÃO — alteração de esquema em user_preferences');
-        $this->line('  operação ...... '.($current === null ? 'criar' : ($wanted === null ? 'remover' : 'substituir')).' a chave estrangeira de user_id');
-        $this->line('  ambiente ...... '.app()->environment());
-        $this->line('  conexão ....... '.config('database.default'));
-        $this->line('  reversível .... sim (rodando de novo com a configuração anterior)');
-        $this->line('  dados ......... nenhuma linha é apagada');
+        $this->warn('  CONFIRMATION — schema change in user_preferences');
+        $this->line('  operation ..... '.($current === null ? 'create' : ($wanted === null ? 'drop' : 'replace')).' the foreign key of user_id');
+        $this->line('  environment ... '.app()->environment());
+        $this->line('  connection .... '.config('database.default'));
+        $this->line('  reversible .... yes (run it again with the previous configuration)');
+        $this->line('  data .......... no row is deleted');
         $this->newLine();
 
-        return $this->confirm('Prosseguir?', false);
+        return $this->confirm('Continue?', false);
     }
 }

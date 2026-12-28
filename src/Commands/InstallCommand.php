@@ -6,12 +6,15 @@ namespace Ptah\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Ptah\Seeders\DefaultAdminSeeder;
 use Ptah\Seeders\PtahDemoSeeder;
 use Ptah\Support\BoostPackages;
 use Ptah\Support\CssFramework;
 use Ptah\Support\ViteConfigPatcher;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Process\Process;
 
 /**
@@ -45,8 +48,17 @@ class InstallCommand extends Command
     /**
      * Runs the installation command.
      */
+    /** The password of the admin that this run created, shown at the end. */
+    protected ?string $generatedPassword = null;
+
     public function handle(): int
     {
+        // No terminal to answer in (an AI agent, a script): the questions would
+        // wait forever, so each one takes its default.
+        if (! $this->laravel->runningUnitTests() && defined('STDIN') && ! stream_isatty(STDIN)) {
+            $this->input->setInteractive(false);
+        }
+
         $stack = $this->resolveStack();
         $css = $this->resolveCss();
 
@@ -83,7 +95,10 @@ class InstallCommand extends Command
         $this->line('     <fg=green>php artisan ptah:module menu</>  <fg=gray>(dynamic sidebar)</>');
         $this->line('     <fg=green>php artisan ptah:module company</>  <fg=gray>(multi-company)</>');
         $this->line('     <fg=green>php artisan ptah:module permissions</>  <fg=gray>(RBAC)</>');
-        $this->line('  4. Sign in with: <fg=yellow>'.$adminEmail.'</>');
+        $this->line('  4. Sign in at <fg=yellow>/login</> with: <fg=yellow>'.$adminEmail.'</>');
+        if ($this->generatedPassword !== null) {
+            $this->line('     Password: <fg=yellow>'.OutputFormatter::escape($this->generatedPassword).'</>  <fg=red>(copy it now, it is shown only once)</>');
+        }
         $this->line('  5. Scaffold entities with: <fg=green>php artisan ptah:forge {Entity}</>');
         if ($stack !== 'livewire') {
             $this->line("     <fg=gray>({$stack} stack: each entity gets a page, a line in routes/ptah-screens.php and the same back end)</>");
@@ -348,7 +363,23 @@ class InstallCommand extends Command
                 '--tag' => 'ptah-menu-registry',
                 '--force' => $this->option('force'),
             ]);
+            $this->translateMenuRegistry(database_path('seeders/MenuRegistry.php'));
         });
+    }
+
+    /** The published menu is in English; an application in Portuguese gets its labels. */
+    protected function translateMenuRegistry(string $path): void
+    {
+        if (! str_starts_with(strtolower($this->laravel->getLocale()), 'pt') || ! is_file($path)) {
+            return;
+        }
+
+        file_put_contents($path, strtr((string) file_get_contents($path), [
+            "'text' => 'Administration'" => "'text' => 'Administração'",
+            "'text' => 'Companies'" => "'text' => 'Empresas'",
+            "'text' => 'Roles'" => "'text' => 'Perfis de Acesso'",
+            "'text' => 'Access Control'" => "'text' => 'Controle de Acesso'",
+        ]));
     }
 
     /**
@@ -537,9 +568,25 @@ CSS;
             return;
         }
 
+        // Generated here, so that the end of the installer can show it: in the
+        // middle, the output of npm hides it.
+        $generated = empty(config('ptah.permissions.admin_password')) ? Str::password(20) : null;
+        if ($generated !== null) {
+            config(['ptah.permissions.admin_password' => $generated]);
+        }
+
         $this->components->task('Creating default company and admin user', function () {
             $this->call('db:seed', ['--class' => DefaultAdminSeeder::class]);
         });
+
+        // An admin that already existed keeps the password it had.
+        $userModel = config('ptah.permissions.user_model', 'App\Models\User');
+        $admin = $generated !== null && class_exists($userModel)
+            ? $userModel::query()->where('email', config('ptah.permissions.admin_email', 'admin@admin.com'))->first()
+            : null;
+        if ($admin !== null && Hash::check($generated, (string) $admin->password)) {
+            $this->generatedPassword = $generated;
+        }
     }
 
     /**

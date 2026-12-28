@@ -193,7 +193,9 @@ class CrudConfigGenerator extends AbstractGenerator
             $field->type === 'boolean' => 'select',
             $field->type === 'enum' => 'select',
             in_array($field->type, [...FieldDefinition::INTEGER_TYPES, 'decimal', 'float', 'double'], true) => 'number',
-            in_array($field->type, ['date', 'datetime', 'timestamp']) => 'date',
+            $field->type === 'date' => 'date',
+            // A plain date input would drop the time.
+            in_array($field->type, ['datetime', 'timestamp']) => 'datetime-local',
             default => 'text',
         };
     }

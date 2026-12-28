@@ -389,7 +389,7 @@ class UserPreferencesIdentityTest extends TestCase
         $this->useIdentity(StaffIdentity::class);
 
         $this->artisan('ptah:preferences:realign', ['--force' => true])
-            ->expectsOutputToContain('não apaga dado')
+            ->expectsOutputToContain('deletes no data')
             ->assertExitCode(1);
 
         // A FK nao foi mexida: o comando parou antes.
@@ -407,7 +407,7 @@ class UserPreferencesIdentityTest extends TestCase
         $this->rebuild();
 
         $this->artisan('ptah:preferences:realign', ['--force' => true])
-            ->expectsOutputToContain('Nada a fazer')
+            ->expectsOutputToContain('Nothing to do')
             ->assertExitCode(0);
 
         $this->assertSame('staff_users', $this->foreignKey()['table']);

@@ -896,7 +896,7 @@ $this->app->bind(
 
 ### 3. Route
 
-`ptah:forge --api` appends the route to `routes/api.php` (which must exist — run `php artisan install:api` first; there is no fallback to `web.php`), under the `v1` prefix and the `ptah.api.middleware` stack (default `['api', 'auth:sanctum']`):
+`ptah:forge --api` appends the route to `routes/api.php` (there is no fallback to `web.php`; when the file is missing, the command runs `install:api` first), under the `v1` prefix and the `ptah.api.middleware` stack (default `['api', 'auth:sanctum']`):
 
 ```php
 // routes/api.php

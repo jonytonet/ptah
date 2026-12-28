@@ -113,6 +113,8 @@ composer require jonytonet/ptah:dev-main
 php artisan ptah:install
 ```
 
+Copy the admin password at the end of the output: it is displayed only once.
+
 ---
 
 #### Step 3 — Configure your database

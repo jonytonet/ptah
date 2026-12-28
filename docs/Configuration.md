@@ -575,7 +575,7 @@ php artisan vendor:publish --tag=ptah-errors
 | `permissions.gate_ability` | `PTAH_PERMISSION_GATE_ABILITY` | `{identifier}.{action}` | Gate driver: the ability a screen action checks; Spatie style `{action} {identifier}` (1.56.0) |
 | `permissions.multi_company` | `PTAH_MULTI_COMPANY` | `true` | [Permissions.md](Permissions.md) |
 | `permissions.allow_guest` | `PTAH_PERMISSION_ALLOW_GUEST` | `false` | [Permissions.md](Permissions.md) |
-| `permissions.admin_name` | `PTAH_ADMIN_NAME` | `Administrador` | [Permissions.md](Permissions.md) |
+| `permissions.admin_name` | `PTAH_ADMIN_NAME` | `Admin` | [Permissions.md](Permissions.md) |
 | `permissions.admin_email` | `PTAH_ADMIN_EMAIL` | `admin@admin.com` | [Permissions.md](Permissions.md) |
 | `permissions.admin_password` | `PTAH_ADMIN_PASSWORD` | `null` (a strong random password is generated and shown once if unset — no insecure hardcoded fallback) | [Permissions.md](Permissions.md) |
 

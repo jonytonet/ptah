@@ -15,6 +15,8 @@ composer require jonytonet/ptah
 php artisan ptah:install
 ```
 
+**Copy the admin password at the end of the installer's output: it is displayed only once.** (Or set `PTAH_ADMIN_PASSWORD` in `.env` before installing.)
+
 ## 2. Use SQLite (zero config)
 
 Laravel 11+ already defaults to SQLite. Confirm your `.env` has:
@@ -40,8 +42,6 @@ php artisan ptah:module permissions
 php artisan ptah:module menu
 ```
 
-The permissions module creates the admin user. **Copy the generated password shown in the terminal — it is displayed only once.** (Or set `PTAH_ADMIN_PASSWORD` in `.env` before running the command.)
-
 ## 4. Generate your entity (~30 s)
 
 ```bash
@@ -58,7 +58,7 @@ One command created: model, migration, DTO, repository (+ interface), service, c
 php artisan serve
 ```
 
-Open <http://localhost:8000/login>, sign in as `admin@admin.com` with the password from step 3, and click **Tasks** in the sidebar. You have a full CRUD: searchable table, filters, create/edit modal, soft delete, export — all configurable at runtime via the gear icon (no redeploy).
+Open <http://localhost:8000/login>, sign in as `admin@admin.com` with the password from step 1, and click **Task** in the sidebar. You have a full CRUD: searchable table, filters, create/edit modal, soft delete, export — all configurable at runtime via the gear icon (no redeploy).
 
 ---
 

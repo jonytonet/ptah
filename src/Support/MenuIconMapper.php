@@ -53,7 +53,7 @@ class MenuIconMapper
     private const GROUP_LABELS = [
         'catalog' => 'Catálogo',
         'scheduling' => 'Agendamentos',
-        'clients' => 'Clientes & Pets',
+        'clients' => 'Clientes',
         'health' => 'Saúde',
         'orders' => 'Pedidos',
         'inventory' => 'Estoque',
@@ -203,8 +203,8 @@ class MenuIconMapper
     }
 
     /**
-     * Retorna o label PT-BR para um grupo (módulo).
-     * Ex: 'health' → 'Saúde'
+     * Retorna o label de um grupo (módulo), em PT-BR se a aplicação estiver em português.
+     * Ex: 'health' → 'Saúde' (pt_BR), 'Health' (en)
      *
      * @param  string  $module  Nome do módulo (ex: Health, Catalog)
      * @return string Label traduzido ou fallback (Str::headline)
@@ -213,7 +213,7 @@ class MenuIconMapper
     {
         $key = Str::lower($module);
 
-        return self::GROUP_LABELS[$key] ?? Str::headline($module);
+        return (self::inPortuguese() ? self::GROUP_LABELS[$key] ?? null : null) ?? Str::headline($module);
     }
 
     /**
@@ -239,8 +239,8 @@ class MenuIconMapper
     }
 
     /**
-     * Traduz o nome técnico da entidade para PT-BR.
-     * Ex: 'VaccinationType' → 'Tipos de Vacina'
+     * Label da entidade, em PT-BR se a aplicação estiver em português.
+     * Ex: 'VaccinationType' → 'Tipos de Vacina' (pt_BR), 'Vaccination Type' (en)
      * Fallback: Str::headline($entity) → 'Vaccination Type'
      *
      * @param  string  $entity  Nome da entidade em PascalCase
@@ -248,7 +248,13 @@ class MenuIconMapper
      */
     public static function translateEntity(string $entity): string
     {
-        return self::ENTITY_TRANSLATIONS[$entity] ?? Str::headline($entity);
+        return (self::inPortuguese() ? self::ENTITY_TRANSLATIONS[$entity] ?? null : null) ?? Str::headline($entity);
+    }
+
+    /** The labels are only Portuguese in an application that speaks it. */
+    private static function inPortuguese(): bool
+    {
+        return str_starts_with(Str::lower(app()->getLocale()), 'pt');
     }
 
     /**

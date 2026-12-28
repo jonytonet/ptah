@@ -79,7 +79,7 @@ class PermissionWhyCommandTest extends TestCase
         $this->grant($role, $obj, ['can_read' => true]);
 
         $this->artisan('ptah:permission:why', ['user' => 100, 'objKey' => 'shared.key', '--action' => 'read'])
-            ->expectsOutputToContain('CONCEDIDO')
+            ->expectsOutputToContain('GRANTED')
             ->assertExitCode(0);
     }
 
@@ -96,7 +96,7 @@ class PermissionWhyCommandTest extends TestCase
         config(['ptah.permissions.user_model' => WhyTestUser::class]);
 
         $this->artisan('ptah:permission:why', ['user' => 'fulano@example.com', 'objKey' => 'shared.key', '--action' => 'read'])
-            ->expectsOutputToContain('CONCEDIDO')
+            ->expectsOutputToContain('GRANTED')
             ->assertExitCode(0);
     }
 
@@ -106,7 +106,7 @@ class PermissionWhyCommandTest extends TestCase
         config(['ptah.permissions.user_model' => WhyTestUser::class]);
 
         $this->artisan('ptah:permission:why', ['user' => 'ghost@example.com', 'objKey' => 'shared.key'])
-            ->expectsOutputToContain('não encontrado')
+            ->expectsOutputToContain('not found')
             ->assertExitCode(1);
     }
 
@@ -114,7 +114,7 @@ class PermissionWhyCommandTest extends TestCase
     public function missing_piece_object_does_not_exist(): void
     {
         $this->artisan('ptah:permission:why', ['user' => 100, 'objKey' => 'ghost.key', '--action' => 'read'])
-            ->expectsOutputToContain('Nenhum PageObject encontrado')
+            ->expectsOutputToContain('No PageObject found')
             ->assertExitCode(1);
     }
 
@@ -127,7 +127,7 @@ class PermissionWhyCommandTest extends TestCase
         $this->assign(100, $role);
 
         $this->artisan('ptah:permission:why', ['user' => 100, 'objKey' => 'shared.key', '--action' => 'read'])
-            ->expectsOutputToContain('existe mas está inativo')
+            ->expectsOutputToContain('exists but is inactive')
             ->assertExitCode(1);
     }
 
@@ -140,7 +140,7 @@ class PermissionWhyCommandTest extends TestCase
         $this->assign(100, $role);
 
         $this->artisan('ptah:permission:why', ['user' => 100, 'objKey' => 'shared.key', '--action' => 'read'])
-            ->expectsOutputToContain('está inativa (PtahPage.is_active=false)')
+            ->expectsOutputToContain('is inactive (PtahPage.is_active=false)')
             ->assertExitCode(1);
     }
 
@@ -151,7 +151,7 @@ class PermissionWhyCommandTest extends TestCase
         $this->makeObject($page, 'shared.key');
 
         $this->artisan('ptah:permission:why', ['user' => 999, 'objKey' => 'shared.key', '--action' => 'read'])
-            ->expectsOutputToContain('não possui nenhum papel')
+            ->expectsOutputToContain('has no active role')
             ->assertExitCode(1);
     }
 
@@ -164,7 +164,7 @@ class PermissionWhyCommandTest extends TestCase
         $this->assign(100, $role);
 
         $this->artisan('ptah:permission:why', ['user' => 100, 'objKey' => 'shared.key', '--action' => 'read'])
-            ->expectsOutputToContain('Nenhum RolePermission vincula')
+            ->expectsOutputToContain('No RolePermission links')
             ->assertExitCode(1);
     }
 
@@ -207,7 +207,7 @@ class PermissionWhyCommandTest extends TestCase
         $this->grant($role, $obj, ['can_read' => true]);
 
         $this->artisan('ptah:permission:why', ['user' => 100, 'objKey' => 'shared.key', '--action' => 'read', '--company' => 7])
-            ->expectsOutputToContain('apenas para a(s) empresa(s)')
+            ->expectsOutputToContain('only in the company(ies)')
             ->assertExitCode(1);
     }
 
@@ -223,7 +223,7 @@ class PermissionWhyCommandTest extends TestCase
         $this->grant($role, $objB, ['can_read' => true]);
 
         $this->artisan('ptah:permission:why', ['user' => 100, 'objKey' => 'page-a::shared.key', '--action' => 'read'])
-            ->expectsOutputToContain('use a chave qualificada: page-b::shared.key')
+            ->expectsOutputToContain('use the qualified key: page-b::shared.key')
             ->assertExitCode(1);
     }
 

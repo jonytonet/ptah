@@ -88,18 +88,18 @@ class CliErrorFormatter
         $formatted = [];
 
         $labels = [
-            'field' => 'Campo',
-            'actual_value' => 'Valor atual',
-            'expected_value' => 'Valor esperado',
-            'expected_type' => 'Tipo esperado',
-            'line_number' => 'Linha do JSON',
-            'json_path' => 'Path JSON',
-            'section' => 'Seção',
+            'field' => 'Field',
+            'actual_value' => 'Current value',
+            'expected_value' => 'Expected value',
+            'expected_type' => 'Expected type',
+            'line_number' => 'JSON line',
+            'json_path' => 'JSON path',
+            'section' => 'Section',
             'model' => 'Model',
-            'available_options' => 'Opções válidas',
-            'suggestion' => 'Sugestão',
+            'available_options' => 'Valid options',
+            'suggestion' => 'Suggestion',
             'command' => 'Comando',
-            'option' => 'Opção',
+            'option' => 'Option',
             'argument' => 'Argumento',
         ];
 

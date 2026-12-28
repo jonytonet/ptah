@@ -38,7 +38,7 @@
     <div class="flex items-start justify-between">
         <div class="flex-1 min-w-0">
             <p class="text-sm ptah-c-stat_muted font-medium">{{ $title }}</p>
-            <p class="text-2xl md:text-3xl font-bold ptah-c-stat_value mt-1">{{ $value }}</p>
+            <p class="text-2xl md:text-3xl font-bold break-words ptah-c-stat_value mt-1">{{ $value }}</p>
 
             @if($trend)
                 <div class="flex items-center gap-1 mt-2">

@@ -260,7 +260,7 @@ class ModuleCommand extends Command
         if (is_dir($swaggerDir)) {
             $this->components->info('darkaonline/l5-swagger already installed — skipping composer require.');
         } else {
-            $this->components->task('Instalando darkaonline/l5-swagger', function () use (&$installError) {
+            $this->components->task('Installing darkaonline/l5-swagger', function () use (&$installError) {
                 try {
                     $process = new Process(
                         ['composer', 'require', 'darkaonline/l5-swagger'],

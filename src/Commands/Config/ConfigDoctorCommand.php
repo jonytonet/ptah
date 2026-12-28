@@ -281,7 +281,7 @@ class ConfigDoctorCommand extends Command
                 }
                 $handler = explode('@', $method, 2)[0];
                 if (! is_a($handler, BulkActionHandler::class, true)) {
-                    $this->line("🔴 <fg=red>bulk action without BulkActionHandler</> [{$label}] '".($ba['action'] ?? '?')."': '{$handler}' não implementa ".BulkActionHandler::class.' — desde a 1.49.0 a ação não é executada. Implemente handleBulkAction(array $ids, string $model, string $key)');
+                    $this->line("🔴 <fg=red>bulk action without BulkActionHandler</> [{$label}] '".($ba['action'] ?? '?')."': '{$handler}' does not implement ".BulkActionHandler::class.' — since 1.49.0 the action does not run. Implement handleBulkAction(array $ids, string $model, string $key)');
                     $errors++;
                 }
             }
@@ -299,7 +299,7 @@ class ConfigDoctorCommand extends Command
                     $this->line("🔧 <fg=green>fixed</> RBAC key [{$label}]: 'identifier' → 'permissionIdentifier'");
                     $fixed++;
                 } else {
-                    $this->line("🔴 <fg=red>legacy RBAC key</> [{$label}]: chave RBAC gravada em 'identifier' (legado); o runtime lê 'permissionIdentifier' — esta tela NÃO é gateada. Rode --fix");
+                    $this->line("🔴 <fg=red>legacy RBAC key</> [{$label}]: the RBAC key is saved in 'identifier' (legacy); the runtime reads 'permissionIdentifier' — this screen is NOT gated. Run --fix");
                     $errors++;
                 }
             }
@@ -361,13 +361,13 @@ class ConfigDoctorCommand extends Command
                     foreach ($selectFixes as [$section, $i, $key, $value, $field]) {
                         $config[$section][$i][$key] = $value;
                         unset($config[$section][$i]['options']);
-                        $this->line("🔧 <fg=green>fixed</> select options [{$label}] {$section}.{$field}: ".count($value).' opcao(oes) normalizada(s)');
+                        $this->line("🔧 <fg=green>fixed</> select options [{$label}] {$section}.{$field}: ".count($value).' option(s) normalized');
                     }
                     $row->update(['config' => $config]);
                     $fixed += count($selectFixes);
                 } else {
                     foreach ($selectFixes as [$section, $i, $key, $value, $field]) {
-                        $this->line("🔴 <fg=red>unrenderable select</> [{$label}] {$section}.{$field}: as opcoes nao estao no mapa label => value que a view le — o select renderiza vazio ou com uma opcao '0'. Rode --fix");
+                        $this->line("🔴 <fg=red>unrenderable select</> [{$label}] {$section}.{$field}: the options are not in the label => value map the view reads — the select renders empty or with an option '0'. Run --fix");
                     }
                     $errors += count($selectFixes);
                 }
@@ -393,7 +393,7 @@ class ConfigDoctorCommand extends Command
                     $this->line("🔧 <fg=green>fixed</> legacy styles key [{$label}]: 'styles' → 'contitionStyles' (".count($migrated).' rule(s) migrated)');
                     $fixed++;
                 } else {
-                    $this->line("🔴 <fg=red>legacy styles key</> [{$label}]: chave 'styles' gravada (legado); o runtime lê 'contitionStyles' — estas regras de estilo NÃO são aplicadas. Rode --fix");
+                    $this->line("🔴 <fg=red>legacy styles key</> [{$label}]: the key 'styles' is saved (legacy); the runtime reads 'contitionStyles' — these style rules are NOT applied. Run --fix");
                     $errors++;
                 }
             }
@@ -424,7 +424,7 @@ class ConfigDoctorCommand extends Command
                     $this->line("🔧 <fg=green>fixed</> dead actions section [{$label}]: ".count($deadActions)." action(s) moved into 'cols'");
                     $fixed++;
                 } else {
-                    $this->line("🔴 <fg=red>dead actions section</> [{$label}]: ".count($deadActions)." ação(ões) em 'actions' (gravadas pelo ptah:config --action antigo); a tabela lê ações como colunas 'action' em 'cols' — os botões NÃO aparecem. Rode --fix");
+                    $this->line("🔴 <fg=red>dead actions section</> [{$label}]: ".count($deadActions)." action(s) in 'actions' (saved by an old ptah:config --action); the table reads actions as 'action' columns in 'cols' — the buttons do NOT show. Run --fix");
                     $errors++;
                 }
             }
@@ -448,7 +448,7 @@ class ConfigDoctorCommand extends Command
                     $this->line("🔧 <fg=green>fixed</> legacy settings [{$label}]: ".implode(', ', $legacySet));
                     $fixed++;
                 } else {
-                    $this->line("🟡 <fg=yellow>legacy settings</> [{$label}]: ".implode(', ', $legacySet).' no topo da config — o runtime não lê (itemsPerPage → uiPreferences.perPage, exportEnabled → exportConfig.enabled; cache/paginação não existem). Rode --fix');
+                    $this->line("🟡 <fg=yellow>legacy settings</> [{$label}]: ".implode(', ', $legacySet).' at the top of the config — the runtime does not read it (itemsPerPage → uiPreferences.perPage, exportEnabled → exportConfig.enabled; cache/pagination do not exist). Run --fix');
                     $warnings++;
                 }
             }
@@ -460,7 +460,7 @@ class ConfigDoctorCommand extends Command
             //     screen unusable, only that one styling rule.
             foreach (($config['contitionStyles'] ?? []) as $styleIndex => $style) {
                 if (StyleRule::normalize($style) === null) {
-                    $this->line("🟡 <fg=yellow>unusable row style</> [{$label}] index {$styleIndex}: regra em 'contitionStyles' não normaliza (campo/estilo vazio ou condição desconhecida) — nunca será aplicada");
+                    $this->line("🟡 <fg=yellow>unusable row style</> [{$label}] index {$styleIndex}: the rule in 'contitionStyles' does not normalize (empty field/style or unknown condition) — it will never apply");
                     $warnings++;
                 }
             }
@@ -482,7 +482,7 @@ class ConfigDoctorCommand extends Command
 
                 if (! $this->permissionKeyExists($permissionKey)) {
                     $field = (string) ($col['colsNomeFisico'] ?? $colIndex);
-                    $this->line("🟡 <fg=yellow>unknown column permission key</> [{$label}] column '{$field}': '{$permissionKey}' não corresponde a nenhum ptah_page_objects registrado — a coluna fica invisível para todos, exceto MASTER, até que a chave seja cadastrada");
+                    $this->line("🟡 <fg=yellow>unknown column permission key</> [{$label}] column '{$field}': '{$permissionKey}' matches no registered ptah_page_objects — the column is invisible to everyone but MASTER until the key is registered");
                     $warnings++;
                 }
             }
@@ -503,7 +503,7 @@ class ConfigDoctorCommand extends Command
                 // (a) colsSDLimit non-numeric or < 1 — sdSettings() casts it to
                 //     int regardless, silently turning a typo into 0 or worse.
                 if (array_key_exists('colsSDLimit', $col) && (! is_numeric($col['colsSDLimit']) || (int) $col['colsSDLimit'] < 1)) {
-                    $this->line("🟡 <fg=yellow>searchdropdown: invalid colsSDLimit</> [{$label}] column '{$field}': '{$col['colsSDLimit']}' não é um inteiro >= 1 — sdSettings() usará o resultado do cast (int)");
+                    $this->line("🟡 <fg=yellow>searchdropdown: invalid colsSDLimit</> [{$label}] column '{$field}': '{$col['colsSDLimit']}' is not an integer >= 1 — sdSettings() will use the result of the (int) cast");
                     $warnings++;
                 }
 
@@ -511,7 +511,7 @@ class ConfigDoctorCommand extends Command
                 foreach (['colsSDMaskOne', 'colsSDMaskTwo', 'colsSDMaskThree'] as $maskKey) {
                     $mask = $col[$maskKey] ?? null;
                     if ($mask !== null && $mask !== 'defaultMask' && ! in_array($mask, SearchDropdownMask::builtins(), true)) {
-                        $this->line("🟡 <fg=yellow>searchdropdown: unknown mask</> [{$label}] column '{$field}': {$maskKey}='{$mask}' não é um mask nativo (".implode(', ', SearchDropdownMask::builtins()).') — o valor será exibido cru');
+                        $this->line("🟡 <fg=yellow>searchdropdown: unknown mask</> [{$label}] column '{$field}': {$maskKey}='{$mask}' is not a native mask (".implode(', ', SearchDropdownMask::builtins()).') — the value will show raw');
                         $warnings++;
                     }
                 }
@@ -545,7 +545,7 @@ class ConfigDoctorCommand extends Command
                         $this->line("🔧 <fg=green>fixed</> searchdropdown legacy key [{$label}] column '{$field}': '{$legacyKey}' → '{$canonicalKey}'");
                         $fixed++;
                     } else {
-                        $this->line("🟡 <fg=yellow>searchdropdown: legacy dialect key</> [{$label}] column '{$field}': '{$legacyKey}' gravado sem a chave canônica '{$canonicalKey}' — sdSettings() já lê o legado como fallback, mas rode --fix para normalizar");
+                        $this->line("🟡 <fg=yellow>searchdropdown: legacy dialect key</> [{$label}] column '{$field}': '{$legacyKey}' saved without the canonical key '{$canonicalKey}' — sdSettings() already reads the legacy one as a fallback, but run --fix to normalize it");
                         $warnings++;
                     }
                 }
@@ -553,7 +553,7 @@ class ConfigDoctorCommand extends Command
                 // (d) Malformed colsSDFilters — not valid JSON/array, so
                 //     sdNormalizeFilters() silently discards it (empty filter set).
                 if (array_key_exists('colsSDFilters', $col) && ! $this->sdFiltersLookValid($col['colsSDFilters'])) {
-                    $this->line("🟡 <fg=yellow>searchdropdown: malformed colsSDFilters</> [{$label}] column '{$field}': não é um JSON válido nem um array de filtros — será ignorado em runtime");
+                    $this->line("🟡 <fg=yellow>searchdropdown: malformed colsSDFilters</> [{$label}] column '{$field}': neither valid JSON nor an array of filters — it will be ignored at runtime");
                     $warnings++;
                 }
 
@@ -565,7 +565,7 @@ class ConfigDoctorCommand extends Command
                     foreach ($arrayCols as $arrayCol) {
                         $arrayCol = trim((string) $arrayCol);
                         if ($arrayCol !== '' && ! SqlIdentifier::isSafe($arrayCol)) {
-                            $this->line("🟡 <fg=yellow>searchdropdown: unsafe arraySearch column</> [{$label}] column '{$field}': '{$arrayCol}' rejeitado por SqlIdentifier — nunca entrará na busca");
+                            $this->line("🟡 <fg=yellow>searchdropdown: unsafe arraySearch column</> [{$label}] column '{$field}': '{$arrayCol}' rejected by SqlIdentifier — it will never be searched");
                             $warnings++;
                         }
                     }
@@ -573,7 +573,7 @@ class ConfigDoctorCommand extends Command
 
                 // (f) colsSDMode outside model|service — never aliases colsSDTipo.
                 if (array_key_exists('colsSDMode', $col) && ! in_array($col['colsSDMode'], ['model', 'service'], true)) {
-                    $this->line("🟡 <fg=yellow>searchdropdown: invalid colsSDMode</> [{$label}] column '{$field}': '{$col['colsSDMode']}' não é 'model' nem 'service' — não é usado como alias de colsSDTipo (default 'model' aplicado)");
+                    $this->line("🟡 <fg=yellow>searchdropdown: invalid colsSDMode</> [{$label}] column '{$field}': '{$col['colsSDMode']}' is neither 'model' nor 'service' — it is not used as an alias of colsSDTipo (default 'model' applied)");
                     $warnings++;
                 }
 
@@ -596,7 +596,7 @@ class ConfigDoctorCommand extends Command
                     }
 
                     if (! $inNamespace && $allowedNamespaces !== []) {
-                        $this->line("🟡 <fg=yellow>searchdropdown: service outside sd_service_namespaces</> [{$label}] column '{$field}': '{$serviceClass}' fora de ".implode(', ', $allowedNamespaces)." — hoje é apenas diagnóstico (config('ptah.crud.sd_service_namespaces'))");
+                        $this->line("🟡 <fg=yellow>searchdropdown: service outside sd_service_namespaces</> [{$label}] column '{$field}': '{$serviceClass}' outside ".implode(', ', $allowedNamespaces)." — today this is only a diagnosis (config('ptah.crud.sd_service_namespaces'))");
                         $warnings++;
                     }
                 }
@@ -607,7 +607,7 @@ class ConfigDoctorCommand extends Command
                 if ($sdTipo === 'service') {
                     $sdClass = self::sdServiceClass($col);
                     if ($sdClass !== null && ! is_a($sdClass, SearchDropdownSource::class, true)) {
-                        $this->line("🔴 <fg=red>searchdropdown: service without SearchDropdownSource</> [{$label}] column '{$field}': '{$sdClass}' não implementa ".SearchDropdownSource::class.' — desde a 1.49.0 o dropdown não retorna nada. Implemente searchDropdown(string $query, string $key)');
+                        $this->line("🔴 <fg=red>searchdropdown: service without SearchDropdownSource</> [{$label}] column '{$field}': '{$sdClass}' does not implement ".SearchDropdownSource::class.' — since 1.49.0 the dropdown returns nothing. Implement searchDropdown(string $query, string $key)');
                         $errors++;
                     }
                 }
@@ -638,7 +638,7 @@ class ConfigDoctorCommand extends Command
                     $this->line("🔧 <fg=green>fixed</> legacy filters key [{$label}]: 'filters' → 'customFilters' (".count($migrated).' filter(s) migrated)');
                     $fixed++;
                 } else {
-                    $this->line("🔴 <fg=red>legacy filters key</> [{$label}]: chave 'filters' gravada (legado); o runtime lê 'customFilters' — estes filtros NÃO são aplicados. Rode --fix");
+                    $this->line("🔴 <fg=red>legacy filters key</> [{$label}]: the key 'filters' is saved (legacy); the runtime reads 'customFilters' — these filters are NOT applied. Run --fix");
                     $errors++;
                 }
             }
@@ -722,7 +722,7 @@ class ConfigDoctorCommand extends Command
             $specific = array_values(array_filter($routes, fn (string $r) => $r !== ''));
 
             if ($hasGlobal && $specific !== []) {
-                $this->line("ℹ️  <fg=cyan>route fallback</> [{$canonical}]: global config aplica-se às rotas sem config própria; ".count($specific).' route-specific ('.implode(', ', $specific).') sobrepõe(m) a global apenas na(s) sua(s) rota(s)');
+                $this->line("ℹ️  <fg=cyan>route fallback</> [{$canonical}]: the global config applies to routes without a config of their own; ".count($specific).' route-specific ('.implode(', ', $specific).') override(s) the global one only on its own route(s)');
             }
         }
 
@@ -735,7 +735,7 @@ class ConfigDoctorCommand extends Command
             $modelNames = array_keys($models);
 
             if (count($modelNames) > 1) {
-                $this->line("🟡 <fg=yellow>permissionIdentifier collision</> '{$identifier}': compartilhado pelos models ".implode(', ', $modelNames).' — a resolução de permissão é global por esse identificador (crossgrant entre telas)');
+                $this->line("🟡 <fg=yellow>permissionIdentifier collision</> '{$identifier}': shared by the models ".implode(', ', $modelNames).' — permissions resolve globally by this identifier (cross-grant between screens)');
                 $warnings++;
             }
         }
@@ -755,7 +755,7 @@ class ConfigDoctorCommand extends Command
 
             if ($pageSlugs->count() > 1) {
                 $qualifiedForms = $pageSlugs->map(fn ($slug) => "{$slug}::{$key}")->implode(', ');
-                $this->line("🟡 <fg=yellow>obj_key collision</> '{$key}': compartilhado pelas páginas ".implode(', ', $pageSlugs->all())." — a resolução do mapa bare é global por obj_key (crossgrant entre páginas); use a chave qualificada para desambiguar: {$qualifiedForms}");
+                $this->line("🟡 <fg=yellow>obj_key collision</> '{$key}': shared by the pages ".implode(', ', $pageSlugs->all())." — the bare map resolves globally by obj_key (cross-grant between pages); use the qualified key to disambiguate: {$qualifiedForms}");
                 $warnings++;
             }
         }
@@ -783,7 +783,7 @@ class ConfigDoctorCommand extends Command
             }
 
             foreach ($scopedMasterBindings as $binding) {
-                $this->line("🔴 <fg=red>SECURITY ALERT — MASTER scoped by company_id</> user_id={$binding->user_id} role='{$binding->role?->name}' company_id={$binding->company_id}: MASTER é global (PermissionService::queryIsMaster() ignora company_id) — este vínculo NÃO restringe o acesso à empresa indicada, embora pareça que sim");
+                $this->line("🔴 <fg=red>SECURITY ALERT — MASTER scoped by company_id</> user_id={$binding->user_id} role='{$binding->role?->name}' company_id={$binding->company_id}: MASTER is global (PermissionService::queryIsMaster() ignores company_id) — this binding does NOT restrict access to that company, although it looks like it does");
                 $warnings++;
             }
         }

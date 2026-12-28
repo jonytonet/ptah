@@ -152,8 +152,12 @@ class ScaffoldCommand extends Command
             default => 'Web',
         };
         $this->line("  <fg=gray>Table: {$table} | Fields: ".count($fields).
-            " | Modo: {$modeLabel}</>");
+            " | Mode: {$modeLabel}</>");
         $this->newLine();
+
+        if ($withApi) {
+            $this->prepareApi();
+        }
 
         // ── Run generators ───────────────────────────────────────────────
         $results = $this->runGenerators($context);
@@ -171,6 +175,28 @@ class ScaffoldCommand extends Command
         }
 
         return $hasError ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * The generated API needs routes/api.php with Sanctum, and the base classes of
+     * the api module. A new application has neither, and its API would answer 500.
+     */
+    protected function prepareApi(): void
+    {
+        // Both run composer, which a test suite must not do.
+        if ($this->laravel->runningUnitTests()) {
+            return;
+        }
+
+        if (! file_exists(base_path('routes/api.php'))) {
+            $this->components->info('First API of this application: running install:api (Sanctum and routes/api.php).');
+            $this->call('install:api', ['--without-migration-prompt' => true]);
+        }
+
+        if (! file_exists(app_path('Http/Controllers/API/BaseApiController.php'))) {
+            $this->components->info('Enabling the api module of ptah.');
+            $this->call('ptah:module', ['module' => 'api']);
+        }
     }
 
     // ── Entity syntax validation ────────────────────────────────────────────────

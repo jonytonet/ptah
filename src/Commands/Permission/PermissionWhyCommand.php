@@ -53,14 +53,14 @@ class PermissionWhyCommand extends Command
         $userId = $this->resolveUser($userArg);
 
         if ($userId === null) {
-            $this->components->error("Usuário '{$userArg}' não encontrado (nem como ID numérico, nem como e-mail em ".config('ptah.permissions.user_model', 'App\Models\User').').');
+            $this->components->error("User '{$userArg}' not found (neither as a numeric ID nor as an e-mail in ".config('ptah.permissions.user_model', 'App\Models\User').').');
 
             return self::FAILURE;
         }
 
         $action = strtolower((string) $this->option('action'));
         if (! in_array($action, PermissionService::ACTIONS, true)) {
-            $this->components->error("Ação inválida: '{$action}'. Válidas: ".implode(', ', PermissionService::ACTIONS).'.');
+            $this->components->error("Invalid action: '{$action}'. Valid: ".implode(', ', PermissionService::ACTIONS).'.');
 
             return self::FAILURE;
         }
@@ -78,11 +78,11 @@ class PermissionWhyCommand extends Command
         $this->printBinds($userId, $allObjects);
 
         $this->newLine();
-        $this->line('Resultado por ação (via PermissionService::check()):');
+        $this->line('Result per action (via PermissionService::check()):');
         foreach (PermissionService::ACTIONS as $a) {
             $result = $service->check($userId, $objKey, $a, $companyId);
-            $marker = $a === $action ? '  ← ação solicitada (--action)' : '';
-            $this->line(($result ? '  <fg=green>✔ concedido</> ' : '  <fg=red>✘ negado</>    ').$a.$marker);
+            $marker = $a === $action ? '  ← the action asked for (--action)' : '';
+            $this->line(($result ? '  <fg=green>✔ granted</> ' : '  <fg=red>✘ denied</>  ').$a.$marker);
         }
 
         $granted = $service->check($userId, $objKey, $action, $companyId);
@@ -90,14 +90,14 @@ class PermissionWhyCommand extends Command
         $this->newLine();
 
         if ($granted) {
-            $this->components->info("CONCEDIDO: o usuário pode '{$action}' em '{$objKey}'.");
+            $this->components->info("GRANTED: the user can '{$action}' on '{$objKey}'.");
 
             return self::SUCCESS;
         }
 
         [, $message] = $this->diagnose($bareObjKey, $pageSlug, $section, $action, $companyId, $userId, $allObjects);
-        $this->components->error("NEGADO: o usuário NÃO pode '{$action}' em '{$objKey}'.");
-        $this->line("Peça faltante: {$message}");
+        $this->components->error("DENIED: the user can NOT '{$action}' on '{$objKey}'.");
+        $this->line("What is missing: {$message}");
 
         return self::FAILURE;
     }
@@ -159,13 +159,13 @@ class PermissionWhyCommand extends Command
      */
     protected function printCompanyContext(?string $companyOption, ?int $companyId): void
     {
-        $this->line('<fg=cyan>Contexto de empresa:</>');
+        $this->line('<fg=cyan>Company context:</>');
 
         if ($companyOption !== null) {
             $this->line("  --company informado: {$companyId}");
         } else {
-            $this->line('  --company NÃO informado. Em console não há sessão HTTP: PermissionService::resolveCompanyId() resulta em null.');
-            $this->line('  ⚠ Apenas grants GLOBAIS (UserRole.company_id IS NULL) serão considerados. Use --company=<id> para simular uma empresa específica.');
+            $this->line('  --company NOT given. The console has no HTTP session: PermissionService::resolveCompanyId() returns null.');
+            $this->line('  ⚠ Only GLOBAL grants (UserRole.company_id IS NULL) count. Use --company=<id> to simulate a company.');
         }
 
         $this->newLine();
@@ -177,12 +177,12 @@ class PermissionWhyCommand extends Command
      */
     protected function printUserRoles(int $userId, ?int $companyId): void
     {
-        $this->line('<fg=cyan>Papéis (UserRole) do usuário:</>');
+        $this->line('<fg=cyan>Roles (UserRole) of the user:</>');
 
         $userRoles = UserRole::withTrashed()->where('user_id', $userId)->with('role')->get();
 
         if ($userRoles->isEmpty()) {
-            $this->line('  (nenhum UserRole encontrado para este usuário)');
+            $this->line('  (no UserRole found for this user)');
             $this->newLine();
 
             return;
@@ -198,25 +198,25 @@ class PermissionWhyCommand extends Command
             $reasons = [];
 
             if ($ur->trashed()) {
-                $reasons[] = 'removido (soft-deleted)';
+                $reasons[] = 'removed (soft-deleted)';
             }
             if (! $ur->is_active) {
                 $reasons[] = 'UserRole.is_active=false';
             }
             if (! $roleIsRole) {
-                $reasons[] = 'role inexistente';
+                $reasons[] = 'the role does not exist';
             } elseif (! $role->is_active) {
                 $reasons[] = 'Role.is_active=false';
             }
             if ($companyId !== null && $ur->company_id !== null && $ur->company_id !== $companyId) {
-                $reasons[] = "empresa diferente (bind={$ur->company_id}, contexto={$companyId})";
+                $reasons[] = "another company (binding={$ur->company_id}, context={$companyId})";
             }
 
-            $status = $reasons === [] ? '<fg=green>CONTA</>' : '<fg=red>NÃO CONTA</> — '.implode('; ', $reasons);
+            $status = $reasons === [] ? '<fg=green>COUNTS</>' : '<fg=red>DOES NOT COUNT</> — '.implode('; ', $reasons);
 
             $this->line(sprintf(
                 "  role='%s' is_master=%s is_active=%s company_id=%s trashed=%s → %s",
-                $roleIsRole ? $role->name : '(role ausente)',
+                $roleIsRole ? $role->name : '(role missing)',
                 $roleIsRole && $role->is_master ? 'true' : 'false',
                 $ur->is_active ? 'true' : 'false',
                 $ur->company_id === null ? 'null (global)' : (string) $ur->company_id,
@@ -236,12 +236,12 @@ class PermissionWhyCommand extends Command
      */
     protected function printPageObjects(string $bareObjKey): Collection
     {
-        $this->line("<fg=cyan>PageObjects com obj_key='{$bareObjKey}':</>");
+        $this->line("<fg=cyan>PageObjects with obj_key='{$bareObjKey}':</>");
 
         $objects = PageObject::where('obj_key', $bareObjKey)->with('page')->get();
 
         if ($objects->isEmpty()) {
-            $this->line('  (nenhum PageObject encontrado)');
+            $this->line('  (no PageObject found)');
             $this->newLine();
 
             return $objects;
@@ -253,7 +253,7 @@ class PermissionWhyCommand extends Command
 
             $this->line(sprintf(
                 "  page='%s' (is_active=%s) section='%s' is_active=%s",
-                $pageIsPage ? $page->slug : '(página ausente)',
+                $pageIsPage ? $page->slug : '(page missing)',
                 $pageIsPage && $page->is_active ? 'true' : 'false',
                 $obj->section,
                 $obj->is_active ? 'true' : 'false',
@@ -261,7 +261,7 @@ class PermissionWhyCommand extends Command
         }
 
         if ($objects->pluck('page.slug')->filter()->unique()->count() > 1) {
-            $this->line("  ⚠ obj_key COLIDE entre páginas — use a chave qualificada 'page::obj_key' para desambiguar.");
+            $this->line("  ⚠ obj_key COLLIDES between pages — use the qualified key 'page::obj_key' to disambiguate.");
         }
 
         $this->newLine();
@@ -277,10 +277,10 @@ class PermissionWhyCommand extends Command
      */
     protected function printBinds(int $userId, Collection $allObjects): void
     {
-        $this->line('<fg=cyan>RolePermissions (papel × objeto):</>');
+        $this->line('<fg=cyan>RolePermissions (role × object):</>');
 
         if ($allObjects->isEmpty()) {
-            $this->line('  (sem PageObject para cruzar — nada a mostrar)');
+            $this->line('  (no PageObject to match — nothing to show)');
             $this->newLine();
 
             return;
@@ -296,7 +296,7 @@ class PermissionWhyCommand extends Command
             ->get();
 
         if ($binds->isEmpty()) {
-            $this->line('  (nenhum RolePermission vincula os papéis do usuário a este obj_key)');
+            $this->line('  (no RolePermission links the roles of the user to this obj_key)');
             $this->newLine();
 
             return;
@@ -314,8 +314,8 @@ class PermissionWhyCommand extends Command
 
             $this->line(sprintf(
                 "  role='%s' page='%s' section='%s' can_create=%s can_read=%s can_update=%s can_delete=%s trashed=%s",
-                $roleIsRole ? $role->name : '(role ausente)',
-                $pageIsPage ? $page->slug : '(página ausente)',
+                $roleIsRole ? $role->name : '(role missing)',
+                $pageIsPage ? $page->slug : '(page missing)',
                 $pageObjectIsPageObject ? $pageObject->section : '',
                 $bind->can_create ? 'true' : 'false',
                 $bind->can_read ? 'true' : 'false',
@@ -359,16 +359,16 @@ class PermissionWhyCommand extends Command
         // 1. Nonexistent object.
         if ($filtered->isEmpty()) {
             $where = $pageSlug !== null
-                ? " na página '{$pageSlug}'".($section !== null ? " / seção '{$section}'" : '')
+                ? " on the page '{$pageSlug}'".($section !== null ? " / section '{$section}'" : '')
                 : '';
 
-            return ['objeto_inexistente', "Nenhum PageObject encontrado para obj_key='{$bareObjKey}'{$where}."];
+            return ['objeto_inexistente', "No PageObject found for obj_key='{$bareObjKey}'{$where}."];
         }
 
         // 2. Inactive object.
         $activeOnly = $filtered->filter(fn (PageObject $o) => $o->is_active);
         if ($activeOnly->isEmpty()) {
-            return ['objeto_inativo', "O objeto '{$bareObjKey}' existe mas está inativo (PageObject.is_active=false)."];
+            return ['objeto_inativo', "The object '{$bareObjKey}' exists but is inactive (PageObject.is_active=false)."];
         }
 
         // 3. Inactive page.
@@ -381,7 +381,7 @@ class PermissionWhyCommand extends Command
             $firstPage = $activeOnly->first()->page;
             $slug = $firstPage instanceof PtahPage ? $firstPage->slug : '(desconhecida)';
 
-            return ['pagina_inativa', "O objeto '{$bareObjKey}' está ativo, mas a página '{$slug}' está inativa (PtahPage.is_active=false)."];
+            return ['pagina_inativa', "The object '{$bareObjKey}' is active, but the page '{$slug}' is inactive (PtahPage.is_active=false)."];
         }
 
         // 4. No active role at all.
@@ -393,7 +393,7 @@ class PermissionWhyCommand extends Command
         });
 
         if ($activeUserRoles->isEmpty()) {
-            return ['nenhum_papel_ativo', 'O usuário não possui nenhum papel (role) ativo — nenhum UserRole ativo aponta para um Role ativo.'];
+            return ['nenhum_papel_ativo', 'The user has no active role — no active UserRole points to an active Role.'];
         }
 
         $roleIds = $activeUserRoles->pluck('role_id')->unique()->values();
@@ -427,25 +427,25 @@ class PermissionWhyCommand extends Command
                         ->values()
                         ->implode(', ');
 
-                    return ['grant_em_outra_pagina', "Existe um grant válido para obj_key='{$bareObjKey}' em outra página — use a chave qualificada: {$suggestions}"];
+                    return ['grant_em_outra_pagina', "There is a valid grant for obj_key='{$bareObjKey}' on another page — use the qualified key: {$suggestions}"];
                 }
             }
 
             $roleNames = $activeUserRoles->pluck('role.name')->filter()->implode(', ');
 
-            return ['nenhum_bind', "Nenhum RolePermission vincula os papéis ativos do usuário ({$roleNames}) a este objeto."];
+            return ['nenhum_bind', "No RolePermission links the active roles of the user ({$roleNames}) to this object."];
         }
 
         // 6. can_{action}=false on every bind found (trashed or not).
         $anyFlagTrue = $binds->contains(fn (RolePermission $b) => (bool) $b->{"can_{$action}"});
         if (! $anyFlagTrue) {
-            return ['can_action_false', "Existe vínculo (RolePermission) mas can_{$action}=false para todos os papéis ativos do usuário neste objeto."];
+            return ['can_action_false', "The link (RolePermission) exists, but can_{$action}=false in every active role of the user for this object."];
         }
 
         // 7. Bind trashed — the only flag=true binds are soft-deleted.
         $activeGrantingBinds = $binds->filter(fn (RolePermission $b) => ! $b->trashed() && (bool) $b->{"can_{$action}"});
         if ($activeGrantingBinds->isEmpty()) {
-            return ['bind_trashed', "O vínculo que concede can_{$action}=true foi removido (RolePermission soft-deleted)."];
+            return ['bind_trashed', "The link that gave can_{$action}=true was removed (RolePermission soft-deleted)."];
         }
 
         // 8. Grant scoped to a different company.
@@ -456,13 +456,13 @@ class PermissionWhyCommand extends Command
         if (! $companyOk) {
             $companies = $matchingUserRoles->pluck('company_id')->unique()
                 ->map(fn ($c) => $c === null ? 'global' : (string) $c)->implode(', ');
-            $current = $companyId === null ? 'nenhuma empresa (null)' : "empresa {$companyId}";
+            $current = $companyId === null ? 'no company (null)' : "company {$companyId}";
 
-            return ['grant_em_outra_empresa', "Existe um grant válido, mas apenas para a(s) empresa(s) [{$companies}] — o contexto atual é {$current}."];
+            return ['grant_em_outra_empresa', "There is a valid grant, but only in the company(ies) [{$companies}] — the context is {$current}."];
         }
 
         // Every layer checked out yet check() still denied — should not
         // happen; surfaced rather than silently reporting a wrong reason.
-        return ['indeterminado', 'Não foi possível determinar a peça exata faltante — possível inconsistência entre este diagnóstico e o motor (PermissionService::check()). Revise manualmente.'];
+        return ['indeterminado', 'The exact missing piece could not be determined — this diagnosis and the engine (PermissionService::check()) may disagree. Review it by hand.'];
     }
 }

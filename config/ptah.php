@@ -743,7 +743,7 @@ return [
         'audit_retention_days' => (int) env('PTAH_PERMISSION_AUDIT_RETENTION_DAYS', 90),
         'multi_company' => env('PTAH_MULTI_COMPANY', true),
         'allow_guest' => env('PTAH_PERMISSION_ALLOW_GUEST', false),
-        'admin_name' => env('PTAH_ADMIN_NAME', 'Administrador'),
+        'admin_name' => env('PTAH_ADMIN_NAME', 'Admin'),
         'admin_email' => env('PTAH_ADMIN_EMAIL', 'admin@admin.com'),
         // Initial admin password. Leave PTAH_ADMIN_PASSWORD unset to have a strong
         // random password generated and shown ONCE during installation. There is

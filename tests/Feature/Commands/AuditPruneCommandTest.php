@@ -94,7 +94,7 @@ class AuditPruneCommandTest extends TestCase
     public function an_empty_table_is_a_no_op(): void
     {
         $this->artisan('ptah:audit-prune', ['--days' => 90])
-            ->expectsOutputToContain('Nenhum registro')
+            ->expectsOutputToContain('No audit record')
             ->assertExitCode(0);
 
         $this->assertSame(0, PermissionAudit::query()->count());

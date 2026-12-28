@@ -7,6 +7,7 @@ namespace Ptah\Tests\Feature\Generators;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Generators\CrudConfigGenerator;
 use Ptah\Models\CrudConfig;
+use Ptah\Support\FieldDefinition;
 
 /**
  * Covers the database-backed CRUD config: column mapping per field type,
@@ -71,5 +72,16 @@ class CrudConfigGeneratorTest extends GeneratorTestCase
 
         $this->assertFalse($generator->shouldRun($this->context(withApi: true, withViews: false)));
         $this->assertTrue($generator->shouldRun($this->context()));
+    }
+
+    #[Test]
+    public function a_field_with_a_time_gets_an_input_with_a_time(): void
+    {
+        $map = new \ReflectionMethod(CrudConfigGenerator::class, 'mapTipo');
+        $tipo = fn (string $type) => $map->invoke(new CrudConfigGenerator($this->files), new FieldDefinition('due_at', $type, true, false, 0, 0, []));
+
+        $this->assertSame('date', $tipo('date'));
+        $this->assertSame('datetime-local', $tipo('datetime'));
+        $this->assertSame('datetime-local', $tipo('timestamp'));
     }
 }
