@@ -7,6 +7,8 @@
     Generate your system's entire structure in minutes — you focus only on the business logic.<br>
     Built for AI agents: the architecture comes ready, so the agent spends a fraction of the tokens.
   </p>
+
+  <p><a href="https://jonytonet.github.io/ptah/"><strong>Website</strong></a>: screenshots, comparisons and the PHP, Rust and Go versions</p>
 </div>
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue)](https://php.net)
