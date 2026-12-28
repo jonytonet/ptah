@@ -9,6 +9,24 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.71.2] - 2026-12-28
+
+### Fixed
+
+- **Company module on Laravel 13: the second login answered 500.** New Laravel 13 applications ship
+  `cache.serializable_classes = false`, so a cache store that serializes (database, file, Redis) does
+  not give objects back, and the companies were cached as models. From the second read on,
+  `getUserCompanies()`, `getDefault()` and `getById()` threw a `TypeError`, and the list of companies
+  was queried on every read. They are now cached as plain rows. No action needed: entries of an
+  earlier version are read again.
+
+### Changed
+
+- **The totals of a screen are one query.** Each total was a query of its own over the whole filtered
+  table, and the React/Vue listing ran them twice and also counted a trash it does not show. On a
+  screen with four totals, that was nine reads of the table besides the page and its count; now it
+  is one. A query that groups, limits, or is a union still runs one query per total.
+
 ## [1.71.1] - 2026-12-27
 
 ### Fixed
