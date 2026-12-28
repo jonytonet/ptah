@@ -3,14 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Ptah — a configuration-driven CRUD engine for Laravel, in PHP, Rust and Go. Your system's entire structure in minutes; you write only the business logic.">
+<meta name="description" content="Ptah is an open source admin panel and CRUD generator for Laravel, in PHP, Rust and Go. One command writes the entity; the screen is configuration. MIT license.">
 <meta property="og:title" content="Ptah — Enterprise Structure. Startup Speed.">
 <meta property="og:description" content="A configuration-driven CRUD engine for Laravel, in PHP, Rust and Go. The same screen in the three, born from a row in the database.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jonytonet.github.io/ptah/">
 <meta property="og:image" content="https://jonytonet.github.io/ptah/og.png">
 <link rel="canonical" href="https://jonytonet.github.io/ptah/">
+<meta name="keywords" content="Laravel admin panel, Laravel CRUD generator, Laravel scaffolding, low-code Laravel, Livewire CRUD, Laravel React admin, Laravel Vue admin, Laravel for Rust, Laravel for Go, AI coding agents, MCP">
+<meta name="author" content="jonytonet">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:site_name" content="Ptah">
+<meta property="og:image:alt" content="Ptah: CRUD engine for Laravel in PHP, Rust and Go">
+<link rel="alternate" type="text/plain" href="https://jonytonet.github.io/ptah/llms.txt" title="Ptah for AI agents (llms.txt)">
+<link rel="sitemap" type="application/xml" href="https://jonytonet.github.io/ptah/sitemap.xml">
 <link rel="icon" href="favicon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://jonytonet.github.io/ptah/#website",
+   "url": "https://jonytonet.github.io/ptah/",
+   "name": "Ptah",
+   "inLanguage": [
+    "en",
+    "pt-BR"
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://jonytonet.github.io/ptah/#software",
+   "name": "Ptah",
+   "url": "https://jonytonet.github.io/ptah/",
+   "image": "https://jonytonet.github.io/ptah/og.png",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Windows, macOS, Linux",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "license": "https://opensource.org/license/mit",
+   "author": {
+    "@type": "Person",
+    "name": "jonytonet",
+    "url": "https://github.com/jonytonet"
+   },
+   "description": "Open source admin panel, CRUD generator and low-code screen engine for Laravel, in PHP, Rust and Go. One command writes the structure of an entity, and its screen is configuration in the database.",
+   "featureList": [
+    "CRUD scaffolding with one command",
+    "Listings with search, filters, sorting, totals and grouping",
+    "Forms with validation and searchable dropdowns",
+    "Roles and permissions",
+    "Login with two-factor authentication",
+    "Dashboard, kanban and calendar",
+    "Excel and PDF export, spreadsheet import",
+    "JSON API with an OpenAPI document",
+    "MCP tools and commands for AI coding agents"
+   ],
+   "softwareHelp": "https://github.com/jonytonet/ptah/tree/main/docs",
+   "sameAs": [
+    "https://github.com/jonytonet/ptah",
+    "https://packagist.org/packages/jonytonet/ptah",
+    "https://crates.io/crates/laravel-rust-ptah",
+    "https://pkg.go.dev/github.com/jonytonet/laravel-go-ptah",
+    "https://www.npmjs.com/package/@ptah-ui/kit"
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://jonytonet.github.io/ptah/#php-package",
+   "name": "jonytonet/ptah",
+   "description": "CRUD generator and admin panel for Laravel, with screens in Livewire, React or Vue. Install: composer require jonytonet/ptah",
+   "programmingLanguage": "PHP",
+   "runtimePlatform": "Laravel 11, 12 or 13; PHP 8.2 or newer",
+   "codeRepository": "https://github.com/jonytonet/ptah",
+   "license": "https://opensource.org/license/mit",
+   "author": {
+    "@type": "Person",
+    "name": "jonytonet",
+    "url": "https://github.com/jonytonet"
+   },
+   "url": "https://jonytonet.github.io/ptah/#php",
+   "sameAs": [
+    "https://packagist.org/packages/jonytonet/ptah"
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://jonytonet.github.io/ptah/#rust-package",
+   "name": "laravel-rust-ptah",
+   "description": "CRUD generator and admin panel for Laravel for Rust, with screens in React or Vue. Beta. Install: cargo add laravel-rust-ptah",
+   "programmingLanguage": "Rust",
+   "runtimePlatform": "Laravel for Rust 0.2; Rust 1.99 or newer; PostgreSQL",
+   "codeRepository": "https://github.com/jonytonet/laravel-rust-ptah",
+   "license": "https://opensource.org/license/mit",
+   "author": {
+    "@type": "Person",
+    "name": "jonytonet",
+    "url": "https://github.com/jonytonet"
+   },
+   "url": "https://jonytonet.github.io/ptah/#rust",
+   "sameAs": [
+    "https://crates.io/crates/laravel-rust-ptah"
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://jonytonet.github.io/ptah/#go-package",
+   "name": "laravel-go-ptah",
+   "description": "CRUD generator and admin panel for Laravel for Go, with screens in React or Vue. Beta. Install: go get github.com/jonytonet/laravel-go-ptah",
+   "programmingLanguage": "Go",
+   "runtimePlatform": "Laravel for Go 0.7; Go 1.27; PostgreSQL",
+   "codeRepository": "https://github.com/jonytonet/laravel-go-ptah",
+   "license": "https://opensource.org/license/mit",
+   "author": {
+    "@type": "Person",
+    "name": "jonytonet",
+    "url": "https://github.com/jonytonet"
+   },
+   "url": "https://jonytonet.github.io/ptah/#go",
+   "sameAs": [
+    "https://pkg.go.dev/github.com/jonytonet/laravel-go-ptah"
+   ]
+  }
+ ]
+}
+</script>
 <meta name="twitter:card" content="summary_large_image">
 <title>Ptah — CRUD engine for Laravel in PHP, Rust and Go</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">

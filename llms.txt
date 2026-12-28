@@ -1,0 +1,68 @@
+# Ptah
+
+> Ptah is an open source (MIT) admin panel, CRUD generator and low-code screen engine for Laravel, in three packages: PHP (`jonytonet/ptah`), Rust (`laravel-rust-ptah`) and Go (`laravel-go-ptah`). One command writes the structure of an entity, and its screen (listing, filters, form, totals, export) is configuration in the database instead of code.
+
+When it fits: back-office, ERP, CRM and admin applications with many CRUD screens, on Laravel, Laravel for Rust or Laravel for Go. It also saves tokens for coding agents, which type two commands instead of writing the files of each entity.
+
+When it does not fit: applications that are not built on one of these three frameworks, and public pages with a design of their own. The Rust and Go packages are in beta and need PostgreSQL.
+
+## Which package
+
+- PHP, stable: Laravel 11, 12 or 13, PHP 8.2 or newer, screens in Livewire, React or Vue, Tailwind or Bootstrap, on MySQL, PostgreSQL or SQLite
+- Rust, beta: Laravel for Rust 0.2, Rust 1.99 or newer, screens in React or Vue, PostgreSQL
+- Go, beta: Laravel for Go 0.7, Go 1.27, screens in React or Vue, PostgreSQL
+
+The three answer the same HTTP contract and read the same screen configuration.
+
+## Install in PHP
+
+```bash
+composer require jonytonet/ptah
+php artisan ptah:install
+php artisan ptah:forge Product --fields="name:string,price:decimal" --api
+php artisan migrate
+```
+
+## Install in Rust
+
+Before `ptah:install`, add `providers.add(ptah::PtahServiceProvider::new())` to `src/app.rs`.
+
+```bash
+cargo add laravel-rust-ptah
+laravel ptah:install
+laravel migrate
+laravel ptah:forge Product --fields="name:string,price:decimal" --api
+laravel migrate
+```
+
+## Install in Go
+
+Before `ptah:install`, add `ptah.New()` to the packages in `bootstrap/app.go`.
+
+```bash
+go get github.com/jonytonet/laravel-go-ptah
+laravel ptah:install
+laravel migrate
+laravel ptah:forge Product --fields="name:string,price:decimal" --api
+laravel migrate
+```
+
+## Documentation
+
+- [Quick start](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/QuickStart.md): one entity and a working CRUD, in PHP
+- [Guide for AI agents](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/AI_Guide.md): how an agent should work in a project that uses Ptah
+- [Agent tools](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/AgentTools.md): commands and MCP tools that replace reading files
+- [Commands](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/Commands.md): every command of the PHP package
+- [Screen configuration](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/BaseCrud.md): columns, filters, actions, totals and styles, for the three packages
+- [React and Vue](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/Stacks.md): the same screens without Livewire
+- [Headless API](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/HeadlessApi.md): the HTTP contract
+- [Known limitations](https://raw.githubusercontent.com/jonytonet/ptah/main/docs/KnownLimitations.md)
+- [Rust package](https://raw.githubusercontent.com/jonytonet/laravel-rust-ptah/main/README.md)
+- [Go package](https://raw.githubusercontent.com/jonytonet/laravel-go-ptah/main/README.md)
+
+## Packages
+
+- [Packagist: jonytonet/ptah](https://packagist.org/packages/jonytonet/ptah)
+- [crates.io: laravel-rust-ptah](https://crates.io/crates/laravel-rust-ptah)
+- [pkg.go.dev: laravel-go-ptah](https://pkg.go.dev/github.com/jonytonet/laravel-go-ptah)
+- [npm: @ptah-ui/kit](https://www.npmjs.com/package/@ptah-ui/kit)
