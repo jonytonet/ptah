@@ -8,7 +8,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { CrudController, CrudState, Words } from '../core';
-import { focusFirstField, formSections, formSubtitle, formTitle, lockBodyScroll, modalButton, needsDiscardConfirm, submitLabel } from '../core/crud/form';
+import { conflictSides, focusFirstField, formSections, formSubtitle, formTitle, lockBodyScroll, modalButton, needsDiscardConfirm, submitLabel } from '../core/crud/form';
 import { PtahFormField, PtahFormSection } from './crud/form';
 import { PtahCrudFormChanges, PtahCrudFormDraft, PtahCrudSaveAndNew } from './crud/extras';
 import { PtahCrudRecordButtons } from './crud/records';
@@ -154,6 +154,16 @@ onBeforeUnmount(() => {
                     </div>
                     <template v-else>
                         <p v-if="form.errors._general" class="pc-alert" role="alert">{{ form.errors._general }}</p>
+                        <ul v-if="form.conflicts?.length" class="pc-conflicts">
+                            <li v-for="conflict in form.conflicts" :key="conflict.field" class="pc-conflict">
+                                <strong>{{ conflict.label }}</strong>
+                                <div v-for="side in conflictSides(conflict, t)" :key="side.keep" class="pc-conflict-side">
+                                    <span class="pc-conflict-head">{{ side.heading }}</span>
+                                    <span class="pc-conflict-value">{{ side.text }}</span>
+                                    <button type="button" :class="modalButton('flat-primary', true)" :aria-label="`${side.button}: ${conflict.label}`" @click="touch(), crud.resolveConflict(conflict.field, side.keep)">{{ side.button }}</button>
+                                </div>
+                            </li>
+                        </ul>
                         <p v-if="form.slow" class="pc-alert" role="alert">{{ t.saveSlow }}</p>
                         <PtahCrudFormDraft :crud="crud" :locale="locale" />
                         <PtahCrudFormChanges :crud="crud" />

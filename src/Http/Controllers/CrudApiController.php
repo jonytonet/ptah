@@ -146,10 +146,26 @@ class CrudApiController extends Controller
     {
         $crud = $this->runtime($request, $screen, 'canUpdate');
 
-        $result = $crud->update($id, $this->data($request), $this->files($request));
-        abort_if($result === null, 404);
+        $base = $request->input('base');
+        $base = is_string($base) ? json_decode($base, true) : $base;
 
-        return response()->json($result, $result['ok'] ? 200 : 422);
+        $result = $crud->update($id, $this->data($request), $this->files($request), is_array($base) ? $base : []);
+
+        if ($result === null) {
+            // The form was open and the record went away: say it on the form.
+            abort_unless(is_array($base) && $base !== [], 404);
+
+            return response()->json([
+                'ok' => false, 'id' => null, 'errors' => ['_general' => trans('ptah::ui.crud_record_gone')],
+                'messages' => [], 'redirect' => null,
+            ], 404);
+        }
+
+        return response()->json($result, match (true) {
+            $result['ok'] => 200,
+            isset($result['conflicts']) => 409,
+            default => 422,
+        });
     }
 
     public function destroy(Request $request, string $screen, int $id): JsonResponse

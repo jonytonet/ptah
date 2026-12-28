@@ -88,6 +88,7 @@ class CrudConfigApiController extends Controller
         'featureImportMode' => 'string',
         'featureImportKey' => 'string',
         'featureFormDraft' => 'bool',
+        'featureConflictCheck' => 'bool',
         'featureHistory' => 'bool',
         'featureAttachments' => 'bool',
         'kanbanField' => 'string',

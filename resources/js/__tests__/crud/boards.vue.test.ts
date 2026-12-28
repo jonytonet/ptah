@@ -106,7 +106,7 @@ describe('boards (Vue)', () => {
 
         await fireEvent.update(select, 'doing');
         await waitFor(() => expect(within(column('Fazendo')).getByText('Orçar cliente A')).toBeTruthy());
-        expect(server.calls.find((call) => call.path === '/crud/tasks/1/move')?.body).toEqual({ value: 'doing' });
+        expect(server.calls.find((call) => call.path === '/crud/tasks/1/move')?.body).toEqual({ value: 'doing', from: 'todo' });
         await waitFor(() => expect(toasts(crud)).toContain('Registro salvo com sucesso'));
         expect(server.tasks().find((task) => task.id === 1)?.status).toBe('doing');
     });

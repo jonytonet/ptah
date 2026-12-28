@@ -2482,4 +2482,19 @@ return [
     'guide_code_btn_export_page' => 'Export (only the "sales" Page)',
     'guide_code_abort_msg' => 'Not allowed to create orders',
 
+    // -- 1.72.0 two people editing --
+    'crud_conflict_by' => ':name changed this record while you were editing it.',
+    'crud_conflict_someone' => 'Another person changed this record while you were editing it.',
+    'crud_conflict_self' => 'You changed this record in another window.',
+    'crud_conflict_choose' => 'Nothing was saved yet: choose a value for each field below and save again.',
+    'crud_conflict_yours' => 'Your value',
+    'crud_conflict_current' => 'Saved value',
+    'crud_conflict_keep_mine' => 'Keep mine',
+    'crud_conflict_use_theirs' => 'Use the saved one',
+    'crud_conflict_new_file' => 'New file',
+    'crud_conflict_merged' => 'Also kept, changed while you were editing: :fields.',
+    'crud_conflict_merged_by' => 'Also kept, changed by :name while you were editing: :fields.',
+    'crud_record_gone' => 'This record was deleted or is no longer available. Your changes were not saved.',
+    'kanban_already_moved' => 'This card was already moved by another person. The board was updated.',
+    'cfg_feature_conflict_check' => 'Warn when two people edit the same record',
 ];

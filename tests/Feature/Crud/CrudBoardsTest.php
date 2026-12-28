@@ -386,4 +386,18 @@ class CrudBoardsTest extends TestCase
         $this->assertSame(4, substr_count($html, 'style="color: inherit"'));
         $this->assertSame(1, substr_count($html, 'style="color: var(--ptah-text)"'));
     }
+
+    #[Test]
+    public function a_card_somebody_else_already_moved_stays_where_it_is(): void
+    {
+        $task = BoardTask::create(['title' => 'X', 'status' => 'todo', 'company_id' => 1]);
+        $task->update(['status' => 'doing']);
+
+        $this->crud()->call('moveCard', $task->id, 'done', 'todo')
+            ->assertDispatched('ptah-toast', title: trans('ptah::ui.kanban_already_moved'));
+        $this->assertSame('doing', $task->refresh()->status);
+
+        $this->crud()->call('moveCard', $task->id, 'done', 'doing');
+        $this->assertSame('done', $task->refresh()->status);
+    }
 }

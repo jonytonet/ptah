@@ -8,7 +8,7 @@
 import type { CrudController, FormState } from '../controller';
 import { controlOf } from '../form';
 import type { Words } from '../i18n';
-import type { Field, Schema } from '../types';
+import type { Field, FieldConflict, Schema } from '../types';
 
 /** `:name` placeholders of a word, filled. */
 export const fillWord = (template: string, values: Record<string, string>) => template.replace(/:(\w+)/g, (whole, name: string) => (name in values ? values[name] : whole));
@@ -64,6 +64,23 @@ export function lockBodyScroll(): () => void {
     return () => {
         body.style.overflow = before;
     };
+}
+
+// ── Two people editing ──────────────────────────────────────────────────────
+
+export interface ConflictSide {
+    keep: 'mine' | 'theirs';
+    heading: string;
+    text: string;
+    button: string;
+}
+
+/** The two values of a field two people changed, each with its button. */
+export function conflictSides(conflict: FieldConflict, t: Words): ConflictSide[] {
+    return [
+        { keep: 'mine', heading: t.conflictYours, text: conflict.mine, button: t.conflictKeepMine },
+        { keep: 'theirs', heading: t.conflictSaved, text: conflict.theirs, button: t.conflictUseSaved },
+    ];
 }
 
 // ── Sections ────────────────────────────────────────────────────────────────

@@ -46,7 +46,7 @@ export const PREVIEW = 'http://localhost/storage/fotos/alfa.png';
  * a redirect (name "Redirect") or a 422 (no name). `slowOpen` holds the
  * "create" answer until `release()`.
  */
-export function fakeForm(options: { formDraft?: boolean; slowOpen?: boolean; holdLookup?: boolean } = {}) {
+export function fakeForm(options: { formDraft?: boolean; slowOpen?: boolean; holdLookup?: boolean; conflict?: boolean; gone?: boolean } = {}) {
     const calls: FormCall[] = [];
     let release: () => void = () => undefined;
     const held = new Promise<void>((resolve) => {
@@ -107,6 +107,7 @@ export function fakeForm(options: { formDraft?: boolean; slowOpen?: boolean; hol
                 title: 'Editar Conta',
                 subtitle: 'Altere os campos e salve',
                 previews: { photo: PREVIEW },
+                ...(options.conflict || options.gone ? { base: { name: 'n1', region: 'r1', price: 'p1' } } : {}),
             });
         }
         if (path === '/lookup/region') {
@@ -123,6 +124,21 @@ export function fakeForm(options: { formDraft?: boolean; slowOpen?: boolean; hol
         }
         if ((path === '' && method === 'POST') || path === '/1') {
             const data = (body?.data ?? {}) as Record<string, unknown>;
+            if (options.gone && path === '/1') {
+                return json(404, { ok: false, id: null, errors: { _general: 'Este registro foi excluído.' }, messages: [], redirect: null });
+            }
+            // Another person changed the name, the region and the price; this one, the name and the region.
+            if (options.conflict && path === '/1' && (body?.base as Record<string, string>).name === 'n1') {
+                return json(409, {
+                    ok: false, id: null, errors: { _general: 'Bruno alterou este registro.' }, messages: [], redirect: null,
+                    conflicts: [
+                        { field: 'name', label: 'Nome', theirs: 'Beta', mine: String(data.name), value: 'Beta', base: 'n2' },
+                        { field: 'region', label: 'Região', theirs: 'Norte', mine: 'Sul', value: 'norte', base: 'r2' },
+                    ],
+                    merged: [{ field: 'price', label: 'Preço', value: 99, text: null, base: 'p2' }],
+                    changedBy: { name: 'Bruno', at: null, self: false },
+                });
+            }
             if (!data.name) {
                 return json(422, { ok: false, id: null, errors: { name: 'Nome é obrigatório.' }, messages: [], redirect: null });
             }

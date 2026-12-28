@@ -2081,6 +2081,13 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-fm .pc-error { margin: .25rem 0 0; color: var(--ptah-danger-strong, var(--pc-danger)); font-size: .75rem; }
 .ptah-dark .pc-fm .pc-error, .dark .pc-fm .pc-error { color: var(--ptah-danger-lite, var(--pc-danger)); }
 .pc-fm .pc-alert { margin: 0 0 1rem; padding: .75rem 1rem; border-left: 4px solid var(--pc-danger); border-radius: .375rem; background: color-mix(in srgb, var(--pc-danger) 10%, var(--pc-raised)); color: var(--pc-text-strong); }
+/* Two people editing the same record. */
+.pc-conflicts { display: grid; gap: .75rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.pc-conflict { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem 1rem; padding: .75rem; border: 1px solid var(--pc-line); border-radius: .375rem; background: var(--pc-raised); font-size: .875rem; }
+.pc-conflict > strong { grid-column: 1 / -1; color: var(--pc-text-strong); }
+.pc-conflict-side { display: flex; flex-direction: column; align-items: flex-start; gap: .375rem; min-width: 0; }
+.pc-conflict-head { color: var(--pc-text-muted); font-size: .75rem; }
+.pc-conflict-value { max-width: 100%; color: var(--ptah-text, var(--pc-text)); overflow-wrap: anywhere; }
 /* .ptah-c-form_ro */
 .pc-fm .pc-readonly { min-height: 2.5rem; padding: .625rem .75rem; border: 1px solid var(--pc-line); border-radius: .375rem; background: var(--pc-field-muted); color: var(--ptah-text, var(--pc-text)); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Section heading: text-[11px] semibold uppercase tracking-wider + a hairline. */

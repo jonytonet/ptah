@@ -9,6 +9,24 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.72.0] - 2026-12-28
+
+### Added
+
+- **Two people on the same record no longer erase each other's changes.** Until now the last save won.
+  When they change different fields, both changes are kept and a message names the fields. When they
+  change the same field, nothing is saved: the form shows both values, who changed it and when, and asks
+  which one to keep. A form whose record was deleted says so. It works on Livewire, React and Vue, and is
+  **on by default**. `PTAH_CRUD_CONFLICT_CHECK=false` turns it off for every screen, and
+  `conflictCheck.enabled` for one screen, also in the config editor.
+- **Kanban: a card that another person already moved is not moved again.** The board says so and reloads.
+- **HTTP API:** the form answers `base`, the update accepts it and may answer `409`. A client that does
+  not send `base` works as before. See [HeadlessApi.md](docs/HeadlessApi.md#writes).
+
+### Fixed
+
+- **A toast with `color: 'info'` had no background** on Livewire, so its text was drawn over the page.
+
 ## [1.71.3] - 2026-12-28
 
 ### Fixed

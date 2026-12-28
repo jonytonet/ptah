@@ -735,7 +735,7 @@ final class CrudRuntime extends BaseCrud
                 ? 'ptah::ui.form_required_hint'
                 : ($editing ? 'ptah::ui.modal_edit_subtitle' : 'ptah::ui.modal_create_subtitle')),
             'previews' => (object) $this->imagePreviews(),
-        ];
+        ] + ($editing && $this->formBase !== [] ? ['base' => $this->formBase] : []);
     }
 
     /**
@@ -1205,11 +1205,13 @@ final class CrudRuntime extends BaseCrud
     /**
      * @param  array<string, mixed>  $data  only the fields being changed
      * @param  array<array-key, mixed>  $files  uploads of `image` fields, by field
-     * @return array{ok: bool, id: mixed, errors: object, messages: list<array<string, mixed>>}|null null: not in scope
+     * @param  array<array-key, mixed>  $base  the `base` the form opened with; a client that does not send it is not checked
+     * @return array<string, mixed>|null null: not in scope
      */
-    public function update(int $id, array $data, array $files = []): ?array
+    public function update(int $id, array $data, array $files = [], array $base = []): ?array
     {
         $this->openEdit($id);
+        $this->formBase = array_filter(array_intersect_key($base, $this->formBase), 'is_string');
 
         if ($this->editingId === null) {
             return null;
@@ -1253,6 +1255,10 @@ final class CrudRuntime extends BaseCrud
     private function saveResult(): array
     {
         $ok = $this->formErrors === [] && $this->dispatched('crud-saved');
+        if ($this->formConflicts !== []) {
+            // The client has these values in the form now: it says which fields came.
+            $this->announceMerged();
+        }
 
         return [
             'ok' => $ok,
@@ -1261,7 +1267,35 @@ final class CrudRuntime extends BaseCrud
             'errors' => (object) $this->formErrors,
             'messages' => $this->toastMessages(),
             'redirect' => $ok ? $this->saveRedirect() : null,
-        ];
+        ] + ($this->formConflicts === [] ? [] : $this->conflictResult());
+    }
+
+    /**
+     * Both people changed a field: what the client needs to ask, and to go on
+     * from what is stored now. `value` goes to the input, `theirs` and `mine`
+     * are the texts to show.
+     *
+     * @return array{conflicts: list<array<string, mixed>>, merged: list<array<string, mixed>>, changedBy: array<string, mixed>}
+     */
+    private function conflictResult(): array
+    {
+        $conflicts = [];
+        foreach ($this->formConflicts as $field => $conflict) {
+            $conflicts[] = ['field' => $field] + $conflict;
+        }
+
+        $merged = [];
+        foreach ($this->formMerged as $field => $label) {
+            $merged[] = [
+                'field' => $field,
+                'label' => $label,
+                'value' => $this->formData[$field] ?? null,
+                'text' => $this->sdLabels[$field] ?? null,
+                'base' => $this->formBase[$field] ?? '',
+            ];
+        }
+
+        return ['conflicts' => $conflicts, 'merged' => $merged, 'changedBy' => $this->formChangedBy];
     }
 
     /**

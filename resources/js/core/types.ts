@@ -246,6 +246,30 @@ export interface FormPayload {
     subtitle?: string;
     /** URLs of the stored images, by field. */
     previews?: Record<string, string>;
+    /** A fingerprint per field of what the form opened with: goes back on save. */
+    base?: Record<string, string>;
+}
+
+/** A field two people changed: the save stopped, and the person chooses. */
+export interface FieldConflict {
+    field: string;
+    label: string;
+    /** The two values as text. */
+    theirs: string;
+    mine: string;
+    /** The stored value, as the input takes it. */
+    value: unknown;
+    base: string;
+}
+
+/** A field only the other person changed: the form takes it. */
+export interface MergedField {
+    field: string;
+    label: string;
+    value: unknown;
+    /** The label of a searchdropdown value. */
+    text: string | null;
+    base: string;
 }
 
 export interface SaveResult {
@@ -255,6 +279,9 @@ export interface SaveResult {
     messages: Message[];
     /** Where an after-save hook sends the user. */
     redirect?: string | null;
+    /** Two people edited the record (409): what each field needs. */
+    conflicts?: FieldConflict[];
+    merged?: MergedField[];
 }
 
 export interface ActionResult {

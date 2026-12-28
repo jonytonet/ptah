@@ -246,13 +246,15 @@ export const PtahCrudKanban = defineComponent({
             ++seq;
             board.value = withCardMoved(before, id, from, to);
             try {
-                const result = await moveCard(props.crud.api, props.crud.screen, id, to);
+                const result = await moveCard(props.crud.api, props.crud.screen, id, to, from);
                 result.messages.forEach((message) => props.crud.toast(message.text, message.level));
                 if (!result.ok) {
                     board.value = before;
                     if (result.messages.length === 0) {
                         props.crud.toast(t.value.moveNotAllowed, 'warn');
                     }
+                    // Somebody else may have moved it: the board as it is now.
+                    void load();
 
                     return;
                 }

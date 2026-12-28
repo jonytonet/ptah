@@ -7,6 +7,7 @@ import { NO_FEATURES } from './types';
 import type {
     Features,
     Field,
+    FieldConflict,
     FormPayload,
     ListState,
     LookupItem,
@@ -16,6 +17,7 @@ import type {
     Row,
     RowAction,
     RowId,
+    SaveResult,
     Schema,
     Total,
     GroupBreak,
@@ -61,6 +63,10 @@ export interface FormState {
     subtitle?: string;
     /** URLs of the stored images, by field. */
     previews?: Record<string, string>;
+    /** What the form opened with, a fingerprint per field (from the server). */
+    base?: Record<string, string>;
+    /** Fields another person changed too: each waits for "mine" or "theirs". */
+    conflicts?: FieldConflict[];
 }
 
 export interface CrudState {
@@ -551,6 +557,7 @@ export class CrudController {
             title: typeof payload.title === 'string' ? payload.title : undefined,
             subtitle: typeof payload.subtitle === 'string' ? payload.subtitle : undefined,
             previews: this.labels(payload.previews),
+            base: payload.base && !Array.isArray(payload.base) ? payload.base : undefined,
         };
     }
 
@@ -685,6 +692,47 @@ export class CrudController {
         this.set({ form: { ...form, files } });
     }
 
+    /** The form with what only the other person changed (a save that stopped on a conflict). */
+    private merged(form: FormState, result: SaveResult): FormState {
+        return (result.merged ?? []).reduce((open, item) => this.taking(open, item.field, item.value, item.text, item.base), form);
+    }
+
+    private taking(form: FormState, field: string, value: unknown, label: string | null, base: string): FormState {
+        const labels = { ...form.labels };
+        const previews = { ...form.previews };
+        const files = { ...form.files };
+        delete labels[field];
+        delete previews[field];
+        delete files[field];
+        if (label !== null) {
+            labels[field] = label;
+        }
+
+        return { ...form, data: { ...form.data, [field]: value }, labels, previews, files, base: { ...form.base, [field]: base } };
+    }
+
+    /** "Keep mine" or "Use the saved one" for a field two people changed. */
+    resolveConflict(field: string, keep: 'mine' | 'theirs'): void {
+        const form = this.state.form;
+        const conflict = form?.conflicts?.find((item) => item.field === field);
+        if (!form || !conflict) {
+            return;
+        }
+
+        const lookup = this.field(field)?.type === 'searchdropdown';
+        const next =
+            keep === 'theirs'
+                ? this.taking(form, field, conflict.value, lookup ? conflict.theirs : null, conflict.base)
+                : { ...form, base: { ...form.base, [field]: conflict.base } };
+        const conflicts = form.conflicts!.filter((item) => item !== conflict);
+        const errors = { ...form.errors };
+        if (conflicts.length === 0) {
+            delete errors._general;
+        }
+
+        this.set({ form: { ...next, conflicts, errors } });
+    }
+
     closeForm(): void {
         this.openSeq++;
         this.opening = null;
@@ -710,14 +758,15 @@ export class CrudController {
         this.timers.add(guard);
 
         try {
-            const result = await this.api.save(this.screen, form.id, form.data, form.files);
+            const result = await this.api.save(this.screen, form.id, form.data, form.files, form.base);
             clearTimeout(guard);
             this.timers.delete(guard);
             this.say(result.messages);
 
             if (!result.ok) {
                 const errors = result.errors && !Array.isArray(result.errors) ? result.errors : {};
-                this.set({ form: { ...(this.state.form ?? form), saving: false, errors } });
+                const open = this.merged(this.state.form ?? form, result);
+                this.set({ form: { ...open, saving: false, errors, conflicts: result.conflicts ?? [] } });
 
                 return false;
             }

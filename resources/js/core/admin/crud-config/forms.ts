@@ -989,6 +989,7 @@ export function generalBlocks(ctx: BuildContext): FormBlock[] {
     const features: FormNode[] = [
         { kind: 'check', key: 'featureImport', label: t.cfg_feature_import, tip: t.cfg_feature_import },
         { kind: 'check', key: 'featureFormDraft', label: t.cfg_feature_form_draft, tip: t.cfg_feature_form_draft },
+        { kind: 'check', key: 'featureConflictCheck', label: t.cfg_feature_conflict_check, tip: t.cfg_feature_conflict_check },
         { kind: 'check', key: 'featureHistory', label: t.cfg_feature_history, tip: t.cfg_feature_history },
         { kind: 'check', key: 'featureAttachments', label: t.cfg_feature_attachments, tip: t.cfg_feature_attachments },
         { kind: 'note', tone: 'muted', text: t.cfg_feature_model_hint },

@@ -15,6 +15,7 @@ use Ptah\Livewire\BaseCrud\Concerns\HasCrudAttachments;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudBoards;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudBulkActions;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudColumns;
+use Ptah\Livewire\BaseCrud\Concerns\HasCrudConflicts;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudDeletion;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudExport;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudFilters;
@@ -70,6 +71,9 @@ class BaseCrud extends Component
 
     // Column visibility and ordering
     use HasCrudColumns;
+
+    // Two people editing the same record
+    use HasCrudConflicts;
 
     // Delete / restore / soft-delete
     use HasCrudDeletion;

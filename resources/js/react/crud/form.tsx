@@ -38,6 +38,7 @@ import {
     optionLines,
     placeholderOf,
     readonlyText,
+    conflictSides,
     savedPreview,
     specialOf,
     stepOf,
@@ -736,6 +737,32 @@ export function PtahCrudFormModal({ crud, state, t, locale }: PtahCrudFormModalP
                                         <p className="pc-alert" role="alert">
                                             {form.errors._general}
                                         </p>
+                                    )}
+                                    {!!form.conflicts?.length && (
+                                        <ul className="pc-conflicts">
+                                            {form.conflicts.map((conflict) => (
+                                                <li key={conflict.field} className="pc-conflict">
+                                                    <strong>{conflict.label}</strong>
+                                                    {conflictSides(conflict, t).map((side) => (
+                                                        <div key={side.keep} className="pc-conflict-side">
+                                                            <span className="pc-conflict-head">{side.heading}</span>
+                                                            <span className="pc-conflict-value">{side.text}</span>
+                                                            <button
+                                                                type="button"
+                                                                className={modalButton('flat-primary', true)}
+                                                                aria-label={`${side.button}: ${conflict.label}`}
+                                                                onClick={() => {
+                                                                    setDirty(true);
+                                                                    crud.resolveConflict(conflict.field, side.keep);
+                                                                }}
+                                                            >
+                                                                {side.button}
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </li>
+                                            ))}
+                                        </ul>
                                     )}
                                     {form.slow && (
                                         <p className="pc-alert" role="alert">

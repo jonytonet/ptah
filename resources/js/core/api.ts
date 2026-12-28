@@ -237,16 +237,34 @@ export class PtahApi {
     }
 
     /** Create (`id` null) or update. With files the request is multipart, on POST. */
-    save(screen: string, id: RowId | null, data: Record<string, unknown>, files: Record<string, File> = {}): Promise<SaveResult> {
+    /** `base` is what the form opened with: the server uses it to see what another person changed. */
+    async save(screen: string, id: RowId | null, data: Record<string, unknown>, files: Record<string, File> = {}, base?: Record<string, string>): Promise<SaveResult> {
+        try {
+            return await this.write(screen, id, data, files, base);
+        } catch (error) {
+            // 409: two people changed the same field; 404: the record went
+            // away. With the reasons in the body, both are answers.
+            const body = error instanceof ApiError && [404, 409].includes(error.status) ? (error.body as SaveResult | null) : null;
+            if (body && body.ok === false && body.errors) {
+                return { ...body, messages: body.messages ?? [] };
+            }
+            throw error;
+        }
+    }
+
+    private write(screen: string, id: RowId | null, data: Record<string, unknown>, files: Record<string, File>, base?: Record<string, string>): Promise<SaveResult> {
         const path = this.crud(screen, id === null ? '' : `/${id}`);
         const names = Object.keys(files);
 
         if (names.length === 0) {
-            return this.request(id === null ? 'POST' : 'PUT', path, { data });
+            return this.request(id === null ? 'POST' : 'PUT', path, base ? { data, base } : { data });
         }
 
         const form = new FormData();
         form.append('data', JSON.stringify(data));
+        if (base) {
+            form.append('base', JSON.stringify(base));
+        }
         for (const name of names) {
             form.append(`files[${name}]`, files[name]);
         }

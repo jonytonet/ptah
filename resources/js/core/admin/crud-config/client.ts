@@ -43,6 +43,7 @@ export interface ConfigSettings {
     featureImportMode: string;
     featureImportKey: string;
     featureFormDraft: boolean;
+    featureConflictCheck: boolean;
     featureHistory: boolean;
     featureAttachments: boolean;
     kanbanField: string;

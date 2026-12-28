@@ -106,7 +106,8 @@ class BoardsApiController extends Controller
         }
 
         $before = count(self::toasts($crud));
-        $crud->moveCard($id, $value);
+        $from = $request->input('from');
+        $crud->moveCard($id, $value, is_string($from) || is_int($from) ? (string) $from : null);
         $messages = array_slice(self::toasts($crud), $before);
 
         // No word at all: the record was not found through scopedQuery() —

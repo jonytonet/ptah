@@ -2484,4 +2484,19 @@ return [
     'guide_code_btn_export_page' => 'Exportar (só a Página "vendas")',
     'guide_code_abort_msg' => 'Sem permissão para criar pedidos',
 
+    // -- 1.72.0 two people editing --
+    'crud_conflict_by' => ':name alterou este registro enquanto você editava.',
+    'crud_conflict_someone' => 'Outra pessoa alterou este registro enquanto você editava.',
+    'crud_conflict_self' => 'Você alterou este registro em outra janela.',
+    'crud_conflict_choose' => 'Nada foi salvo ainda: escolha o valor de cada campo abaixo e salve de novo.',
+    'crud_conflict_yours' => 'Seu valor',
+    'crud_conflict_current' => 'Valor salvo',
+    'crud_conflict_keep_mine' => 'Manter o meu',
+    'crud_conflict_use_theirs' => 'Usar o salvo',
+    'crud_conflict_new_file' => 'Arquivo novo',
+    'crud_conflict_merged' => 'Também foi mantido o que mudou enquanto você editava: :fields.',
+    'crud_conflict_merged_by' => 'Também foi mantido o que :name mudou enquanto você editava: :fields.',
+    'crud_record_gone' => 'Este registro foi excluído ou não está mais disponível. Suas alterações não foram salvas.',
+    'kanban_already_moved' => 'Outra pessoa já moveu este cartão. O quadro foi atualizado.',
+    'cfg_feature_conflict_check' => 'Avisar quando duas pessoas editam o mesmo registro',
 ];

@@ -78,7 +78,7 @@ All under `/{prefix}/crud`, named `ptah.api.crud.*`.
 | `GET` | `/{screen}` | One page of the listing |
 | `GET` | `/{screen}/{id}` | A record's form data |
 | `POST` | `/{screen}` | Create — body `{"data": {...}}` |
-| `PUT` | `/{screen}/{id}` | Update — body `{"data": {...}}`, only the fields being changed |
+| `PUT` | `/{screen}/{id}` | Update — body `{"data": {...}}`, only the fields being changed; add `base` to [check for conflicts](#writes) |
 | `DELETE` | `/{screen}/{id}` | Delete (soft when the model soft-deletes) |
 | `POST` | `/{screen}/{id}/restore` | Restore from the trash |
 | `GET` | `/{screen}/create` | The defaults of a new record's form |
@@ -202,6 +202,33 @@ object comes in `schema.preferences`, so one call draws the screen.
 `messages` are the toasts the Livewire screen would have shown (a hook's
 refusal, "cannot delete: has orders"…).
 
+**Two people on the same record** (1.72.0). `GET /{screen}/{id}` also answers `base`: one opaque
+fingerprint for each field. Send it back in the update, `{"data": {...}, "base": {...}}`, and the server
+compares each field with what is saved now. In a multipart request `base` is a JSON string, like `data`.
+
+- A field that only the other person changed keeps their value. The answer is `200`, with a second
+  message at level `info` that names these fields.
+- A field that both changed stops the save, with `409`:
+
+```json
+// 409
+{
+  "ok": false, "id": null,
+  "messages": [{ "text": "Also kept, changed by Ana while you were editing: Stock.", "level": "info" }],
+  "errors": { "_general": "Ana changed this record while you were editing it. ..." },
+  "conflicts": [{ "field": "name", "label": "Name", "theirs": "Bolt M8", "mine": "Bolt M10", "value": "Bolt M8", "base": "5f0c..." }],
+  "merged": [{ "field": "stock", "label": "Stock", "value": 7, "text": null, "base": "91ab..." }],
+  "changedBy": { "name": "Ana", "at": "28/12/2026 14:30", "self": false }
+}
+```
+
+`theirs` and `mine` are texts to show; `value` is the saved value, to put in the form when the person
+chooses it. `self` is true when the same user saved it in another window. To save again, replace the
+`base` of each field in `conflicts` and `merged` with the new one, and put the `value` of each `merged`
+field in the form. A record deleted meanwhile answers `404` with the reason in `errors._general`. Without
+`base` nothing is compared, as before. A kanban move accepts `from`, the column in which the person saw
+the card: when the card is no longer there, the answer is `422`.
+
 **Files.** An `image` field is uploaded in a multipart request: `data` as a
 JSON string and the file under `files[field]`. Send an update with files as
 `POST /{screen}/{id}` (PHP only parses a multipart body on POST). Size, real
@@ -229,6 +256,7 @@ a large export that goes to the queue answers a message instead.
 |---|---|
 | `403` | The screen (or the action) is not allowed for this user |
 | `404` | Unknown screen, or a record outside this screen's scope |
+| `409` | Another person changed the same field; the body says which ([Writes](#writes)) |
 | `422` | Validation failed, or the action was refused with a reason |
 
 ## What holds, because it is the same code

@@ -28,7 +28,7 @@
             @if ($kanbanCanMove && ! $isOther && ! $isLocked)
                 @dragover="if (accepts(@js($column['value']))) { $event.preventDefault(); over = @js($column['value']) }"
                 @dragleave="over = null"
-                @drop.prevent="over = null; accepts(@js($column['value'])) && $wire.moveCard($event.dataTransfer.getData('text/plain'), @js($column['value']))"
+                @drop.prevent="over = null; accepts(@js($column['value'])) && $wire.moveCard($event.dataTransfer.getData('text/plain'), @js($column['value']), from)"
             @endif
             aria-label="{{ $column['label'] }}">
             <header class="flex items-center justify-between px-3 py-2 border-b" style="border-color: var(--ptah-line); background: var(--ptah-panel)">
@@ -65,7 +65,7 @@
                             <label class="sr-only" for="kanban-move-{{ $card['id'] }}">{{ __('ptah::ui.kanban_move_to') }}</label>
                             <select id="kanban-move-{{ $card['id'] }}"
                                 class="mt-2 w-full text-xs rounded-md px-1.5 py-1 ptah-c-fp_input ptah-c-control"
-                                x-on:change="$wire.moveCard(@js((string) $card['id']), $event.target.value)">
+                                x-on:change="$wire.moveCard(@js((string) $card['id']), $event.target.value, @js($column['value']))">
                                 {{-- 1.61.0: o card ja na coluna Fechado mostrava "Mover para:
                                      Fechado". Agora o seletor sempre comeca em "Mover para…" e so
                                      oferece as OUTRAS colunas. --}}

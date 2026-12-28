@@ -47,6 +47,7 @@ trait HasCrudForm
         $this->sdResults = [];
         $this->sdLabels = [];
         $this->imageUploads = [];
+        $this->resetConflicts();
         $this->formInstanceKey = ($this->formInstanceKey + 1) % 999;
 
         // Uma chave por campo, na ordem do formulario (1.60.1). Vazio, o
@@ -118,6 +119,32 @@ trait HasCrudForm
         }
 
         $this->editingId = $id;
+        $this->formData = $this->formValuesFrom($record);
+        $this->trackConflicts($record);
+
+        $this->formErrors = [];
+        $this->sdSearches = [];
+        $this->sdResults = [];
+        $this->imageUploads = [];
+        $this->formInstanceKey = ($this->formInstanceKey + 1) % 999;
+
+        // Pre-populate searchdropdown labels
+        $this->preloadSdLabels($record);
+
+        $this->showModal = true;
+        $this->dispatch('ptah:form-ready');
+        $this->announceFormDraft('edit');
+    }
+
+    /**
+     * A record as the form shows it.
+     *
+     * @return array<string, mixed>
+     */
+    protected function formValuesFrom(Model $record): array
+    {
+        $before = $this->formData;
+
         // So o que a tela configurou: toArray() mandava ao navegador TODO
         // atributo nao-$hidden (custo, limite de credito...) de uma tela que
         // nem o mostra (auditoria de 28/09/2026, 1.41.10). Coluna de relacao
@@ -155,18 +182,10 @@ trait HasCrudForm
             }
         }
 
-        $this->formErrors = [];
-        $this->sdSearches = [];
-        $this->sdResults = [];
-        $this->imageUploads = [];
-        $this->formInstanceKey = ($this->formInstanceKey + 1) % 999;
+        $values = $this->formData;
+        $this->formData = $before;
 
-        // Pre-populate searchdropdown labels
-        $this->preloadSdLabels($record);
-
-        $this->showModal = true;
-        $this->dispatch('ptah:form-ready');
-        $this->announceFormDraft('edit');
+        return $values;
     }
 
     /**
@@ -214,6 +233,7 @@ trait HasCrudForm
         $this->formData = [];
         $this->formErrors = [];
         $this->imageUploads = [];
+        $this->resetConflicts();
     }
 
     public function save(): void
@@ -233,6 +253,16 @@ trait HasCrudForm
 
         $this->creating = true;
         $this->formErrors = [];
+
+        // What another person changed since the form opened comes first: the
+        // rules below must see the record as it will be (1.72.0).
+        $current = $this->editingId ? $this->scopedQuery()?->find($this->editingId) : null;
+        if ($this->editingId && $this->conflictCheckEnabled() && ! $this->reconcileForm($current)) {
+            $this->creating = false;
+            $this->dispatch('ptah:form-invalid');
+
+            return;
+        }
 
         // Rich validation via FormValidatorService (required, email, min, max, regex, CPF, etc.)
         $formCols = $this->getFormCols();
@@ -290,7 +320,6 @@ trait HasCrudForm
         // Valor de searchdropdown escolhido pelo cliente: precisa ser um que o
         // dropdown ofereceria (mesma empresa, mesmos filtros). Num update, o
         // valor que o registro ja tinha segue valendo (1.41.7).
-        $current = $this->editingId ? $this->scopedQuery()?->find($this->editingId) : null;
         foreach ($formCols as $col) {
             $field = (string) ($col['colsNomeFisico'] ?? '');
             $value = $this->formData[$field] ?? null;
@@ -368,7 +397,16 @@ trait HasCrudForm
                 // detalhe (se forem colunas do form) e movia o registro para outra
                 // empresa ou outro pai (auditoria de 28/09/2026, 1.41.7).
                 $data = $this->applyWriteScope($data, $modelInstance);
-                $record->update($data);
+                // Once more, right before writing: the rules, the uploads and the
+                // hooks above took time. What changed in between is not written.
+                $merged = $this->formMerged;
+                if ($this->conflictCheckEnabled() && ! $this->reconcileForm($this->scopedQuery()?->find($this->editingId))) {
+                    $this->creating = false;
+                    $this->dispatch('ptah:form-invalid');
+
+                    return;
+                }
+                $record->update(array_diff_key($data, array_diff_key($this->formMerged, $merged)));
                 // Hook: ação após atualizar (pode retornar redirect)
                 $redirect = $this->afterUpdate($record);
                 // Execute dynamic lifecycle hook from config
@@ -397,9 +435,10 @@ trait HasCrudForm
             $this->cacheService->invalidateModel($this->model);
 
             $this->forgetFormDraftAfterSave();
-            $this->closeModal();
             $this->dispatch('crud-saved', model: $this->model);
             $this->dispatch('ptah-toast', title: trans('ptah::ui.toast_saved'), color: 'success');
+            $this->announceMerged();
+            $this->closeModal();
 
             // Se o hook retornou um RedirectResponse, executa o redirect.
             // Precisa ser $this->redirect() (Livewire) — o helper global redirect()

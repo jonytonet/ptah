@@ -110,6 +110,9 @@ class CrudConfig extends Component
     /** Form draft kept in the browser (formDraft.enabled) — opt-in. */
     public bool $featureFormDraft = false;
 
+    /** Two people editing the same record (conflictCheck.enabled). */
+    public bool $featureConflictCheck = true;
+
     public bool $featureAttachments = true;
 
     public string $kanbanField = '';
@@ -459,6 +462,7 @@ class CrudConfig extends Component
         $this->featureImportKey = (string) ($cfg['importConfig']['key'] ?? '');
         $this->featureHistory = ($cfg['history']['enabled'] ?? true) !== false;
         $this->featureFormDraft = ($cfg['formDraft']['enabled'] ?? (bool) config('ptah.crud.form_draft', false)) === true;
+        $this->featureConflictCheck = (bool) ($cfg['conflictCheck']['enabled'] ?? config('ptah.crud.conflict_check', true));
         $this->featureAttachments = ($cfg['attachments']['enabled'] ?? true) !== false;
         $this->kanbanField = (string) ($cfg['kanbanConfig']['field'] ?? '');
         $this->calendarStart = (string) ($cfg['calendarConfig']['start'] ?? '');
@@ -1358,6 +1362,11 @@ class CrudConfig extends Component
                     || $this->featureFormDraft !== (bool) config('ptah.crud.form_draft', false))
                 ? array_merge((array) ($existing['formDraft'] ?? []), ['enabled' => $this->featureFormDraft])
                 : ((array) ($existing['formDraft'] ?? []) ?: null),
+            // Same rule as formDraft: a screen that does not say follows the host.
+            'conflictCheck' => (array_key_exists('enabled', (array) ($existing['conflictCheck'] ?? []))
+                    || $this->featureConflictCheck !== (bool) config('ptah.crud.conflict_check', true))
+                ? ['enabled' => $this->featureConflictCheck]
+                : null,
             'attachments' => ['enabled' => $this->featureAttachments],
             'kanbanConfig' => $this->kanbanField !== '' ? array_merge($existing['kanbanConfig'] ?? [], ['field' => $this->kanbanField]) : null,
             'calendarConfig' => $this->calendarStart !== ''

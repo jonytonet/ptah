@@ -284,8 +284,28 @@
         @endif
         @if (!empty($formErrors['_general']))
             <div class="mb-4" data-ptah-form-general>
-                <x-forge-alert type="danger">{{ $formErrors['_general'] }}</x-forge-alert>
+                <x-forge-alert :type="$formConflicts === [] ? 'danger' : 'warning'">{{ $formErrors['_general'] }}</x-forge-alert>
             </div>
+        @endif
+        @if ($formConflicts !== [])
+            <ul class="mb-4 flex flex-col gap-3" data-ptah-form-conflicts>
+                @foreach ($formConflicts as $conflictField => $conflict)
+                    <li class="flex flex-col gap-2 rounded-md border p-3 text-sm border-(--ptah-line-strong)" wire:key="crud-conflict-{{ $conflictField }}"
+                        style="background: var(--ptah-surface)">
+                        <strong style="color: var(--ptah-text-strong)">{{ $conflict['label'] }}</strong>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            @foreach (['mine' => ['crud_conflict_yours', 'crud_conflict_keep_mine'], 'theirs' => ['crud_conflict_current', 'crud_conflict_use_theirs']] as $side => [$heading, $button])
+                                <div class="flex flex-col items-start gap-2">
+                                    <span class="text-xs ptah-c-muted">{{ __('ptah::ui.'.$heading) }}</span>
+                                    <span class="break-words" style="color: var(--ptah-text)">{{ $conflict[$side] }}</span>
+                                    <x-forge-button type="button" size="sm" flat style="color: var(--ptah-primary-strong)" wire:click="resolveConflict({{ \Illuminate\Support\Js::from($conflictField) }}, '{{ $side }}')"
+                                        aria-label="{{ __('ptah::ui.'.$button) }}: {{ $conflict['label'] }}">{{ __('ptah::ui.'.$button) }}</x-forge-button>
+                                </div>
+                            @endforeach
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
         @endif
 
         <div class="relative flex flex-col gap-4" wire:key="crud-form-fields-{{ $formInstanceKey }}" @input="_markDirty(); _draftTouch()" @change="_markDirty(); _draftTouch()"

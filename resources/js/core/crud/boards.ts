@@ -97,7 +97,9 @@ export const getCalendar = (api: PtahApi, screen: string, list: Partial<ListStat
     api.call<CalendarGrid>('GET', path(screen, `/calendar${listQuery(list, { month: month || undefined, shift: shift || undefined })}`));
 
 /** Moves a card. A refusal (422) answers `{ok: false, messages}` with the engine's reason. */
-export const moveCard = (api: PtahApi, screen: string, id: RowId, value: string) => api.call<MoveResult>('POST', path(screen, `/${id}/move`), { value });
+/** `from` is the column the person saw the card in: one somebody else already moved stays where it is. */
+export const moveCard = (api: PtahApi, screen: string, id: RowId, value: string, from?: string) =>
+    api.call<MoveResult>('POST', path(screen, `/${id}/move`), from === undefined ? { value } : { value, from });
 
 // ── View modes and density ──────────────────────────────────────────────────
 

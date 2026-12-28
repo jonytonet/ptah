@@ -218,9 +218,10 @@ trait HasCrudBoards
 
     /**
      * Move a card to another column: an update of one field, gated and hooked
-     * like a save from the form.
+     * like a save from the form. `$seen` is the column the person saw it in:
+     * a card somebody else already moved stays where it is (1.72.0).
      */
-    public function moveCard(int|string $id, string $value): void
+    public function moveCard(int|string $id, string $value, ?string $seen = null): void
     {
         if (! $this->kanbanEnabled()
             || ! $this->authorizeCrudAction('update') || ! $this->crudConfigAllows('update')) {
@@ -244,6 +245,11 @@ trait HasCrudBoards
 
         // O destino vem do cliente: a regra de transicao vale aqui tambem.
         $fromIsOption = in_array($from, $this->kanbanOptions(), true);
+        if ($seen !== null && $this->conflictCheckEnabled() && $seen !== ($fromIsOption ? $from : self::KANBAN_OTHER)) {
+            $this->dispatch('ptah-toast', title: trans('ptah::ui.kanban_already_moved'), color: 'warn');
+
+            return;
+        }
         if (! in_array($value, $this->kanbanTargets()[$fromIsOption ? $from : self::KANBAN_OTHER] ?? [], true)) {
             $this->dispatch('ptah-toast', title: (string) ($this->crudConfig['kanbanConfig']['lockedMessage'] ?? trans('ptah::ui.kanban_move_not_allowed')), color: 'warn');
 

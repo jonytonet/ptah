@@ -2423,6 +2423,33 @@ which moves exist:
 
 ---
 
+## Two people on the same record
+
+On by default (1.72.0). Before it, the last person to save a form erased what the other had just
+saved, without a word.
+
+- **Different fields:** both changes are kept. The person who saves last sees a second message with the
+  fields that the other person changed.
+- **The same field:** nothing is saved. The form stays open and shows, for each of these fields, "Your
+  value" and "Saved value", with who changed it and when. The person chooses one and saves again.
+- **A deleted record:** the form says so, and what was typed stays on the screen.
+- **Kanban:** a card that another person already moved is not moved again; the board reloads.
+
+Who changed the record comes from its history (`RecordsHistory`) or, without it, from `updated_by`.
+Password and hidden fields are not compared: they open empty.
+
+To turn it off on one screen, use gear → General → Features → "Warn when two people edit the same
+record", or the key:
+
+```json
+"conflictCheck": { "enabled": false }
+```
+
+For every screen that does not say: `PTAH_CRUD_CONFLICT_CHECK=false` (config `ptah.crud.conflict_check`).
+The screen's own key always wins. The API contract is in [HeadlessApi.md](HeadlessApi.md#writes).
+
+---
+
 ## Form draft (kept in the browser)
 
 Off by default. When a screen turns it on, what the user types in the create

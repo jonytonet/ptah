@@ -47,6 +47,36 @@ async function openEdit() {
 }
 
 describe('form parity (Vue)', () => {
+    it('two people editing: asks field by field, then saves from what is stored now', async () => {
+        const { server, crud } = await mount({ conflict: true });
+        const dialog = await openEdit();
+        await fireEvent.update(within(dialog).getByLabelText(/^Nome/), 'Gama');
+        await fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
+
+        await within(dialog).findByText('Bruno alterou este registro.');
+        expect(within(dialog).getByText('Beta')).toBeTruthy();
+        expect(crud.getState().form?.data.price).toBe(99);
+
+        await fireEvent.click(within(dialog).getByRole('button', { name: 'Manter o meu: Nome' }));
+        await fireEvent.click(within(dialog).getByRole('button', { name: 'Usar o salvo: Região' }));
+        expect(within(dialog).queryByText('Bruno alterou este registro.')).toBeNull();
+        expect(crud.getState().form?.labels.region).toBe('Norte');
+
+        await fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        const sent = server.calls.filter((call) => call.method === 'PUT').at(-1)!.body as { data: Record<string, unknown>; base: unknown };
+        expect(sent.data).toMatchObject({ name: 'Gama', region: 'norte', price: 99 });
+        expect(sent.base).toEqual({ name: 'n2', region: 'r2', price: 'p2' });
+    });
+
+    it('a record deleted meanwhile says so on the form', async () => {
+        await mount({ gone: true });
+        const dialog = await openEdit();
+        await fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
+
+        expect(await within(dialog).findByText('Este registro foi excluído.')).toBeTruthy();
+    });
+
     it('opens a new record as the Livewire modal: title by gender, subtitle, sections, focus, page locked', async () => {
         await mount();
         const dialog = await openNew();

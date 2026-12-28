@@ -446,6 +446,14 @@ return [
         'form_draft' => env('PTAH_CRUD_FORM_DRAFT', false),
 
         /*
+         | Two people editing the same record (1.72.0). true (default): a save
+         | keeps the fields the other person changed meanwhile, and asks when
+         | both changed the same one. false: the last save wins, as before. A
+         | screen's own `conflictCheck.enabled` always wins.
+         */
+        'conflict_check' => env('PTAH_CRUD_CONFLICT_CHECK', true),
+
+        /*
          | Where the filters open (1.62.0): 'accordion' (default) unfolds the
          | panel above the listing, as every release before; 'modal' opens the
          | same panel in a dialog over the screen. Livewire, React and Vue.

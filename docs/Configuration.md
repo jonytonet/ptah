@@ -283,6 +283,7 @@ device/browser; it never leaks credentials or any other account data.
 | `crud.max_per_page` | — | `200` | Ceiling for the client-writable `perPage` (1.41.11) |
 | `crud.soft_deletes` | — | `true` | Default of `ptah:forge` for new entities (`--no-soft-deletes` overrides it). Does not touch a screen that already exists — that follows the model's `SoftDeletes` trait. Since 1.50.0 |
 | `crud.form_draft` | `PTAH_CRUD_FORM_DRAFT` | `false` | Form draft for screens without `formDraft.enabled` (BaseCrud.md § Form draft); the screen's key always wins |
+| `crud.conflict_check` | `PTAH_CRUD_CONFLICT_CHECK` | `true` | Two people on the same record: keeps both changes, or asks when both changed the same field (BaseCrud.md § Two people on the same record), for screens without `conflictCheck.enabled`; the screen's key always wins (1.72.0) |
 | `crud.row_actions` | `PTAH_CRUD_ROW_ACTIONS` | `merged` | Where a listing's custom row actions go: `merged` puts them in the fixed actions column, before edit/duplicate/delete; past 4 icons they move to a "⋯" menu. `columns` keeps one column per action. The fixed column folds to a strip (header button, `a` key). Livewire, React and Vue (1.64.0) |
 | `crud.modal_draggable` | `PTAH_MODAL_DRAGGABLE` | `true` | Every dialog drags by its header and goes back to the centre on each opening: forge-modal, the filter and shortcut dialogs, and the dialogs of React and Vue (written on `<html data-ptah-modal-drag>`). `false` turns it off everywhere; one forge-modal can still pass `:draggable="false"`. Livewire (Tailwind and Bootstrap), React and Vue (1.63.2) |
 | `crud.filter_panel` | `PTAH_CRUD_FILTER_PANEL` | `accordion` | Where the filters open: `accordion` unfolds the panel above the listing; `modal` opens the same panel in a dialog (Escape, the backdrop and the ✕ close it). Livewire, React and Vue (1.62.0) |
@@ -2892,6 +2893,7 @@ ignored by the screen.
 | `kanbanConfig.field` / `.title` / `.limit` | string / string / int | — / — / `50` | Board view by a select column (BaseCrud.md § Board and Calendar) |
 | `kanbanConfig.locked` / `.transitions` / `.lockedMessage` | list / object / string | — | Columns with no drop and no exit; origin → allowed destinations; toast and column hint (BaseCrud.md § Workflow statuses) |
 | `kanbanConfig.with` / `calendarConfig.with` | list | `[]` | Relations eager-loaded for an accessor `title` |
+| `conflictCheck.enabled` | bool | `true` | Check whether another person changed the record while its form was open (BaseCrud.md § Two people on the same record) |
 | `formDraft.enabled` / `.exclude` / `.ttlDays` | bool / list / int | `false` / `[]` / `7` | Keep the modal's typed values in the browser (BaseCrud.md § Form draft) |
 | `calendarConfig.start` / `.end` / `.title` | string | — | Calendar view by a date column |
 | `history.enabled` | bool | `true` | History button (model with RecordsHistory) |
