@@ -9,7 +9,7 @@ When it does not fit: applications that are not built on one of these three fram
 ## Which package
 
 - PHP, stable: Laravel 11, 12 or 13, PHP 8.2 or newer, screens in Livewire, React or Vue, Tailwind or Bootstrap, on MySQL, PostgreSQL or SQLite
-- Rust, beta: Laravel for Rust 0.2, Rust 1.99 or newer, screens in React or Vue, PostgreSQL
+- Rust, beta: Laravel for Rust 0.7 or newer, Rust 1.99 or newer, screens in React or Vue, PostgreSQL
 - Go, beta: Laravel for Go 0.7, Go 1.27, screens in React or Vue, PostgreSQL
 
 The three answer the same HTTP contract and read the same screen configuration.
