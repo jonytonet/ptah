@@ -669,8 +669,8 @@ final class CrudRuntime extends BaseCrud
                 'trashed' => $this->showTrashed,
             ],
             'state' => $this->state(),
-            'totals' => $this->formattedTotals(),
-            'breaks' => $this->groupBreaks($rows->items()),
+            'totals' => $this->formattedTotals($totals = $this->totalizadoresItems()),
+            'breaks' => $this->groupBreaks($rows->items(), $totals),
             'messages' => $this->toastMessages(),
         ];
     }
@@ -1004,19 +1004,23 @@ final class CrudRuntime extends BaseCrud
         return $value->format($dateOnly ? 'Y-m-d' : 'Y-m-d\TH:i:s');
     }
 
+    /** The API does not answer the size of the trash, and counting it reads the whole table. */
+    public function updateTrashedCount(): void {}
+
     /**
      * The totals, each with `text`: the value as the footer of _table.blade.php
      * prints it — a money column in its currency, a `currencyFormat` column
      * with the locale's prefix, a count never as money. Plain text (the Blade
      * escapes it with {{ }}).
      *
+     * @param  list<array{field: string, aggregate: string, value: mixed}>  $totals
      * @return list<array{field: string, aggregate: string, value: mixed, text: string|null}>
      */
-    private function formattedTotals(): array
+    private function formattedTotals(array $totals): array
     {
         $cols = array_column($this->crudConfig['cols'] ?? [], null, 'colsNomeFisico');
         $out = [];
-        foreach ($this->totalizadoresItems() as $total) {
+        foreach ($totals as $total) {
             $total['text'] = $total['value'] === null ? null : $this->totalText($cols[$total['field']] ?? [], $total['value'], $total['aggregate'] !== 'count');
             $out[] = $total;
         }
@@ -1054,9 +1058,10 @@ final class CrudRuntime extends BaseCrud
      * of this page. Empty when the screen has no break.
      *
      * @param  array<int, mixed>  $rows
+     * @param  list<array{field: string, aggregate: string, value: mixed}>  $totals
      * @return list<array{start: int, count: int, label: string, title: string, subtotals: array<string, string>}>
      */
-    private function groupBreaks(array $rows): array
+    private function groupBreaks(array $rows, array $totals): array
     {
         $field = $this->crudConfig['groupBreak'] ?? null;
         if (! is_string($field) || $field === '' || $rows === []) {
@@ -1067,7 +1072,7 @@ final class CrudRuntime extends BaseCrud
         $cols = array_column($this->crudConfig['cols'] ?? [], null, 'colsNomeFisico');
         $breakCol = $cols[$field] ?? null;
         $label = (string) ($breakCol['colsNomeLogico'] ?? $field);
-        $subtotal = new GroupSubtotal(GroupSubtotal::aggregates($this->totalizadoresItems()));
+        $subtotal = new GroupSubtotal(GroupSubtotal::aggregates($totals));
 
         $groups = [];
         $previous = null;

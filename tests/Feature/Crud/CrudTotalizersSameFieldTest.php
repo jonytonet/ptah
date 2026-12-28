@@ -6,6 +6,7 @@ namespace Ptah\Tests\Feature\Crud;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Livewire\BaseCrud\BaseCrud;
@@ -106,5 +107,35 @@ class CrudTotalizersSameFieldTest extends TestCase
 
         $this->assertStringContainsString('90,00', $foot);
         $this->assertStringNotContainsString(__('ptah::ui.export_sum'), $foot, 'Um total so nao precisa de nome.');
+    }
+
+    /** Each aggregate reads the whole filtered table: one query for all of them. */
+    #[Test]
+    public function the_totals_are_one_query_with_the_values_of_separate_ones(): void
+    {
+        $crud = Livewire::test(BaseCrud::class, ['model' => TotStub::class])->instance();
+        $crud->crudConfig['totalizadores']['columns'] = [
+            ['field' => 'amount', 'aggregate' => 'sum'],
+            ['field' => 'amount', 'aggregate' => 'count'],
+            ['field' => 'amount', 'aggregate' => 'avg'],
+            ['field' => 'amount', 'aggregate' => 'max'],
+            ['field' => 'amount', 'aggregate' => 'min'],
+            ['field' => 'amount', 'aggregate' => 'median'],
+        ];
+
+        DB::enableQueryLog();
+        $items = $crud->totalizadoresItems();
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertCount(1, $queries);
+        $values = array_column($items, 'value', 'aggregate');
+        $this->assertEqualsWithDelta([90, 3, 30, 60, 10], array_map('floatval', [$values['sum'], $values['count'], $values['avg'], $values['max'], $values['min']]), 0.001);
+        $this->assertSame(3, $values['count']);
+        $this->assertNull($values['median'], 'An aggregate that does not exist has no value.');
+
+        TotStub::query()->delete();
+        $values = array_column($crud->totalizadoresItems(), 'value', 'aggregate');
+        $this->assertSame([0, 0, 0.0, null, null], [$values['sum'], $values['count'], $values['avg'], $values['max'], $values['min']]);
     }
 }

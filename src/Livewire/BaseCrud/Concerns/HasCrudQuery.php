@@ -143,6 +143,7 @@ trait HasCrudQuery
         [$baseQuery] = $this->buildBaseQuery($modelInstance);
 
         $items = [];
+        $sources = [];
         $seen = [];
 
         foreach ($totConfig['columns'] as $totCol) {
@@ -161,30 +162,75 @@ trait HasCrudQuery
             }
             $seen[$field.':'.$aggregate] = true;
 
-            // Clone the query for each aggregate (avoids accumulated SELECTs)
-            $cloned = clone $baseQuery;
-
             // With a JOIN, `count(id)` is ambiguous (an SQL error on every
             // database) and an alias (`zone_name`) is no column at all: the
             // JOIN column aggregates its `colsSource`, a column of the table
             // is qualified by it.
-            $source = $this->totalizerColumn((string) $field, $modelInstance);
-
             $items[] = [
                 'field' => (string) $field,
                 'aggregate' => $aggregate,
-                'value' => match ($aggregate) {
-                    'sum' => $cloned->sum($source),
-                    'count' => $cloned->count($source),
-                    'avg' => round((float) $cloned->avg($source), 2),
-                    'max' => $cloned->max($source),
-                    'min' => $cloned->min($source),
-                    default => null,
-                },
+                'value' => null,
             ];
+            $sources[] = $this->totalizerColumn((string) $field, $modelInstance);
+        }
+
+        foreach ($this->aggregateValues($baseQuery, $items, $sources) as $i => $value) {
+            $items[$i]['value'] = $value;
         }
 
         return $items;
+    }
+
+    /**
+     * The values of the totals, in ONE query: each aggregate reads the whole
+     * filtered table, so one query per total made the footer cost more than
+     * the listing on a large table.
+     *
+     * A query that groups, limits, or is a union gives more than one row (or
+     * reads part of them), which only Laravel's own aggregates handle: there,
+     * one query per total.
+     *
+     * @param  list<array{field: string, aggregate: string, value: mixed}>  $items
+     * @param  list<string>  $sources
+     * @return array<int, mixed>
+     */
+    private function aggregateValues(Builder $query, array $items, array $sources): array
+    {
+        $known = array_filter($items, fn (array $item): bool => in_array($item['aggregate'], ['sum', 'count', 'avg', 'max', 'min'], true));
+
+        if ($known === []) {
+            return [];
+        }
+
+        $base = $query->toBase();
+        $raw = [];
+
+        if ($base->groups || $base->havings || $base->unions || $base->distinct || $base->limit !== null || $base->offset !== null) {
+            foreach ($known as $i => $item) {
+                $raw[$i] = (clone $base)->{$item['aggregate']}($sources[$i]);
+            }
+        } else {
+            $grammar = $base->getGrammar();
+            $base = $base->cloneWithout(['columns', 'orders'])->cloneWithoutBindings(['select', 'order']);
+            foreach ($known as $i => $item) {
+                $base->selectRaw($item['aggregate'].'('.$grammar->wrap($sources[$i]).') as '.$grammar->wrap('ptah_total_'.$i));
+            }
+            $row = (array) $base->first();
+            foreach ($known as $i => $item) {
+                $raw[$i] = $row['ptah_total_'.$i] ?? null;
+            }
+        }
+
+        foreach ($raw as $i => $value) {
+            $raw[$i] = match ($known[$i]['aggregate']) {
+                'sum' => $value ?: 0,
+                'count' => (int) $value,
+                'avg' => round((float) $value, 2),
+                default => $value,
+            };
+        }
+
+        return $raw;
     }
 
     /** The SQL column a total aggregates: a JOIN column's `colsSource`, or the table's column, qualified. */
