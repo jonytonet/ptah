@@ -40,8 +40,7 @@ class CompanyService implements CompanyServiceContract
      */
     public function getDefault(bool $createIfMissing = false): ?Company
     {
-        $company = Cache::remember('ptah_company_default', 3600, fn () => Company::active()->default()->first()
-        );
+        $company = $this->cached('ptah_company_default', 3600, fn () => Company::active()->default()->limit(1)->get())->first();
 
         if (! $company && $createIfMissing) {
             $company = $this->createDefaultCompany();
@@ -56,8 +55,34 @@ class CompanyService implements CompanyServiceContract
      */
     public function getById(int $id): ?Company
     {
-        return Cache::remember("ptah_company:{$id}", 3600, fn () => Company::active()->find($id)
-        );
+        return $this->cached("ptah_company:{$id}", 3600, fn () => Company::active()->whereKey($id)->get())->first();
+    }
+
+    /**
+     * Companies through the cache, stored as plain rows.
+     *
+     * Laravel 13 ships `cache.serializable_classes = false`: a model or a
+     * collection written to a store that serializes (database, file, Redis)
+     * comes back as `__PHP_Incomplete_Class`. Anything that is not a list of
+     * rows, such as an entry of an earlier version, is read again. No company
+     * found is not cached, so the first one created shows at once.
+     *
+     * @param  \Closure(): Collection<int, Company>  $query
+     * @return Collection<int, Company>
+     */
+    private function cached(string $key, int $ttl, \Closure $query): Collection
+    {
+        $rows = Cache::get($key);
+
+        if (! is_array($rows)) {
+            $rows = $query()->map(fn (Company $company): array => $company->getAttributes())->all();
+
+            if ($rows !== []) {
+                Cache::put($key, $rows, $ttl);
+            }
+        }
+
+        return Company::hydrate($rows);
     }
 
     /**
@@ -71,7 +96,7 @@ class CompanyService implements CompanyServiceContract
             return new Collection;
         }
 
-        return Cache::remember("ptah_user_companies:{$userId}", 3600, fn () => Company::query()
+        return $this->cached("ptah_user_companies:{$userId}", 3600, fn () => Company::query()
             ->whereIn('id', function ($query) use ($userId) {
                 $query->select('company_id')
                     ->from('ptah_user_roles')
@@ -133,26 +158,12 @@ class CompanyService implements CompanyServiceContract
      */
     public function getAll(): \Illuminate\Support\Collection
     {
-        $result = Cache::remember('ptah_companies_all', 300, function () {
-            return Company::query()
-                ->where('is_active', true)
-                ->orderByDesc('is_default')
-                ->orderBy('name')
-                ->get();
-        });
-
-        // Guard against stale/corrupt deserialized cache (e.g. __PHP_Incomplete_Class).
-        if (! ($result instanceof \Illuminate\Support\Collection)) {
-            Cache::forget('ptah_companies_all');
-
-            return Company::query()
-                ->where('is_active', true)
-                ->orderByDesc('is_default')
-                ->orderBy('name')
-                ->get();
-        }
-
-        return $result;
+        return $this->cached('ptah_companies_all', 300, fn () => Company::query()
+            ->where('is_active', true)
+            ->orderByDesc('is_default')
+            ->orderBy('name')
+            ->get()
+        );
     }
 
     /**

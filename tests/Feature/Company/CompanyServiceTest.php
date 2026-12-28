@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Tests\Feature\Company;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
@@ -87,5 +88,46 @@ class CompanyServiceTest extends TestCase
         app(CompanyService::class)->setActive($company->id);
 
         $this->assertSame(1, (int) Cache::get("ptah_perm_uver:{$otherUserId}"));
+    }
+
+    /**
+     * Laravel 13 ships `cache.serializable_classes = false`: a store that
+     * serializes gives an object back as `__PHP_Incomplete_Class`. The second
+     * login of the same user answered 500.
+     */
+    #[Test]
+    public function companies_survive_a_cache_store_that_does_not_give_objects_back(): void
+    {
+        $path = sys_get_temp_dir().'/ptah-cache-'.uniqid();
+        config([
+            'cache.serializable_classes' => false,
+            'cache.stores.plain' => ['driver' => 'file', 'path' => $path],
+            'cache.default' => 'plain',
+        ]);
+        Cache::clearResolvedInstances();
+        app('cache')->forgetDriver('plain');
+
+        try {
+            $company = CompanyFactory::new()->create(['is_default' => true, 'is_active' => true]);
+            $user = $this->actingAsUser();
+            $role = Role::create(['name' => 'Operador', 'is_active' => true, 'is_master' => false]);
+            UserRole::create(['user_id' => $user->id, 'role_id' => $role->id, 'company_id' => $company->id, 'is_active' => true]);
+
+            // What an earlier version left in the cache.
+            Cache::put("ptah_company:{$company->id}", $company, 3600);
+
+            foreach (['first read', 'from the cache'] as $moment) {
+                $service = new CompanyService;
+
+                $this->assertSame([$company->id], $service->getUserCompanies($user)->pluck('id')->all(), $moment);
+                $this->assertTrue($company->is($service->getDefault()), $moment);
+                $this->assertTrue($company->is($service->getById($company->id)), $moment);
+                $this->assertTrue($service->getById($company->id)->is_default, $moment);
+                $this->assertContains($company->id, $service->getAll()->pluck('id')->all(), $moment);
+            }
+            $this->assertIsArray(Cache::get('ptah_companies_all'));
+        } finally {
+            (new Filesystem)->deleteDirectory($path);
+        }
     }
 }
