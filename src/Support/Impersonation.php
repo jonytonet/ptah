@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Ptah\Models\PermissionAudit;
+use Ptah\Services\Company\CompanyService;
 use RuntimeException;
 
 /**
@@ -114,6 +115,9 @@ final class Impersonation
 
         self::switchTo($guard, $user, null);
         Session::put(self::SESSION, $state);
+
+        // As in the sign-in: without a company, the roles of one do not count, and the first screen may answer 403.
+        app(CompanyService::class)->initSession();
     }
 
     /**

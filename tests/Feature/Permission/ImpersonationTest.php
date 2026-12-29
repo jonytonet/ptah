@@ -19,6 +19,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Ptah\Livewire\Auth\ProfilePage;
 use Ptah\Livewire\Permission\AuditList;
 use Ptah\Livewire\Permission\UserPermissionList;
+use Ptah\Models\Company;
 use Ptah\Models\PageObject;
 use Ptah\Models\PermissionAudit;
 use Ptah\Models\PtahPage;
@@ -140,6 +141,19 @@ class ImpersonationTest extends TestCase
         $this->assertArrayNotHasKey('impersonation', $this->getJson('/ptah/api/me')->json());
         // It is not a sign-in of Maria.
         Event::assertNotDispatched(Login::class);
+    }
+
+    #[Test]
+    public function the_person_enters_in_a_company_of_their_own(): void
+    {
+        Company::query()->create(['name' => 'First', 'slug' => 'first', 'is_active' => true, 'is_default' => true]);
+        $hers = Company::query()->create(['name' => 'Hers', 'slug' => 'hers', 'is_active' => true]);
+        $this->role($this->maria, ['name' => 'Seller']);
+        UserRole::query()->where('user_id', $this->maria->id)->update(['company_id' => $hers->id]);
+
+        $this->enter($this->maria)->assertOk();
+
+        $this->assertSame($hers->id, session('ptah_company_id'), 'The first screen would answer 403.');
     }
 
     #[Test]
