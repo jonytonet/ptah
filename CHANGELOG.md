@@ -11,10 +11,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Tabs with a count over the listing.** `tabs` in the config (`--tab=` in `ptah:config`, a field in the
+  visual editor): "All 40, Open 12, Late 3". The numbers follow the company, permissions, search and
+  filters, in one query. The active tab goes to the address (`?tab=late`), and the totals, boards, print
+  and exports follow it.
 - **A relation links to its record.** With `colsRelacaoLink` (`relation_link=` in `ptah:config`, and a
   field in the visual editor), the text of a relation column opens the related screen filtered by that
   record (`/clients?f[id]=42`). It stays plain text for a person who may not read that screen, and in
   Excel, PDF, and print.
+
+### Fixed
+
+- The visual editor of a screen answered a server error when the config had something invalid. It now
+  stays open and says what is wrong.
 
 ### Changed
 

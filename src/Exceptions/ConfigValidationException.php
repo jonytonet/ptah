@@ -132,6 +132,15 @@ class ConfigValidationException extends PtahException
             ->withSection('joins');
     }
 
+    /** A tab of the listing that would not show. */
+    public static function invalidTab(int $position, string $key, string $problem): static
+    {
+        return static::withContext(trim(sprintf('Tab %d %s', $position, $key !== '' ? "\"{$key}\"" : '')).": {$problem}")
+            ->withField('tabs')
+            ->withActualValue($key)
+            ->withSection('tabs');
+    }
+
     /**
      * Create a new ConfigValidationException for duplicate configuration.
      */

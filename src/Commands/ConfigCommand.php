@@ -22,6 +22,7 @@ use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Services\Validation\ConfigSchemaValidator;
 use Ptah\Services\Validation\Formatters\CliErrorFormatter;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingTabs;
 use Ptah\Support\ModelKey;
 use Ptah\Support\SelectOptions;
 
@@ -38,6 +39,7 @@ class ConfigCommand extends Command
                             {--filter=* : Add custom filter: field:type:operator:label=Label}
                             {--style=* : Add style rule: field:operator:value:css}
                             {--join=* : Add table join: type:table:on:select=field1,field2}
+                            {--tab=* : Add/replace a tab over the listing: key:label=Label:color=danger:where=field = value;other IN a,b}
                             {--set=* : Set general config: key=value}
                             {--permission=* : Set permission: action=permission}
                             {--list : List current configuration}
@@ -48,7 +50,7 @@ class ConfigCommand extends Command
                             {--route= : Route path to scope this config (empty = global/default)}
                             {--force : No effect (kept so existing scripts do not break)}
                             {--dry-run : Show what would be changed without saving}
-                            {--only=* : Process only these sections, comma-separated or repeated (columns,actions,filters,styles,joins,general,permissions)}
+                            {--only=* : Process only these sections, comma-separated or repeated (columns,actions,filters,styles,joins,tabs,general,permissions)}
                             {--skip=* : Skip these sections, comma-separated or repeated}';
 
     /**
@@ -154,6 +156,7 @@ class ConfigCommand extends Command
             || $this->option('filter')
             || $this->option('style')
             || $this->option('join')
+            || $this->option('tab')
             || $this->option('set')
             || $this->option('permission');
 
@@ -425,6 +428,20 @@ class ConfigCommand extends Command
             }
         }
 
+        // Process tabs: the same key again replaces the tab
+        if (in_array('tabs', $sections) && $this->option('tab')) {
+            $this->info('Processing tabs...');
+            foreach ($this->option('tab') as $line) {
+                $tab = ListingTabs::fromLine($line);
+                if (($problem = ListingTabs::problem($tab)) !== null) {
+                    throw new \InvalidArgumentException("--tab \"{$line}\": {$problem}.");
+                }
+                $tabs = array_column(is_array($this->config['tabs'] ?? null) ? $this->config['tabs'] : [], null, 'key');
+                $tabs[$tab['key']] = $tab;
+                $this->config['tabs'] = array_values($tabs);
+            }
+        }
+
         // Process general settings
         if (in_array('general', $sections) && $this->option('set')) {
             $this->info('Processing general settings...');
@@ -649,7 +666,7 @@ class ConfigCommand extends Command
      */
     protected function getSectionsToProcess(): array
     {
-        $all = ['columns', 'actions', 'filters', 'styles', 'joins', 'general', 'permissions'];
+        $all = ['columns', 'actions', 'filters', 'styles', 'joins', 'tabs', 'general', 'permissions'];
 
         // 1.50.0: `--only=columns,actions` was one value, 'columns,actions',
         // that matched no section — nothing was processed and the command still
@@ -890,6 +907,9 @@ class ConfigCommand extends Command
         $this->line('- Filters: '.count($this->config[FilterRule::SECTION] ?? []));
         $this->line('- Styles: '.count($this->config['contitionStyles'] ?? []));
         $this->line('- Joins: '.count($this->config['joins'] ?? []));
+        if (! empty($this->config['tabs'])) {
+            $this->line('- Tabs: '.count($this->config['tabs']));
+        }
         $this->newLine();
     }
 

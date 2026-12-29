@@ -222,6 +222,7 @@ trait HasCrudLifecycle
 
         // Capture ?f[...] URL filters (override preferences while active, never persisted)
         $this->captureUrlFilters();
+        $this->captureUrlTab();
 
         // Count deleted records
         $this->updateTrashedCount();

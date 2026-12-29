@@ -1659,6 +1659,7 @@ php artisan ptah:config {model} [options]
 | `--filter=*` | Array | Add custom filter |
 | `--style=*` | Array | Add style rule |
 | `--join=*` | Array | Add JOIN |
+| `--tab=*` | Array | Add or replace a tab over the listing (`key:label=Label:where=field = value`), since 1.73.0 |
 | `--set=*` | Array | Define general setting |
 | `--permission=*` | Array | Define permission |
 | `--list` | Flag | List current configuration |

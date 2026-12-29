@@ -122,6 +122,8 @@ return [
     'url_filter_except' => 'exceto',
     'url_filter_contains' => 'contém',
     'url_filter_not_contains' => 'não contém',
+    'tab_all' => 'Todos',
+    'tabs_label' => 'Visões da lista',
     'url_filters_active' => 'Filtros do link',
     'btn_clear_url_filters' => 'Limpar filtros do link',
     'export_limit_badge' => 'Limite',
@@ -1678,6 +1680,8 @@ return [
     // Aba Geral
     'cfg_gen_appearance' => 'Aparência',
     'cfg_gen_link_linha' => 'Link da Linha (colsLinkLinha)',
+    'cfg_gen_tabs' => 'Abas sobre a lista (tabs)',
+    'cfg_gen_tabs_hint' => 'Uma aba por linha: chave:label=Nome:color=danger:where=condições. Separe as condições com ;. Operadores: = != > >= < <= IN, NOT IN, IS NULL, IS NOT NULL. Valores: {today}, {today-30}, {user}.',
     'cfg_gen_url_filters_title' => 'Título dos filtros do link (urlFiltersTitle)',
     'cfg_gen_broadcast_desc' => 'Atualiza a tabela silenciosamente quando um evento Echo é recebido.',
     'cfg_gen_display_name' => 'Nome de Exibição',
@@ -2171,6 +2175,7 @@ return [
     // Aba Geral
     'cfg_tip_gen_display_name' => 'Nome exibido no cabeçalho do modal e na toolbar. Usa o nome do próprio model quando deixado em branco.',
     'cfg_tip_gen_link_linha' => 'Padrão de URL para o link ao clicar na linha, ex: /rota/%id% — %id% ou %campo% são substituídos pelos valores do registro.',
+    'cfg_tip_gen_tabs' => 'Cada aba filtra a lista e mostra quantos registros tem. "Todos" vem sempre primeiro. Cores: primary, success, danger, warning.',
     'cfg_tip_gen_url_filters_title' => 'Título da faixa mostrada quando a tela abre com filtros ?f[...] vindos de um link, ex: "Títulos em aberto". Vazio: "Filtros do link".',
     'cfg_tip_gen_table_class' => 'Classes CSS extras aplicadas ao elemento <table> (ex: table table-hover).',
     'cfg_tip_gen_thead_class' => 'Classes CSS extras aplicadas ao elemento <thead>.',

@@ -437,6 +437,9 @@ trait HasCrudQuery
             }
         }
 
+        // The active tab (1.73.0)
+        $this->applyTab($query);
+
         return [$query, $joinedTables];
     }
 

@@ -22,6 +22,7 @@ use Ptah\Services\Validation\ConfigSchemaValidator;
 use Ptah\Support\ColumnKeys;
 use Ptah\Support\CrudHookTarget;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingTabs;
 use Ptah\Support\ModelKey;
 use Ptah\Support\SearchDropdownMask;
 use Ptah\Support\SelectOptions;
@@ -282,6 +283,15 @@ class ConfigDoctorCommand extends Command
                 $handler = explode('@', $method, 2)[0];
                 if (! is_a($handler, BulkActionHandler::class, true)) {
                     $this->line("🔴 <fg=red>bulk action without BulkActionHandler</> [{$label}] '".($ba['action'] ?? '?')."': '{$handler}' does not implement ".BulkActionHandler::class.' — since 1.49.0 the action does not run. Implement handleBulkAction(array $ids, string $model, string $key)');
+                    $errors++;
+                }
+            }
+
+            // 4d. A tab with anything wrong is left out of the screen whole.
+            foreach (is_array($config['tabs'] ?? null) ? $config['tabs'] : [] as $tab) {
+                if (($problem = ListingTabs::problem($tab)) !== null) {
+                    $key = is_array($tab) && is_string($tab['key'] ?? null) ? $tab['key'] : '?';
+                    $this->line("🔴 <fg=red>tab not shown</> [{$label}] '{$key}': {$problem}");
                     $errors++;
                 }
             }

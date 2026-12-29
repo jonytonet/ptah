@@ -28,6 +28,7 @@ use Ptah\Livewire\BaseCrud\Concerns\HasCrudPreferences;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudQuery;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudRenderers;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudSearchDropdown;
+use Ptah\Livewire\BaseCrud\Concerns\HasCrudTabs;
 use Ptah\Models\CrudConfig as CrudConfigModel;
 use Ptah\Models\PageObject;
 use Ptah\Services\Cache\CacheService;
@@ -108,6 +109,9 @@ class BaseCrud extends Component
 
     // SearchDropdown (inline + filter-panel)
     use HasCrudSearchDropdown;
+
+    // Tabs with a count over the listing
+    use HasCrudTabs;
     use WithFileUploads;
     use WithPagination;
 
@@ -590,6 +594,8 @@ class BaseCrud extends Component
             // raw config it replaced, so a host view reading it still works.
             'bulkActions' => $this->availableBulkActions(),
             'canSelectRows' => $this->canSelectRows($effectivePerms),
+            'listingTabs' => $this->listingTabs(),
+            'tabCounts' => $this->tabCounts(),
             'exportCfg' => $this->crudConfig['exportConfig'] ?? [],
             // Uma consulta por total: os itens (todos, para o rodape) e o mapa
             // por campo (subtotal da quebra, views do host) saem da mesma lista.

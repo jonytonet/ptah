@@ -2640,6 +2640,14 @@
                                         title="{{ __('ptah::ui.cfg_tip_gen_url_filters_title') }}"
                                         class="cfg-input" />
                                 </div>
+                                <div class="col-span-full">
+                                    <label class="cfg-label" for="cfg-tabs-text">{{ __('ptah::ui.cfg_gen_tabs') }}</label>
+                                    <textarea id="cfg-tabs-text" wire:model="tabsText" rows="3" spellcheck="false"
+                                        placeholder="late:label=Late:color=danger:where=due_date < {today};status IN open,partial"
+                                        title="{{ __('ptah::ui.cfg_tip_gen_tabs') }}"
+                                        class="cfg-input font-mono text-[11px]"></textarea>
+                                    <p class="text-[11px] text-slate-500 mt-1">{{ __('ptah::ui.cfg_gen_tabs_hint') }}</p>
+                                </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_table_class') }}</label>
                                     <input type="text" wire:model="tableClass" placeholder="table table-hover"

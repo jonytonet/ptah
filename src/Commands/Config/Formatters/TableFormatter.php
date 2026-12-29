@@ -2,7 +2,9 @@
 
 namespace Ptah\Commands\Config\Formatters;
 
+use Ptah\Support\ListingTabs;
 use Ptah\Support\StyleRule;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -38,6 +40,7 @@ class TableFormatter
         $this->formatFilters($fields, (array) ($config['customFilters'] ?? []));
         $this->formatStyles((array) ($config['contitionStyles'] ?? $config['conditionStyles'] ?? $config['customRowStyles'] ?? []));
         $this->formatJoins((array) ($config['joins'] ?? $config['leftJoins'] ?? []));
+        $this->formatTabs($config['tabs'] ?? null);
         $this->formatPermissions($config);
     }
 
@@ -206,6 +209,20 @@ class TableFormatter
         }
 
         $table->render();
+    }
+
+    /** The tabs, each as `--tab=` takes it. */
+    protected function formatTabs(mixed $tabs): void
+    {
+        if (($text = ListingTabs::toText($tabs)) === '') {
+            return;
+        }
+
+        $lines = explode("\n", $text);
+        $this->output->writeln("\n<fg=green;options=bold>=== TABS (".count($lines).') ===</>');
+        foreach ($lines as $line) {
+            $this->output->writeln('  '.OutputFormatter::escape($line));
+        }
     }
 
     /**

@@ -307,6 +307,10 @@ final class CrudRuntime extends BaseCrud
             $this->updatedQuickDateFilter();
         }
 
+        if (isset($input['tab']) && is_string($input['tab']) && $input['tab'] !== $this->tab) {
+            $this->selectTab($input['tab']);
+        }
+
         // toggleTrashed() refuses where the screen does not offer the trash.
         if (filter_var($input['trashed'] ?? false, FILTER_VALIDATE_BOOLEAN) && ! $this->showTrashed) {
             $this->toggleTrashed();
@@ -344,7 +348,7 @@ final class CrudRuntime extends BaseCrud
             'date_operators' => (object) $this->dateRangeOperators,
             'quick_date' => $this->quickDateFilter,
             'trashed' => $this->showTrashed,
-        ] + $this->filtersState();
+        ] + ($this->listingTabs() === [] ? [] : ['tab' => $this->tab]) + $this->filtersState();
     }
 
     /**
@@ -547,6 +551,7 @@ final class CrudRuntime extends BaseCrud
                 'icon' => isset($ba['icon']) ? IconClass::normalize((string) $ba['icon']) : null,
                 'confirm' => $ba['confirm'] ?? null,
             ], $this->availableBulkActions()),
+            ...$this->tabsSchema(),
             'selectable' => $this->canSelectRows($this->permissions()),
             'export' => [
                 'enabled' => ! empty($this->crudConfig['exportConfig']['enabled']) && $this->permissions()['canExport'],
@@ -568,6 +573,24 @@ final class CrudRuntime extends BaseCrud
                 BroadcastListener::key((array) ($this->crudConfig['broadcast'] ?? []), $this->model, $this->companyFilter)
             ),
         ];
+    }
+
+    /**
+     * The tabs of the screen (1.73.0). "All" is the client's, under the empty
+     * key; a screen without tabs has no `tabs` in its schema.
+     *
+     * @return array{tabs?: list<array{key: string, label: string, icon: ?string, color: ?string}>}
+     */
+    private function tabsSchema(): array
+    {
+        $tabs = array_map(static fn (array $tab): array => [
+            'key' => $tab['key'],
+            'label' => $tab['label'],
+            'icon' => $tab['icon'] === null ? null : IconClass::normalize($tab['icon']),
+            'color' => $tab['color'],
+        ], $this->listingTabs());
+
+        return $tabs === [] ? [] : ['tabs' => $tabs];
     }
 
     /**
@@ -669,6 +692,7 @@ final class CrudRuntime extends BaseCrud
                 'trashed' => $this->showTrashed,
             ],
             'state' => $this->state(),
+            ...(($counts = $this->tabCounts()) === [] ? [] : ['tabCounts' => $counts]),
             'totals' => $this->formattedTotals($totals = $this->totalizadoresItems()),
             'breaks' => $this->groupBreaks($rows->items(), $totals),
             'messages' => $this->toastMessages(),

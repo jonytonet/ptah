@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Ptah\Enums\CrudConfigEnums;
 use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingTabs;
 use Ptah\Support\StyleRule;
 
 /**
@@ -62,6 +63,16 @@ class ConfigSchemaValidator
         // Validate joins section
         if (isset($config['joins']) && is_array($config['joins'])) {
             $this->validateJoins($config['joins']);
+        }
+
+        $keys = [];
+        foreach (is_array($config['tabs'] ?? null) ? array_values($config['tabs']) : [] as $index => $tab) {
+            $problem = ListingTabs::problem($tab) ?? (in_array($tab['key'], $keys, true) ? 'another tab has the same key' : null);
+            if ($problem !== null) {
+                throw ConfigValidationException::invalidTab($index + 1, is_array($tab) && is_string($tab['key'] ?? null) ? $tab['key'] : '', $problem)
+                    ->withJsonPath("\$.tabs[{$index}]");
+            }
+            $keys[] = $tab['key'];
         }
 
         // Validate general settings

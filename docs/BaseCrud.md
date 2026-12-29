@@ -1051,6 +1051,48 @@ Defined in CrudConfig, processed separately via `FilterService::processCustomFil
 
 To activate in the template, use `wire:model="filters.{field}"`.
 
+### Tabs with a count
+
+Since 1.73.0. `tabs` puts tabs over the listing, each with its number of records:
+**All 40 · Open 12 · Late 3**.
+
+```json
+"tabs": [
+  {"key": "open", "label": "Open", "filters": [{"field": "status", "value": "open"}]},
+  {"key": "late", "label": "Late", "icon": "bx bx-time", "color": "danger", "filters": [
+    {"field": "due_date", "operator": "<", "value": "{today}"},
+    {"field": "status", "operator": "IN", "value": ["open", "partial"]}
+  ]}
+]
+```
+
+| Key | What it takes |
+|---|---|
+| `key` | Letters, digits, `-` and `_`. It goes to the address: `/orders?tab=late` |
+| `label` | The text of the tab |
+| `icon`, `color` | Optional. The color (`primary`, `success`, `danger`, `warning`) paints the number |
+| `filters` | One or more conditions, all required. `field` is a column of the table, or one with `colsSource` |
+| `operator` | `=` (default), `!=`, `>`, `>=`, `<`, `<=`, `IN`, `NOT IN`, `IS NULL`, `IS NOT NULL` |
+| `value` | A value, a list (or `a,b`) for `IN` and `NOT IN`, `{today}`, `{today-30}`, `{today+7}` or `{user}` (the ID of who is signed in) |
+
+- "All" always comes first, and is where the screen opens.
+- The number is what a click shows: it follows the company, the permissions, the search and the filters.
+  All the numbers come from one query.
+- Totals, cards, kanban, calendar, print, Excel and PDF follow the active tab.
+- The tab is not saved in the preferences of the person. The address keeps it.
+- A tab over a column the person may not read does not show.
+- A tab with anything wrong is left out whole, and `ptah:config:doctor` says why.
+
+From the command line, one `--tab=` per tab (the same key again replaces it). In the visual editor,
+**General → Tabs over the list** takes the same lines:
+
+```bash
+php artisan ptah:config Order --tab="late:label=Late:color=danger:where=due_date < {today};status IN open,partial"
+```
+
+In the headless API, the schema brings `tabs`, the listing takes `tab=late` and answers `tabCounts`
+(`""` is "All") and `state.tab`. Without `tabs` in the config, none of these keys exists.
+
 ### Link to the related record
 
 Since 1.73.0. With `colsRelacaoLink` a relation column opens the related record in its own

@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Ptah\Commands\Config\ModelIntrospector;
+use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Models\PageObject;
 use Ptah\Models\UserRole;
 use Ptah\Services\Crud\CrudConfigService;
@@ -19,6 +20,7 @@ use Ptah\Services\Permission\PermissionService;
 use Ptah\Support\ActionVisibility;
 use Ptah\Support\BroadcastListener;
 use Ptah\Support\CrudScreenRoute;
+use Ptah\Support\ListingTabs;
 use Ptah\Support\Scalar;
 use Ptah\Support\SelectOptions;
 use Ptah\Traits\SendsCrudNotifications;
@@ -125,6 +127,9 @@ class CrudConfig extends Component
 
     /** The title of the link filters banner (1.71.0); empty: the default. */
     public string $urlFiltersTitle = '';
+
+    /** Tabs over the listing (1.73.0), one per line — see ListingTabs::fromLine(). */
+    public string $tabsText = '';
 
     public string $tableClass = '';
 
@@ -468,6 +473,7 @@ class CrudConfig extends Component
         $this->calendarStart = (string) ($cfg['calendarConfig']['start'] ?? '');
         $this->calendarEnd = (string) ($cfg['calendarConfig']['end'] ?? '');
         $this->configLinkLinha = $cfg['configLinkLinha'] ?? '';
+        $this->tabsText = ListingTabs::toText($cfg['tabs'] ?? null);
         $this->urlFiltersTitle = is_string($cfg['urlFiltersTitle'] ?? null) ? $cfg['urlFiltersTitle'] : '';
         $this->tableClass = $cfg['tableClass'] ?? '';
         $this->theadClass = $cfg['theadClass'] ?? '';
@@ -1314,7 +1320,13 @@ class CrudConfig extends Component
         $record = $this->configService->find($this->model, $this->configRoute);
         $existing = $record ? ($record->config ?? []) : [];
 
-        $this->configService->save($this->model, $this->buildConfigArray($existing), $this->configRoute);
+        try {
+            $this->configService->save($this->model, $this->buildConfigArray($existing), $this->configRoute);
+        } catch (ConfigValidationException $e) {
+            $this->refused($e);
+
+            return;
+        }
 
         $this->showModal = false;
         $this->dispatch('ptah:crud-config-updated');
@@ -1340,6 +1352,26 @@ class CrudConfig extends Component
         }
 
         return is_string($declaration) ? $declaration : '';
+    }
+
+    /**
+     * The tabs, only when there is something to write: a text nobody touched
+     * keeps what is stored, whatever the text cannot say of it.
+     *
+     * @param  array<string, mixed>  $existing
+     * @return array{tabs?: array<mixed>}
+     */
+    private function tabsForDb(array $existing): array
+    {
+        $stored = $existing['tabs'] ?? null;
+
+        return trim($this->tabsText) === trim(ListingTabs::toText($stored)) ? [] : ['tabs' => ListingTabs::fromText($this->tabsText)];
+    }
+
+    /** What the validator refused, told on the open editor. */
+    protected function refused(ConfigValidationException $e): void
+    {
+        $this->dispatch('ptah-toast', title: $e->getMessage(), color: 'danger');
     }
 
     protected function buildConfigArray(array $existing = []): array
@@ -1376,6 +1408,7 @@ class CrudConfig extends Component
             'crud' => $existing['crud'] ?? $this->model,
             'configLinkLinha' => $this->configLinkLinha,
             'urlFiltersTitle' => trim($this->urlFiltersTitle) !== '' ? trim($this->urlFiltersTitle) : null,
+            ...$this->tabsForDb($existing),
             'tableClass' => $this->tableClass,
             'theadClass' => $this->theadClass,
             'cols' => $this->formatFieldsForDb(),

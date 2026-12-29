@@ -126,13 +126,17 @@
 
     @if (!empty($crudConfig))
 
+        @if ($listingTabs !== [])
+            @include('ptah::livewire.base-crud.partials._tabs')
+        @endif
+
         @include('ptah::livewire.base-crud.partials._toolbar')
 
         @include('ptah::livewire.base-crud.partials._filter-panel')
 
         {{-- Barra de loading fina: aparece apenas para busca/filtros/paginação, sem mover o layout --}}
         <div class="relative h-0.5 -mt-px">
-            <div wire:loading.flex wire:target="search,updatedSearch,gotoPage,nextPage,previousPage,sortBy,setPerPage,updatedFormDataColumns,clearFilters,removeTextFilterBadge,toggleTrashed"
+            <div wire:loading.flex wire:target="search,updatedSearch,gotoPage,nextPage,previousPage,sortBy,setPerPage,updatedFormDataColumns,clearFilters,removeTextFilterBadge,toggleTrashed,selectTab"
                  class="ptah-loading-bar absolute inset-0 hidden"></div>
         </div>
 

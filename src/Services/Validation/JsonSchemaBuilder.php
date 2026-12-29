@@ -9,6 +9,7 @@ use Ptah\Enums\CrudConfigEnums;
 use Ptah\Support\ActionVisibility;
 use Ptah\Support\ColumnKeys;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingTabs;
 use Ptah\Support\StyleRule;
 
 /**
@@ -64,6 +65,7 @@ class JsonSchemaBuilder
                 'uiPreferences' => $this->buildUiPreferencesSchema(),
                 'exportConfig' => $this->buildExportConfigSchema(),
                 'bulkActions' => $this->buildBulkActionsSchema(),
+                'tabs' => $this->buildTabsSchema(),
                 'displayName' => ['type' => 'string', 'description' => 'Screen title'],
                 'actions' => $this->buildActionsSchema(),
                 'filters' => $this->buildFiltersSchema(),
@@ -436,6 +438,42 @@ class JsonSchemaBuilder
                     'label' => ['type' => 'string'],
                     'action' => ['type' => 'string'],
                     'method' => ['type' => 'string', 'description' => '"Class@key": the class implements Ptah\\Contracts\\BulkActionHandler; the key is handed to it'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Build schema for the tabs over the listing (1.73.0).
+     *
+     * @return array<string, mixed>
+     */
+    protected function buildTabsSchema(): array
+    {
+        return [
+            'type' => 'array',
+            'description' => 'Tabs over the listing, each with its count',
+            'items' => [
+                'type' => 'object',
+                'required' => ['key', 'label', 'filters'],
+                'properties' => [
+                    'key' => ['type' => 'string', 'pattern' => '^[A-Za-z0-9_-]{1,40}$', 'description' => 'Goes to the URL: ?tab=key'],
+                    'label' => ['type' => 'string'],
+                    'icon' => ['type' => 'string'],
+                    'color' => ['type' => 'string', 'enum' => ListingTabs::COLORS],
+                    'filters' => [
+                        'type' => 'array',
+                        'minItems' => 1,
+                        'items' => [
+                            'type' => 'object',
+                            'required' => ['field'],
+                            'properties' => [
+                                'field' => ['type' => 'string'],
+                                'operator' => ['type' => 'string', 'enum' => ListingTabs::OPERATORS],
+                                'value' => ['description' => 'A value, a list for IN and NOT IN, or {today}, {today-30}, {user}'],
+                            ],
+                        ],
+                    ],
                 ],
             ],
         ];

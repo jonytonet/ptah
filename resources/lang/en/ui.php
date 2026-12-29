@@ -121,6 +121,8 @@ return [
     'url_filter_except' => 'except',
     'url_filter_contains' => 'contains',
     'url_filter_not_contains' => 'does not contain',
+    'tab_all' => 'All',
+    'tabs_label' => 'Views of the list',
     'url_filters_active' => 'Filters from link',
     'btn_clear_url_filters' => 'Clear link filters',
     'export_limit_badge' => 'Limit',
@@ -1677,6 +1679,8 @@ return [
     // General tab
     'cfg_gen_appearance' => 'Appearance',
     'cfg_gen_link_linha' => 'Row Link (colsLinkLinha)',
+    'cfg_gen_tabs' => 'Tabs over the list (tabs)',
+    'cfg_gen_tabs_hint' => 'One tab per line: key:label=Name:color=danger:where=conditions. Join conditions with ;. Operators: = != > >= < <= IN, NOT IN, IS NULL, IS NOT NULL. Values: {today}, {today-30}, {user}.',
     'cfg_gen_url_filters_title' => 'Link filters title (urlFiltersTitle)',
     'cfg_gen_broadcast_desc' => 'Silently updates the table when an Echo event is received.',
     'cfg_gen_display_name' => 'Display Name',
@@ -2169,6 +2173,7 @@ return [
     // General tab
     'cfg_tip_gen_display_name' => "Name shown in the modal header and toolbar. Defaults to the model's own name when left blank.",
     'cfg_tip_gen_link_linha' => 'URL pattern for the row-click link, e.g. /route/%id% — %id% or %field% are replaced with the record values.',
+    'cfg_tip_gen_tabs' => 'Each tab filters the list and shows how many records it has. "All" always comes first. Colors: primary, success, danger, warning.',
     'cfg_tip_gen_url_filters_title' => 'Title of the banner shown when the page opens with ?f[...] filters from a link, e.g. "Pending titles". Empty: "Filters from link".',
     'cfg_tip_gen_table_class' => 'Extra CSS classes applied to the <table> element (e.g. table table-hover).',
     'cfg_tip_gen_thead_class' => 'Extra CSS classes applied to the <thead> element.',
