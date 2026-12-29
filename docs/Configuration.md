@@ -611,6 +611,29 @@ language to decide.
 
 ---
 
+### Search everything (`forge.global_search`)
+
+Since 1.73.0. `PTAH_GLOBAL_SEARCH=true` puts a button in the top bar, also opened with Ctrl+K (Cmd+K on a
+Mac). It finds the screens of the menu, and the records of the screens that opt in:
+
+```php
+use Ptah\Crud\CrudScreen;
+
+// AppServiceProvider::boot(), or routes/ptah-screens.php
+CrudScreen::register('clients', \App\Models\Client::class)->globalSearch();
+
+// When the page is not at the config route:
+CrudScreen::register('my-visits', \App\Models\Visit::class)
+    ->lockedFilters(fn () => ['vet_id' => auth()->id()])
+    ->globalSearch('/visits/mine');
+```
+
+- A record opens its page filtered by it (`?f[id]=`).
+- Each screen answers up to 5 records, newest first, with its own search, company, `lockedFilters`,
+  `scope`, `authorize` and read permission. The text is the first columns the person may read.
+- The registration works without `PTAH_CRUD_API`. A Livewire page that locks its rows in the tag
+  (`:lockedFilters`) needs the same lock in the registration: the search cannot see the tag.
+
 ### Sidebar jump box (`forge.sidebar_jump*`)
 
 Type part of a screen's name in the sidebar and go straight to it. It renders at
@@ -784,6 +807,7 @@ where the pages are often the host's.
 | `ai_agent.tools` | — | `[]` | [AiAgent.md](AiAgent.md) |
 | `forge.sidebar_jump` | `PTAH_SIDEBAR_JUMP` | `true` | this section |
 | `forge.sidebar_jump_min_items` | `PTAH_SIDEBAR_JUMP_MIN` | `8` | this section |
+| `forge.global_search` | `PTAH_GLOBAL_SEARCH` | `false` | [Search everything](#search-everything-forgeglobal_search) |
 | `forge.spa_navigation` | `PTAH_SPA_NAVIGATION` | `false` | [Single-page navigation](#single-page-navigation-of-the-livewire-layout-forgespa_navigation) |
 | `forge.spa_navigation_except` | — | `[]` | Path patterns that stay full loads — same section |
 | `ai_agent.normalize_tool_schema` | `PTAH_AI_NORMALIZE_TOOL_SCHEMA` | `true` | [AiAgent.md](AiAgent.md) |

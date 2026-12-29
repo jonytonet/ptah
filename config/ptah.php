@@ -281,6 +281,13 @@ return [
         'sidebar_jump_min_items' => (int) env('PTAH_SIDEBAR_JUMP_MIN', 8),
 
         /*
+         * Search everything (Ctrl+K, 1.73.0): a button in the top bar that finds
+         * the screens of the menu and the records of the screens registered with
+         * CrudScreen::register(...)->globalSearch(). Off by default.
+         */
+        'global_search' => (bool) env('PTAH_GLOBAL_SEARCH', false),
+
+        /*
          * Navegacao SPA do layout Livewire (Livewire.navigate): trocar de tela sem
          * recarregar o documento — sidebar, navbar, chat de IA e toasts nao
          * piscam. DESLIGADA por padrao: paginas e scripts do host podem contar

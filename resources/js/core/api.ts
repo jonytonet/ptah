@@ -14,6 +14,7 @@ import type {
     RowId,
     SaveResult,
     Schema,
+    SearchGroup,
     SessionInfo,
     Shell,
     DashboardPage,
@@ -96,6 +97,7 @@ export function normalizeShell(raw: Partial<Shell> | null | undefined): Shell {
         brand: value.brand ?? { name: '', logo: null, logo_dark: null },
         personal: value.personal,
         shell: value.shell ?? { company_switcher: false, notifications: false, admin: [] },
+        search: value.search,
     };
 }
 
@@ -326,6 +328,11 @@ export class PtahApi {
     /** The menu with what the sidebar needs around it: the search list and the brand. */
     async shell(): Promise<Shell> {
         return normalizeShell(await this.request<Partial<Shell>>('GET', '/menu'));
+    }
+
+    /** The records of the search of the top bar (`search.url` of the menu, a web route outside the API prefix). */
+    async search(url: string, term: string): Promise<SearchGroup[]> {
+        return (await this.request<{ data?: SearchGroup[] }>('GET', `${url}?q=${encodeURIComponent(term)}`, undefined, true)).data ?? [];
     }
 
     /**

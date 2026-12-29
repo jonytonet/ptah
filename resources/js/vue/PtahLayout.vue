@@ -29,6 +29,7 @@ import { PtahAiChat } from './admin/ai';
 import { PtahCompanySwitcher } from './admin/company';
 import { PtahNotificationBell } from './admin/shell';
 import { Icon } from './icons';
+import { PtahSearch } from './search';
 import { usePersonalMenu } from './usePersonalMenu';
 
 const props = defineProps<{
@@ -405,6 +406,7 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="pl-topbar-end">
+                <PtahSearch v-if="shell?.search" :api="client" :url="shell.search.url" :links="shell.flat" :t="t" :on-follow="follow" />
                 <slot name="topbar" />
                 <button type="button" class="pl-icon-btn" :aria-label="dark ? t.lightMode : t.darkMode" :title="dark ? t.lightMode : t.darkMode" :aria-pressed="dark" @click="toggleDark(themeModeUrl)">
                     <Icon :name="dark ? 'moon' : 'sun'" :size="20" class-name="pl-svg" />

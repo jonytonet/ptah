@@ -1781,6 +1781,15 @@ return [
     'sidebar_jump_placeholder' => 'Ir para uma tela',
     'sidebar_jump_clear' => 'Limpar',
     'sidebar_jump_empty' => 'Nenhuma tela corresponde.',
+
+    // Search everything (1.73.0)
+    'finder_open' => 'Buscar em tudo',
+    'finder_placeholder' => 'Buscar telas e registros',
+    'finder_hint' => 'Digite pelo menos 2 caracteres.',
+    'finder_screens' => 'Telas',
+    'finder_none' => 'Nada encontrado.',
+    'finder_loading' => 'Buscando registros...',
+    'finder_failed' => 'Não foi possível buscar os registros. Tente de novo.',
     'navbar_user_logout' => 'Sair',
 
     // -------------------------------------------------------------------------

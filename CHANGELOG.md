@@ -11,6 +11,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Search everything (Ctrl+K).** With `PTAH_GLOBAL_SEARCH=true` the top bar has a button that finds the
+  screens of the menu and the records of the screens registered with `CrudScreen::register(...)->globalSearch()`: up to 5 per screen, with
+  the search, company, locks, and permissions of that screen. Off by default.
 - **Compare records.** With `compare.enabled` (gear → General → Features, or `PTAH_CRUD_COMPARE=true` for
   every screen), the bar of the selected rows has "Compare": 2 to 10 records side by side, one line per
   field, with a search and "Only differences". Columns that the person may not read stay out. Off by

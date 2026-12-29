@@ -389,6 +389,8 @@
         </div>
     </div>
 
+    @includeWhen(\Ptah\Support\GlobalSearch::url() !== null, 'ptah::partials.global-search')
+
     {{-- Notification area --}}
     <x-forge-notification />
 

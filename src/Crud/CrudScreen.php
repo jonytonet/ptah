@@ -50,6 +50,10 @@ final class CrudScreen
 
     private ?string $configRoute = null;
 
+    private bool $inGlobalSearch = false;
+
+    private ?string $page = null;
+
     /** @var (Closure(Request): bool)|null */
     private ?Closure $authorize = null;
 
@@ -144,6 +148,27 @@ final class CrudScreen
         $this->authorize = $callback;
 
         return $this;
+    }
+
+    /**
+     * Puts the records of the screen in the search of the top bar (Ctrl+K,
+     * 1.73.0, `ptah.forge.global_search`). `$page` is the path of the page that
+     * lists them; the default is the config route.
+     *
+     *   CrudScreen::register('clients', Client::class)->globalSearch();
+     */
+    public function globalSearch(?string $page = null): self
+    {
+        $this->inGlobalSearch = true;
+        $this->page = $page === null ? null : trim($page, '/');
+
+        return $this;
+    }
+
+    /** The page of the screen in the search, or null when it did not opt in. */
+    public function searchPage(): ?string
+    {
+        return $this->inGlobalSearch ? ($this->page ?? $this->configRoute ?? $this->key) : null;
     }
 
     public function allows(Request $request): bool

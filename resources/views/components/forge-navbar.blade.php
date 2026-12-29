@@ -137,6 +137,14 @@
              ficar a direita e nao estao"). Fixar a coluna torna a posicao
              independente de quantos irmaos estao visiveis. --}}
         <div class="col-start-3 flex items-center justify-end gap-1 md:gap-2">
+            @if (\Ptah\Support\GlobalSearch::url() !== null)
+                {{-- Outside the slot: a layout with its own actions keeps it. --}}
+                <button type="button" @click="$dispatch('ptah-search')" class="ptah-navbar-icon-btn ptah-search-btn relative p-2 rounded-md hover:text-primary transition-colors"
+                    aria-label="{{ __('ptah::ui.finder_open') }}" aria-keyshortcuts="Control+K Meta+K" title="{{ __('ptah::ui.finder_open') }} (Ctrl+K)">
+                    <i class="bx bx-search" aria-hidden="true"></i>
+                    <kbd class="ptah-search-kbd" aria-hidden="true">Ctrl K</kbd>
+                </button>
+            @endif
             @isset($actions)
                 {{ \Ptah\Support\CssFramework::slot($actions, $attributes) }}
             @else

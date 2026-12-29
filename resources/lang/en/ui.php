@@ -1780,6 +1780,15 @@ return [
     'sidebar_jump_placeholder' => 'Jump to a screen',
     'sidebar_jump_clear' => 'Clear',
     'sidebar_jump_empty' => 'No screen matches that.',
+
+    // Search everything (1.73.0)
+    'finder_open' => 'Search everything',
+    'finder_placeholder' => 'Search screens and records',
+    'finder_hint' => 'Type at least 2 characters.',
+    'finder_screens' => 'Screens',
+    'finder_none' => 'Nothing found.',
+    'finder_loading' => 'Searching records...',
+    'finder_failed' => 'The records could not be searched. Try again.',
     'navbar_user_logout' => 'Log out',
 
     // -------------------------------------------------------------------------

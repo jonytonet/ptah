@@ -35,6 +35,16 @@ final class CrudScreenRegistry
         return $this->screens[$key] ?? null;
     }
 
+    /**
+     * The screens of the search of the top bar (`globalSearch()`).
+     *
+     * @return array<string, CrudScreen>
+     */
+    public function searchable(): array
+    {
+        return array_filter($this->screens, static fn (CrudScreen $screen): bool => $screen->searchPage() !== null);
+    }
+
     /** @return list<string> */
     public function keys(): array
     {

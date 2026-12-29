@@ -33,6 +33,7 @@ import { PtahNotificationBell } from './admin/shell';
 import { Icon } from './icons';
 import { DeleteFolder, FolderName, LinkTools, OrganizeBar, OrganizeRow, usePersonalMenu } from './menu-personal';
 import type { PersonalCtx } from './menu-personal';
+import { PtahSearch } from './search';
 
 export interface PtahLayoutProps {
     children: ReactNode;
@@ -349,6 +350,7 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
                 )}
 
                 <div className="pl-topbar-end">
+                    {shell.search && <PtahSearch api={client} url={shell.search.url} links={shell.flat} t={t} onFollow={follow} />}
                     {topbar}
                     <button type="button" className="pl-icon-btn" aria-label={dark ? t.lightMode : t.darkMode} title={dark ? t.lightMode : t.darkMode} aria-pressed={dark} onClick={() => toggleDark(themeModeUrl)}>
                         <Icon name={dark ? 'moon' : 'sun'} size={20} className="pl-svg" />

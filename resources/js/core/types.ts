@@ -395,6 +395,16 @@ export interface Shell {
     personal?: PersonalMenuInfo;
     /** What the top bar offers this user (the rules of the Livewire navbar). */
     shell: ShellExtras;
+    /** Search everything (Ctrl+K); absent when it is off, and from an older server. */
+    search?: { url: string };
+}
+
+/** The records one screen answers to the search of the top bar. */
+export interface SearchGroup {
+    screen: string;
+    title: string;
+    url: string;
+    items: { id: RowId; title: string; detail: string; url: string }[];
 }
 
 export interface ShellExtras {

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Ptah\Http\Controllers\CrudPrintController;
 use Ptah\Http\Controllers\ExportController;
+use Ptah\Http\Controllers\GlobalSearchController;
 use Ptah\Http\Controllers\PersonalMenuController;
 
 /*
@@ -35,6 +36,11 @@ Route::middleware(['web'])->prefix('ptah')->name('ptah.')->group(function () {
     Route::put('/menu/personal', [PersonalMenuController::class, 'update'])
         ->middleware('auth:'.config('ptah.auth.guard', 'web'))
         ->name('menu.personal');
+
+    // The search of the top bar (1.73.0): 404 while ptah.forge.global_search is off.
+    Route::get('/search', GlobalSearchController::class)
+        ->middleware('auth:'.config('ptah.auth.guard', 'web'))
+        ->name('search');
 
 });
 

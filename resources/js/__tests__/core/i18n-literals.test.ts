@@ -19,6 +19,8 @@ const VISIBLE = new Set(['aria-label', 'ariaLabel', 'title', 'placeholder', 'alt
 
 /** `file: text` — the same in every language on purpose. */
 const ALLOWED: Record<string, string> = {
+    'react/search.tsx: Ctrl K': 'a key',
+    'vue/search.ts: Ctrl K': 'a key',
     // The ACL's MASTER role: a fixed technical name, the same badge on Livewire in both languages.
     'react/admin/roles.tsx: 👑 MASTER': 'role name',
     'vue/admin/roles.ts: 👑 MASTER': 'role name',

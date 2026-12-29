@@ -68,6 +68,8 @@ final class StackBoot
                 'layer' => $mine['personal'] ? self::layerJson(PersonalMenu::layer()) : null,
             ],
             'jump' => (bool) $jump,
+            // The search of the top bar (1.73.0): only when it is on.
+            ...(GlobalSearch::url() !== null ? ['search' => ['url' => GlobalSearch::url()]] : []),
             'brand' => [
                 'name' => (string) config('app.name', 'Ptah'),
                 'logo' => self::asset(config('ptah.brand.logo')),

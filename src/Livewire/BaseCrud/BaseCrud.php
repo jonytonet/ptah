@@ -22,6 +22,7 @@ use Ptah\Livewire\BaseCrud\Concerns\HasCrudExport;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudFilters;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudForm;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudFormDraft;
+use Ptah\Livewire\BaseCrud\Concerns\HasCrudGlobalSearch;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudHistory;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudImport;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudLifecycle;
@@ -92,6 +93,7 @@ class BaseCrud extends Component
     use HasCrudFormDraft;
 
     // Record history (Ptah\Traits\RecordsHistory) in the edit modal
+    use HasCrudGlobalSearch;
     use HasCrudHistory;
 
     // Spreadsheet import (upload → map → preview → import)

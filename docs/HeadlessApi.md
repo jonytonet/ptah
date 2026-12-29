@@ -252,6 +252,7 @@ a large export that goes to the queue answers a message instead.
 | Method | Path | What |
 |---|---|---|
 | `GET` | `/{prefix}/menu` | The menu tree the Livewire sidebar draws |
+| `GET` | `/ptah/search?q=` | The records of the [search of the top bar](Configuration.md#search-everything-forgeglobal_search) (1.73.0), by screen; 404 while it is off |
 | `GET` | `/{prefix}/me` | The signed-in user, the active company, the locale and the registered screens |
 
 | Status | Meaning |
