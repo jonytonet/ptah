@@ -134,7 +134,7 @@ class ExportController
         CrudJoins::apply($query, $model, (array) ($payload['joins'] ?? []));
         ExportIds::constrain($query, $model->getTable().'.'.$pk, $ids);
         // The relations the cells show (client.name, agent.zone.name), in one query each.
-        $query->with(ExportCell::relations($columns));
+        $query->with(ExportCell::relations($columns, $model));
 
         // The ids arrive in the listing's order (group break, relation sort):
         // the file keeps it (1.67.7). Without ids, the listing's primary sort

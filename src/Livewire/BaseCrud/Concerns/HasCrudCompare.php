@@ -29,7 +29,7 @@ trait HasCrudCompare
         // With groupBy a row is not a record.
         return (bool) ($this->crudConfig['compare']['enabled'] ?? config('ptah.crud.compare', false))
             && empty($this->crudConfig['groupBy'])
-            && $this->authorizeCrudAction('read');
+            && $this->authorizeCrudAction('read') && $this->crudConfigAllows('read');
     }
 
     public function openCompare(): void

@@ -1289,6 +1289,11 @@ return [
     'cfg_col_repeater_hint' => 'Um campo por linha: nome=Rótulo,tipo,required. Tipos: text, number, date, boolean, select(Rótulo=valor|Rótulo=valor).',
     'cfg_col_repeater_min' => 'Mínimo de linhas',
     'cfg_col_repeater_max' => 'Máximo de linhas',
+    'cfg_col_type_manytomany' => 'manytomany — Vários Registros Relacionados',
+    'cfg_col_pivot_table' => 'Tabela de ligação',
+    'cfg_col_pivot_foreign' => 'Coluna de ligação deste registro',
+    'cfg_col_pivot_related' => 'Coluna de ligação do registro relacionado',
+    'cfg_col_pivot_hint' => 'A tabela com uma linha por ligação, como product_tag. O model relacionado e o rótulo dele ficam na aba SearchDropdown.',
     'cfg_col_type_image' => 'image — Imagem com Preview',
 
     // Input de imagem
@@ -1802,6 +1807,7 @@ return [
     'repeater_line' => 'Linha :line: :message',
     'repeater_min' => ':label precisa de pelo menos :n linhas.',
     'repeater_max' => ':label aceita no máximo :n linhas.',
+    'links_remove' => 'Remover :name',
     'crud_color_pick' => 'Escolher uma cor para :field',
     'crud_color_clear' => 'Limpar a cor',
     'sidebar_jump_placeholder' => 'Ir para uma tela',

@@ -22,6 +22,7 @@ use Ptah\Enums\CrudConfigEnums;
 use Ptah\Models\UserPreference;
 use Ptah\Services\Crud\FilterService;
 use Ptah\Support\CrudJoins;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\MoneyInput;
 use Ptah\Support\PtahMask;
 use Ptah\Support\RelationPath;
@@ -354,6 +355,7 @@ trait HasCrudQuery
         if (! empty($activeFilters)) {
             $this->filterService->applyFilters($query, $activeFilters);
         }
+        $this->filterByLinks($query);
 
         // Date ranges (standard ERP: _start/_end, legacy: _from/_to) — drop
         // entries whose base field (same suffix regex HasCrudFilters::buildTextFilter()
@@ -786,7 +788,7 @@ trait HasCrudQuery
     public function filterAllowsMultiple(?array $col): bool
     {
         return $col !== null
-            && in_array($col['colsTipo'] ?? '', ['select', 'searchdropdown'], true)
+            && in_array($col['colsTipo'] ?? '', ['select', 'searchdropdown', 'manytomany'], true)
             && $this->ptahBool($col['colsFilterMultiple'] ?? false);
     }
 
@@ -1041,6 +1043,9 @@ trait HasCrudQuery
             }
 
             $col = $this->findColByField($field);
+            if (ManyToMany::is($col)) {
+                continue; // filterByLinks()
+            }
 
             // ── NULL operators: filter by the column, no value, any type ──────
             if ($isNull) {
@@ -1280,6 +1285,9 @@ trait HasCrudQuery
 
                 // Coluna em centavos: o valor e em reais, como no filtro (1.62.0).
                 $asfCol = $this->findColByField((string) $field);
+                if (ManyToMany::is($asfCol)) {
+                    continue;
+                }
                 if ($this->isCentsColumn($asfCol)) {
                     $cents = MoneyInput::toCents($value, (string) ($asfCol['colsRendererCurrency'] ?? ''));
                     if ($cents === null) {
@@ -1521,7 +1529,15 @@ trait HasCrudQuery
     {
         $relations = [];
 
+        $model = $this->resolveEloquentModel();
+
         foreach ($this->crudConfig['cols'] ?? [] as $col) {
+            if ($model !== null && ManyToMany::is($col)) {
+                array_push($relations, ...ManyToMany::eager($model, $col));
+
+                continue;
+            }
+
             $rel = $col['colsRelacao'] ?? null;
             if ($rel && $rel !== '') {
                 $relations[] = $rel;

@@ -7,6 +7,7 @@ namespace Ptah\Livewire\BaseCrud\Concerns;
 use Carbon\Carbon;
 use Ptah\DTO\FilterDTO;
 use Ptah\Services\Crud\FilterService;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\MoneyInput;
 use Ptah\Support\Scalar;
 use Ptah\Support\ServerOnly;
@@ -325,7 +326,7 @@ trait HasCrudFilters
         $col = $this->findColByField($field);
         if (! $col || in_array($field, $this->deniedColumns, true) || ! $this->fieldIsFilterable($field)
             || ! in_array($col['colsIsFilterable'] ?? false, [true, 'S', 1, '1'], true)
-            || ($col['colsTipo'] ?? '') === 'action') {
+            || in_array($col['colsTipo'] ?? '', ['action', 'manytomany'], true)) {
             return;
         }
 
@@ -741,6 +742,10 @@ trait HasCrudFilters
         $dtos = [];
 
         foreach ($this->urlFilters as $field => $spec) {
+            // The links have their own filter (filterByLinks).
+            if (ManyToMany::is($this->findColByField((string) $field))) {
+                continue;
+            }
             $op = $spec['op'];
             $val = $spec['val'];
             $sample = is_array($val) ? ($val[0] ?? '') : $val;

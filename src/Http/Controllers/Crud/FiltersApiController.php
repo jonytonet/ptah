@@ -293,7 +293,7 @@ class FiltersApiController extends Controller
             $kind = match (true) {
                 $type === 'date' => 'date',
                 $type === 'select' && $options !== null => 'select',
-                $type === 'searchdropdown' => 'searchdropdown',
+                in_array($type, ['searchdropdown', 'manytomany'], true) => 'searchdropdown',
                 $type === 'number' => 'number',
                 default => 'text',
             };

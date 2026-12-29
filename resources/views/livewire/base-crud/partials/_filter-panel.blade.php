@@ -254,7 +254,7 @@
                             @endif
 
                         {{-- SearchDropdown no filtro (select2-like) --}}
-                        @elseif ($cfTipo === 'searchdropdown')
+                        @elseif (in_array($cfTipo, ['searchdropdown', 'manytomany'], true))
                             @php
                                 $cfFilterKey      = 'filter_' . $cfField;
                                 $cfFilterSelected = $sdFilterLabels[$cfField] ?? null;

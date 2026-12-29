@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
 use Ptah\Models\RecordHistory;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\Scalar;
 use Ptah\Support\ServerOnly;
 
@@ -211,6 +212,11 @@ trait HasCrudConflicts
     private function conflictPrint(Model $record, array $col, mixed $value): string
     {
         $value = Scalar::of($value);
+        if (ManyToMany::is($col)) {
+            $value = ManyToMany::values($value);
+            sort($value, SORT_STRING);
+            $value = implode(',', $value);
+        }
         $text = match (true) {
             $value === null => '',
             is_bool($value) => $value ? '1' : '0',

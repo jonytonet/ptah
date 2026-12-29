@@ -26,6 +26,7 @@ use Ptah\Livewire\BaseCrud\Concerns\HasCrudGlobalSearch;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudHistory;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudImport;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudLifecycle;
+use Ptah\Livewire\BaseCrud\Concerns\HasCrudLinks;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudPreferences;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudQuery;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudRenderers;
@@ -101,6 +102,9 @@ class BaseCrud extends Component
 
     // Lifecycle, configuration reload
     use HasCrudLifecycle;
+
+    // Many-to-many columns (tags of a product)
+    use HasCrudLinks;
 
     // User preferences (save / load / defaults)
     use HasCrudPreferences;

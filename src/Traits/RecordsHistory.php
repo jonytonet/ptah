@@ -70,6 +70,34 @@ trait RecordsHistory
     }
 
     /**
+     * The links of a many-to-many field that changed (1.73.0): on the entry
+     * that this save has just written, or on one of their own.
+     *
+     * @param  array<string, array{0: string, 1: string}>  $changes  field => [old, new], as text
+     * @param  int|null  $before  the last entry before the save
+     */
+    public function recordLinkHistory(array $changes, ?int $before): void
+    {
+        $changes = self::ptahHistoryFilter($this, array_map(
+            static fn (array $pair): array => array_map(static fn (string $text): ?string => $text === '' ? null : $text, $pair),
+            $changes,
+        ));
+        if ($changes === []) {
+            return;
+        }
+
+        $entry = RecordHistory::forSubject($this, 1)->first();
+        if ($entry !== null && $entry->id > (int) $before) {
+            // `changes` is also a property of every Eloquent model.
+            $entry->update(['changes' => (array) $entry->getAttribute('changes') + $changes]);
+
+            return;
+        }
+
+        $this->ptahRecordHistory('updated', $changes);
+    }
+
+    /**
      * @param  array<string, array{0: mixed, 1: mixed}>  $changes
      */
     protected function ptahRecordHistory(string $event, array $changes): void

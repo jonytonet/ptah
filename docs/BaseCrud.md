@@ -476,6 +476,7 @@ Value of `colsTipo`:
 | `textarea` | Multi-line text |
 | `richtext` | Formatted text (1.73.0): bold, italic, underline, headings, lists, quotes, and links. Use a `text` or `longText` column. Only the tags `p br strong em u s h2 h3 ul ol li blockquote a` are kept, without attributes, both on saving and on opening (`Ptah\Support\RichText`). The listing shows the first 120 characters without tags. To print it with its format in a view of yours: `{!! RichText::clean($value) !!}` |
 | `repeater` | A list of lines inside the record (1.73.0), such as the items of a budget, kept as JSON in one column. `colsRepeater` names the fields. See [Lists inside a record](#lists-inside-a-record) |
+| `manytomany` | Several records of another screen (1.73.0), such as the tags of a product, kept in a pivot table. See [Many-to-many fields](#many-to-many-fields) |
 | `number` | Numeric field |
 | `date` | Date without time |
 | `datetime` | Date with time |
@@ -1146,6 +1147,52 @@ their own; when they do, make a table and a [detail tab](#masterdetail).
 - **What is shown.** The listing, the exports, the print, and the history show the lines as text:
   `Cable, 3, Box; Fuse, 2, Can`.
 - **Left out.** The column has no sorting, no filter, and no place in the search or the import.
+
+### Many-to-many fields
+
+Since 1.73.0. A `manytomany` column links the record to several records of another table: the tags of a
+product, the teams of a user. The form shows a chip for each link and a search to add more. The column is not
+in the table of the screen: the links are rows of a pivot table.
+
+```json
+{
+  "colsNomeFisico": "tags",
+  "colsNomeLogico": "Tags",
+  "colsTipo": "manytomany",
+  "colsSDModel": "Tag",
+  "colsSDLabel": "name",
+  "colsPivotTable": "product_tag",
+  "colsPivotForeign": "product_id",
+  "colsPivotRelated": "tag_id"
+}
+```
+
+```bash
+php artisan ptah:config Product \
+  --column="tags:manytomany:label=Tags:sd_model=Tag:sd_label=name:pivot=product_tag:pivot_foreign=product_id:pivot_related=tag_id"
+```
+
+| Key | Meaning |
+|---|---|
+| `colsPivotTable` | The table that keeps the links |
+| `colsPivotForeign` | Its column with the id of this record |
+| `colsPivotRelated` | Its column with the id of the other record |
+| `colsSDModel`, `colsSDLabel`, `colsSDValor`, `colsSDFilters`, … | Where the options come from: the same keys as [SearchDropdown](#searchdropdown) |
+
+When the model already has a `belongsToMany` relation, leave these keys out and use
+the name of the relation as `colsNomeFisico`.
+
+- **What can be linked.** Only an option that the field would offer, with the company and the `colsSDFilters`. A
+  link that the record already has stays valid.
+- **What is saved.** The record and its links go in one transaction. `created_at` and `updated_at` of the pivot
+  table are filled when they exist. A link to a record in the trash is not shown, and is not removed.
+- **What is shown.** The listing shows up to 5 names and a "+3" for the others; [Compare](#compare-records) shows them all.
+  The exports, the print, and the history show the names as text: `Blue, Red`.
+- **Filter.** The filter panel finds the records with one of the chosen links, without any of them, or with no
+  link at all. It works in the address too: `?f[tags]=3`.
+- **In the API.** `GET {screen}/{id}` returns `[{"value": "3", "label": "Blue"}]`. To save, send that list or only
+  the ids: `[3, 7]`. A field that is not sent does not change.
+- **Left out.** The column has no sorting, and no place in the search or the import.
 
 ### Link to the related record
 

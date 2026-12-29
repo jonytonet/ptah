@@ -100,6 +100,7 @@
                                     @break
 
                                 @case('searchdropdown')
+                                @case('manytomany')
                                     @php
                                         $parentLabel = $pDepends
                                             ? (collect($formEditFields)->firstWhere('colsNomeFisico', $pDepends)['colsNomeLogico'] ?? $pDepends)

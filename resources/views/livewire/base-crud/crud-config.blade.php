@@ -345,7 +345,7 @@
                                 ];
                                 // The SD tab only makes sense for searchdropdown columns — hiding it
                                 // otherwise avoids a confusing, always-irrelevant sub-tab.
-                                if (($formDataField['colsTipo'] ?? '') === 'searchdropdown') {
+                                if (in_array($formDataField['colsTipo'] ?? '', ['searchdropdown', 'manytomany'], true)) {
                                     $fTabs[] = ['id' => 'sd', 'label' => __('ptah::ui.cfg_col_subtab_sd')];
                                 }
                                 $fTabs[] = ['id' => 'total', 'label' => __('ptah::ui.cfg_col_subtab_totalizer')];
@@ -431,26 +431,42 @@
                                             <option value="datetime">{{ __('ptah::ui.cfg_col_type_datetime') }}</option>
                                             <option value="select">{{ __('ptah::ui.cfg_col_type_select') }}</option>
                                             <option value="searchdropdown">{{ __('ptah::ui.cfg_col_type_sd') }}</option>
+                                            <option value="manytomany">{{ __('ptah::ui.cfg_col_type_manytomany') }}</option>
                                             <option value="boolean">{{ __('ptah::ui.cfg_col_type_boolean') }}</option>
                                             <option value="textarea">{{ __('ptah::ui.cfg_col_type_textarea') }}</option>
                                             <option value="richtext">{{ __('ptah::ui.cfg_col_type_richtext') }}</option>
                                             <option value="repeater">{{ __('ptah::ui.cfg_col_type_repeater') }}</option>
                                         </select>
                                     </div>
+                                    @if (($formDataField['colsTipo'] ?? '') === 'manytomany')
+                                        <div class="col-span-2">
+                                            <label class="cfg-label" for="cfg-pivot-table">{{ __('ptah::ui.cfg_col_pivot_table') }}</label>
+                                            <input id="cfg-pivot-table" title="{{ __('ptah::ui.cfg_col_pivot_hint') }}" type="text" wire:model="formDataField.colsPivotTable" placeholder="product_tag" class="font-mono cfg-input" />
+                                            <p class="text-[11px] ptah-c-muted mt-1">{{ __('ptah::ui.cfg_col_pivot_hint') }}</p>
+                                        </div>
+                                        <div>
+                                            <label class="cfg-label" for="cfg-pivot-foreign">{{ __('ptah::ui.cfg_col_pivot_foreign') }}</label>
+                                            <input id="cfg-pivot-foreign" title="{{ __('ptah::ui.cfg_col_pivot_foreign') }}" type="text" wire:model="formDataField.colsPivotForeign" placeholder="product_id" class="font-mono cfg-input" />
+                                        </div>
+                                        <div>
+                                            <label class="cfg-label" for="cfg-pivot-related">{{ __('ptah::ui.cfg_col_pivot_related') }}</label>
+                                            <input id="cfg-pivot-related" title="{{ __('ptah::ui.cfg_col_pivot_related') }}" type="text" wire:model="formDataField.colsPivotRelated" placeholder="tag_id" class="font-mono cfg-input" />
+                                        </div>
+                                    @endif
                                     @if (($formDataField['colsTipo'] ?? '') === 'repeater')
                                         <div class="col-span-2">
                                             <label class="cfg-label" for="cfg-repeater">{{ __('ptah::ui.cfg_col_repeater') }}</label>
-                                            <textarea id="cfg-repeater" wire:model="formDataField.colsRepeater" rows="4" spellcheck="false"
+                                            <textarea id="cfg-repeater" title="{{ __('ptah::ui.cfg_col_repeater_hint') }}" wire:model="formDataField.colsRepeater" rows="4" spellcheck="false"
                                                 placeholder="product=Product,required&#10;qty=Quantity,number&#10;unit=Unit,select(Box=box|Can=can)" class="font-mono cfg-input"></textarea>
-                                            <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_col_repeater_hint') }}</p>
+                                            <p class="text-[11px] ptah-c-muted mt-1">{{ __('ptah::ui.cfg_col_repeater_hint') }}</p>
                                         </div>
                                         <div>
                                             <label class="cfg-label" for="cfg-repeater-min">{{ __('ptah::ui.cfg_col_repeater_min') }}</label>
-                                            <input id="cfg-repeater-min" type="number" min="0" wire:model="formDataField.colsRepeaterMin" class="cfg-input" />
+                                            <input id="cfg-repeater-min" title="{{ __('ptah::ui.cfg_col_repeater_min') }}" type="number" min="0" wire:model="formDataField.colsRepeaterMin" class="cfg-input" />
                                         </div>
                                         <div>
                                             <label class="cfg-label" for="cfg-repeater-max">{{ __('ptah::ui.cfg_col_repeater_max') }}</label>
-                                            <input id="cfg-repeater-max" type="number" min="1" placeholder="100" wire:model="formDataField.colsRepeaterMax" class="cfg-input" />
+                                            <input id="cfg-repeater-max" title="{{ __('ptah::ui.cfg_col_repeater_max') }}" type="number" min="1" placeholder="100" wire:model="formDataField.colsRepeaterMax" class="cfg-input" />
                                         </div>
                                     @endif
                                     <div>
@@ -1301,7 +1317,7 @@
                                         <input type="text" wire:model="formDataField.colsRelacaoLink"
                                             title="{{ __('ptah::ui.cfg_col_rel_link_hint') }}"
                                             placeholder="{{ __('ptah::ui.cfg_eg') }} suppliers" class="font-mono cfg-input" />
-                                        <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_col_rel_link_hint') }}</p>
+                                        <p class="text-[11px] ptah-c-muted mt-1">{{ __('ptah::ui.cfg_col_rel_link_hint') }}</p>
                                     </div>
                                     <div
                                         class="p-4 space-y-3 border-2 border-primary border-dashed rounded-md bg-primary-light/50">
@@ -2664,7 +2680,7 @@
                                         placeholder="late:label=Late:color=danger:where=due_date < {today};status IN open,partial"
                                         title="{{ __('ptah::ui.cfg_tip_gen_tabs') }}"
                                         class="cfg-input font-mono text-[11px]"></textarea>
-                                    <p class="text-[11px] text-slate-500 mt-1">{{ __('ptah::ui.cfg_gen_tabs_hint') }}</p>
+                                    <p class="text-[11px] ptah-c-muted mt-1">{{ __('ptah::ui.cfg_gen_tabs_hint') }}</p>
                                 </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_table_class') }}</label>

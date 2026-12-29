@@ -1714,7 +1714,7 @@ php artisan ptah:config "App\Models\Product"
 1. Basic Information
    Field name (physical column): price
    Label (display name): Price
-   Column type: [text, textarea, richtext, repeater, number, date, datetime, select, searchdropdown, boolean, file, image, color, time, datetime-local, range, email, url, tel]
+   Column type: [text, textarea, richtext, repeater, manytomany, number, date, datetime, select, searchdropdown, boolean, file, image, color, time, datetime-local, range, email, url, tel]
    ├─ Selected: number
    Text alignment: [text-start, text-center, text-end]
    ├─ Selected: text-end
@@ -1813,7 +1813,7 @@ field:type:modifier:option=value:option=value...
 
 **Parts:**
 1. `field` — Physical column name (required)
-2. `type` — Column type (required): `text`, `textarea`, `richtext`, `repeater`, `number`, `date`, `datetime`, `select`, `searchdropdown`, `boolean`, `file`, `image`
+2. `type` — Column type (required): `text`, `textarea`, `richtext`, `repeater`, `manytomany`, `number`, `date`, `datetime`, `select`, `searchdropdown`, `boolean`, `file`, `image`
 3. `modifier` — Optional bare modifier (never `modifier=true`): `required`, `nullable`, `readonly`, `hidden`, `sortable`, `filterable`, `not_filterable`
 4. `option=value` — Key=value pairs for additional settings
 
@@ -1865,6 +1865,9 @@ field:type:modifier:option=value:option=value...
 | `repeater` | `colsRepeater` | string | `repeater=product=Product,required;qty=Quantity,number` — see [Lists inside a record](BaseCrud.md#lists-inside-a-record) |
 | `repeater_min` | `colsRepeaterMin` | integer | `repeater_min=1` |
 | `repeater_max` | `colsRepeaterMax` | integer | `repeater_max=20` |
+| `pivot` | `colsPivotTable` | string | `pivot=product_tag` — see [Many-to-many fields](BaseCrud.md#many-to-many-fields) |
+| `pivot_foreign` | `colsPivotForeign` | string | `pivot_foreign=product_id` |
+| `pivot_related` | `colsPivotRelated` | string | `pivot_related=tag_id` |
 | `sd_model` | `colsSDModel` | string | `sd_model=App\Models\Category` |
 | `sd_value` | `colsSDValor` | string | `sd_value=id` |
 | `sd_label` | `colsSDLabel` | string | `sd_label=name` — see the caveat in [Commands.md](Commands.md#ptahconfig) about the keys the SearchDropdown renderer actually reads (`colsSDValor`/`colsSDLabel`) |
@@ -2527,7 +2530,7 @@ Properties of each column in `cols[]`:
 |-------------|------|--------|-----------|
 | `colsNomeFisico` | string | — | Physical column name in the database (required) |
 | `colsNomeLogico` | string | `ucfirst(colsNomeFisico)` | Display label |
-| `colsTipo` | string | `'text'` | Input type: `text`, `textarea`, `richtext`, `repeater`, `number`, `date`, `datetime`, `select`, `searchdropdown`, `boolean`, `file`, `image`, `color`, `time`, `datetime-local`, `range`, `email`, `url`, `tel`, `password` (`CrudConfigEnums::COLUMN_TYPES`). `boolean` is an on/off switch when the column is NOT NULL, and a Yes/No select when it is nullable (a switch cannot say "not informed"). `password`: never filled when editing, empty means keep, saved hashed (`Hash::make`, or Laravel's `hashed` cast when the model has it); the listing shows `••••••` and the export leaves the column out. |
+| `colsTipo` | string | `'text'` | Input type: `text`, `textarea`, `richtext`, `repeater`, `manytomany`, `number`, `date`, `datetime`, `select`, `searchdropdown`, `boolean`, `file`, `image`, `color`, `time`, `datetime-local`, `range`, `email`, `url`, `tel`, `password` (`CrudConfigEnums::COLUMN_TYPES`). `boolean` is an on/off switch when the column is NOT NULL, and a Yes/No select when it is nullable (a switch cannot say "not informed"). `password`: never filled when editing, empty means keep, saved hashed (`Hash::make`, or Laravel's `hashed` cast when the model has it); the listing shows `••••••` and the export leaves the column out. |
 | `colsGravar` | bool | `true` | Save value to database |
 | `colsRequired` | bool | `false` | Required field |
 | `colsIsFilterable` | bool | `true` | Allows filtering by this column |

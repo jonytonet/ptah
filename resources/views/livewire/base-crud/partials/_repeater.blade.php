@@ -66,7 +66,7 @@
                             <label class="ptah-rep-cell{{ $rField['type'] === 'boolean' ? ' ptah-rep-cell--check' : '' }}">
                                 <span class="ptah-c-form_lbl">{{ $rField['label'] }}@if ($rField['required'])<span class="ptah-c-field_err ml-0.5">*</span>@endif</span>
                                 @if ($rField['type'] === 'boolean')
-                                    <input type="checkbox" x-model="{{ $rModel }}" @change="send()" class="rounded border-slate-300 text-primary" />
+                                    <input type="checkbox" x-model="{{ $rModel }}" @change="send()" class="rounded ptah-c-form_in" />
                                 @elseif ($rField['type'] === 'select')
                                     <select x-model="{{ $rModel }}" @change="send()" class="ptah-rep-in ptah-c-form_in">
                                         <option value=""></option>

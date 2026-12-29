@@ -11,6 +11,11 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Many-to-many fields.** `colsTipo: manytomany` links a record to several others, such as the tags of a
+  product: a chip for each one, and a search to add more. It works with a `belongsToMany` relation of the
+  model, or with the `colsPivot*` keys (`pivot=`, `pivot_foreign=`, `pivot_related=` in `ptah:config`). The
+  links are saved with the record, and they are in the listing, the filters, the exports, and the history. See
+  [Many-to-many fields](docs/BaseCrud.md#many-to-many-fields).
 - **Lists inside a record.** `colsTipo: repeater` keeps a list of lines in one JSON column, such as the items
   of a budget. `colsRepeater` names the fields of each line (`product=Product,required; qty=Quantity,number`),
   and the form draws the lines with buttons to add, remove, and reorder. The server keeps only the known fields,

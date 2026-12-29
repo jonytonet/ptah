@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Ptah\Support\ActionVisibility;
 use Ptah\Support\ExportCell;
 use Ptah\Support\IconClass;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\MenuAccess;
 use Ptah\Support\PtahMask;
 use Ptah\Support\Repeater;
@@ -126,7 +127,9 @@ trait HasCrudRenderers
             $value = empty($col['_wholeText']) ? Repeater::excerpt($value) : $value;
         }
 
-        $rendered = $this->applyCellRenderer($col, $value, $row);
+        $rendered = ManyToMany::is($col) && $row instanceof Model && empty($col['colsRenderer']) && empty($col['colsHelper'])
+            ? ManyToMany::html(ManyToMany::linked($row, $col), ! empty($col['_wholeText']))
+            : $this->applyCellRenderer($col, $value, $row);
 
         // Optional icon and style wrappers configurable per column
         $cellIcon = ! empty($col['colsCellIcon']) ? '<span class="'.e(IconClass::normalize((string) $col['colsCellIcon'])).' mr-1"></span>' : '';
@@ -173,7 +176,7 @@ trait HasCrudRenderers
         $html = $this->formatCell($col, $row);
         $target = $col['colsRelacaoLink'] ?? '';
 
-        if (! is_string($target) || trim($target) === '' || trim(strip_tags($html)) === '' || stripos($html, '<a ') !== false) {
+        if (ManyToMany::is($col) || ! is_string($target) || trim($target) === '' || trim(strip_tags($html)) === '' || stripos($html, '<a ') !== false) {
             return $html;
         }
 

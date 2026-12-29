@@ -7,6 +7,7 @@ namespace Ptah\Livewire\BaseCrud\Concerns;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Ptah\Models\RecordHistory;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\Repeater;
 use Ptah\Support\RichText;
 use Ptah\Support\ServerOnly;
@@ -114,6 +115,10 @@ trait HasCrudHistory
      */
     protected function historyValue(mixed $value, array $col): string
     {
+        if (ManyToMany::is($col)) {
+            $value = ManyToMany::text($value);
+        }
+
         if (Repeater::is($col)) {
             $value = Repeater::text($col, $value);
         }

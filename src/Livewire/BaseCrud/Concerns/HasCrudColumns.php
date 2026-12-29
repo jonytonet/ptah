@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Livewire\BaseCrud\Concerns;
 
+use Ptah\Support\ManyToMany;
 use Ptah\Support\Repeater;
 use Ptah\Support\ServerOnly;
 
@@ -306,7 +307,7 @@ trait HasCrudColumns
                 continue;
             }
 
-            if (str_contains($field, '.') || ! empty($col['colsMetodoCustom']) || Repeater::is($col)) {
+            if (str_contains($field, '.') || ! empty($col['colsMetodoCustom']) || Repeater::is($col) || ManyToMany::is($col)) {
                 continue;
             }
 

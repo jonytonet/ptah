@@ -136,7 +136,7 @@ class GenerateCrudExportJob implements ShouldQueue
         $query = $modelClass::query();
         CrudJoins::apply($query, $modelInstance, (array) ($payload['joins'] ?? []));
         ExportIds::constrain($query, $modelInstance->getTable().'.'.$pk, $ids);
-        $query->with(ExportCell::relations($columns));
+        $query->with(ExportCell::relations($columns, $modelInstance));
 
         // Same order as ExportController::download(): the listing's, carried
         // by the ids (1.67.7); without ids, the primary sort.

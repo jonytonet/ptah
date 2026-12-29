@@ -1288,6 +1288,11 @@ return [
     'cfg_col_repeater_hint' => 'One field per line: name=Label,type,required. Types: text, number, date, boolean, select(Label=value|Label=value).',
     'cfg_col_repeater_min' => 'Fewest lines',
     'cfg_col_repeater_max' => 'Most lines',
+    'cfg_col_type_manytomany' => 'manytomany — Several Related Records',
+    'cfg_col_pivot_table' => 'Pivot table',
+    'cfg_col_pivot_foreign' => 'Pivot column of this record',
+    'cfg_col_pivot_related' => 'Pivot column of the related record',
+    'cfg_col_pivot_hint' => 'The table with one row per link, such as product_tag. The related model and its label are on the SearchDropdown tab.',
     'cfg_col_type_image' => 'image — Image with Preview',
 
     // Image input
@@ -1801,6 +1806,7 @@ return [
     'repeater_line' => 'Line :line: :message',
     'repeater_min' => ':label needs at least :n lines.',
     'repeater_max' => ':label takes at most :n lines.',
+    'links_remove' => 'Remove :name',
     'crud_color_pick' => 'Pick a colour for :field',
     'crud_color_clear' => 'Clear the colour',
     'sidebar_jump_placeholder' => 'Jump to a screen',

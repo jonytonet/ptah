@@ -6,6 +6,7 @@ namespace Ptah\Support;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 /**
@@ -28,6 +29,10 @@ final class ExportCell
      */
     public static function value(mixed $row, array $column): mixed
     {
+        if (is_array($column['links'] ?? null)) {
+            return $row instanceof Model ? ManyToMany::text(ManyToMany::linked($row, $column['links'])) : null;
+        }
+
         $path = (string) ($column['path'] ?? '');
         $value = Scalar::of(data_get($row, $path !== '' ? $path : (string) ($column['field'] ?? '')));
 
@@ -103,10 +108,13 @@ final class ExportCell
      * @param  array<int, array<string, mixed>>  $columns
      * @return list<string>
      */
-    public static function relations(array $columns): array
+    public static function relations(array $columns, ?Model $model = null): array
     {
         $out = [];
         foreach ($columns as $column) {
+            if ($model !== null && is_array($column['links'] ?? null)) {
+                array_push($out, ...ManyToMany::eager($model, $column['links']));
+            }
             $path = (string) ($column['path'] ?? '');
             if (str_contains($path, '.')) {
                 $out[] = substr($path, 0, (int) strrpos($path, '.'));
@@ -126,6 +134,9 @@ final class ExportCell
     public static function describe(array $col): array
     {
         $out = Repeater::is($col) ? ['colsRepeater' => (string) ($col['colsRepeater'] ?? '')] : [];
+        if (ManyToMany::is($col)) {
+            return ['links' => array_intersect_key($col, array_flip(['colsNomeFisico', 'colsTipo', 'colsSDModel', 'colsSDValor', 'colsSDLabel', 'colsSDMaskOne', ...ManyToMany::PIVOT_KEYS]))];
+        }
         $nested = trim((string) ($col['colsRelacaoNested'] ?? ''));
         $relation = trim((string) ($col['colsRelacao'] ?? ''));
         $shown = trim((string) ($col['colsRelacaoExibe'] ?? ''));

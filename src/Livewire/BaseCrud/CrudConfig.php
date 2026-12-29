@@ -577,6 +577,9 @@ class CrudConfig extends Component
             'colsRelacaoNested' => '',
             'colsRelacaoLink' => '',
             'colsRepeater' => '',
+            'colsPivotTable' => '',
+            'colsPivotForeign' => '',
+            'colsPivotRelated' => '',
             // Validations
             'colsValidations' => [],
             // SearchDropdown
@@ -1566,7 +1569,7 @@ class CrudConfig extends Component
                 unset($field[ColumnPermissionService::TAG]);
             }
 
-            if (($field['colsTipo'] ?? '') === 'searchdropdown') {
+            if (in_array($field['colsTipo'] ?? '', ['searchdropdown', 'manytomany'], true)) {
                 $field = $this->normalizeSdField($field);
             }
         }

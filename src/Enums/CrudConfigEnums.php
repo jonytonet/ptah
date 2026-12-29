@@ -21,6 +21,8 @@ class CrudConfigEnums
         'datetime',
         'select',
         'searchdropdown',
+        // Rows of a pivot table (Ptah\Support\ManyToMany, 1.73.0).
+        'manytomany',
         'boolean',
         'file',
         'image',

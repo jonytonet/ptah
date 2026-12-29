@@ -178,6 +178,18 @@
                         "type": "string",
                         "description": "Page-object key that gates this column"
                     },
+                    "colsPivotForeign": {
+                        "type": "string",
+                        "description": "Pivot column that points to this record (product_id)"
+                    },
+                    "colsPivotRelated": {
+                        "type": "string",
+                        "description": "Pivot column that points to the related record (tag_id)"
+                    },
+                    "colsPivotTable": {
+                        "type": "string",
+                        "description": "Table with one row per link of a manytomany column (product_tag)"
+                    },
                     "colsPlaceholder": {
                         "description": "Read by the runtime — see docs/Configuration.md"
                     },
@@ -431,6 +443,7 @@
                             "datetime",
                             "select",
                             "searchdropdown",
+                            "manytomany",
                             "boolean",
                             "file",
                             "image",
@@ -511,6 +524,9 @@
                                 "colsOperator",
                                 "colsOrderBy",
                                 "colsPermission",
+                                "colsPivotForeign",
+                                "colsPivotRelated",
+                                "colsPivotTable",
                                 "colsPlaceholder",
                                 "colsReadonly",
                                 "colsRelacao",

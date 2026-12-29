@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Ptah\Contracts\SearchDropdownLabelSource;
 use Ptah\Contracts\SearchDropdownSource;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\Scalar;
 use Ptah\Support\SearchDropdownMask;
 use Ptah\Support\SqlIdentifier;
@@ -512,6 +513,15 @@ trait HasCrudSearchDropdown
             && ! empty($col['colsSDServiceMethod'])
         ) {
             $model = rtrim((string) $col['colsSDService'], '\\/').'\\'.$col['colsSDServiceMethod'];
+        }
+
+        // A many-to-many field may take both from the relation of the model.
+        if (ManyToMany::is($col)) {
+            $tipo = 'model';
+            $screen = $this->resolveEloquentModel();
+            $source = empty($model) && $screen !== null ? ManyToMany::source($screen, $col) : null;
+            $model = $source['model'] ?? $model;
+            $value = $source['value'] ?? $value;
         }
 
         return [

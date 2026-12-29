@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Ptah\Livewire\BaseCrud\Concerns;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
+use Ptah\Support\ManyToMany;
+use Ptah\Support\Repeater;
 use Ptah\Support\ServerOnly;
 
 /**
@@ -135,7 +138,7 @@ trait HasCrudFormDraft
         $fields = $this->formDraftFields();
         $original = [];
         foreach ($fields as $field) {
-            $original[$field] = self::draftValue($this->formData[$field] ?? null);
+            $original[$field] = $this->draftValue($field, $this->formData[$field] ?? null);
         }
 
         $this->formDraftMode = $mode;
@@ -179,15 +182,17 @@ trait HasCrudFormDraft
         $restored = false;
         foreach ($this->formDraftFields() as $field) {
             $value = $incoming['values'][$field] ?? null;
-            if (array_key_exists($field, $incoming['values']) && (is_scalar($value) || $value === null)
-                && self::draftValue($this->formData[$field] ?? null) !== $value) {
+            if (array_key_exists($field, $incoming['values']) && $this->draftHolds($field, $value)
+                && $this->draftValue($field, $this->formData[$field] ?? null) !== $value) {
                 $this->formData[$field] = $value;
                 $restored = true;
             }
         }
 
+        $this->tidyFormData();
+
         if ($restored && ($model = $this->resolveEloquentModel()) !== null) {
-            $this->preloadSdLabels($model->newInstance()->forceFill(array_intersect_key($this->formData, array_flip($this->formDraftFields()))));
+            $this->preloadSdLabels($this->draftRecord($model));
         }
 
         return [$restored, false];
@@ -216,18 +221,36 @@ trait HasCrudFormDraft
         }
 
         foreach ($this->formDraftFields() as $field) {
-            if (array_key_exists($field, $values) && (is_scalar($values[$field]) || $values[$field] === null)) {
+            if (array_key_exists($field, $values) && $this->draftHolds($field, $values[$field])) {
                 $this->formData[$field] = $values[$field];
             }
         }
+
+        $this->tidyFormData();
 
         // Os campos com mascara/searchdropdown guardam estado proprio no
         // Alpine: remontar o formulario os faz ler o valor restaurado.
         $model = $this->resolveEloquentModel();
         if ($model !== null) {
-            $this->preloadSdLabels($model->newInstance()->forceFill(array_intersect_key($this->formData, array_flip($this->formDraftFields()))));
+            $this->preloadSdLabels($this->draftRecord($model));
         }
         $this->formInstanceKey = ($this->formInstanceKey + 1) % 999;
+    }
+
+    /** One value, or the list that a repeater and a many-to-many field keep. */
+    private function draftHolds(string $field, mixed $value): bool
+    {
+        $col = is_array($value) ? $this->findColByField($field) : null;
+
+        return is_scalar($value) || $value === null || Repeater::is($col ?? []) || ManyToMany::is($col);
+    }
+
+    /** The restored values as a record, to read the labels of the searchdropdowns. */
+    private function draftRecord(Model $model): Model
+    {
+        $values = array_intersect_key($this->formData, array_flip($this->formDraftFields()));
+
+        return $model->newInstance()->forceFill(array_filter($values, static fn (mixed $value): bool => ! is_array($value)));
     }
 
     /** "Revert to original": the stored record again. */
@@ -280,8 +303,8 @@ trait HasCrudFormDraft
         return md5(Auth::getDefaultDriver().'|'.(string) (Auth::id() ?? 'guest'));
     }
 
-    private static function draftValue(mixed $value): mixed
+    private function draftValue(string $field, mixed $value): mixed
     {
-        return is_scalar($value) || $value === null ? $value : null;
+        return $this->draftHolds($field, $value) ? $value : null;
     }
 }

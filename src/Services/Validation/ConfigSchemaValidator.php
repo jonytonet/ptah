@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Ptah\Services\Validation;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Ptah\Enums\CrudConfigEnums;
 use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Support\FilterRule;
 use Ptah\Support\ListingTabs;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\Repeater;
+use Ptah\Support\SqlIdentifier;
 use Ptah\Support\StyleRule;
 
 /**
@@ -201,6 +204,24 @@ class ConfigSchemaValidator
             if ($problem !== null || $fields === []) {
                 throw ($problem !== null ? ConfigValidationException::invalidRepeater($field, $problem) : ConfigValidationException::missingDependency($field, 'colsRepeater', 'cols'))
                     ->withJsonPath("$.cols[{$index}].colsRepeater")
+                    ->withModel($model);
+            }
+        }
+
+        // Many-to-many requires the pivot table and the related model, or a
+        // belongsToMany relation with the name of the field
+        if ($type === 'manytomany') {
+            $needs = [...ManyToMany::PIVOT_KEYS, 'colsSDModel'];
+            $given = array_filter($needs, static fn (string $key): bool => $key === 'colsSDModel'
+                ? is_string($column[$key] ?? null) && trim($column[$key]) !== ''
+                : is_string($column[$key] ?? null) && SqlIdentifier::isSafe(trim($column[$key])));
+            $class = str_replace('/', '\\', $model);
+            $class = class_exists($class) ? $class : 'App\\Models\\'.$class;
+            $relation = array_intersect(ManyToMany::PIVOT_KEYS, $given) === [] && is_a($class, Model::class, true) && ManyToMany::declares(new $class, (string) $field);
+            $missing = array_values(array_diff($needs, $given));
+            if ($missing !== [] && ! $relation) {
+                throw ConfigValidationException::missingDependency($field, $missing[0], 'cols')
+                    ->withJsonPath("$.cols[{$index}].{$missing[0]}")
                     ->withModel($model);
             }
         }

@@ -704,7 +704,7 @@ active:boolean:required
 created_at:datetime:readonly:renderer=datetime
 ```
 
-**`colsTipo` values (`type`, the 2nd token):** `text`, `textarea`, `richtext`, `repeater`, `number`, `date`,
+**`colsTipo` values (`type`, the 2nd token):** `text`, `textarea`, `richtext`, `repeater`, `manytomany`, `number`, `date`,
 `datetime`, `select`, `searchdropdown`, `boolean`, `file`, `image`, `color`, `time`,
 `datetime-local`, `range`, `email`, `url`, `tel`, `password` (the full list is
 `CrudConfigEnums::COLUMN_TYPES`). `colsTipo` is
@@ -740,6 +740,9 @@ value is DISPLAYED in the listing table. See [KnownLimitations.md §5](KnownLimi
 | `repeater` | `colsRepeater` | `repeater=product=Product,required;qty=Quantity,number` |
 | `repeater_min` | `colsRepeaterMin` | `repeater_min=1` |
 | `repeater_max` | `colsRepeaterMax` | `repeater_max=20` |
+| `pivot` | `colsPivotTable` | `pivot=product_tag` |
+| `pivot_foreign` | `colsPivotForeign` | `pivot_foreign=product_id` |
+| `pivot_related` | `colsPivotRelated` | `pivot_related=tag_id` |
 | `relation_nested` | `colsRelacaoNested` | `relation_nested=category.parent.name` |
 | `min_width` | `colsMinWidth` | `min_width=120px` (there is no `width=`) |
 | `cell_style` | `colsCellStyle` | `cell_style=background:#FEE;` |

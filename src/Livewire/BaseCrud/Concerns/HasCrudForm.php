@@ -15,8 +15,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PDOException;
 use Ptah\Exceptions\CrudHookAbort;
+use Ptah\Models\RecordHistory;
 use Ptah\Support\CrudHookTarget;
 use Ptah\Support\CrudPermission;
+use Ptah\Support\ManyToMany;
 use Ptah\Support\PtahMask;
 use Ptah\Support\Repeater;
 use Ptah\Support\RichText;
@@ -168,6 +170,7 @@ trait HasCrudForm
         }
 
         $this->temporalFormValues($record);
+        $this->linkFormValues($record);
         $this->tidyFormData();
 
         // A password field opens EMPTY: the stored hash never goes to the
@@ -222,6 +225,7 @@ trait HasCrudForm
 
         $this->formData = $data;
         $this->temporalFormValues($record);
+        $this->linkFormValues($record);
         $this->tidyFormData();
         $this->preloadSdLabels($record);
         $this->showModal = true;
@@ -298,7 +302,8 @@ trait HasCrudForm
             }
         }
 
-        $this->formErrors = $this->formValidator->validate($formDataForValidation, array_filter($formCols, static fn (array $col): bool => ! Repeater::is($col)));
+        $this->formErrors = $this->formValidator->validate($formDataForValidation, array_filter($formCols, static fn (array $col): bool => ! Repeater::is($col) && ! ManyToMany::is($col)));
+        $this->formErrors = array_merge($this->formErrors, $this->linkErrors($formCols, $current));
         foreach (array_filter($formCols, Repeater::is(...)) as $col) {
             $field = (string) ($col['colsNomeFisico'] ?? '');
             $problem = Repeater::problem($col, Repeater::rows($col, $this->formData[$field] ?? null), $this->ptahBool($col['colsRequired'] ?? false));
@@ -356,7 +361,7 @@ trait HasCrudForm
         }
 
         // Build data from only columns with colsGravar == 'S'
-        $savableFields = array_column($formCols, 'colsNomeFisico');
+        $savableFields = array_column(array_filter($formCols, static fn (array $col): bool => ! ManyToMany::is($col)), 'colsNomeFisico');
         $data = array_intersect_key(array_replace($this->formData, $typed), array_flip($savableFields));
 
         // Num registro novo, null e o campo que ninguem preencheu (prepareCreate
@@ -424,7 +429,7 @@ trait HasCrudForm
 
                     return;
                 }
-                $record->update(array_diff_key($data, array_diff_key($this->formMerged, $merged)));
+                $this->writeWithLinks($record, $formCols, fn (): bool => $record->update(array_diff_key($data, array_diff_key($this->formMerged, $merged))));
                 // Hook: ação após atualizar (pode retornar redirect)
                 $redirect = $this->afterUpdate($record);
                 // Execute dynamic lifecycle hook from config
@@ -442,7 +447,7 @@ trait HasCrudForm
                     $data['updated_by'] = $userId;
                 }
                 $data = $this->applyWriteScope($data, $modelInstance);
-                $record = $modelInstance->newQuery()->create($data);
+                $record = $this->writeWithLinks(null, $formCols, static fn (): Model => $modelInstance->newQuery()->create($data));
                 // Hook: ação após criar (pode retornar redirect)
                 $redirect = $this->afterCreate($record);
                 // Execute dynamic lifecycle hook from config
@@ -1362,6 +1367,10 @@ trait HasCrudForm
     {
         $field = $col['colsNomeFisico'] ?? '';
 
+        if ($row instanceof Model && ManyToMany::is($col)) {
+            return ManyToMany::text(ManyToMany::linked($row, $col));
+        }
+
         if ($row instanceof Model) {
             return $row->getAttribute($field);
         }
@@ -1438,10 +1447,52 @@ trait HasCrudForm
                 $this->formData[$field] = RichText::clean((string) $this->formData[$field]);
             }
             // On a new record null is a field nobody filled in.
+            if (ManyToMany::is($col) && ($this->formData[$field] ?? null) !== null) {
+                $this->formData[$field] = ManyToMany::items($this->formData[$field]);
+            }
             if (Repeater::is($col) && array_key_exists($field, $this->formData) && ($this->editingId || $this->formData[$field] !== null)) {
                 $this->formData[$field] = Repeater::rows($col, $this->formData[$field]);
             }
         }
+    }
+
+    /** The links of the record in each many-to-many field of the form, and nowhere else. */
+    private function linkFormValues(Model $record): void
+    {
+        $shown = array_column($this->getFormViewCols(), 'colsNomeFisico');
+        foreach (array_filter($this->crudConfig['cols'] ?? [], ManyToMany::is(...)) as $col) {
+            $field = (string) ($col['colsNomeFisico'] ?? '');
+            unset($this->formData[$field]);
+            if (in_array($field, $shown, true)) {
+                $this->formData[$field] = ManyToMany::linked($record, $col);
+            }
+        }
+    }
+
+    /**
+     * Writes the record and its many-to-many links as one: a link that the
+     * database refuses undoes the record too.
+     *
+     * @template T
+     *
+     * @param  list<array<string, mixed>>  $formCols
+     * @param  callable(): T  $write
+     * @return T
+     */
+    private function writeWithLinks(?Model $record, array $formCols, callable $write): mixed
+    {
+        if (array_filter($formCols, ManyToMany::is(...)) === []) {
+            return $write();
+        }
+
+        $last = $record !== null && $this->recordsLinkHistory($record) ? RecordHistory::forSubject($record, 1)->first()?->id : null;
+
+        return ($record ?? $this->resolveEloquentModel())->getConnection()->transaction(function () use ($record, $formCols, $write, $last): mixed {
+            $written = $write();
+            $this->saveLinks($record ?? $written, $formCols, $last);
+
+            return $written;
+        });
     }
 
     protected function temporalFormValues(Model $record): void

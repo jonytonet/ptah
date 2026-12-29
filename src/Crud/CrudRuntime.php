@@ -811,7 +811,7 @@ final class CrudRuntime extends BaseCrud
         }
 
         $lookup = null;
-        if ($type === 'searchdropdown') {
+        if (in_array($type, ['searchdropdown', 'manytomany'], true)) {
             $settings = $this->sdSettings($col);
             $parent = $col['colsSDDependsOn'] ?? null;
             $parent = is_string($parent) && $parent !== '' ? $parent : null;

@@ -387,7 +387,7 @@
                             $fBorderClass = '';
                         @endphp
 
-                        <div class="{{ $fTipo === 'searchdropdown' ? 'relative' : '' }}">
+                        <div class="{{ in_array($fTipo, ['searchdropdown', 'manytomany'], true) ? 'relative' : '' }}">
 
                             @if ($fReadonly)
                                 {{-- ── Somente leitura (1.48.0) ── --}}
@@ -397,6 +397,7 @@
                                     $roText = match (true) {
                                         $fTipo === 'password' => '',
                                         $fToggle => $roRaw === '' || $roRaw === null ? '' : ((bool) $roRaw ? __('ptah::ui.bool_yes') : __('ptah::ui.bool_no')),
+                                        $fTipo === 'manytomany' => \Ptah\Support\ManyToMany::text($fValue),
                                         $fTipo === 'searchdropdown' => (string) ($sdLabels[$fField] ?? $roRaw),
                                         $roOptions !== [] => (string) (array_search((string) $roRaw, $roOptions, true) ?: $roRaw),
                                         default => is_scalar($roRaw) ? (string) $roRaw : '',
@@ -813,6 +814,9 @@
 
                             @elseif ($fTipo === 'richtext')
                                 @include('ptah::livewire.base-crud.partials._rich-text')
+
+                            @elseif ($fTipo === 'manytomany')
+                                @include('ptah::livewire.base-crud.partials._links')
 
                             @elseif ($fTipo === 'repeater')
                                 @include('ptah::livewire.base-crud.partials._repeater')
