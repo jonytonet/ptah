@@ -17,6 +17,7 @@ use Ptah\Models\Company;
 use Ptah\Models\PermissionAudit;
 use Ptah\Models\Role;
 use Ptah\Models\UserRole;
+use Ptah\Support\Impersonation;
 
 /**
  * The users-ACL screen and the permission audit log, for the React and Vue
@@ -60,6 +61,8 @@ class AccessApiController extends Controller
             ];
         }
 
+        $enter = Impersonation::allowed();
+
         $data = [];
         foreach ($rows->items() as $user) {
             $data[] = [
@@ -67,6 +70,7 @@ class AccessApiController extends Controller
                 'name' => (string) $user->getAttribute('name'),
                 'email' => (string) $user->getAttribute('email'),
                 'roles' => $bindings[$user->getKey()] ?? [],
+                ...($enter ? ['impersonate' => Impersonation::allowedFor($user)] : []),
             ];
         }
 
@@ -76,6 +80,7 @@ class AccessApiController extends Controller
             'roles' => $page->roles()->map(fn (Role $role) => ['id' => (int) $role->id, 'name' => (string) $role->name, 'master' => (bool) $role->is_master])->values()->all(),
             'companies' => $page->companies()->map(fn (Company $company) => ['id' => (int) $company->id, 'name' => (string) $company->name])->values()->all(),
             'can_send_link' => $page->canSendPasswordLink(),
+            ...($enter ? ['impersonate_url' => Impersonation::url('start')] : []),
         ]);
     }
 
@@ -182,6 +187,8 @@ class AccessApiController extends Controller
                 'action' => (string) $row->action,
                 'result' => (string) $row->result,
                 'ip_address' => $row->ip_address,
+                // Who was entered and why, for these entries only.
+                ...(($detail = Impersonation::describe($row)) !== null ? ['detail' => $detail] : []),
             ];
         }
 

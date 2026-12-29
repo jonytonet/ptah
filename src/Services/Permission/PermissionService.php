@@ -15,6 +15,7 @@ use Ptah\Models\PermissionAudit;
 use Ptah\Models\PtahPage;
 use Ptah\Models\Role;
 use Ptah\Models\UserRole;
+use Ptah\Support\Impersonation;
 use Ptah\Traits\ResolvesUser;
 
 /**
@@ -986,6 +987,7 @@ class PermissionService implements PermissionServiceContract
                 'context' => [
                     'uri' => Request::getRequestUri(),
                     'method' => Request::method(),
+                    ...(Impersonation::current() !== null ? ['impersonator_id' => Impersonation::current()['id']] : []),
                 ],
             ]);
         } catch (\Throwable) {

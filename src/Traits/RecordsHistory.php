@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Ptah\Models\RecordHistory;
+use Ptah\Support\Impersonation;
 
 /**
  * Who changed what, and when — on every save of the model.
@@ -104,6 +105,12 @@ trait RecordsHistory
     {
         if (! self::historyTableExists()) {
             return;
+        }
+
+        // Somebody inside another account (1.73.0): the entry keeps both people.
+        $by = Impersonation::current();
+        if ($by !== null) {
+            $changes[Impersonation::HISTORY_KEY] = [$by['id'], $by['name']];
         }
 
         try {

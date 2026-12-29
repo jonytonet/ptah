@@ -7,6 +7,7 @@ namespace Ptah\Livewire\BaseCrud\Concerns;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Ptah\Models\RecordHistory;
+use Ptah\Support\Impersonation;
 use Ptah\Support\ManyToMany;
 use Ptah\Support\Repeater;
 use Ptah\Support\RichText;
@@ -77,7 +78,10 @@ trait HasCrudHistory
             $changes = [];
             $hidden = 0;
 
-            foreach ((array) $h->changes as $field => $pair) {
+            // `[id, name]` of who was inside this person's account (Ptah\Support\Impersonation).
+            $by = ((array) $h->changes)[Impersonation::HISTORY_KEY] ?? null;
+
+            foreach (array_diff_key((array) $h->changes, [Impersonation::HISTORY_KEY => 1]) as $field => $pair) {
                 if (! isset($cols[$field])) {
                     $hidden++;
 
@@ -94,7 +98,8 @@ trait HasCrudHistory
 
             return [
                 'when' => $h->created_at?->format('d/m/Y H:i') ?? '',
-                'who' => $h->user_id ? ($users[($h->user_guard ?? '').':'.$h->user_id] ?? '#'.$h->user_id) : trans('ptah::ui.history_system'),
+                'who' => ($h->user_id ? ($users[($h->user_guard ?? '').':'.$h->user_id] ?? '#'.$h->user_id) : trans('ptah::ui.history_system'))
+                    .(is_array($by) ? ' '.trans('ptah::ui.history_by', ['name' => ($by[1] ?? '') ?: '#'.($by[0] ?? '')]) : ''),
                 'event' => $h->event,
                 'changes' => $changes,
                 'hidden' => $hidden,

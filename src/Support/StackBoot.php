@@ -94,6 +94,8 @@ final class StackBoot
                 'email' => (string) ($user->email ?? ''),
                 'photo_url' => ProfilePhoto::url($user),
             ],
+            // Somebody inside this account (1.73.0): the bar with the way back.
+            ...(($by = Impersonation::current()) !== null ? ['impersonation' => ['by' => $by['name'], 'url' => Impersonation::url('stop')]] : []),
             'company_id' => function_exists('ptah_company_id') ? ptah_company_id() : null,
             'locale' => app()->getLocale(),
             'screens' => app(CrudScreenRegistry::class)->keys(),

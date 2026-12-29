@@ -376,6 +376,17 @@
 
             {{-- Page --}}
             <main class="pt-16 min-h-screen">
+                {{-- Somebody inside another person's account (Ptah\Support\Impersonation, 1.73.0). --}}
+                @if ($impersonation = \Ptah\Support\Impersonation::current())
+                    <div class="ptah-impersonation" role="status">
+                        <span class="bx bx-user-voice" aria-hidden="true"></span>
+                        <span>{{ __('ptah::ui.impersonate_bar', ['by' => $impersonation['name'], 'name' => $impersonation['user_name']]) }}</span>
+                        <form method="POST" action="{{ \Ptah\Support\Impersonation::url('stop') }}">
+                            @csrf
+                            <button type="submit">{{ __('ptah::ui.impersonate_stop') }}</button>
+                        </form>
+                    </div>
+                @endif
                 <div class="p-4 md:p-6 lg:p-8">
                     {{ \Ptah\Support\CssFramework::slot($slot, $attributes) }}
                 </div>

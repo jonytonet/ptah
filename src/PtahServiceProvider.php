@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ptah;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -15,6 +16,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
@@ -60,6 +62,7 @@ use Ptah\Crud\CrudScreenRegistry;
 use Ptah\Events\PtahNotificationCreated;
 use Ptah\Http\Middleware\PtahFullLoad;
 use Ptah\Http\Middleware\PtahMaster;
+use Ptah\Http\Middleware\PtahOwnAccount;
 use Ptah\Http\Middleware\PtahPermission;
 use Ptah\Livewire\AI\AiChatWidget;
 use Ptah\Livewire\AI\AiModelConfigList;
@@ -108,6 +111,7 @@ use Ptah\Services\Permission\RoleService;
 use Ptah\Services\SettingsService;
 use Ptah\Support\AI\ToolSchemaNormalizer;
 use Ptah\Support\GuestRedirect;
+use Ptah\Support\Impersonation;
 use Ptah\Support\MenuAccess;
 use Ptah\Support\Pdf\PdfDriver;
 use Ptah\Support\PtahPasswordReset;
@@ -653,6 +657,9 @@ class PtahServiceProvider extends ServiceProvider
         $router = $this->app->make('router');
         $router->aliasMiddleware('ptah.can', PtahPermission::class);
         $router->aliasMiddleware('ptah.master', PtahMaster::class);
+        // Refuses a route while somebody is inside another person's account (1.73.0).
+        $router->aliasMiddleware('ptah.own-account', PtahOwnAccount::class);
+        Event::listen(Logout::class, static fn () => Impersonation::signedOut());
         // Marks a route as always a document load (read by SpaNavigation).
         $router->aliasMiddleware(PtahFullLoad::ALIAS, PtahFullLoad::class);
     }

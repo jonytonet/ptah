@@ -775,6 +775,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Enter as another user (1.73.0)
+    |--------------------------------------------------------------------------
+    | A button in the Users screen that enters the account of a person, to see
+    | what they see. Off by default; needs the permissions module. For MASTER,
+    | and for whoever has `read` on the object `ptah.impersonate`. Nobody
+    | enters as a MASTER. It asks for a reason, a bar on every screen has the
+    | way back, and start and end go to the permission audit. The profile's
+    | password, e-mail, 2FA and sessions are locked meanwhile; the middleware
+    | `ptah.own-account` locks pages of the application the same way.
+    */
+    'impersonation' => [
+        'enabled' => (bool) env('PTAH_IMPERSONATION', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | AI Agent Module
     |--------------------------------------------------------------------------
     | Conversational AI widget powered by prism-php/prism.

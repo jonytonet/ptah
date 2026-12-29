@@ -23,6 +23,7 @@ use Ptah\Models\Company;
 use Ptah\Models\Role;
 use Ptah\Models\UserRole;
 use Ptah\Services\Permission\PermissionService;
+use Ptah\Support\Impersonation;
 use Ptah\Support\PtahPasswordReset;
 
 #[Layout('ptah::layouts.forge-dashboard')]
@@ -184,6 +185,30 @@ class UserPermissionList extends Component
 
         $ok = $this->sendLinkTo((string) $user->getAttribute('email'));
         $this->dispatch('ptah-toast', title: __($ok ? 'ptah::ui.users_link_sent' : 'ptah::ui.users_link_failed'), color: $ok ? 'success' : 'danger');
+    }
+
+    // ── Enter as this user (Ptah\Support\Impersonation) ──────────────────
+
+    #[Locked]
+    public ?int $enteringUserId = null;
+
+    #[Locked]
+    public string $enteringUserName = '';
+
+    public bool $showEnterForm = false;
+
+    /** Opens the modal that asks for the reason; its form posts to ptah.impersonation.start, which checks everything again. */
+    public function enterAs(int $userId): void
+    {
+        $user = $this->userQuery()?->find($userId);
+
+        if (! $user || ! Impersonation::allowedFor($user)) {
+            return;
+        }
+
+        $this->enteringUserId = (int) $user->getKey();
+        $this->enteringUserName = (string) $user->getAttribute('name');
+        $this->showEnterForm = true;
     }
 
     /**

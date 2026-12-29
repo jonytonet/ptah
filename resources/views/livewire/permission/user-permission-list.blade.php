@@ -87,6 +87,12 @@
                                     {{ __('ptah::ui.users_send_link') }}
                                 </button>
                             @endif
+                            @if (\Ptah\Support\Impersonation::allowedFor($user))
+                                <button wire:click="enterAs({{ (int) $user->getKey() }})"
+                                    class="ptah-c-mod_btn_soft inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md transition-colors">
+                                    {{ __('ptah::ui.users_enter') }}
+                                </button>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -133,6 +139,22 @@
             <x-slot name="footer">
                 <x-forge-button wire:click="$set('showUserForm', false)" color="dark" flat>{{ __('ptah::ui.btn_cancel') }}</x-forge-button>
                 <x-forge-button wire:click="saveUser" wire:loading.attr="disabled" color="primary">{{ __('ptah::ui.btn_save') }}</x-forge-button>
+            </x-slot>
+        </x-forge-modal>
+    @endif
+
+    {{-- Enter as this user: a plain form, so the page loads again as the other person --}}
+    @if ($showEnterForm)
+        <x-forge-modal wire:model="showEnterForm" :title="__('ptah::ui.users_enter_title', ['name' => $enteringUserName])" size="md">
+            <form id="ptah-enter-form" method="POST" action="{{ \Ptah\Support\Impersonation::url('start') }}" class="space-y-4">
+                @csrf
+                <input type="hidden" name="user_id" value="{{ $enteringUserId }}">
+                <p class="text-sm ptah-c-muted">{{ __('ptah::ui.users_enter_hint') }}</p>
+                <x-forge-textarea name="reason" :label="__('ptah::ui.users_enter_reason')" rows="3" maxlength="{{ \Ptah\Support\Impersonation::REASON_MAX }}" required />
+            </form>
+            <x-slot name="footer">
+                <x-forge-button wire:click="$set('showEnterForm', false)" color="dark" flat>{{ __('ptah::ui.btn_cancel') }}</x-forge-button>
+                <x-forge-button type="submit" form="ptah-enter-form" color="primary">{{ __('ptah::ui.users_enter_btn') }}</x-forge-button>
             </x-slot>
         </x-forge-modal>
     @endif

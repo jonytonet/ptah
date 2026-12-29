@@ -19,6 +19,7 @@ use Ptah\Models\UserPreference;
 use Ptah\Services\Auth\SessionService;
 use Ptah\Services\Auth\TwoFactorService;
 use Ptah\Support\AppearancePresets;
+use Ptah\Support\Impersonation;
 use Ptah\Support\ProfilePhoto;
 use Ptah\Support\PtahGuard;
 
@@ -107,10 +108,27 @@ class ProfilePage extends Component
         $this->themeFontsize = $theme['fontsize'];
     }
 
+    /** The account of another person (Ptah\Support\Impersonation): its data, password, 2FA and sessions are not touched. */
+    private function lockedAccount(): bool
+    {
+        if (! Impersonation::active()) {
+            return false;
+        }
+
+        $this->errorMsg = trans('ptah::ui.impersonate_locked');
+        $this->dispatch('ptah-toast', title: $this->errorMsg, color: 'danger');
+
+        return true;
+    }
+
     // ── Profile ────────────────────────────────────────────────────────────
 
     public function saveProfile(): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         $user = PtahGuard::user();
         $emailChanged = mb_strtolower(trim($this->email)) !== mb_strtolower((string) ($user->email ?? ''));
 
@@ -144,6 +162,10 @@ class ProfilePage extends Component
 
     public function savePassword(): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         $this->validate([
             'current_password' => 'required|string',
             'password' => 'required|string|min:8|confirmed',
@@ -187,6 +209,10 @@ class ProfilePage extends Component
 
     public function initTotp(TwoFactorService $twoFactor): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! config('ptah.auth.two_factor', true)) {
             return; // 1.50.0: 2FA setup is off (ptah.auth.two_factor)
         }
@@ -217,6 +243,10 @@ class ProfilePage extends Component
 
     public function confirmTotp(TwoFactorService $twoFactor): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! config('ptah.auth.two_factor', true)) {
             return; // 1.50.0: 2FA setup is off (ptah.auth.two_factor)
         }
@@ -238,6 +268,10 @@ class ProfilePage extends Component
 
     public function enableEmailTwoFactor(TwoFactorService $twoFactor): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! config('ptah.auth.two_factor', true)) {
             return; // 1.50.0: 2FA setup is off (ptah.auth.two_factor)
         }
@@ -267,6 +301,10 @@ class ProfilePage extends Component
 
     public function loadRecoveryCodes(TwoFactorService $twoFactor): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! $this->passwordConfirmed()) {
             return;
         }
@@ -276,6 +314,10 @@ class ProfilePage extends Component
 
     public function regenerateRecoveryCodes(TwoFactorService $twoFactor): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! config('ptah.auth.two_factor', true)) {
             return; // 1.50.0: 2FA setup is off (ptah.auth.two_factor)
         }
@@ -290,6 +332,10 @@ class ProfilePage extends Component
 
     public function disableTwoFactor(TwoFactorService $twoFactor): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! $this->passwordConfirmed()) {
             return;
         }
@@ -314,6 +360,10 @@ class ProfilePage extends Component
 
     public function revokeSession(string $sessionId, SessionService $sessionService): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! config('ptah.auth.session_protection', true)) {
             return; // 1.50.0: session management is off (ptah.auth.session_protection)
         }
@@ -328,6 +378,10 @@ class ProfilePage extends Component
 
     public function revokeOtherSessions(SessionService $sessionService): void
     {
+        if ($this->lockedAccount()) {
+            return;
+        }
+
         if (! config('ptah.auth.session_protection', true)) {
             return; // 1.50.0: session management is off (ptah.auth.session_protection)
         }

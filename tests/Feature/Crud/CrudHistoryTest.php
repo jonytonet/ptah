@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Ptah\Livewire\BaseCrud\BaseCrud;
 use Ptah\Models\CrudConfig;
 use Ptah\Models\RecordHistory;
+use Ptah\Support\Impersonation;
 use Ptah\Tests\TestCase;
 use Ptah\Traits\RecordsHistory;
 
@@ -90,6 +91,25 @@ class CrudHistoryTest extends TestCase
         RecordHistory::flushTableCache();
 
         parent::tearDown();
+    }
+
+    #[Test]
+    public function a_change_made_inside_another_account_shows_both_people(): void
+    {
+        $product = HistProduct::create(['name' => 'Cabo', 'status' => 'active']);
+        session([Impersonation::SESSION => ['id' => 99, 'name' => 'Admin', 'guard' => 'web', 'user_id' => $this->user->id]]);
+        $product->update(['name' => 'Cabo 2']);
+        $product->delete();
+
+        $entries = RecordHistory::query()->orderBy('id')->get();
+        $this->assertSame([99, 'Admin'], $entries[1]->getAttribute('changes')[Impersonation::HISTORY_KEY]);
+        $this->assertSame([99, 'Admin'], $entries[2]->getAttribute('changes')[Impersonation::HISTORY_KEY]);
+        $this->assertArrayNotHasKey(Impersonation::HISTORY_KEY, $entries[0]->getAttribute('changes'));
+
+        $other = HistProduct::create(['name' => 'Tubo', 'status' => 'active', 'company_id' => 1]);
+        $history = Livewire::test(BaseCrud::class, ['model' => HistProduct::class])->call('openHistory', $other->id)->get('historyItems');
+        $this->assertStringEndsWith(__('ptah::ui.history_by', ['name' => 'Admin']), $history[0]['who']);
+        $this->assertSame(1, $history[0]['hidden'], 'Only company_id, which the screen does not show.');
     }
 
     #[Test]
