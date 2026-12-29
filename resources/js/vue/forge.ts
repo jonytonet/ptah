@@ -417,7 +417,7 @@ export const ForgeTextarea = defineComponent({
                     },
                 }),
                 h('div', { class: 'pf-field-foot' }, [
-                    props.helper ? h('p', { class: 'pf-field-message' }, props.helper) : h('span'),
+                    props.helper ? h('p', { class: 'pf-field-message', role: props.state === 'danger' ? 'alert' : undefined }, props.helper) : h('span'),
                     props.counter && props.maxlength !== null ? h('p', { class: 'pf-field-message' }, `${typed.value}/${props.maxlength}`) : null,
                 ]),
             ]);

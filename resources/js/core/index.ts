@@ -32,6 +32,8 @@ export {
     writeCollapsed,
 } from './layout';
 export type { AdminEntry, SidebarState } from './layout';
+export { REASON_MAX, switchAccount } from './impersonation';
+export type { AccountAnswer } from './impersonation';
 export { GUEST_PAGES, INTENT_MS, initialPage, isGuestPage, navigateTo, parsePtahDocument, PREFETCH_MS, PREPARE_MS, PtahNavigator, readBoot, readPage, setNavigationHandler } from './navigate';
 export type { NavigateOptions, NavigatorOptions, NavigatorState, ParsedDocument, PtahBoot, PtahPage } from './navigate';
 export { forgetPreloaded, preloadAnswers, PRELOAD_MS } from './api';

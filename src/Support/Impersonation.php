@@ -16,7 +16,7 @@ use Ptah\Models\PermissionAudit;
 use RuntimeException;
 
 /**
- * Enter as another user (1.73.0) — to see what a person sees, and help them.
+ * Enter as another user (1.74.0) — to see what a person sees, and help them.
  *
  * Off by default (`ptah.impersonation.enabled`). A MASTER may start it, or
  * whoever was granted `read` on the object `ptah.impersonate`. Never as a

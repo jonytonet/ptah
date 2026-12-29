@@ -439,6 +439,8 @@ export interface Me {
     company_id: number | null;
     locale: string;
     screens: string[];
+    /** Somebody is inside this account (1.74.0): who, and where the way back posts to. */
+    impersonation?: { by: string; url: string };
 }
 
 // ── Auth (ptah's auth module) ───────────────────────────────────────────────

@@ -30,6 +30,8 @@ export interface AccessUser {
     name: string;
     email: string;
     roles: AccessRoleChip[];
+    /** Whether the person signed in may enter as this one (only sent to who may enter at all). */
+    impersonate?: boolean;
 }
 
 export interface AccessRoleOption {
@@ -50,6 +52,8 @@ export interface AccessUsersPage {
     companies: AccessCompanyOption[];
     /** Whether a password link can be sent (the auth module's reset page exists). */
     can_send_link: boolean;
+    /** Where "enter as this user" posts to; absent when it is off or not allowed. */
+    impersonate_url?: string | null;
 }
 
 export interface AccessUsersQuery {
@@ -102,6 +106,8 @@ export interface AuditRow {
     action: string;
     result: string;
     ip_address: string | null;
+    /** Who was entered and why, on the entries of "enter as this user". */
+    detail?: string;
 }
 
 export interface AuditFilters {
@@ -206,6 +212,11 @@ const en = {
     sendLinkOnSave: 'Send a link to set the password',
     sendLink: 'Send password link',
     linkConfirm: (email: string) => `Send a link to set the password to ${email}?`,
+    enter: 'Enter as this user',
+    enterTitle: (name: string) => `Enter as ${name}`,
+    enterHint: 'You will see the application as this person. The reason and the time stay in the audit.',
+    enterReason: 'Reason',
+    enterButton: 'Enter',
     cancel: 'Cancel',
     save: 'Save',
     confirm: 'Confirm',
@@ -223,7 +234,7 @@ const en = {
     result: 'Result',
     allActions: 'All actions',
     action: 'Action',
-    actions: { create: 'Create', read: 'Read', update: 'Edit', delete: 'Delete' } as Record<string, string>,
+    actions: { create: 'Create', read: 'Read', update: 'Edit', delete: 'Delete', impersonate_start: 'Entered as', impersonate_stop: 'Went back' } as Record<string, string>,
     from: 'From',
     to: 'To',
     clear: 'Clear',
@@ -277,6 +288,11 @@ const ptBR: AccessWords = {
     sendLinkOnSave: 'Enviar link para definir a senha',
     sendLink: 'Enviar link de senha',
     linkConfirm: (email: string) => `Enviar um link para definir a senha para ${email}?`,
+    enter: 'Entrar como este usuário',
+    enterTitle: (name: string) => `Entrar como ${name}`,
+    enterHint: 'Você verá o sistema como esta pessoa. O motivo e o horário ficam na auditoria.',
+    enterReason: 'Motivo',
+    enterButton: 'Entrar',
     cancel: 'Cancelar',
     save: 'Salvar',
     confirm: 'Confirmar',
@@ -293,7 +309,7 @@ const ptBR: AccessWords = {
     result: 'Resultado',
     allActions: 'Todas as ações',
     action: 'Ação',
-    actions: { create: 'Criar', read: 'Ler', update: 'Editar', delete: 'Excluir' },
+    actions: { create: 'Criar', read: 'Ler', update: 'Editar', delete: 'Excluir', impersonate_start: 'Entrou como', impersonate_stop: 'Voltou' },
     from: 'De',
     to: 'Até',
     clear: 'Limpar',

@@ -16,6 +16,7 @@ import {
     PtahApi,
     readCollapsed,
     searchMenu,
+    switchAccount,
     toggleDark,
     trailOf,
     words,
@@ -140,6 +141,15 @@ const logout = () => {
     forgetSnapshots();
     props.onLogout?.();
 };
+
+const leaving = ref(false);
+const goBack = (url: string) => {
+    leaving.value = true;
+    switchAccount(client, url)
+        .then((refusal) => refusal !== null && (leaving.value = false))
+        .catch(() => (leaving.value = false));
+};
+const barText = computed(() => t.value.impersonateBar.replace(':by', () => me.value?.impersonation?.by ?? '').replace(':name', () => me.value?.user?.name ?? ''));
 
 // ── "Jump to a screen" ──
 const resetJump = () => {
@@ -454,6 +464,11 @@ onBeforeUnmount(() => {
 
         <div class="pl-main">
             <div v-if="busy" class="pl-progress" aria-hidden="true"><div class="pl-progress-bar" /></div>
+            <div v-if="me?.impersonation" class="pl-impersonation" role="status">
+                <Icon name="user" :size="18" />
+                <span>{{ barText }}</span>
+                <button type="button" :disabled="leaving" @click="goBack(me.impersonation.url)">{{ t.impersonateStop }}</button>
+            </div>
             <main class="pl-content" :aria-busy="busy || undefined">
                 <div class="pl-page"><slot /></div>
             </main>

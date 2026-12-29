@@ -6,7 +6,7 @@
  */
 import { computed, defineComponent, h, onBeforeUnmount, ref, watch } from 'vue';
 import type { PropType, Ref, VNode } from 'vue';
-import { ApiError, PtahApi } from '../../core';
+import { ApiError, PtahApi, REASON_MAX, switchAccount } from '../../core';
 import {
     accessWords,
     addAccessUserRole,
@@ -22,7 +22,7 @@ import {
     sendAccessPasswordLink,
 } from '../../core/admin/access';
 import type { AccessAnswer, AccessMeta, AccessUserForm, AccessUserRoles, AccessUsersPage, AccessWords, AuditFilters, AuditPage } from '../../core/admin/access';
-import { ForgeAlert, ForgeAvatar, ForgeButton, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeSelect, ForgeSwitch, forgeToast, ForgeToastHost } from '../forge';
+import { ForgeAlert, ForgeAvatar, ForgeButton, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeSelect, ForgeSwitch, ForgeTextarea, forgeToast, ForgeToastHost } from '../forge';
 
 const screenProps = {
     api: { type: Object as PropType<PtahApi>, default: undefined },
@@ -106,6 +106,12 @@ export const PtahUserPermissions = defineComponent({
         const roleError = ref<string | null>(null);
         const adding = ref(false);
 
+        // Enter as another user
+        const entering = ref<{ id: number; name: string } | null>(null);
+        const reason = ref('');
+        const enterError = ref<string | null>(null);
+        const going = ref(false);
+
         const question = ref<{ text: string; run: () => void } | null>(null);
 
         let request = 0;
@@ -179,6 +185,29 @@ export const PtahUserPermissions = defineComponent({
                         .catch((error) => forgeToast(failure(t.value, error), 'danger'));
                 },
             };
+        };
+
+        const openEnter = (id: number, name: string) => {
+            reason.value = '';
+            enterError.value = null;
+            entering.value = { id, name };
+        };
+
+        const enter = async () => {
+            if (!entering.value || !listing.value?.impersonate_url) {
+                return;
+            }
+            going.value = true;
+            try {
+                const refusal = await switchAccount(client, listing.value.impersonate_url, { user_id: entering.value.id, reason: reason.value });
+                if (refusal !== null) {
+                    enterError.value = refusal || t.value.error;
+                    going.value = false;
+                }
+            } catch (error) {
+                forgeToast(failure(t.value, error), 'danger');
+                going.value = false;
+            }
         };
 
         const openRoles = async (id: number) => {
@@ -266,6 +295,9 @@ export const PtahUserPermissions = defineComponent({
                                     h(ForgeButton, { size: 'sm', flat: true, 'aria-label': `${w.edit} ${user.name}`, onClick: () => void openEdit(user.id) }, () => w.edit),
                                     h(ForgeButton, { size: 'sm', flat: true, 'aria-label': `${w.manageAccess} ${user.name}`, onClick: () => void openRoles(user.id) }, () => w.manageAccess),
                                     data.can_send_link ? h(ForgeButton, { size: 'sm', flat: true, 'aria-label': `${w.sendLink} ${user.name}`, onClick: () => sendLink(user.id, user.email) }, () => w.sendLink) : null,
+                                    data.impersonate_url && user.impersonate
+                                        ? h(ForgeButton, { size: 'sm', flat: true, 'aria-label': `${w.enter}: ${user.name}`, onClick: () => openEnter(user.id, user.name) }, () => w.enter)
+                                        : null,
                                 ]),
                             ]),
                         ),
@@ -309,6 +341,32 @@ export const PtahUserPermissions = defineComponent({
                         footer: () => [
                             h(ForgeButton, { color: 'dark', flat: true, onClick: () => (formOpen.value = false) }, () => w.cancel),
                             h(ForgeButton, { loading: saving.value, onClick: () => void save() }, () => w.save),
+                        ],
+                    },
+                ),
+
+                h(
+                    ForgeModal,
+                    { modelValue: entering.value !== null, 'onUpdate:modelValue': (open: boolean) => !open && (entering.value = null), title: w.enterTitle(entering.value?.name ?? '') },
+                    {
+                        default: () =>
+                            h('div', { class: 'pa-form' }, [
+                                h('p', w.enterHint),
+                                h(ForgeTextarea, {
+                                    label: w.enterReason,
+                                    name: 'reason',
+                                    required: true,
+                                    rows: 3,
+                                    maxlength: REASON_MAX,
+                                    modelValue: reason.value,
+                                    state: enterError.value ? 'danger' : 'normal',
+                                    helper: enterError.value ?? undefined,
+                                    'onUpdate:modelValue': (value: string) => (reason.value = value),
+                                }),
+                            ]),
+                        footer: () => [
+                            h(ForgeButton, { color: 'dark', flat: true, onClick: () => (entering.value = null) }, () => w.cancel),
+                            h(ForgeButton, { loading: going.value, onClick: () => void enter() }, () => w.enterButton),
                         ],
                     },
                 ),
@@ -455,7 +513,7 @@ export const PtahAudit = defineComponent({
                                     h('tr', { key: row.id, 'data-result': row.result }, [
                                         h('td', [h('small', row.created_at_display ?? '')]),
                                         h('td', [h('code', `#${row.user_id ?? '—'}`)]),
-                                        h('td', [h('code', row.resource_key ?? '—')]),
+                                        h('td', [h('code', row.resource_key ?? '—'), row.detail ? h('small', { class: 'pa-audit-detail' }, row.detail) : null]),
                                         h('td', auditActionLabel(w, row.action)),
                                         h('td', row.result === 'granted' ? w.granted : w.denied),
                                         h('td', [h('code', row.ip_address ?? '—')]),

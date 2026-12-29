@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PtahAudit, PtahUserPermissions } from '../../react/admin/access';
 import { fakeAccess } from './access.fake';
 
@@ -174,5 +174,46 @@ describe('permission audit screen (React)', () => {
 
         expect(await screen.findByText('Nenhum registro de auditoria')).toBeTruthy();
         expect(screen.getByText('Ative com PTAH_PERMISSION_AUDIT=true no .env.')).toBeTruthy();
+    });
+
+    it('shows who was entered, and why', async () => {
+        const audits = [{ id: 1, created_at: null, created_at_display: '29/12/2026 10:00:00', user_id: 1, resource_key: 'ptah.impersonate', action: 'impersonate_start', result: 'granted', ip_address: null, detail: 'Ana (#2): chamado 42' }];
+        render(<PtahAudit api={fakeAccess({ audits }).api} locale="pt_BR" />);
+
+        expect(await screen.findByText('Ana (#2): chamado 42')).toBeTruthy();
+        expect(screen.getByText('Entrou como')).toBeTruthy();
+    });
+});
+
+describe('enter as another user (React)', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('offers nothing when the server does not', async () => {
+        render(<PtahUserPermissions api={fakeAccess().api} locale="pt_BR" />);
+        await screen.findByText('ana@example.com');
+        expect(screen.queryByRole('button', { name: /Entrar como/ })).toBeNull();
+    });
+
+    it('asks for the reason, shows the refusal, and loads the page again as the other person', async () => {
+        const assign = vi.fn();
+        vi.stubGlobal('location', { ...window.location, assign });
+        localStorage.setItem('ptah:draft:items:new', '{}');
+        const fake = fakeAccess({ impersonate: true });
+        render(<PtahUserPermissions api={fake.api} locale="pt_BR" />);
+        await screen.findByText('ana@example.com');
+        // Not on the MASTER's own line.
+        expect(screen.getAllByRole('button', { name: /Entrar como este usuário/ })).toHaveLength(1);
+
+        click('Entrar como este usuário: Ana');
+        const dialog = screen.getByRole('dialog', { name: 'Entrar como Ana' });
+        click('Entrar', dialog);
+        expect((await within(dialog).findByRole('alert')).textContent).toBe('Informe o motivo.');
+        expect(assign).not.toHaveBeenCalled();
+
+        type(/Motivo/, 'chamado 42', dialog);
+        click('Entrar', dialog);
+        await waitFor(() => expect(assign).toHaveBeenCalledWith('/dashboard'));
+        expect(fake.calls[fake.calls.length - 1]).toMatchObject({ method: 'POST', path: '/ptah-impersonation', body: { user_id: 2, reason: 'chamado 42' } });
+        expect(localStorage.getItem('ptah:draft:items:new')).toBeNull();
     });
 });

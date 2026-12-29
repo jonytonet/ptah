@@ -42,7 +42,7 @@ class OnlyStaff implements Scope
     }
 }
 
-/** Enter as another user, and go back (1.73.0). */
+/** Enter as another user, and go back (1.74.0). */
 class ImpersonationTest extends TestCase
 {
     private EnteredUser $admin;

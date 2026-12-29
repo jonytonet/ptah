@@ -17,6 +17,7 @@ import {
     PtahApi,
     readCollapsed,
     searchMenu,
+    switchAccount,
     toggleDark,
     trailOf,
     visible,
@@ -253,6 +254,14 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
           }
         : undefined;
 
+    const [leaving, setLeaving] = useState(false);
+    const goBack = (url: string) => {
+        setLeaving(true);
+        switchAccount(client, url)
+            .then((refusal) => refusal !== null && setLeaving(false))
+            .catch(() => setLeaving(false));
+    };
+
     const name = shell.brand.name || (typeof brand === 'string' ? brand : '');
 
     return (
@@ -381,6 +390,15 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
                 {busy && (
                     <div className="pl-progress" aria-hidden="true">
                         <div className="pl-progress-bar" />
+                    </div>
+                )}
+                {me?.impersonation && (
+                    <div className="pl-impersonation" role="status">
+                        <Icon name="user" size={18} />
+                        <span>{t.impersonateBar.replace(':by', () => me.impersonation?.by ?? '').replace(':name', () => me.user?.name ?? '')}</span>
+                        <button type="button" disabled={leaving} onClick={() => goBack(me.impersonation?.url ?? '')}>
+                            {t.impersonateStop}
+                        </button>
                     </div>
                 )}
                 <main className="pl-content" aria-busy={busy || undefined}>

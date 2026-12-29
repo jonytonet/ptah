@@ -13,7 +13,7 @@ use Ptah\Support\Impersonation;
 use RuntimeException;
 
 /**
- * Enter as another user, and go back (1.73.0) — the same two addresses for
+ * Enter as another user, and go back (1.74.0) — the same two addresses for
  * the Livewire form and for the React and Vue stacks (JSON).
  */
 class ImpersonationController extends Controller

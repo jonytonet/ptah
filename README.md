@@ -195,6 +195,7 @@ php artisan serve
 - ✅ Login with session protection and 2FA
 - ✅ Full CRUD for Categories, Agents and Tickets — table, filters, modal, soft delete, export
 - ✅ Role-based access control (MASTER + custom roles)
+- ✅ Enter as another user, with a reason, a way back, and both people on record
 - ✅ Dynamic sidebar menu
 - ✅ SOLID architecture: Controller → Service → Repository → DTO
 - ✅ Generated validations, Resources and RESTful routes

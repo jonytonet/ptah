@@ -19,6 +19,28 @@ export function fakeApiWithShell(shell: ShellExtras) {
     return { ...base, api };
 }
 
+/** The same server, answering that somebody is inside the account of Ana. */
+export function fakeApiImpersonating() {
+    const base = fakeApi();
+    const posts: { path: string; body: unknown }[] = [];
+    const api = new PtahApi({
+        fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
+            const path = new URL(String(input), 'http://localhost').pathname;
+            const answer = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            if (path === '/ptah-impersonation/stop') {
+                posts.push({ path, body: JSON.parse(String(init?.body)) });
+
+                return answer({ ok: true, redirect: '/ptah-users-acl' });
+            }
+            const response: Response = await base.api['doFetch'](input, init);
+
+            return path.endsWith('/me') ? answer({ ...(await response.json()), impersonation: { by: 'Admin', url: '/ptah-impersonation/stop' } }) : response;
+        }) as typeof fetch,
+    });
+
+    return { ...base, api, posts };
+}
+
 export const adminLinks: ShellExtras = {
     company_switcher: false,
     notifications: false,

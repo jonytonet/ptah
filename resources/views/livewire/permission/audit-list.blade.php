@@ -66,7 +66,7 @@
                         <td class="px-3 py-2.5">
                             <span class="font-mono text-xs text-slate-600">{{ $row->resource_key ?? '—' }}</span>
                             @if ($detail = \Ptah\Support\Impersonation::describe($row))
-                                <span class="block mt-0.5 text-xs text-slate-500">{{ $detail }}</span>
+                                <span class="block mt-0.5 text-xs ptah-c-muted">{{ $detail }}</span>
                             @endif
                         </td>
                         <td class="px-3 py-2.5 text-center">

@@ -410,7 +410,13 @@ export function ForgeTextarea({ label, color = 'primary', state, helper, counter
                 }}
             />
             <div className="pf-field-foot">
-                {helper ? <p className="pf-field-message">{helper}</p> : <span />}
+                {helper ? (
+                    <p className="pf-field-message" role={state === 'danger' ? 'alert' : undefined}>
+                        {helper}
+                    </p>
+                ) : (
+                    <span />
+                )}
                 {counter && maxLength !== undefined && (
                     <p className="pf-field-message">
                         {typed}/{maxLength}

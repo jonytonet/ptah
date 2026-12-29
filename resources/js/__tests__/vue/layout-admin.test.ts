@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PtahApi } from '../../core';
 import PtahLayout from '../../vue/PtahLayout.vue';
 import { fakeApi } from '../fake-api';
-import { adminLinks, fakeApiWithShell } from '../shell-extras';
+import { adminLinks, fakeApiImpersonating, fakeApiWithShell } from '../shell-extras';
 
 afterEach(cleanup);
 
@@ -43,5 +43,21 @@ describe('PtahLayout administration menu (Vue)', () => {
         mount(fakeApiWithShell({ ...adminLinks, static_bell: true }).api, '/items');
 
         expect(await screen.findByRole('button', { name: 'Notificações' })).toBeTruthy();
+    });
+});
+
+describe('inside the account of another person (Vue)', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('keeps the way back on the screen', async () => {
+        const assign = vi.fn();
+        vi.stubGlobal('location', { ...window.location, assign });
+        const fake = fakeApiImpersonating();
+        mount(fake.api, '/items');
+
+        expect(await screen.findByText('Admin, você está na conta de Ana.')).toBeTruthy();
+        await fireEvent.click(screen.getByRole('button', { name: 'Voltar à minha conta' }));
+        await waitFor(() => expect(assign).toHaveBeenCalledWith('/ptah-users-acl'));
+        expect(fake.posts).toEqual([{ path: '/ptah-impersonation/stop', body: {} }]);
     });
 });

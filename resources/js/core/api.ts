@@ -165,6 +165,11 @@ export class PtahApi {
         return this.request<T>(method, path, body);
     }
 
+    /** A request to an address the server gave, outside the API's base. */
+    post<T>(url: string, body: unknown = {}): Promise<T> {
+        return this.request<T>('POST', url, body, true);
+    }
+
     private async request<T>(method: string, path: string, body?: unknown, absolute = false): Promise<T> {
         if (method === 'GET' && body === undefined) {
             // The page already brought this answer (`preloadAnswers`).

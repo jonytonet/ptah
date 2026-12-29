@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ApiError, PtahApi } from '../../core';
+import { ApiError, PtahApi, REASON_MAX, switchAccount } from '../../core';
 import {
     accessWords,
     addAccessUserRole,
@@ -22,7 +22,7 @@ import {
     sendAccessPasswordLink,
 } from '../../core/admin/access';
 import type { AccessAnswer, AccessMeta, AccessUserForm, AccessUserRoles, AccessUsersPage, AccessWords, AuditFilters, AuditPage } from '../../core/admin/access';
-import { ForgeAlert, ForgeAvatar, ForgeButton, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeSelect, ForgeSwitch, forgeToast, ForgeToastHost } from '../forge';
+import { ForgeAlert, ForgeAvatar, ForgeButton, ForgeEmpty, ForgeInput, ForgeModal, ForgePageHeader, ForgePagination, ForgeSelect, ForgeSwitch, ForgeTextarea, forgeToast, ForgeToastHost } from '../forge';
 
 export interface AccessScreenProps {
     api?: PtahApi;
@@ -117,6 +117,12 @@ export function PtahUserPermissions({ api, locale }: AccessScreenProps) {
     const [roleError, setRoleError] = useState<string | null>(null);
     const [adding, setAdding] = useState(false);
 
+    // Enter as another user
+    const [entering, setEntering] = useState<{ id: number; name: string } | null>(null);
+    const [reason, setReason] = useState('');
+    const [enterError, setEnterError] = useState<string | null>(null);
+    const [going, setGoing] = useState(false);
+
     const [question, setQuestion] = useState<{ text: string; run: () => void } | null>(null);
 
     const reload = () => setReloads((value) => value + 1);
@@ -187,6 +193,29 @@ export function PtahUserPermissions({ api, locale }: AccessScreenProps) {
                     .catch((error) => forgeToast(failure(t, error), 'danger'));
             },
         });
+
+    const openEnter = (id: number, name: string) => {
+        setReason('');
+        setEnterError(null);
+        setEntering({ id, name });
+    };
+
+    const enter = async () => {
+        if (!entering || !listing?.impersonate_url) {
+            return;
+        }
+        setGoing(true);
+        try {
+            const refusal = await switchAccount(client, listing.impersonate_url, { user_id: entering.id, reason });
+            if (refusal !== null) {
+                setEnterError(refusal || t.error);
+                setGoing(false);
+            }
+        } catch (error) {
+            forgeToast(failure(t, error), 'danger');
+            setGoing(false);
+        }
+    };
 
     const openRoles = async (id: number) => {
         try {
@@ -311,6 +340,11 @@ export function PtahUserPermissions({ api, locale }: AccessScreenProps) {
                                                 {t.sendLink}
                                             </ForgeButton>
                                         )}
+                                        {listing.impersonate_url && user.impersonate && (
+                                            <ForgeButton size="sm" flat onClick={() => openEnter(user.id, user.name)} aria-label={`${t.enter}: ${user.name}`}>
+                                                {t.enter}
+                                            </ForgeButton>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
@@ -369,6 +403,27 @@ export function PtahUserPermissions({ api, locale }: AccessScreenProps) {
                         onChange={(value) => setForm({ ...form, password: value })}
                     />
                     {listing?.can_send_link && <ForgeSwitch label={t.sendLinkOnSave} name="send_link" checked={form.send_link} onChange={(value) => setForm({ ...form, send_link: value })} />}
+                </div>
+            </ForgeModal>
+
+            <ForgeModal
+                open={entering !== null}
+                onClose={() => setEntering(null)}
+                title={t.enterTitle(entering?.name ?? '')}
+                footer={
+                    <>
+                        <ForgeButton color="dark" flat onClick={() => setEntering(null)}>
+                            {t.cancel}
+                        </ForgeButton>
+                        <ForgeButton loading={going} onClick={() => void enter()}>
+                            {t.enterButton}
+                        </ForgeButton>
+                    </>
+                }
+            >
+                <div className="pa-form">
+                    <p>{t.enterHint}</p>
+                    <ForgeTextarea label={t.enterReason} name="reason" required rows={3} maxLength={REASON_MAX} value={reason} state={enterError ? 'danger' : 'normal'} helper={enterError} onChange={setReason} />
                 </div>
             </ForgeModal>
 
@@ -517,6 +572,7 @@ export function PtahAudit({ api, locale }: AccessScreenProps) {
                                     </td>
                                     <td>
                                         <code>{row.resource_key ?? '—'}</code>
+                                        {row.detail && <small className="pa-audit-detail">{row.detail}</small>}
                                     </td>
                                     <td>{auditActionLabel(t, row.action)}</td>
                                     <td>{row.result === 'granted' ? t.granted : t.denied}</td>

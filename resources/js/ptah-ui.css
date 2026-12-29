@@ -1218,6 +1218,20 @@ button.pl-bell-item:disabled { cursor: default; }
     .pl-sidebar, .pl-main, .pl-caret, .pl-ai-launcher { transition: none; }
 }
 
+/* Somebody inside another person's account (1.74.0): the bar with the way back. */
+.pl-impersonation {
+    position: sticky; top: var(--pl-top); z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--ptah-warn-strong, #b45309);
+    background: linear-gradient(var(--ptah-warn-soft, rgba(245, 158, 11, 0.12)), var(--ptah-warn-soft, rgba(245, 158, 11, 0.12))) var(--pl-surface);
+    color: var(--pl-text); font-size: 0.875rem;
+}
+.pl-impersonation button { padding: 0.25rem 0.75rem; border: 1px solid currentColor; border-radius: 0.375rem; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.pl-impersonation button:hover { background: var(--pl-surface); }
+.pl-impersonation button:focus-visible { outline: 2px solid var(--pl-primary); outline-offset: 2px; }
+.pa-audit-detail { display: block; margin-top: 0.125rem; }
+
 /* ── Navigation between pages (no document load) ──
    A thin bar at the top of the content while the next page is on its way;
    the old page stays on screen meanwhile. Shown only after 150ms, so a fast

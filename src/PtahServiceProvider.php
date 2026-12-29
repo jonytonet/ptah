@@ -657,7 +657,7 @@ class PtahServiceProvider extends ServiceProvider
         $router = $this->app->make('router');
         $router->aliasMiddleware('ptah.can', PtahPermission::class);
         $router->aliasMiddleware('ptah.master', PtahMaster::class);
-        // Refuses a route while somebody is inside another person's account (1.73.0).
+        // Refuses a route while somebody is inside another person's account (1.74.0).
         $router->aliasMiddleware('ptah.own-account', PtahOwnAccount::class);
         Event::listen(Logout::class, static fn () => Impersonation::signedOut());
         // Marks a route as always a document load (read by SpaNavigation).

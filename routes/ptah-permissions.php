@@ -20,7 +20,7 @@ Route::middleware(['web', 'auth', 'ptah.master'])->group(function () {
     Route::get('/ptah-permission-guide', StackPage::action('permission-guide', PermissionGuide::class))->name('ptah.acl.guide');
 });
 
-// Enter as another user, and go back (1.73.0). Not master-only: the object `ptah.impersonate` opens it
+// Enter as another user, and go back (1.74.0). Not master-only: the object `ptah.impersonate` opens it
 // too, and the way back runs as the person who was entered.
 if (config('ptah.impersonation.enabled')) {
     Route::middleware(['web', 'auth'])->group(function () {

@@ -573,6 +573,7 @@ php artisan vendor:publish --tag=ptah-errors
 | `permissions.audit_denied` | `PTAH_PERMISSION_AUDIT_DENIED` | `true` | [Permissions.md](Permissions.md) |
 | `permissions.audit_master` | `PTAH_PERMISSION_AUDIT_MASTER` | `false` | [Permissions.md](Permissions.md) |
 | `permissions.audit_retention_days` | `PTAH_PERMISSION_AUDIT_RETENTION_DAYS` | `90` | default `--days` window for `ptah:audit-prune` — see [Commands.md](Commands.md) |
+| `impersonation.enabled` | `PTAH_IMPERSONATION` | `false` | enter as another user, from the Users screen (1.74.0) — [Permissions.md](Permissions.md#entering-as-another-user) |
 | `permissions.driver` | `PTAH_PERMISSION_DRIVER` | `ptah` | `ptah` (this package's ACL, only with the permissions module on) or `gate` (Laravel's Gate — Spatie, Bouncer, policies; always on) for screen and column permissions (1.56.0) — [Permissions.md](Permissions.md#using-another-permission-library-spatie-bouncer-policies) |
 | `permissions.gate_ability` | `PTAH_PERMISSION_GATE_ABILITY` | `{identifier}.{action}` | Gate driver: the ability a screen action checks; Spatie style `{action} {identifier}` (1.56.0) |
 | `permissions.multi_company` | `PTAH_MULTI_COMPANY` | `true` | [Permissions.md](Permissions.md) |

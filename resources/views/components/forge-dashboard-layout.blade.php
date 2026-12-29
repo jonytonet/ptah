@@ -376,7 +376,7 @@
 
             {{-- Page --}}
             <main class="pt-16 min-h-screen">
-                {{-- Somebody inside another person's account (Ptah\Support\Impersonation, 1.73.0). --}}
+                {{-- Somebody inside another person's account (Ptah\Support\Impersonation, 1.74.0). --}}
                 @if ($impersonation = \Ptah\Support\Impersonation::current())
                     <div class="ptah-impersonation" role="status">
                         <span class="bx bx-user-voice" aria-hidden="true"></span>

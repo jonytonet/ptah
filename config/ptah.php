@@ -775,7 +775,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Enter as another user (1.73.0)
+    | Enter as another user (1.74.0)
     |--------------------------------------------------------------------------
     | A button in the Users screen that enters the account of a person, to see
     | what they see. Off by default; needs the permissions module. For MASTER,

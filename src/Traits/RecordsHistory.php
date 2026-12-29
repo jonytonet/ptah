@@ -107,7 +107,7 @@ trait RecordsHistory
             return;
         }
 
-        // Somebody inside another account (1.73.0): the entry keeps both people.
+        // Somebody inside another account (1.74.0): the entry keeps both people.
         $by = Impersonation::current();
         if ($by !== null) {
             $changes[Impersonation::HISTORY_KEY] = [$by['id'], $by['name']];

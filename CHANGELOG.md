@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.74.0] - 2026-12-29
+
+### Added
+
+- **Enter as another user.** With `PTAH_IMPERSONATION=true`, the Users screen has a button that opens the
+  application as another person. It is for a MASTER, or for a role with `read` on the object `ptah.impersonate`.
+  Nobody enters as a MASTER, and a reason is required. A bar on every page has the way back, the start and the
+  end go to the permission audit, and the record history shows both people. The password, e-mail, two-factor, and
+  sessions of the person stay locked meanwhile, and the new middleware `ptah.own-account` locks pages of your
+  application the same way. See [Entering as another user](docs/Permissions.md#entering-as-another-user).
+
 ## [1.73.0] - 2026-12-29
 
 ### Added

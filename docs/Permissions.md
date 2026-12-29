@@ -33,6 +33,7 @@
     - [PageList](#pagelist)
     - [UserPermissionList](#userpermissionlist)
     - [Filtering Users in the Permissions Screen](#filtering-users-in-the-permissions-screen)
+    - [Entering as Another User](#entering-as-another-user)
     - [AuditList](#auditlist)
     - [PermissionGuide](#permissionguide)
 14. [Routes](#routes)
@@ -1120,6 +1121,41 @@ PTAH_USER_QUERY_SCOPE=App\Scopes\AdminUsersScope
 **How it works:** the scope is applied via `withGlobalScope('ptah_user_scope', new $scopeClass)` — only for the permissions screen query. It does **not** affect any other part of the application. If the class does not exist, the key is silently ignored.
 
 > **Note:** the scope must implement `\Illuminate\Database\Eloquent\Scope`. Any `where`, `join`, `orderBy` or other Eloquent constraint is valid.
+
+---
+
+### Entering as Another User
+
+*(1.74.0)* A button in the Users screen that opens the application as another person, to see what they see and
+help them. It is **off by default**:
+
+```env
+PTAH_IMPERSONATION=true
+```
+
+| Rule | |
+|---|---|
+| Who may enter | A MASTER, or a role with `read` on the object `ptah.impersonate` (create the object in the Pages screen). |
+| In whose account | Any user of the Users screen, `user_query_scope` included. Never a MASTER, never oneself, and never from inside another account. |
+| The reason | Required, up to 500 characters. |
+| On the screen | A bar on every page says whose account it is, with the button **Go back to my account**. |
+| On record | The start, the end, and the refusals go to `ptah_permission_audits` (`impersonate_start`, `impersonate_stop`), even with `PTAH_PERMISSION_AUDIT=false`. The record history shows both people: "Maria (by Admin)". |
+| Locked meanwhile | The e-mail, password, two-factor, and sessions in the profile. |
+
+The person's own "last login" does not change: entering does not fire Laravel's `Login` event. Signing out from
+inside the account ends both.
+
+Lock the sensitive pages of your application, such as API tokens or payments, with the middleware
+`ptah.own-account`. It answers 403 while somebody is inside another account:
+
+```php
+Route::get('/api-tokens', ApiTokens::class)->middleware(['auth', 'ptah.own-account']);
+```
+
+In code, `Ptah\Support\Impersonation::current()` says who is really there (`id`, `name`), or `null`.
+
+It needs the permissions module and Laravel's session guard. It stays off when `permissions.user_session_key` is
+set, because the user then comes from a key that ptah does not write.
 
 ---
 

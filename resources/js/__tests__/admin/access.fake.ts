@@ -32,7 +32,7 @@ const COMPANIES = [{ id: 10, name: 'Acme' }];
  * AccessApiController. `forbidden` answers 403 to everything (not a master);
  * `perPage` makes the users list paginate early.
  */
-export function fakeAccess(options: { forbidden?: boolean; perPage?: number; audits?: AuditRow[]; canSendLink?: boolean } = {}) {
+export function fakeAccess(options: { forbidden?: boolean; perPage?: number; audits?: AuditRow[]; canSendLink?: boolean; impersonate?: boolean } = {}) {
     const calls: AccessCall[] = [];
     const users: FakeUser[] = [
         { id: 1, name: 'Admin', email: 'admin@example.com' },
@@ -80,6 +80,10 @@ export function fakeAccess(options: { forbidden?: boolean; perPage?: number; aud
             return json(403, { message: 'Você não tem permissão para realizar esta ação.', error: 'permission_denied' });
         }
 
+        if (method === 'POST' && path === '/ptah-impersonation') {
+            return String(body?.reason ?? '').trim() === '' ? json(422, { ok: false, message: 'Informe o motivo.', errors: { reason: ['Informe o motivo.'] } }) : json(200, { ok: true, redirect: '/dashboard' });
+        }
+
         if (method === 'GET' && path === '/users') {
             const search = (query.search ?? '').toLowerCase();
             const role = Number(query.role ?? 0);
@@ -93,11 +97,13 @@ export function fakeAccess(options: { forbidden?: boolean; perPage?: number; aud
                 data: found.slice((info.current_page - 1) * perPage, info.current_page * perPage).map((user) => ({
                     ...user,
                     roles: assigned(user.id).map((item) => ({ id: item.id, name: item.role_name, master: item.role_master, company: item.company_name })),
+                    ...(options.impersonate ? { impersonate: user.id !== 1 } : {}),
                 })),
                 meta: info,
                 roles: ROLES,
                 companies: COMPANIES,
                 can_send_link: options.canSendLink ?? true,
+                ...(options.impersonate ? { impersonate_url: '/ptah-impersonation' } : {}),
             });
         }
 
