@@ -361,6 +361,8 @@ class ProfilePage extends Component
     public function revokeSession(string $sessionId, SessionService $sessionService): void
     {
         if ($this->lockedAccount()) {
+            $this->loadSessions($sessionService);
+
             return;
         }
 
@@ -379,6 +381,8 @@ class ProfilePage extends Component
     public function revokeOtherSessions(SessionService $sessionService): void
     {
         if ($this->lockedAccount()) {
+            $this->loadSessions($sessionService);
+
             return;
         }
 

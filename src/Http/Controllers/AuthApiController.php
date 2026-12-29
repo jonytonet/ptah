@@ -18,6 +18,7 @@ use Ptah\Models\UserPreference;
 use Ptah\Services\Auth\TwoFactorService;
 use Ptah\Support\AppearancePresets;
 use Ptah\Support\Brand;
+use Ptah\Support\Impersonation;
 use Ptah\Support\ProfilePhoto;
 use Ptah\Support\PtahGuard;
 
@@ -137,7 +138,7 @@ class AuthApiController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        PtahGuard::guard()->logout();
+        Impersonation::logout(PtahGuard::guard());
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

@@ -94,12 +94,13 @@ class ImpersonationTest extends TestCase
     public function the_session_becomes_the_other_person_and_comes_back(): void
     {
         Event::fake([Login::class]);
-        session(['ptah_company_id' => 7, 'url.intended' => '/x']);
+        session(['ptah_company_id' => 7, 'url.intended' => '/x', 'auth.password_confirmed_at' => time()]);
 
         $this->enter($this->maria)->assertOk()->assertJson(['ok' => true, 'redirect' => '/dashboard']);
 
         $this->assertSame($this->maria->id, Auth::id());
         $this->assertSame($this->maria->id, session(Auth::guard()->getName()), 'The next request reads the session.');
+        $this->assertNull(session('auth.password_confirmed_at'));
         $this->assertNull(session('ptah_company_id'), 'The company of the first person came along.');
         $this->getJson('/ptah/api/me')->assertJsonPath('user.name', 'Maria')->assertJsonPath('impersonation', ['by' => 'Admin', 'url' => '/ptah-impersonation/stop']);
 
@@ -129,10 +130,12 @@ class ImpersonationTest extends TestCase
     #[Test]
     public function signing_out_from_inside_closes_the_audit_and_both_accounts(): void
     {
+        $this->maria->forceFill(['remember_token' => 'hers'])->save();
         $this->enter($this->maria);
         $this->post('/logout');
 
         $this->assertGuest();
+        $this->assertSame('hers', $this->maria->fresh()->remember_token, 'Maria was signed out of her own devices.');
         $this->assertNull(session(Impersonation::SESSION));
         $this->assertSame('impersonate_stop', PermissionAudit::query()->latest('id')->value('action'));
     }

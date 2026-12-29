@@ -6,6 +6,7 @@ namespace Ptah\Support;
 
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -132,7 +133,7 @@ final class Impersonation
 
         $me = $guard->getProvider()->retrieveById($state['id']);
         if ($me === null) {
-            $guard->logout();
+            self::logout($guard);
             Session::invalidate();
             Session::regenerateToken();
 
@@ -142,6 +143,22 @@ final class Impersonation
         self::switchTo($guard, $me, $state['company'] ?? null);
 
         return true;
+    }
+
+    /**
+     * Signs out. Inside another account only of this browser: the full one
+     * changes the remember token, and the person entered would have to sign in
+     * again on every device of theirs.
+     */
+    public static function logout(StatefulGuard $guard): void
+    {
+        if ($guard instanceof SessionGuard && (self::active() || $guard->guest())) {
+            $guard->logoutCurrentDevice();
+
+            return;
+        }
+
+        $guard->logout();
     }
 
     /** Closes the audit when the person signs out from inside the other account. */
@@ -206,7 +223,7 @@ final class Impersonation
         $driver = Auth::getDefaultDriver();
 
         // AuthenticateSession signs out when the hash is of somebody else's password; without it, it stores a new one.
-        Session::forget([self::SESSION, self::companyKey(), 'password_hash_'.$driver, 'url.intended']);
+        Session::forget([self::SESSION, self::companyKey(), 'password_hash_'.$driver, 'auth.password_confirmed_at', 'url.intended']);
         if ($company !== null) {
             Session::put(self::companyKey(), $company);
         }

@@ -11,6 +11,7 @@ use Ptah\Livewire\Auth\ResetPasswordPage;
 use Ptah\Livewire\Auth\TwoFactorChallengePage;
 use Ptah\Models\UserPreference;
 use Ptah\Support\AppearancePresets;
+use Ptah\Support\Impersonation;
 use Ptah\Support\PtahGuard;
 
 /*
@@ -51,7 +52,7 @@ Route::middleware($middleware)->group(function () use ($prefix, $guard, $appStac
             ->name('ptah.auth.two-factor');
 
         Route::post('/logout', function () {
-            PtahGuard::guard()->logout();
+            Impersonation::logout(PtahGuard::guard());
             request()->session()->invalidate();
             request()->session()->regenerateToken();
 

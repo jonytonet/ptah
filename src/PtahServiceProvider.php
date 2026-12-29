@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ptah;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Events\CurrentDeviceLogout;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -659,7 +660,7 @@ class PtahServiceProvider extends ServiceProvider
         $router->aliasMiddleware('ptah.master', PtahMaster::class);
         // Refuses a route while somebody is inside another person's account (1.74.0).
         $router->aliasMiddleware('ptah.own-account', PtahOwnAccount::class);
-        Event::listen(Logout::class, static fn () => Impersonation::signedOut());
+        Event::listen([Logout::class, CurrentDeviceLogout::class], static fn () => Impersonation::signedOut());
         // Marks a route as always a document load (read by SpaNavigation).
         $router->aliasMiddleware(PtahFullLoad::ALIAS, PtahFullLoad::class);
     }
