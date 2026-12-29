@@ -23,6 +23,16 @@ The three answer the same HTTP contract and read the same screen configuration.
 - Users, roles and permissions, audit, companies, entering as another user, notifications, and an AI assistant
 - A dashboard with numbers, bars over time, totals per category, and the newest records
 
+## Plugins, in Rust and Go
+
+They come in version 2.0 of the PHP package.
+
+- Brazilian fields: CEP and CNPJ fill the address and the company, plus CPF, phone and Pix key
+- Webhooks: the records that change go to other systems, signed, with new attempts and a screen of deliveries
+- Health: database, queue, schedule, disk, certificate and more, on a screen, on the dashboard and in the command `ptah:health`
+
+In Go they are the packages `plugins/br`, `plugins/webhooks` and `plugins/health` of `laravel-go-ptah`. In Rust they are the crates `laravel-rust-ptah-br`, `laravel-rust-ptah-webhooks` and `laravel-rust-ptah-health`.
+
 ## Install in PHP
 
 ```bash
@@ -73,5 +83,6 @@ laravel migrate
 
 - [Packagist: jonytonet/ptah](https://packagist.org/packages/jonytonet/ptah)
 - [crates.io: laravel-rust-ptah](https://crates.io/crates/laravel-rust-ptah)
+- [crates.io: laravel-rust-ptah-br](https://crates.io/crates/laravel-rust-ptah-br), [laravel-rust-ptah-webhooks](https://crates.io/crates/laravel-rust-ptah-webhooks), [laravel-rust-ptah-health](https://crates.io/crates/laravel-rust-ptah-health)
 - [pkg.go.dev: laravel-go-ptah](https://pkg.go.dev/github.com/jonytonet/laravel-go-ptah)
 - [npm: @ptah-ui/kit](https://www.npmjs.com/package/@ptah-ui/kit)
