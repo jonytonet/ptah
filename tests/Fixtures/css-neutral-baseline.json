@@ -2475,7 +2475,7 @@
     ".ptah-tabs|light|border-bottom": "1px solid #f1f5f9",
     ".ptah-tabs|light|display": "flex",
     ".ptah-tabs|light|gap": "0.25rem",
-    ".ptah-tabs|light|overflow-x": "auto",
+    ".ptah-tabs|light|overflow": "auto hidden",
     ".ptah-tabs|light|scrollbar-width": "thin",
     ".ptah-tab|light|align-items": "center",
     ".ptah-tab|light|border-bottom": "2px solid transparent",
