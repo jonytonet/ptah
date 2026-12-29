@@ -239,6 +239,21 @@ navigation. `ptah:forge` generates each entity's screen for the stack you
 chose, and you can switch later by running the installer with the other
 `--stack`. See **[Stacks →](docs/Stacks.md)**.
 
+### What each screen can do without code
+
+Set in the config of the screen (visual editor, `ptah:config`, or JSON), the same in the three stacks:
+
+- **Fields:** formatted text (`richtext`), a list of lines inside a record (`repeater`), and several related
+  records (`manytomany`), next to the usual text, date, money, options, and searchable relations.
+- **Listing:** tabs with a count ("Open 12, Late 3"), relations that link to their record, records compared
+  side by side, filters, groups with subtotals, and Excel and PDF exports.
+- **Work in a team:** when two people edit the same record, both changes are kept, and the form asks when they
+  changed the same field.
+- **Search everything:** Ctrl+K finds the screens of the menu and the records of the screens that opt in
+  (`PTAH_GLOBAL_SEARCH=true`).
+
+See **[BaseCrud →](docs/BaseCrud.md)**.
+
 ### Tailwind or Bootstrap
 
 ```bash

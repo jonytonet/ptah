@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.73.0] - 2026-12-29
+
 ### Added
 
 - **Many-to-many fields.** `colsTipo: manytomany` links a record to several others, such as the tags of a
