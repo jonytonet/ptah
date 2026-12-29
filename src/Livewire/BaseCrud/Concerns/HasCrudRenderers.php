@@ -12,6 +12,7 @@ use Ptah\Support\ExportCell;
 use Ptah\Support\IconClass;
 use Ptah\Support\MenuAccess;
 use Ptah\Support\PtahMask;
+use Ptah\Support\Repeater;
 use Ptah\Support\RichText;
 use Ptah\Support\RowTemplate;
 use Ptah\Support\SafeUrl;
@@ -118,6 +119,11 @@ trait HasCrudRenderers
             $value = empty($col['colsRenderer']) && empty($col['_wholeText'])
                 ? RichText::excerpt((string) $value)
                 : RichText::text((string) $value);
+        }
+
+        if (Repeater::is($col)) {
+            $value = Repeater::text($col, $value);
+            $value = empty($col['_wholeText']) ? Repeater::excerpt($value) : $value;
         }
 
         $rendered = $this->applyCellRenderer($col, $value, $row);

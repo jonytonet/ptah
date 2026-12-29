@@ -323,7 +323,7 @@ trait HasCrudImport
         return array_values(array_filter(
             $this->getFormCols(),
             fn (array $c) => ! empty($c['colsNomeFisico'])
-                && ($c['colsTipo'] ?? '') !== 'image'
+                && ! in_array($c['colsTipo'] ?? '', ['image', 'repeater'], true)
                 && ! in_array($c['colsNomeFisico'], $this->guardedFormFields(), true)
                 && ! in_array($c['colsNomeFisico'], $this->deniedColumns, true)
         ));

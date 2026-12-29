@@ -9,6 +9,7 @@ use Ptah\Enums\CrudConfigEnums;
 use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Support\FilterRule;
 use Ptah\Support\ListingTabs;
+use Ptah\Support\Repeater;
 use Ptah\Support\StyleRule;
 
 /**
@@ -192,6 +193,16 @@ class ConfigSchemaValidator
                 'cols'
             )->withJsonPath("$.cols[{$index}].colsSelect")
                 ->withModel($model);
+        }
+
+        // A repeater requires its fields
+        if ($type === 'repeater') {
+            ['fields' => $fields, 'problem' => $problem] = Repeater::parse($column['colsRepeater'] ?? null);
+            if ($problem !== null || $fields === []) {
+                throw ($problem !== null ? ConfigValidationException::invalidRepeater($field, $problem) : ConfigValidationException::missingDependency($field, 'colsRepeater', 'cols'))
+                    ->withJsonPath("$.cols[{$index}].colsRepeater")
+                    ->withModel($model);
+            }
         }
 
         // SearchDropdown requires colsSDModel or colsSDService

@@ -21,6 +21,7 @@ use Ptah\Support\BroadcastListener;
 use Ptah\Support\GroupSubtotal;
 use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
+use Ptah\Support\Repeater;
 use Ptah\Support\RichText;
 use Ptah\Support\RowTemplate;
 use Ptah\Support\SafeUrl;
@@ -663,6 +664,7 @@ final class CrudRuntime extends BaseCrud
             $cells = [];
             foreach ($columns as $col) {
                 $value = Scalar::of($this->getCellValue($col, $row));
+                $value = Repeater::is($col) ? Repeater::text($col, $value) : $value;
                 $cells[(string) ($col['colsNomeFisico'] ?? '')] = [
                     // A password never reaches the browser: not even its hash in
                     // `value` (the `html` is already ••••••; 1.69.2).
@@ -831,7 +833,7 @@ final class CrudRuntime extends BaseCrud
         // column names no placeholder.
         $mask = PtahMask::get(is_string($col['colsMask'] ?? null) ? $col['colsMask'] : null);
 
-        return [
+        return (Repeater::is($col) ? ['repeater' => Repeater::describe($col)] : []) + [
             'block' => $block === '' ? null : $block,
             'accept' => $accept,
             'lookup' => $lookup,

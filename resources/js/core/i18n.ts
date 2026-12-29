@@ -227,6 +227,11 @@ const en = {
     richLink: 'Link',
     richLinkAsk: 'Address of the link (empty removes it)',
     richClear: 'Clear formatting',
+    repeaterAdd: 'Add line',
+    repeaterRemove: 'Remove line :line',
+    repeaterUp: 'Move line :line up',
+    repeaterDown: 'Move line :line down',
+    repeaterNone: 'No lines yet.',
 };
 
 export type Words = typeof en;
@@ -448,6 +453,11 @@ const ptBR: Words = {
     richLink: 'Link',
     richLinkAsk: 'Endereço do link (vazio remove)',
     richClear: 'Limpar formatação',
+    repeaterAdd: 'Adicionar linha',
+    repeaterRemove: 'Remover linha :line',
+    repeaterUp: 'Mover linha :line para cima',
+    repeaterDown: 'Mover linha :line para baixo',
+    repeaterNone: 'Nenhuma linha ainda.',
 };
 
 const dictionaries: Record<string, Words> = { en, pt: ptBR };

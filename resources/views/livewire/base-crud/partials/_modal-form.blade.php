@@ -404,7 +404,13 @@
                                 @endphp
                                 <div class="w-full">
                                     <span class="block mb-1.5 text-xs font-medium ptah-c-form_lbl">{{ $fLabel }}</span>
-                                    @if ($fTipo === 'richtext' && $roText !== '')
+                                    @if ($fTipo === 'repeater' && ($roRows = \Ptah\Support\Repeater::rows($col, $fValue)) !== [])
+                                        <ul class="text-sm break-words ptah-c-form_ro" data-ptah-readonly="{{ $fField }}">
+                                            @foreach ($roRows as $roRow)
+                                                <li>{{ \Ptah\Support\Repeater::text($col, [$roRow]) }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @elseif ($fTipo === 'richtext' && $roText !== '')
                                         <div class="text-sm break-words ptah-c-form_ro ptah-rich-text" data-ptah-readonly="{{ $fField }}">{!! \Ptah\Support\RichText::clean($roText) !!}</div>
                                     @else
                                         <div class="text-sm whitespace-pre-wrap break-words ptah-c-form_ro" data-ptah-readonly="{{ $fField }}">{{ $roText !== '' ? $roText : '—' }}</div>
@@ -807,6 +813,9 @@
 
                             @elseif ($fTipo === 'richtext')
                                 @include('ptah::livewire.base-crud.partials._rich-text')
+
+                            @elseif ($fTipo === 'repeater')
+                                @include('ptah::livewire.base-crud.partials._repeater')
 
                             @elseif ($fTipo === 'textarea' && ! $fMask)
                                 {{-- ── Texto longo: era desenhado como um campo de uma linha ate a 1.73.0 ── --}}

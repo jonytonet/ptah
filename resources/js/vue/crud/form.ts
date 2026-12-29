@@ -28,8 +28,10 @@ import {
     specialOf,
     stepOf,
 } from '../../core/crud/form';
+import { repeaterRows, type RepeaterRow } from '../../core/repeater';
 import PtahLookup from '../PtahLookup.vue';
 import { icon } from '../icons';
+import { PtahRepeater } from './repeater';
 import { PtahRichText } from './rich-text';
 
 /** The searchdropdown of the form (the same component the form draws). */
@@ -255,6 +257,9 @@ export const PtahFormField = defineComponent({
                     t,
                     onValue: (html: string) => set(html),
                 });
+            } else if (field.repeater) {
+                label = h('span', { class: 'pc-label', id: `${id}-label` }, [field.label, star(required)]);
+                input = h(PtahRepeater, { id, labelledBy: `${id}-label`, repeater: field.repeater, value: repeaterRows(value), invalid: Boolean(error), describedBy: common['aria-describedby'], t, onValue: (rows: RepeaterRow[]) => set(rows) });
             } else if (control === 'select' || control === 'yesno') {
                 const options = control === 'yesno' ? [{ label: t.yes, value: '1' }, { label: t.no, value: '0' }] : (field.options ?? []);
                 input = h('select', { ...common, value: toInput(field, value), onChange: (event: Event) => set(target(event).value) }, [

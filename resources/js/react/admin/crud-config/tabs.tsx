@@ -578,7 +578,7 @@ export function PreviewModal({ preview, t, onClose }: { preview: PreviewResult; 
                                             </>
                                         )}
                                     </select>
-                                ) : field.type === 'textarea' || field.type === 'richtext' ? (
+                                ) : ['textarea', 'richtext', 'repeater'].includes(field.type) ? (
                                     <textarea id={id} className="pf-control pa-cc-inert" rows={3} disabled />
                                 ) : field.type === 'image' ? (
                                     <div id={id} className="pa-cc-dropzone" />

@@ -38,6 +38,22 @@ export interface Field {
     maxLength?: number | null;
     /** An emptied field saves null: the money input stays empty instead of R$ 0,00 (1.59.2). */
     emptyNull?: boolean;
+    /** The fields of each line of a `repeater` (ptah 1.73.0). */
+    repeater?: Repeater;
+}
+
+export interface RepeaterField {
+    name: string;
+    label: string;
+    type: 'text' | 'number' | 'date' | 'boolean' | 'select' | string;
+    required: boolean;
+    options: Option[] | null;
+}
+
+export interface Repeater {
+    fields: RepeaterField[];
+    min: number;
+    max: number;
 }
 
 export interface LookupSettings {

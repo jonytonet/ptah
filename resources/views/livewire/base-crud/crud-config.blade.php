@@ -434,8 +434,25 @@
                                             <option value="boolean">{{ __('ptah::ui.cfg_col_type_boolean') }}</option>
                                             <option value="textarea">{{ __('ptah::ui.cfg_col_type_textarea') }}</option>
                                             <option value="richtext">{{ __('ptah::ui.cfg_col_type_richtext') }}</option>
+                                            <option value="repeater">{{ __('ptah::ui.cfg_col_type_repeater') }}</option>
                                         </select>
                                     </div>
+                                    @if (($formDataField['colsTipo'] ?? '') === 'repeater')
+                                        <div class="col-span-2">
+                                            <label class="cfg-label" for="cfg-repeater">{{ __('ptah::ui.cfg_col_repeater') }}</label>
+                                            <textarea id="cfg-repeater" wire:model="formDataField.colsRepeater" rows="4" spellcheck="false"
+                                                placeholder="product=Product,required&#10;qty=Quantity,number&#10;unit=Unit,select(Box=box|Can=can)" class="font-mono cfg-input"></textarea>
+                                            <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_col_repeater_hint') }}</p>
+                                        </div>
+                                        <div>
+                                            <label class="cfg-label" for="cfg-repeater-min">{{ __('ptah::ui.cfg_col_repeater_min') }}</label>
+                                            <input id="cfg-repeater-min" type="number" min="0" wire:model="formDataField.colsRepeaterMin" class="cfg-input" />
+                                        </div>
+                                        <div>
+                                            <label class="cfg-label" for="cfg-repeater-max">{{ __('ptah::ui.cfg_col_repeater_max') }}</label>
+                                            <input id="cfg-repeater-max" type="number" min="1" placeholder="100" wire:model="formDataField.colsRepeaterMax" class="cfg-input" />
+                                        </div>
+                                    @endif
                                     <div>
                                         <label class="cfg-label">{{ __('ptah::ui.cfg_col_align_label') }}</label>
                                         <select wire:model="formDataField.colsAlign"

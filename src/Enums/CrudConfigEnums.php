@@ -14,6 +14,8 @@ class CrudConfigEnums
         'textarea',
         // Bold, lists, links… kept as clean HTML (Ptah\Support\RichText, 1.73.0).
         'richtext',
+        // A list of lines kept as JSON (Ptah\Support\Repeater, 1.73.0).
+        'repeater',
         'number',
         'date',
         'datetime',

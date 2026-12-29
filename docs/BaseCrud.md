@@ -475,6 +475,7 @@ Value of `colsTipo`:
 | `text` | Free-text field |
 | `textarea` | Multi-line text |
 | `richtext` | Formatted text (1.73.0): bold, italic, underline, headings, lists, quotes, and links. Use a `text` or `longText` column. Only the tags `p br strong em u s h2 h3 ul ol li blockquote a` are kept, without attributes, both on saving and on opening (`Ptah\Support\RichText`). The listing shows the first 120 characters without tags. To print it with its format in a view of yours: `{!! RichText::clean($value) !!}` |
+| `repeater` | A list of lines inside the record (1.73.0), such as the items of a budget, kept as JSON in one column. `colsRepeater` names the fields. See [Lists inside a record](#lists-inside-a-record) |
 | `number` | Numeric field |
 | `date` | Date without time |
 | `datetime` | Date with time |
@@ -1113,6 +1114,38 @@ Editor: gear → General → Features → "Compare the selected records side by 
 - Only records of the listing on screen are read: company, locked filters, search, and filters count.
 - The row checkboxes show for whoever may read the screen, even without the delete permission.
 - A listing with `groupBy` has no records to compare.
+
+### Lists inside a record
+
+Since 1.73.0. A `repeater` column keeps a list of lines in the record itself: the items of a budget, the
+contacts of a supplier. Each line has the same few fields. Use it when nobody needs the lines on a screen of
+their own; when they do, make a table and a [detail tab](#masterdetail).
+
+```json
+{
+  "colsNomeFisico": "items",
+  "colsNomeLogico": "Items",
+  "colsTipo": "repeater",
+  "colsRepeater": "product=Product,required\nqty=Quantity,number,required\nunit=Unit,select(Box=box|Can=can)\narrives=Arrival,date",
+  "colsRepeaterMin": 1,
+  "colsRepeaterMax": 20
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `colsRepeater` | One field per line, or separated by `;`: `name=Label,type,required`. The types are `text` (default), `number`, `date`, `boolean`, and `select(Label=value\|Label=value)` |
+| `colsRepeaterMin` | Fewest lines, when there is any. To ask for at least one line, use `colsRequired` |
+| `colsRepeaterMax` | Most lines (default 100) |
+
+- **Column.** Use `json` in the migration, and `'items' => 'array'` in the casts of the model. A `text`
+  column without a cast works too. An empty list is saved as `null` when the column takes it, else as `[]`.
+- **What is saved.** Only the fields of `colsRepeater`, each with its type: numbers as numbers (`1.234,50` is
+  1234.5), dates as `2026-12-31`, booleans as `true` or `false`. An empty line is dropped. A field that you
+  take out of `colsRepeater` leaves the record the next time somebody saves it.
+- **What is shown.** The listing, the exports, the print, and the history show the lines as text:
+  `Cable, 3, Box; Fuse, 2, Can`.
+- **Left out.** The column has no sorting, no filter, and no place in the search or the import.
 
 ### Link to the related record
 

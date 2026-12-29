@@ -31,6 +31,10 @@ final class ExportCell
         $path = (string) ($column['path'] ?? '');
         $value = Scalar::of(data_get($row, $path !== '' ? $path : (string) ($column['field'] ?? '')));
 
+        if (($column['type'] ?? '') === 'repeater') {
+            return Repeater::text($column, $value);
+        }
+
         if (($column['type'] ?? '') === 'richtext' && is_string($value)) {
             return RichText::text($value);
         }
@@ -121,7 +125,7 @@ final class ExportCell
      */
     public static function describe(array $col): array
     {
-        $out = [];
+        $out = Repeater::is($col) ? ['colsRepeater' => (string) ($col['colsRepeater'] ?? '')] : [];
         $nested = trim((string) ($col['colsRelacaoNested'] ?? ''));
         $relation = trim((string) ($col['colsRelacao'] ?? ''));
         $shown = trim((string) ($col['colsRelacaoExibe'] ?? ''));

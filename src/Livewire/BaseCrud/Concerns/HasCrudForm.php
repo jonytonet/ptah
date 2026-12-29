@@ -18,6 +18,7 @@ use Ptah\Exceptions\CrudHookAbort;
 use Ptah\Support\CrudHookTarget;
 use Ptah\Support\CrudPermission;
 use Ptah\Support\PtahMask;
+use Ptah\Support\Repeater;
 use Ptah\Support\RichText;
 use Ptah\Support\Scalar;
 use Ptah\Support\SearchDropdownMask;
@@ -167,7 +168,7 @@ trait HasCrudForm
         }
 
         $this->temporalFormValues($record);
-        $this->cleanRichText();
+        $this->tidyFormData();
 
         // A password field opens EMPTY: the stored hash never goes to the
         // browser, and empty on save means "keep it" (1.48.0).
@@ -221,6 +222,7 @@ trait HasCrudForm
 
         $this->formData = $data;
         $this->temporalFormValues($record);
+        $this->tidyFormData();
         $this->preloadSdLabels($record);
         $this->showModal = true;
         // Uma copia nao e o rascunho do "Novo": sem rascunho nesta abertura,
@@ -255,7 +257,7 @@ trait HasCrudForm
 
         $this->creating = true;
         $this->formErrors = [];
-        $this->cleanRichText();
+        $this->tidyFormData();
 
         // What another person changed since the form opened comes first: the
         // rules below must see the record as it will be (1.72.0).
@@ -296,7 +298,14 @@ trait HasCrudForm
             }
         }
 
-        $this->formErrors = $this->formValidator->validate($formDataForValidation, $formCols);
+        $this->formErrors = $this->formValidator->validate($formDataForValidation, array_filter($formCols, static fn (array $col): bool => ! Repeater::is($col)));
+        foreach (array_filter($formCols, Repeater::is(...)) as $col) {
+            $field = (string) ($col['colsNomeFisico'] ?? '');
+            $problem = Repeater::problem($col, Repeater::rows($col, $this->formData[$field] ?? null), $this->ptahBool($col['colsRequired'] ?? false));
+            if ($problem !== null) {
+                $this->formErrors[$field] = $problem;
+            }
+        }
 
         // Validate file size / type for each uploaded image
         $uploadErrors = $this->validateImageUploads($formCols);
@@ -377,6 +386,12 @@ trait HasCrudForm
             $fillable = $modelInstance->getFillable();
             $userId = Auth::id();
             $data = $this->blanksToNull($data, $modelInstance);
+            foreach (array_filter($formCols, Repeater::is(...)) as $col) {
+                $field = (string) ($col['colsNomeFisico'] ?? '');
+                if (is_array($data[$field] ?? null)) {
+                    $data[$field] = Repeater::stored($data[$field], $field, $modelInstance, $this->columnIsNullable($field) ?? true);
+                }
+            }
 
             if ($this->editingId) {
                 // Re-scope: editingId is a public (client-settable) property, so an
@@ -1410,16 +1425,21 @@ trait HasCrudForm
     }
 
     /**
-     * The formatted texts of the form as RichText writes them (1.73.0): on
-     * opening, since another person or an import wrote the record, and on
-     * saving, since the browser wrote the field.
+     * The formatted texts of the form as RichText writes them, and the lines
+     * of a repeater as Repeater reads them (1.73.0): on opening, since another
+     * person or an import wrote the record, and on saving, since the browser
+     * wrote the field.
      */
-    private function cleanRichText(): void
+    private function tidyFormData(): void
     {
         foreach ($this->crudConfig['cols'] ?? [] as $col) {
             $field = (string) ($col['colsNomeFisico'] ?? '');
             if (($col['colsTipo'] ?? '') === 'richtext' && is_scalar($this->formData[$field] ?? null)) {
                 $this->formData[$field] = RichText::clean((string) $this->formData[$field]);
+            }
+            // On a new record null is a field nobody filled in.
+            if (Repeater::is($col) && array_key_exists($field, $this->formData) && ($this->editingId || $this->formData[$field] !== null)) {
+                $this->formData[$field] = Repeater::rows($col, $this->formData[$field]);
             }
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Livewire\BaseCrud\Concerns;
 
+use Ptah\Support\Repeater;
 use Ptah\Support\ServerOnly;
 
 /**
@@ -305,7 +306,7 @@ trait HasCrudColumns
                 continue;
             }
 
-            if (str_contains($field, '.') || ! empty($col['colsMetodoCustom'])) {
+            if (str_contains($field, '.') || ! empty($col['colsMetodoCustom']) || Repeater::is($col)) {
                 continue;
             }
 

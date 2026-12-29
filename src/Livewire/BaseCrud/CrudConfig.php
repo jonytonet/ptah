@@ -576,6 +576,7 @@ class CrudConfig extends Component
             // Nested relation (dot notation)
             'colsRelacaoNested' => '',
             'colsRelacaoLink' => '',
+            'colsRepeater' => '',
             // Validations
             'colsValidations' => [],
             // SearchDropdown

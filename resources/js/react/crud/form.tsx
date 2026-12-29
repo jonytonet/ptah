@@ -46,6 +46,7 @@ import {
 import { Icon } from '../icons';
 import { PtahCrudFormChanges, PtahCrudFormDraft, PtahCrudSaveAndNew } from './extras';
 import { PtahCrudRecordButtons } from './records';
+import { PtahRepeater } from './repeater';
 import { PtahRichText } from './rich-text';
 
 export { PtahConfirmDialog, PtahCrudModal, PtahModalAlert, PtahModalEmpty } from './modal';
@@ -134,6 +135,19 @@ export function PtahFormField({ crud, form, field, t, onTouch }: FormFieldProps)
         input = <textarea {...common} placeholder={placeholderOf(field, form, t)} value={toInput(field, value)} onChange={(event) => set(event.target.value)} />;
     } else if (control === 'richtext') {
         input = <PtahRichText id={id} label={field.label} value={value} placeholder={placeholderOf(field, form, t)} required={required} invalid={Boolean(error)} describedBy={common['aria-describedby']} t={t} onValue={(html) => set(html)} />;
+    } else if (field.repeater) {
+        label = (
+            <span className="pc-label" id={`${id}-label`}>
+                {field.label}
+                {required && (
+                    <span className="pc-required" aria-hidden="true">
+                        {' '}
+                        *
+                    </span>
+                )}
+            </span>
+        );
+        input = <PtahRepeater id={id} labelledBy={`${id}-label`} repeater={field.repeater} value={value} invalid={Boolean(error)} describedBy={common['aria-describedby']} t={t} onValue={(rows) => set(rows)} />;
     } else if (control === 'select' || control === 'yesno') {
         const options = control === 'yesno' ? [{ label: t.yes, value: '1' }, { label: t.no, value: '0' }] : (field.options ?? []);
         input = (

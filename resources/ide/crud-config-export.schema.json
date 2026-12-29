@@ -299,6 +299,24 @@
                             "colsRendererQrSize": {
                                 "description": "Read by the runtime — see docs/Configuration.md"
                             },
+                            "colsRepeater": {
+                                "type": "string",
+                                "description": "Fields of each line of a repeater, one per line or separated by \";\": name=Label,type,required. Types: text, number, date, boolean, select(Label=value|Label=value)"
+                            },
+                            "colsRepeaterMax": {
+                                "type": [
+                                    "integer",
+                                    "string"
+                                ],
+                                "description": "Most lines of a repeater (default 100)"
+                            },
+                            "colsRepeaterMin": {
+                                "type": [
+                                    "integer",
+                                    "string"
+                                ],
+                                "description": "Fewest lines of a repeater"
+                            },
                             "colsRequired": {
                                 "type": "boolean",
                                 "description": "Required in the form"
@@ -423,6 +441,7 @@
                                     "text",
                                     "textarea",
                                     "richtext",
+                                    "repeater",
                                     "number",
                                     "date",
                                     "datetime",
@@ -534,6 +553,9 @@
                                         "colsRendererMax",
                                         "colsRendererMaxChars",
                                         "colsRendererQrSize",
+                                        "colsRepeater",
+                                        "colsRepeaterMax",
+                                        "colsRepeaterMin",
                                         "colsRequired",
                                         "colsReverse",
                                         "colsSDArraySearch",

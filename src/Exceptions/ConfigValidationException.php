@@ -141,6 +141,14 @@ class ConfigValidationException extends PtahException
             ->withSection('tabs');
     }
 
+    /** A mistake in the fields of a repeater column. */
+    public static function invalidRepeater(string $field, string $problem): static
+    {
+        return static::withContext("The list \"{$field}\" has a mistake: {$problem}")
+            ->withField($field)
+            ->withSection('cols');
+    }
+
     /**
      * Create a new ConfigValidationException for duplicate configuration.
      */

@@ -31,6 +31,7 @@ final class ColumnKeys
         'colsRendererFormat', 'colsRendererImageHeight', 'colsRendererImageWidth',
         'colsRendererLinkLabel', 'colsRendererLinkNewTab', 'colsRendererLinkTemplate',
         'colsRendererLocale', 'colsRendererMax', 'colsRendererMaxChars', 'colsRendererQrSize',
+        'colsRepeater', 'colsRepeaterMax', 'colsRepeaterMin',
         'colsRequired', 'colsReverse', 'colsSDArraySearch', 'colsSDDependsOn', 'colsSDFilterColumn',
         'colsSDFilters', 'colsSDInitWithData', 'colsSDLabel', 'colsSDLabelField',
         'colsSDLabelThree', 'colsSDLabelTwo', 'colsSDLimit', 'colsSDMaskOne', 'colsSDMaskThree',

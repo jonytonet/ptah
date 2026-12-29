@@ -13,6 +13,7 @@ use Ptah\Services\Crud\FormValidatorService;
 use Ptah\Services\Permission\ColumnPermissionService;
 use Ptah\Support\CrudScreenRoute;
 use Ptah\Support\RelationPath;
+use Ptah\Support\Repeater;
 use Ptah\Support\SelectOptions;
 use Ptah\Support\StyleRule;
 
@@ -85,6 +86,10 @@ trait HasCrudLifecycle
         // column re-orders a map's keys, so the order comes from
         // colsSelectOrder / colsRendererBadges / a list (1.69.3).
         foreach ($config['cols'] ?? [] as $i => $col) {
+            // The lines of a repeater are JSON: there is nothing to filter by.
+            if (is_array($col) && Repeater::is($col)) {
+                $config['cols'][$i]['colsIsFilterable'] = false;
+            }
             if (! is_array($col) || empty($col['colsSelect'])
                 || (is_string($col['colsSelect']) && str_contains($col['colsSelect'], ';'))) {
                 continue;

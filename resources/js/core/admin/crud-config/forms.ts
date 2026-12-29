@@ -487,6 +487,13 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
             if (form.colsTipo === 'select') {
                 nodes.push({ kind: 'text', key: 'colsSelect', label: t.cfg_col_select_opts, tip: tip('cols_select'), placeholder: t.cfg_col_select_opts_ph, mono: true, hint: t.cfg_col_select_fmt_hint, wide: true });
             }
+            if (form.colsTipo === 'repeater') {
+                nodes.push(
+                    { kind: 'textarea', key: 'colsRepeater', label: t.cfg_col_repeater, placeholder: 'product=Product,required\nqty=Quantity,number\nunit=Unit,select(Box=box|Can=can)', rows: 4, mono: true, hint: t.cfg_col_repeater_hint },
+                    { kind: 'number', key: 'colsRepeaterMin', label: t.cfg_col_repeater_min, min: 0 },
+                    { kind: 'number', key: 'colsRepeaterMax', label: t.cfg_col_repeater_max, placeholder: '100', min: 1 },
+                );
+            }
             nodes.push(
                 { kind: 'text', key: 'colsMetodoCustom', label: t.cfg_col_custom_method, tip: tip('cols_metodo_custom'), placeholder: `App\\Services\\MyService\\formatValue(%${t.phFieldToken}%)`, mono: true },
                 { kind: 'text', key: 'colsOrderBy', label: t.cfg_col_order_by, tip: tip('cols_order_by'), placeholder: t.phDbField },

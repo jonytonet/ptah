@@ -7,6 +7,7 @@ namespace Ptah\Livewire\BaseCrud\Concerns;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Ptah\Models\RecordHistory;
+use Ptah\Support\Repeater;
 use Ptah\Support\RichText;
 use Ptah\Support\ServerOnly;
 use Ptah\Traits\RecordsHistory;
@@ -113,6 +114,10 @@ trait HasCrudHistory
      */
     protected function historyValue(mixed $value, array $col): string
     {
+        if (Repeater::is($col)) {
+            $value = Repeater::text($col, $value);
+        }
+
         if ($value === null || $value === '') {
             return '—';
         }
