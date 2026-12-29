@@ -2,7 +2,10 @@
      Espera no escopo: $visibleCols, $effectivePerms, $breakSums, $breakCount, $totAggs,
      $crudConfig. Alinha os valores às mesmas colunas do totalizador. --}}
 <tr class="ptah-c-break_subtotal" wire:key="break-subtotal-{{ md5(json_encode($breakSums)) }}-{{ $breakCount }}-{{ $loop->index ?? 'end' }}">
-    @if ($effectivePerms['canDelete'])
+    @if (!empty($masterDetails))
+        <td class="ptah-no-print"></td>
+    @endif
+    @if ($canSelectRows)
         <td class="ptah-no-print"></td>
     @endif
     @foreach ($visibleCols as $stCol)

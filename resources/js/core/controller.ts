@@ -182,10 +182,18 @@ export class CrudController {
         };
 
         const snapshot = options.instant ? readSnapshot(screen) : null;
-        if (snapshot) {
+        if (snapshot && this.fitsAddress(snapshot.list)) {
             this.fromSnapshot = true;
             this.state = { ...this.state, ...snapshot, tabCounts: snapshot.tabCounts ?? {}, list: this.normalise(snapshot.list), status: 'ready', busy: true };
         }
+    }
+
+    /** Whether a kept listing is the one of the page address: the same tab, and no link filters (`?f[...]`) on either side. */
+    private fitsAddress(list: ListState & { f?: unknown }): boolean {
+        const linked = !this.isDetail && typeof window !== 'undefined' && [...new URLSearchParams(window.location.search).keys()].some((key) => key.startsWith('f['));
+        const { f } = list;
+
+        return !linked && (list.tab ?? '') === this.addressTab() && !(f && typeof f === 'object' && Object.keys(f).length > 0);
     }
 
     // ── Store ───────────────────────────────────────────────────────────────
@@ -263,9 +271,7 @@ export class CrudController {
 
     /** The schema and the first page — reopening where the user left. */
     async init(): Promise<void> {
-        // The page address (`?f[...]`) may have changed the snapshot's listing before this call: that request answers it.
-        const changed = this.fromSnapshot && this.requests > 0;
-        const request = changed ? 0 : ++this.requests;
+        const request = ++this.requests;
         // Asked already on the way here (the navigator, a hover on the link): not asked twice.
         const tab = this.addressTab();
         const kept = this.options.instant && this.remember ? takeWarm(this.screen) : null;

@@ -2141,7 +2141,7 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-conflict-head { color: var(--pc-text-muted); font-size: .75rem; }
 .pc-conflict-value { max-width: 100%; color: var(--ptah-text, var(--pc-text)); overflow-wrap: anywhere; }
 /* Formatted text (.ptah-rich of ptah-components.css). */
-.pc-rich { border: 1px solid var(--ptah-line-field, var(--pc-line)); border-radius: .375rem; background: var(--ptah-field, var(--pc-bg)); color: var(--ptah-text-field, var(--pc-text)); overflow: hidden; }
+.pc-rich { border: 1px solid var(--ptah-line-field, var(--pc-line-field)); border-radius: .375rem; background: var(--ptah-field, var(--pc-bg)); color: var(--ptah-text-field, var(--pc-text)); overflow: hidden; }
 .ptah-dark .pc-rich, .dark .pc-rich { background: var(--pc-field-muted); }
 .pc-rich:focus-within { border-color: var(--pc-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc-primary) 20%, transparent); }
 .pc-rich--error { border-color: var(--ptah-danger-strong, var(--pc-danger)); }
@@ -2168,7 +2168,7 @@ button.pl-bell-item:disabled { cursor: default; }
 td .ptah-tags { width: max-content; max-width: 20rem; }
 .ptah-tag { display: inline-block; max-width: 14rem; padding: .0625rem .5rem; border: 1px solid var(--ptah-line, var(--pc-line)); border-radius: 9999px; background-color: var(--ptah-surface-sunken, var(--pc-sunken)); color: var(--ptah-text, var(--pc-text)); font-size: .75rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ptah-tag--more { color: var(--ptah-text-muted, var(--pc-text-muted)); }
-.pc-links { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: 2.625rem; padding: .375rem .5rem; border: 1px solid var(--ptah-line-field, var(--pc-line)); border-radius: .375rem; background: var(--pc-field, var(--pc-bg)); cursor: text; }
+.pc-links { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: 2.625rem; padding: .375rem .5rem; border: 1px solid var(--ptah-line-field, var(--pc-line-field)); border-radius: .375rem; background: var(--pc-field, var(--pc-bg)); cursor: text; }
 .dark .pc-links, .ptah-dark .pc-links { background: var(--pc-field-muted, var(--pc-bg)); }
 .pc-links:focus-within { border-color: var(--pc-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc-primary) 20%, transparent); }
 .pc-links--error { border-color: var(--ptah-danger-strong, var(--pc-danger)); }

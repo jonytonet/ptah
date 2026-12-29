@@ -185,16 +185,18 @@ describe('instant first paint (Vue)', () => {
         expect(readSnapshot('items')?.rows.map((row) => row.id)).toEqual([3, 2, 1]);
     });
 
-    it('keeps the filters of the address when the kept listing is drawn first', async () => {
+    it('does not draw a kept listing that is not the one of the address', async () => {
         setSnapshotScope(9, 1);
-        writeSnapshot('items', kept());
+        writeSnapshot('items', { ...kept(), list: { ...kept().list, tab: 'late' } });
         window.history.replaceState(null, '', '/items?f[status]=archived');
         const fake = fakeApi();
         render(PtahCrud, { props: { screen: 'items', api: fake.api, locale: 'pt_BR', instant: true } });
 
+        expect(screen.queryByText('Zeta')).toBeNull();
         expect(await screen.findByText('Alfa')).toBeTruthy();
         await new Promise((resolve) => setTimeout(resolve, 50));
         expect(readSnapshot('items')?.list).toMatchObject({ f: { status: 'archived' } });
+        expect(readSnapshot('items')?.list.tab ?? '').toBe('');
         window.history.replaceState(null, '', '/');
     });
 

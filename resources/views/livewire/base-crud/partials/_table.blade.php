@@ -437,6 +437,12 @@
         @if (!empty($totItems ?? $totData))
             <tfoot class="ptah-c-tfoot">
                 <tr>
+                    @if (!empty($masterDetails))
+                        <td class="ptah-no-print"></td>
+                    @endif
+                    @if ($canSelectRows)
+                        <td class="ptah-no-print"></td>
+                    @endif
                     @foreach ($visibleCols as $col)
                         @if (($col['colsTipo'] ?? '') !== 'action')
                             @php
@@ -462,6 +468,11 @@
                                     </div>
                                 @endforeach
                             </td>
+                        @endif
+                    @endforeach
+                    @foreach ($raMerged ? [] : $visibleCols as $col)
+                        @if (($col['colsTipo'] ?? '') === 'action')
+                            <td></td>
                         @endif
                     @endforeach
                     @if ($raShowCol)

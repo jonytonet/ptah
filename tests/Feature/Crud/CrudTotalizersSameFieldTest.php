@@ -63,6 +63,24 @@ class CrudTotalizersSameFieldTest extends TestCase
     }
 
     #[Test]
+    public function the_footer_and_the_subtotal_have_one_cell_for_each_column_of_the_header(): void
+    {
+        $config = CrudConfig::query()->where('model', TotStub::class)->firstOrFail();
+
+        foreach ([[], [['key' => 'lines', 'label' => 'Lines', 'model' => TotStub::class, 'foreignKey' => 'status']]] as $details) {
+            $config->update(['config' => [...$config->config, 'groupBreak' => 'status', 'masterDetail' => $details]]);
+            Cache::flush();
+            $html = Livewire::test(BaseCrud::class, ['model' => TotStub::class])->html();
+            $cells = fn (string $from, string $to, string $cell): int => preg_match('/<'.$from.'.*?<\/'.$to.'>/s', $html, $m) === 1 ? substr_count($m[0], '<'.$cell) : 0;
+
+            $columns = $cells('thead', 'tr', 'th') - 1; // "<thead" itself
+            $this->assertSame($details === [] ? 4 : 5, $columns);
+            $this->assertSame($columns, $cells('tfoot', 'tr', 'td'));
+            $this->assertSame($columns, $cells('tr class="ptah-c-break_subtotal', 'tr', 'td'));
+        }
+    }
+
+    #[Test]
     public function the_footer_shows_each_value_named_and_a_count_is_not_money(): void
     {
         $html = Livewire::test(BaseCrud::class, ['model' => TotStub::class])->html();
