@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { CrudController, debounce, words } from '../core';
-import type { ControllerOptions, GroupBreak, PtahApi, Row, RowAction } from '../core';
+import type { ControllerOptions, GroupBreak, ListingTab, PtahApi, Row, RowAction } from '../core';
 import { followRowLink, nextViewMode } from '../core/crud/boards';
 import { fullOrder, moveColumn, saveColumnOrder } from '../core/crud/extras';
 import { cellActionWords, installCellActions } from '../core/crud/cell-actions';
@@ -85,6 +85,8 @@ const w = computed(() => screenWords(props.locale));
 const view = useResolvedView(crud);
 const nested = crud.screen.includes('..');
 const board = computed(() => view.value === 'kanban' || view.value === 'calendar');
+
+const tabs = computed<ListingTab[]>(() => [{ key: '', label: w.value.tabAll, icon: null, color: null }, ...(state.value.schema?.tabs ?? [])]);
 
 const showFilters = ref(false);
 const showKeys = ref(false);
@@ -344,6 +346,15 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
     <div v-else class="pc-root pc-crud" :data-ptah-crud="crud.screen" :data-density="state.preferences?.view_density ?? 'global'">
         <!-- A detail grid (a child screen) does not read the page's address. -->
         <PtahCrudUrlFilters :crud="crud" :locale="locale" :read-location="!nested" />
+
+        <!-- Tabs over the listing (_tabs.blade.php) -->
+        <div v-if="tabs.length > 1" class="pc-tabs" role="group" :aria-label="w.tabsLabel">
+            <button v-for="tab in tabs" :key="tab.key" type="button" class="pc-tab" :aria-pressed="(state.list.tab ?? '') === tab.key" @click="crud.selectTab(tab.key)">
+                <i v-if="tab.icon" :class="tab.icon" aria-hidden="true" />
+                <span>{{ tab.label }}</span>
+                <span class="pc-tab-count" :data-color="tab.color ?? undefined">{{ state.tabCounts[tab.key] ?? 0 }}</span>
+            </button>
+        </div>
 
         <!-- Toolbar (_toolbar.blade.php) -->
         <div class="pc-tb">

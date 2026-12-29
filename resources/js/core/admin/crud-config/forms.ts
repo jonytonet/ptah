@@ -620,6 +620,7 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
             const nodes: FormNode[] = [
                 { kind: 'text', key: 'colsRelacao', label: t.cfg_col_rel_name, tip: tip('cols_relacao'), placeholder: eg(t, 'supplier'), mono: true, hint: t.cfg_col_rel_name_hint },
                 { kind: 'text', key: 'colsRelacaoExibe', label: t.cfg_col_rel_display, tip: tip('cols_relacao_exibe'), placeholder: eg(t, 'name'), mono: true },
+                { kind: 'text', key: 'colsRelacaoLink', label: t.cfg_col_rel_link, tip: t.cfg_col_rel_link_hint, placeholder: eg(t, 'suppliers'), mono: true, hint: t.cfg_col_rel_link_hint, wide: true },
                 { kind: 'note', tone: 'info', title: t.cfg_col_rel_nested_title, text: `${t.cfg_col_rel_nested_desc} address.city.name` },
                 { kind: 'text', key: 'colsRelacaoNested', label: t.cfg_col_rel_nested_label, tip: tip('cols_relacao_nested'), placeholder: eg(t, or(t, 'address.city.name', 'supplier.contact.email')), mono: true, hint: t.cfg_col_rel_nested_auto, wide: true },
             ];
@@ -1015,6 +1016,7 @@ export function generalBlocks(ctx: BuildContext): FormBlock[] {
                 { kind: 'select', key: 'displayNameGender', label: t.cfg_gen_display_name_gender, tip: tip('gen_display_name_gender'), options: optionsFor('genders', ctx) },
                 { kind: 'text', key: 'configLinkLinha', label: t.cfg_gen_link_linha, tip: tip('gen_link_linha'), placeholder: t.phRoute, mono: true },
                 { kind: 'text', key: 'urlFiltersTitle', label: t.cfg_gen_url_filters_title, tip: tip('gen_url_filters_title'), placeholder: t.urlFiltersDefault },
+                { kind: 'textarea', key: 'tabsText', label: t.cfg_gen_tabs, tip: tip('gen_tabs'), placeholder: 'late:label=Late:color=danger:where=due_date < {today};status IN open,partial', rows: 3, mono: true, hint: t.cfg_gen_tabs_hint },
                 { kind: 'text', key: 'tableClass', label: t.cfg_gen_table_class, tip: tip('gen_table_class'), placeholder: 'table table-hover', mono: true },
                 { kind: 'text', key: 'theadClass', label: t.cfg_gen_thead_class, tip: tip('gen_thead_class'), mono: true },
                 { kind: 'check', key: 'uiCompactMode', label: t.cfg_gen_compact, tip: tip('gen_compact') },

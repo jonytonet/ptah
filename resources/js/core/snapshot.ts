@@ -24,6 +24,7 @@ export interface Snapshot {
     meta: Meta | null;
     totals: Total[];
     breaks: GroupBreak[];
+    tabCounts?: Record<string, number>;
     list: ListState;
 }
 
@@ -73,6 +74,7 @@ export function readSnapshot(screen: string): Snapshot | null {
             meta: value.meta ?? null,
             totals: Array.isArray(value.totals) ? value.totals : [],
             breaks: Array.isArray(value.breaks) ? value.breaks : [],
+            tabCounts: value.tabCounts ?? {},
             list: value.list,
         };
     } catch {
@@ -137,7 +139,7 @@ export function warmScreen(api: PtahApi, screen: string): Promise<void> {
 
     return promise.then(
         ([schema, listing]) => {
-            writeSnapshot(screen, { schema, preferences: schema.preferences, rows: listing.data, meta: listing.meta, totals: listing.totals, breaks: listing.breaks ?? [], list: listing.state });
+            writeSnapshot(screen, { schema, preferences: schema.preferences, rows: listing.data, meta: listing.meta, totals: listing.totals, breaks: listing.breaks ?? [], tabCounts: listing.tabCounts ?? {}, list: listing.state });
         },
         () => {
             dropSnapshot(screen);

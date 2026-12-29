@@ -18,6 +18,8 @@ export interface ConfigSettings {
     configLinkLinha: string;
     /** The title of the link filters banner; empty: the default (ptah 1.71.0 / laravel-rust-ptah 0.3.2). */
     urlFiltersTitle: string;
+    /** The tabs over the listing, one per line; servers before 1.73 omit it. */
+    tabsText?: string;
     tableClass: string;
     theadClass: string;
     uiCompactMode: boolean;

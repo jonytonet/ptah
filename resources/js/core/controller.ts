@@ -76,6 +76,8 @@ export interface CrudState {
     meta: Meta | null;
     totals: Total[];
     breaks: GroupBreak[];
+    /** How many records each tab lists (`tabs`); "All" is the empty key. */
+    tabCounts: Record<string, number>;
     list: ListState;
     preferences: Preferences | null;
     /** A listing request is in flight (the first load is `status: loading`). */
@@ -168,6 +170,7 @@ export class CrudController {
             meta: null,
             totals: [],
             breaks: [],
+            tabCounts: {},
             list: emptyList(),
             preferences: null,
             busy: false,
@@ -181,7 +184,7 @@ export class CrudController {
         const snapshot = options.instant ? readSnapshot(screen) : null;
         if (snapshot) {
             this.fromSnapshot = true;
-            this.state = { ...this.state, ...snapshot, list: this.normalise(snapshot.list), status: 'ready', busy: true };
+            this.state = { ...this.state, ...snapshot, tabCounts: snapshot.tabCounts ?? {}, list: this.normalise(snapshot.list), status: 'ready', busy: true };
         }
     }
 
@@ -262,9 +265,11 @@ export class CrudController {
     async init(): Promise<void> {
         const request = ++this.requests;
         // Asked already on the way here (the navigator, a hover on the link): not asked twice.
-        const warmed = this.options.instant && this.remember ? takeWarm(this.screen) : null;
+        const tab = this.addressTab();
+        const kept = this.options.instant && this.remember ? takeWarm(this.screen) : null;
+        const warmed = tab === '' ? kept : null;
         try {
-            const [schema, listing] = await (warmed ?? Promise.all([this.api.schema(this.screen), this.api.list(this.screen, {}, { restore: this.remember })]));
+            const [schema, listing] = await (warmed ?? Promise.all([this.api.schema(this.screen), this.api.list(this.screen, tab === '' ? {} : { tab }, { restore: this.remember })]));
 
             // The user already changed the snapshot's listing: their request answers it.
             if (this.fromSnapshot && request !== this.requests) {
@@ -283,6 +288,7 @@ export class CrudController {
                 meta: listing.meta,
                 totals: listing.totals,
                 breaks: listing.breaks ?? [],
+                tabCounts: listing.tabCounts ?? {},
                 list: this.normalise(listing.state),
             });
             this.keep();
@@ -295,7 +301,7 @@ export class CrudController {
                 if ([401, 403, 404, 419].includes(status)) {
                     dropSnapshot(this.screen);
                 }
-                this.set({ status: 'loading', schema: null, preferences: null, rows: [], meta: null, totals: [], breaks: [], list: emptyList(), selection: [] });
+                this.set({ status: 'loading', schema: null, preferences: null, rows: [], meta: null, totals: [], breaks: [], tabCounts: {}, list: emptyList(), selection: [] });
             }
             this.fail(error);
         }
@@ -303,9 +309,9 @@ export class CrudController {
 
     /** Keeps what is on screen for the next first paint (`instant`). */
     private keep(): void {
-        const { schema, preferences, rows, meta, totals, breaks, list } = this.state;
+        const { schema, preferences, rows, meta, totals, breaks, tabCounts, list } = this.state;
         if (this.options.instant && schema) {
-            writeSnapshot(this.screen, { schema, preferences, rows, meta, totals, breaks, list });
+            writeSnapshot(this.screen, { schema, preferences, rows, meta, totals, breaks, tabCounts, list });
         }
     }
 
@@ -356,6 +362,7 @@ export class CrudController {
                 meta: listing.meta,
                 totals: listing.totals,
                 breaks: listing.breaks ?? [],
+                tabCounts: listing.tabCounts ?? {},
                 list: { ...this.state.list, page: listing.meta.page },
                 selection: this.state.selection.filter((id) => known.has(id)),
             });
@@ -450,6 +457,31 @@ export class CrudController {
 
     clearFilters(): Promise<void> {
         return this.change({ search: '', filters: {}, operators: {}, date_ranges: {}, date_operators: {}, quick_date: '' });
+    }
+
+    /** Opens a tab of the listing ('' is "All"). The address keeps it, so the page can be shared or reloaded. */
+    selectTab(key: string): Promise<void> {
+        this.set({ selection: [] });
+        if (!this.isDetail && typeof window !== 'undefined') {
+            const url = new URL(window.location.href);
+            if (key === '') {
+                url.searchParams.delete('tab');
+            } else {
+                url.searchParams.set('tab', key);
+            }
+            window.history.replaceState(window.history.state, '', url);
+        }
+
+        return this.change({ tab: key });
+    }
+
+    /** A detail grid inside a row: the page's address is not about it. */
+    private get isDetail(): boolean {
+        return this.screen.includes('..');
+    }
+
+    private addressTab(): string {
+        return this.isDetail || typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('tab') ?? '');
     }
 
     toggleTrashed(): Promise<void> {

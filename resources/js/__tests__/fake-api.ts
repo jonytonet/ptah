@@ -1,6 +1,6 @@
 import { PtahApi } from '../core/api';
 import { NO_FEATURES } from '../core/types';
-import type { Listing, ListState, Row, RowAction, Schema } from '../core/types';
+import type { Listing, ListingTab, ListState, Row, RowAction, Schema } from '../core/types';
 
 export interface Call {
     method: string;
@@ -90,7 +90,7 @@ function parseQuery(url: string): Record<string, string> {
  * A stand-in for the server: the same routes and shapes as the real API, over
  * three rows in memory. Records every call.
  */
-export function fakeApi(rowActions: RowAction[] = []) {
+export function fakeApi(rowActions: RowAction[] = [], tabs: ListingTab[] = []) {
     const calls: Call[] = [];
     let items = rowsSeed.map((item) => ({ ...item }));
     let remembered: Record<string, string> = {};
@@ -136,6 +136,8 @@ export function fakeApi(rowActions: RowAction[] = []) {
             state,
             totals: [],
             messages: [],
+            // Without tabs in the config the answer has neither of the two.
+            ...(tabs.length > 0 ? { state: { ...state, tab: tabs.some((tab) => tab.key === query.tab) ? query.tab : '' }, tabCounts: { '': 40, active: 12, late: 3 } } : {}),
         };
     };
 
@@ -152,14 +154,14 @@ export function fakeApi(rowActions: RowAction[] = []) {
             return json(403, { message: 'Forbidden' });
         }
         if (path === '/crud/items/schema') {
-            return json(200, schema);
+            return json(200, tabs.length > 0 ? { ...schema, tabs } : schema);
         }
         if (path === '/crud/items' && method === 'GET') {
             if (query.remember) {
                 remembered = { ...query };
             }
 
-            return json(200, listing(query.restore ? remembered : query));
+            return json(200, listing(query.restore ? { ...remembered, ...(query.tab ? { tab: query.tab } : {}) } : query));
         }
         if (path === '/crud/items/create') {
             return json(200, { data: { status: 'active' }, labels: [] });

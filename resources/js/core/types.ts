@@ -101,8 +101,17 @@ export interface Schema {
     preferences: Preferences;
     /** What else this screen has on, for this user. */
     features: Features;
+    /** Tabs over the listing (`tabs` in the config); servers and screens without them omit it. */
+    tabs?: ListingTab[];
     /** The websocket listener of the screen, when its config has `broadcast` on. */
     broadcast?: import('./realtime').BroadcastSpec | null;
+}
+
+export interface ListingTab {
+    key: string;
+    label: string;
+    icon: string | null;
+    color: string | null;
 }
 
 export interface Features {
@@ -191,6 +200,8 @@ export interface ListState {
     date_operators: Record<string, string>;
     quick_date: string;
     trashed: boolean;
+    /** The key of the active tab, empty for "All"; only on a screen with tabs. */
+    tab?: string;
 }
 
 export interface Meta {
@@ -235,6 +246,8 @@ export interface Listing {
     state: ListState;
     totals: Total[];
     breaks?: GroupBreak[];
+    /** How many records each tab lists; "All" is the empty key. */
+    tabCounts?: Record<string, number>;
     messages: Message[];
 }
 

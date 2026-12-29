@@ -22,6 +22,8 @@ const en = {
     columns: 'Columns', // btn_columns
     more: 'More actions', // toolbar_more
     moreHide: 'Fewer actions', // toolbar_more_hide
+    tabAll: 'All', // tab_all
+    tabsLabel: 'Views of the list', // tabs_label
     refresh: 'Refresh', // btn_refresh
     clearFilters: 'Clear filters', // btn_clear_filters
     perPageLabel: 'Rows per page', // per_page_label
@@ -101,6 +103,8 @@ const ptBR: ScreenWords = {
     columns: 'Colunas',
     more: 'Mais ações',
     moreHide: 'Menos ações',
+    tabAll: 'Todos',
+    tabsLabel: 'Visões da lista',
     refresh: 'Atualizar',
     clearFilters: 'Limpar filtros',
     perPageLabel: 'Linhas por página',

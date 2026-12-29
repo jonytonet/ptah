@@ -182,6 +182,7 @@ export function PtahCrud({ screen, locale, title, toolbar, controller, ...option
         <div className="pc-root pc-crud" data-ptah-crud={crud.screen} data-density={state.preferences?.view_density ?? 'global'}>
             {/* A detail grid (a child screen) does not read the page's address. */}
             <PtahCrudUrlFilters crud={crud} locale={locale} readLocation={!nested} />
+            {(state.schema.tabs?.length ?? 0) > 0 && <Tabs crud={crud} state={state} w={w} />}
             <Toolbar
                 crud={crud}
                 state={state}
@@ -262,6 +263,26 @@ interface PartProps {
     t: Words;
     w: ScreenWords;
     locale?: string;
+}
+
+// ── Tabs over the listing (_tabs.blade.php) ─────────────────────────────────
+
+function Tabs({ crud, state, w }: { crud: CrudController; state: CrudState; w: ScreenWords }) {
+    const active = state.list.tab ?? '';
+
+    return (
+        <div className="pc-tabs" role="group" aria-label={w.tabsLabel}>
+            {[{ key: '', label: w.tabAll, icon: null, color: null }, ...(state.schema?.tabs ?? [])].map((tab) => (
+                <button key={tab.key} type="button" className="pc-tab" aria-pressed={active === tab.key} onClick={() => void crud.selectTab(tab.key)}>
+                    {tab.icon && <i className={tab.icon} aria-hidden="true" />}
+                    <span>{tab.label}</span>
+                    <span className="pc-tab-count" data-color={tab.color ?? undefined}>
+                        {state.tabCounts[tab.key] ?? 0}
+                    </span>
+                </button>
+            ))}
+        </div>
+    );
 }
 
 // ── Toolbar (_toolbar.blade.php) ────────────────────────────────────────────

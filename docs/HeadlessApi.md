@@ -102,6 +102,7 @@ All under `/{prefix}/crud`, named `ptah.api.crud.*`.
 | `operators[field]` | `?operators[amount]=>=` |
 | `date_ranges[field_start]`, `date_ranges[field_end]` | `?date_ranges[created_at_start]=2026-11-01` |
 | `quick_date` | `?quick_date=last7` |
+| `tab` | `?tab=late` — a tab of the config (1.73.0); the answer brings `tabCounts`. An unknown one is "All" |
 | `trashed` | `?trashed=1` — only where the screen offers the trash |
 | `restore` | `?restore=1` — reopen where the user left (below) |
 | `remember` | `?remember=1` — save what this request applied (below) |
