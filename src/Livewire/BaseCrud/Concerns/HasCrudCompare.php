@@ -68,7 +68,9 @@ trait HasCrudCompare
         }
 
         [$query] = $this->buildBaseQuery($model);
-        $records = $query->whereIn($model->getQualifiedKeyName(), $ids)->get()
+        // PostgreSQL refuses to compare "abc" to a number.
+        $keys = $model->getKeyType() === 'int' ? array_values(preg_grep('/^\d{1,18}$/D', $ids) ?: []) : $ids;
+        $records = $query->whereIn($model->getQualifiedKeyName(), $keys)->get()
             ->unique(fn ($record) => $record->getKey())
             ->sortBy(fn ($record) => array_search((string) $record->getKey(), $ids, true))
             ->values();

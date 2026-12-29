@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ptah\Livewire\BaseCrud\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Ptah\Contracts\SearchDropdownLabelSource;
@@ -706,8 +707,10 @@ trait HasCrudSearchDropdown
             $this->sdCompanyScope($q);
 
             return $q->exists();
-        } catch (\Throwable) {
-            return true;
+        } catch (\Throwable $e) {
+            // SQLSTATE 22: PostgreSQL cannot read the value as the key ("x" for
+            // a number), so no record has it.
+            return ! ($e instanceof QueryException && str_starts_with((string) $e->getCode(), '22'));
         }
     }
 

@@ -1354,13 +1354,18 @@ trait HasCrudForm
 
     protected function findColByField(string $field): ?array
     {
+        $action = null;
         foreach ($this->crudConfig['cols'] ?? [] as $col) {
             if (($col['colsNomeFisico'] ?? null) === $field) {
-                return $col;
+                // The button of an action may use the `id`: the column comes first.
+                if (($col['colsTipo'] ?? '') !== 'action') {
+                    return $col;
+                }
+                $action ??= $col;
             }
         }
 
-        return null;
+        return $action;
     }
 
     protected function getCellValue(array $col, mixed $row): mixed

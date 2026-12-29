@@ -363,7 +363,8 @@ class FiltersApiController extends Controller
         $labels = [];
         foreach ($crud->crudConfig['cols'] ?? [] as $col) {
             $field = (string) ($col['colsNomeFisico'] ?? '');
-            if ($field !== '') {
+            // An action button may use the `id`: its label is not the column's.
+            if ($field !== '' && (($col['colsTipo'] ?? '') !== 'action' || ! isset($labels[$field]))) {
                 $labels[$field] = (string) ($col['colsNomeLogico'] ?? $field);
             }
         }

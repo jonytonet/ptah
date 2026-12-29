@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Crud\CrudScreen;
 use Ptah\Models\CrudConfig;
+use Ptah\PtahServiceProvider;
 use Ptah\Support\StackBoot;
 use Ptah\Tests\TestCase;
 
@@ -30,6 +31,11 @@ class GlobalSearchUser extends Authenticatable
 /** 1.73.0: the search of the top bar (Ctrl+K). */
 class GlobalSearchTest extends TestCase
 {
+    public function test_the_switch_reaches_a_config_published_before_it(): void
+    {
+        $this->assertContains('global_search', PtahServiceProvider::FILLED_NESTED_CONFIG['forge']);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

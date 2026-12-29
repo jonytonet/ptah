@@ -305,11 +305,17 @@ class ExportController
             ));
 
             $result = [];
+            $seen = [];
 
             // Calcular cada totalizador
             foreach ($totColumns as $totCol) {
                 $field = $totCol['field'] ?? null;
                 $aggregate = $totCol['aggregate'] ?? 'sum';
+                // The same pair twice is one, as in the footer of the listing.
+                if (isset($seen[$field.':'.$aggregate])) {
+                    continue;
+                }
+                $seen[$field.':'.$aggregate] = true;
                 // The column's label, as the listing's footer (was the field
                 // name: "Total Cents" for the "Total" column).
                 $col = collect($config['cols'] ?? [])->first(fn ($c) => is_array($c) && ($c['colsNomeFisico'] ?? null) === $field && ($c['colsTipo'] ?? '') !== 'action');

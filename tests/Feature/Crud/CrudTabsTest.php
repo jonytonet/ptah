@@ -167,6 +167,22 @@ class CrudTabsTest extends TestCase
     }
 
     #[Test]
+    public function a_value_that_the_column_cannot_hold_matches_nothing(): void
+    {
+        $this->assertSame([null, '7', 1, null, [1], null, '2.5'], [
+            ListingTabs::fitting('int4', 'abc'), ListingTabs::fitting('bigint', '7'), ListingTabs::fitting('integer', 1), ListingTabs::fitting('integer', '2.5'),
+            ListingTabs::fitting('int8', [1, 'abc']), ListingTabs::fitting('numeric', '4,5'), ListingTabs::fitting('numeric', '2.5'),
+        ]);
+        $this->assertSame([null, null, '2026-12-01', true, null, 'abc', 'abc'], [
+            ListingTabs::fitting('date', 'ontem'), ListingTabs::fitting('timestamp', '2026-02-30'), ListingTabs::fitting('date', '2026-12-01'),
+            ListingTabs::fitting('bool', true), ListingTabs::fitting('bool', 'abc'), ListingTabs::fitting('varchar', 'abc'), ListingTabs::fitting('', 'abc'),
+        ]);
+
+        $this->screen([['key' => 'bad', 'label' => 'Bad', 'filters' => [['field' => 'id', 'operator' => '!=', 'value' => 'abc']]]]);
+        $this->assertSame(0, Livewire::test(BaseCrud::class, ['model' => TabsStub::class])->instance()->tabCounts()['bad']);
+    }
+
+    #[Test]
     public function a_line_says_a_tab_and_back(): void
     {
         $line = 'late:label=Late: now:icon=bx bx-time:color=danger:where=due < {today};status NOT IN open,partial;paid=true;note IS NULL';

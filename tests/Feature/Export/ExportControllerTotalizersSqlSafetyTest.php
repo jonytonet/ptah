@@ -101,6 +101,16 @@ class ExportControllerTotalizersSqlSafetyTest extends TestCase
     }
 
     #[Test]
+    public function the_same_total_twice_prints_once(): void
+    {
+        $this->configureStub([
+            ['field' => 'amount', 'aggregate' => 'sum'], ['field' => 'amount', 'aggregate' => 'max'], ['field' => 'amount', 'aggregate' => 'sum'],
+        ]);
+
+        $this->assertSame(['sum', 'max'], array_column($this->callGetTotalizers(), 'aggregate'));
+    }
+
+    #[Test]
     public function a_malicious_field_is_skipped_silently(): void
     {
         $this->configureStub([

@@ -42,6 +42,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The PDF printed the same total twice** when the config declared it twice. The listing already showed it once.
+- **The label of a link filter came from an action button** (`?f[id]=42` said "Open customer: 42") when the
+  button used the same field as a column.
 - A `textarea` field was drawn with a single line in the Livewire form. It now has many lines, as in React
   and Vue.
 - The visual editor of a screen answered a server error when the config had something invalid. It now

@@ -14,7 +14,7 @@
         <div class="flex flex-wrap items-center gap-1.5">
             @foreach ($urlFilters as $field => $spec)
                 @php
-                    $col = collect($crudConfig['cols'] ?? [])->firstWhere('colsNomeFisico', $field);
+                    $col = collect($crudConfig['cols'] ?? [])->sortBy(fn ($c) => ($c['colsTipo'] ?? '') === 'action')->firstWhere('colsNomeFisico', $field);
                     $label = $col['colsNomeLogico'] ?? $field;
                     // The option's label, as the table shows it, and the
                     // operator in words (1.70.1). Only scalar items are read.

@@ -236,7 +236,8 @@ final class Repeater
             return null;
         }
 
-        return $model->hasCast($field) ? $rows : json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        // A `string` cast takes text, not a list.
+        return $model->hasCast($field) && ! $model->hasCast($field, ['string', 'encrypted']) ? $rows : json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /**

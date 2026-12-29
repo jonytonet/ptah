@@ -907,20 +907,27 @@ trait HasCrudQuery
      */
     protected function columnHoldsText(string $field): bool
     {
+        $type = $this->columnDbType($field);
+
+        return str_contains($type, 'char') || str_contains($type, 'text') || $type === 'string';
+    }
+
+    /** The type of a column of the screen's table, as the database names it; '' when unknown. */
+    protected function columnDbType(string $field): string
+    {
         static $memo = [];
 
         $model = $this->resolveEloquentModel();
         if (! $model || str_contains($field, '.') || ! SqlIdentifier::isSafe($field)) {
-            return false;
+            return '';
         }
 
         $key = $model->getConnectionName().'|'.$model->getTable().'|'.$field;
         if (! array_key_exists($key, $memo)) {
             try {
-                $type = strtolower((string) $model->getConnection()->getSchemaBuilder()->getColumnType($model->getTable(), $field));
-                $memo[$key] = str_contains($type, 'char') || str_contains($type, 'text') || $type === 'string';
+                $memo[$key] = strtolower((string) $model->getConnection()->getSchemaBuilder()->getColumnType($model->getTable(), $field));
             } catch (\Throwable) {
-                $memo[$key] = false;
+                $memo[$key] = '';
             }
         }
 

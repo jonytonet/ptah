@@ -177,6 +177,20 @@ class CrudRepeaterTest extends TestCase
     }
 
     #[Test]
+    public function a_column_with_a_text_cast_keeps_json(): void
+    {
+        $model = new class extends Model
+        {
+            protected $casts = ['a' => 'string', 'b' => 'array'];
+        };
+        $rows = [['product' => 'Açaí']];
+
+        $this->assertSame(['[{"product":"Açaí"}]', $rows, '[{"product":"Açaí"}]', null], [
+            Repeater::stored($rows, 'a', $model, true), Repeater::stored($rows, 'b', $model, true), Repeater::stored($rows, 'c', $model, true), Repeater::stored([], 'a', $model, true),
+        ]);
+    }
+
+    #[Test]
     public function a_wrong_definition_is_not_saved(): void
     {
         foreach (['' => 'requires "colsRepeater"', 'a;a' => 'The list "parts" has a mistake: "a" is repeated'] as $definition => $says) {

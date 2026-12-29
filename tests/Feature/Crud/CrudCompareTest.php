@@ -131,7 +131,7 @@ class CrudCompareTest extends TestCase
                 ['field' => 'status', 'label' => 'Status', 'same' => false, 'cells' => ['open', 'late']],
             ],
         ]);
-        foreach ([[], [1], [1, 1], [1, 999], range(1, 11), 'x', [[1], [2]]] as $ids) {
+        foreach ([[], [1], [1, 1], [1, 999], [1, 'abc'], [1, '3.0'], range(1, 11), 'x', [[1], [2]]] as $ids) {
             $this->postJson($url, ['ids' => $ids])->assertStatus(422)->assertJsonPath('message', 'Select 2 to 10 records of the list to compare.');
         }
         // Outside the search on screen.

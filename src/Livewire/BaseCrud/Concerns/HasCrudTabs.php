@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Ptah\Support\ListingTabs;
 use Ptah\Support\ServerOnly;
+use Ptah\Support\TableColumns;
 
 /**
  * Tabs over the listing (`tabs`, 1.73.0): "All (40)", "Open (12)", "Late (3)".
@@ -161,14 +162,15 @@ trait HasCrudTabs
 
         foreach ($filters as $filter) {
             $column = $this->totalizerColumn($filter['field'], $model);
-            $value = ListingTabs::value($filter['value']);
+            $type = str_contains($column, '.') && $column !== TableColumns::qualify($model, $filter['field']) ? '' : $this->columnDbType($filter['field']);
+            $value = ListingTabs::fitting($type, ListingTabs::value($filter['value']));
 
             match ($filter['operator']) {
                 'IS NULL' => $query->whereNull($column),
                 'IS NOT NULL' => $query->whereNotNull($column),
                 'IN' => $query->whereIn($column, (array) $value),
                 'NOT IN' => $query->whereNotIn($column, (array) $value),
-                // {user} with nobody signed in: no row, never all of them.
+                // {user} with nobody signed in, or "abc" for a number: no row, never all of them.
                 default => $value === null ? $query->whereRaw('1 = 0') : $query->where($column, $filter['operator'], $value),
             };
         }

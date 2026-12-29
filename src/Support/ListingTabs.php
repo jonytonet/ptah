@@ -195,6 +195,30 @@ final class ListingTabs
         };
     }
 
+    /**
+     * The value when a column of this type can hold it, else null; of a list,
+     * the ones that fit. PostgreSQL refuses to compare "abc" to a number, and
+     * MySQL reads it as 0.
+     */
+    public static function fitting(string $type, mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_values(array_filter(array_map(static fn (mixed $v): mixed => self::fitting($type, $v), $value), static fn (mixed $v): bool => $v !== null));
+        }
+        $text = is_bool($value) ? (string) (int) $value : (is_scalar($value) ? trim((string) $value) : '');
+
+        $fits = match (true) {
+            preg_match('/^(tiny|small|medium|big)?int(eger|\d)?\b/', $type) === 1 => preg_match('/^[+-]?\d{1,18}$/D', $text) === 1,
+            preg_match('/^(numeric|decimal|real|double|float)/', $type) === 1 => is_numeric($text),
+            preg_match('/^(date|timestamp)/', $type) === 1 => preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/D', $text, $m) === 1
+                && checkdate((int) $m[2], (int) $m[3], (int) $m[1]),
+            str_starts_with($type, 'bool') => in_array($text, ['0', '1'], true),
+            default => true,
+        };
+
+        return $fits ? $value : null;
+    }
+
     /** @param  array<string, mixed>  $filter */
     private static function operator(array $filter): string
     {
