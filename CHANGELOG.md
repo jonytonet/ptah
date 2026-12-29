@@ -22,6 +22,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The toolbar of the listing broke in two lines with room to spare.** The search now gets narrower first. The
+  tabs over the listing no longer show a vertical scroll bar.
 - **The search of the permission audit on PostgreSQL.** A text, such as the name of an object, gave an error
   500, because it was compared with the number of the user. Entries of the same second are now in order.
 - **Upper and lower case in the admin searches on PostgreSQL.** Users, roles, departments, pages, companies, the
@@ -44,7 +46,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   lines as text. See [Lists inside a record](docs/BaseCrud.md#lists-inside-a-record).
 - **Formatted text fields.** `colsTipo: richtext` draws an editor with bold, italic, underline, headings,
   lists, quotes, and links. The server never keeps the HTML that it receives: it writes a new one, with a short
-  list of tags and no attributes. The listing, Excel, PDF, and the history show the text without tags.
+  list of tags and no attributes. The listing shows one line of it, with
+  bold, italic, and underline; Excel, PDF, and the history show the text without tags.
 - **Search everything (Ctrl+K).** With `PTAH_GLOBAL_SEARCH=true` the top bar has a button that finds the
   screens of the menu and the records of the screens registered with `CrudScreen::register(...)->globalSearch()`: up to 5 per screen, with
   the search, company, locks, and permissions of that screen. Off by default.

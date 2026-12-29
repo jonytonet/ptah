@@ -115,11 +115,14 @@ trait HasCrudRenderers
             $value = $flip[(string) $value] ?? $value;
         }
 
-        // The list shows the text of a formatted one, never its tags (1.73.0).
+        // The list shows a formatted text in one line, with only bold, italic and
+        // underline (1.74.0). A renderer gets the text without any tag.
+        $inline = null;
         if (($col['colsTipo'] ?? '') === 'richtext' && is_scalar($value)) {
-            $value = empty($col['colsRenderer']) && empty($col['_wholeText'])
-                ? RichText::excerpt((string) $value)
-                : RichText::text((string) $value);
+            if (empty($col['colsRenderer']) && empty($col['colsHelper'])) {
+                $inline = RichText::inline((string) $value, empty($col['_wholeText']) ? 120 : null);
+            }
+            $value = RichText::text((string) $value);
         }
 
         if (Repeater::is($col)) {
@@ -129,7 +132,7 @@ trait HasCrudRenderers
 
         $rendered = ManyToMany::is($col) && $row instanceof Model && empty($col['colsRenderer']) && empty($col['colsHelper'])
             ? ManyToMany::html(ManyToMany::linked($row, $col), ! empty($col['_wholeText']))
-            : $this->applyCellRenderer($col, $value, $row);
+            : $inline ?? $this->applyCellRenderer($col, $value, $row);
 
         // Optional icon and style wrappers configurable per column
         $cellIcon = ! empty($col['colsCellIcon']) ? '<span class="'.e(IconClass::normalize((string) $col['colsCellIcon'])).' mr-1"></span>' : '';
@@ -150,6 +153,9 @@ trait HasCrudRenderers
         $cellClass = ! empty($col['colsCellClass']) ? ' '.e($col['colsCellClass']) : '';
 
         if ($cellIcon || $cellStyle || $cellClass) {
+            // Inside a flex box each tag would be an item, without the spaces between them.
+            $rendered = $inline !== null && str_contains($inline, '<') ? '<span>'.$inline.'</span>' : $rendered;
+
             return "<span{$cellStyle} class=\"inline-flex items-center{$cellClass}\">{$cellIcon}{$rendered}</span>";
         }
 

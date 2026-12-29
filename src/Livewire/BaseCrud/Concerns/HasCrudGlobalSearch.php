@@ -55,7 +55,7 @@ trait HasCrudGlobalSearch
     /** The text of a cell, without its markup. */
     private function cellText(string $html): string
     {
-        $text = html_entity_decode((string) preg_replace('/<[^>]*>/', ' ', $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = html_entity_decode((string) preg_replace(['~</?(?:strong|em|u)>~', '/<[^>]*>/'], ['', ' '], $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         return mb_substr(trim((string) preg_replace('/\s+/u', ' ', $text)), 0, 120);
     }

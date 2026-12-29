@@ -474,7 +474,7 @@ Value of `colsTipo`:
 |---|---|
 | `text` | Free-text field |
 | `textarea` | Multi-line text |
-| `richtext` | Formatted text (1.73.0): bold, italic, underline, headings, lists, quotes, and links. Use a `text` or `longText` column. Only the tags `p br strong em u s h2 h3 ul ol li blockquote a` are kept, without attributes, both on saving and on opening (`Ptah\Support\RichText`). The listing shows the first 120 characters without tags. To print it with its format in a view of yours: `{!! RichText::clean($value) !!}` |
+| `richtext` | Formatted text (1.73.0): bold, italic, underline, headings, lists, quotes, and links. Use a `text` or `longText` column. Only the tags `p br strong em u s h2 h3 ul ol li blockquote a` are kept, without attributes, both on saving and on opening (`Ptah\Support\RichText`). The listing shows the first 120 characters in one line, with only bold, italic, and underline; Excel, PDF, and the history show the text without tags. To print it with its format in a view of yours: `{!! RichText::clean($value) !!}` |
 | `repeater` | A list of lines inside the record (1.73.0), such as the items of a budget, kept as JSON in one column. `colsRepeater` names the fields. See [Lists inside a record](#lists-inside-a-record) |
 | `manytomany` | Several records of another screen (1.73.0), such as the tags of a product, kept in a pivot table. See [Many-to-many fields](#many-to-many-fields) |
 | `number` | Numeric field |

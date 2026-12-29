@@ -90,7 +90,7 @@ class CrudRichTextTest extends TestCase
     public function the_text_has_no_tags(): void
     {
         $this->assertSame('Olá, você a b 1 < 2', RichText::text('<h2>Ol&aacute;, voc&ecirc;</h2><ul><li>a</li><li><b>b</b></li></ul>1 &lt; 2'));
-        $this->assertSame(str_repeat('á', 5).'…', RichText::excerpt(str_repeat('á', 9), 5));
+        $this->assertSame(str_repeat('á', 5).'…', RichText::inline(str_repeat('á', 9), 5));
         $this->assertSame([null, null], CrudImportReader::coerce('<p> </p>', ['colsTipo' => 'richtext']));
         $this->assertSame(['<strong>a</strong>', null], CrudImportReader::coerce('<b onclick="x">a</b>', ['colsTipo' => 'richtext']));
         $this->assertSame('a b', ExportCell::value(['body' => '<p>a</p><p>b</p>'], ['field' => 'body', 'type' => 'richtext']));
@@ -112,8 +112,8 @@ class CrudRichTextTest extends TestCase
         $form->set('formData.body', '<div onclick="x">Hi <b>you</b><script>bad()</script></div>')
             ->call('save')
             ->assertSet('formErrors', [])
-            ->assertSee('Hi you')
-            ->assertDontSeeHtml('<strong>you</strong>');
+            ->assertSeeHtml('Hi <strong>you</strong>')
+            ->assertDontSeeHtml('<p>Hi');
         $this->assertSame('<p>Hi <strong>you</strong></p>', RichTextStub::sole()->body);
 
         // Written by another program: it opens clean.
@@ -121,6 +121,33 @@ class CrudRichTextTest extends TestCase
         Livewire::test(BaseCrud::class, ['model' => RichTextStub::class])
             ->call('openEdit', RichTextStub::sole()->id)
             ->assertSet('formData.body', 'old');
+    }
+
+    #[Test]
+    public function the_cell_keeps_bold_italic_and_underline(): void
+    {
+        $long = '<p>'.str_repeat('a', 116).' <b>bold tail</b></p>';
+        // The same pairs run in the Go and Rust ports.
+        foreach ([
+            '<blockquote><p>Cobrar na segunda. <strong>teste</strong></p></blockquote>' => 'Cobrar na segunda. <strong>teste</strong>',
+            "<h2>T</h2><ul><li>a</li><li><i>b</i></li></ul><p><s>c</s> <a href='/x'><u>d</u></a></p>" => 'T a <em>b</em> c <u>d</u>',
+            '<b> a <i>b</i> </b>c<b> </b>' => '<strong>a <em>b</em></strong> c',
+            'bo<b>ld</b><br><u>x&nbsp;y</u>' => 'bo<strong>ld</strong> <u>x y</u>',
+            '<b onclick=x>1 &lt; 2 & "3"</b><script>x</script>' => '<strong>1 &lt; 2 &amp; &quot;3&quot;</strong>',
+            $long => str_repeat('a', 116).' <strong>bol</strong>…',
+            '<b>'.str_repeat('é', 119).'</b> <u>x</u>' => '<strong>'.str_repeat('é', 119).'</strong>…',
+            '<p> </p>' => '',
+        ] as $from => $to) {
+            $this->assertSame($to, RichText::inline($from));
+        }
+        $this->assertStringEndsWith('<strong>bold tail</strong>', RichText::inline($long, null));
+
+        $crud = new BaseCrud;
+        $col = ['colsNomeFisico' => 'body', 'colsTipo' => 'richtext'];
+        $row = new RichTextStub(['body' => '<p onclick="x">Hi <b>you</b></p>']);
+        $this->assertSame('Hi <strong>you</strong>', $crud->formatCell($col, $row));
+        $this->assertStringContainsString('<span>Hi <strong>you</strong></span>', $crud->formatCell($col + ['colsCellIcon' => 'bx-note'], $row));
+        $this->assertStringNotContainsString('strong', $crud->formatCell($col + ['colsRenderer' => 'truncate'], $row));
     }
 
     #[Test]
@@ -146,7 +173,7 @@ class CrudRichTextTest extends TestCase
 
         $cell = $this->getJson('/ptah/api/crud/rich-items')->assertOk()->collect('data')->firstWhere('id', $id)['cells']['body'];
         $this->assertSame(trim($long), $cell['value']);
-        $this->assertSame(rtrim(mb_substr($long, 0, 120)).'…', $cell['html']);
+        $this->assertSame('<strong>'.rtrim(mb_substr($long, 0, 120)).'</strong>…', $cell['html']);
         $this->assertStringNotContainsString('…', json_encode($this->postJson('/ptah/api/crud/rich-items/compare', ['ids' => [1, 2]])->json('fields'), JSON_UNESCAPED_UNICODE));
     }
 

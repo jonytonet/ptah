@@ -135,7 +135,7 @@ final class RichText
         return self::plain($out) === '' ? '' : $out;
     }
 
-    /** The text in one line, without any tag: what a cell, the export and the history show. */
+    /** The text in one line, without any tag: what the export and the history show. */
     public static function text(string $html): string
     {
         return self::plain(self::clean($html));
@@ -147,6 +147,69 @@ final class RichText
         $text = self::text($html);
 
         return mb_strlen($text) > $limit ? rtrim(mb_substr($text, 0, $limit)).'…' : $text;
+    }
+
+    /**
+     * The text in one line with only bold, italic and underline: what the cell
+     * of the listing shows. The limit counts the letters, not the tags.
+     */
+    public static function inline(string $html, ?int $limit = 120): string
+    {
+        $clean = self::clean($html);
+        $cut = $limit !== null && mb_strlen(self::plain($clean)) > $limit;
+        $out = '';
+        $marks = $open = [];
+        $size = 0;
+        $space = false;
+
+        preg_match_all('~<(/?)([a-z0-9]+)[^>]*>|[^<]+~', $clean, $parts, PREG_SET_ORDER);
+        foreach ($parts as $part) {
+            $tag = $part[2] ?? '';
+            if ($tag !== '') {
+                if (! in_array($tag, ['strong', 'em', 'u'], true)) {
+                    $space = $space || ! in_array($tag, ['s', 'a'], true);
+                } elseif ($part[1] === '/') {
+                    array_pop($marks);
+                } else {
+                    $marks[] = $tag;
+                }
+
+                continue;
+            }
+            preg_match_all('/[\s\x{00A0}]+|[^\s\x{00A0}]+/u', html_entity_decode($part[0], ENT_QUOTES | ENT_HTML5, 'UTF-8'), $words);
+            foreach ($words[0] as $word) {
+                if (preg_match('/^[\s\x{00A0}]/u', $word) === 1) {
+                    $space = true;
+
+                    continue;
+                }
+                $gap = $space && $size > 0 ? ' ' : '';
+                if ($cut && $size + strlen($gap) >= $limit) {
+                    break 2;
+                }
+                // The marks close and open around the words, never around a space alone.
+                for ($same = 0; isset($open[$same], $marks[$same]) && $open[$same] === $marks[$same];) {
+                    $same++;
+                }
+                foreach (array_reverse(array_slice($open, $same)) as $mark) {
+                    $out .= '</'.$mark.'>';
+                }
+                $out .= $gap;
+                foreach (array_slice($marks, $same) as $mark) {
+                    $out .= '<'.$mark.'>';
+                }
+                $open = $marks;
+                $word = $cut ? mb_substr($word, 0, $limit - $size - strlen($gap)) : $word;
+                $out .= e($word);
+                $size += strlen($gap) + mb_strlen($word);
+                $space = false;
+            }
+        }
+        foreach (array_reverse($open) as $mark) {
+            $out .= '</'.$mark.'>';
+        }
+
+        return $out.($cut ? '…' : '');
     }
 
     private static function plain(string $clean): string

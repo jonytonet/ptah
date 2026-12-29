@@ -97,11 +97,10 @@
     @endif
 
     {{-- Busca Global --}}
-    {{-- Não usa flex-1: quando a toolbar quebra (densidade espaçosa, janela estreita), o
-         grupo de ações vai para a segunda linha e um flex-1 aqui faria a busca inflar para
-         ocupar a primeira linha inteira — o campo virava um retângulo de ~400px e a
-         quebra parecia defeito. Largura estável: full no mobile, fixa a partir de sm. --}}
-    <div class="relative w-full sm:w-60 md:w-72 shrink order-1 sm:order-2">
+    {{-- A busca cede espaço (até 10rem) antes de a barra quebrar em duas linhas, e nunca
+         passa da largura normal: sem o teto, na quebra ela ocuparia a primeira linha
+         inteira. Ver .ptah-c-toolbar_search no CSS (1.74.0). --}}
+    <div class="ptah-c-toolbar_search relative order-1 sm:order-2">
         <x-forge-input
             wire:model.live.debounce.400ms="search"
             type="text"
