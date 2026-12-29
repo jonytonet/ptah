@@ -18,6 +18,7 @@ import type {
     Shell,
     DashboardPage,
     Widget,
+    Comparison,
 } from './types';
 import { words } from './i18n';
 
@@ -292,6 +293,10 @@ export class PtahApi {
 
     bulk(screen: string, action: string, ids: RowId[], state: Partial<ListState> = {}): Promise<ActionResult> {
         return this.request('POST', this.crud(screen, '/bulk'), { action, ids, state });
+    }
+
+    compare(screen: string, ids: RowId[], state: Partial<ListState> = {}): Promise<Comparison> {
+        return this.request('POST', this.crud(screen, '/compare'), { ids, state });
     }
 
     export(screen: string, format: string, state: Partial<ListState> = {}, ids: RowId[] = []): Promise<ActionResult> {

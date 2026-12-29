@@ -72,6 +72,7 @@ const settings = (): ConfigDocument['settings'] => ({
     featureImportKey: '',
     featureFormDraft: false,
     featureConflictCheck: true,
+    featureCompare: false,
     featureHistory: true,
     featureAttachments: true,
     kanbanField: '',

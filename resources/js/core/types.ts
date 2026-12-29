@@ -114,6 +114,21 @@ export interface ListingTab {
     color: string | null;
 }
 
+/** The answer of `POST /crud/{screen}/compare`: a line per field, a cell per record. */
+export interface Comparison {
+    records: { id: RowId }[];
+    fields: ComparisonField[];
+}
+
+export interface ComparisonField {
+    field: string;
+    label: string;
+    /** Every record shows the same. */
+    same: boolean;
+    /** HTML from the server, as in the cells of the listing. */
+    cells: string[];
+}
+
 export interface Features {
     history: boolean;
     attachments: boolean;
@@ -137,6 +152,8 @@ export interface Features {
     undoDelete?: boolean;
     /** `ptah.crud.filter_panel` = 'modal': the filters open in a dialog (1.62.0). */
     filterModal?: boolean;
+    /** The selected records can be compared side by side (`compare` in the config); servers without it omit it. */
+    compare?: boolean;
     /** PTAH_CRUD_ROW_ACTIONS (1.64.0): the custom actions go in the fixed actions column (default). */
     rowActionsMerged?: boolean;
 }

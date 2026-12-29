@@ -90,7 +90,7 @@ function parseQuery(url: string): Record<string, string> {
  * A stand-in for the server: the same routes and shapes as the real API, over
  * three rows in memory. Records every call.
  */
-export function fakeApi(rowActions: RowAction[] = [], tabs: ListingTab[] = []) {
+export function fakeApi(rowActions: RowAction[] = [], tabs: ListingTab[] = [], compare = false) {
     const calls: Call[] = [];
     let items = rowsSeed.map((item) => ({ ...item }));
     let remembered: Record<string, string> = {};
@@ -154,7 +154,7 @@ export function fakeApi(rowActions: RowAction[] = [], tabs: ListingTab[] = []) {
             return json(403, { message: 'Forbidden' });
         }
         if (path === '/crud/items/schema') {
-            return json(200, tabs.length > 0 ? { ...schema, tabs } : schema);
+            return json(200, { ...schema, ...(tabs.length > 0 ? { tabs } : {}), ...(compare ? { features: { ...schema.features, compare } } : {}) });
         }
         if (path === '/crud/items' && method === 'GET') {
             if (query.remember) {
@@ -183,6 +183,18 @@ export function fakeApi(rowActions: RowAction[] = [], tabs: ListingTab[] = []) {
             }
 
             return json(200, { ok: true, remaining: [], messages: [] });
+        }
+        if (path === '/crud/items/compare') {
+            const found = (body as { ids: string[] }).ids.map((id) => items.find((item) => String(item.id) === id)).filter((item) => item !== undefined);
+            if (found.length < 2) {
+                return json(422, { message: 'Select 2 to 10 records of the list to compare.' });
+            }
+            const line = (field: string, label: string, cells: string[]) => ({ field, label, same: cells.every((cell) => cell === cells[0]), cells });
+
+            return json(200, {
+                records: found.map((item) => ({ id: item.id })),
+                fields: [line('name', 'Nome', found.map((item) => `<b>${item.name}</b>`)), line('status', 'Situação', found.map((item) => item.status))],
+            });
         }
         if (path === '/crud/items/export') {
             return json(200, { ok: true, url: '/ptah/export/download/abc', messages: [] });

@@ -21,6 +21,7 @@ export { PtahCrudCalendar, PtahCrudCards, PtahCrudKanban, PtahCrudViewSwitch, us
 export { PtahCrudColumnResizer, PtahCrudColumnsMenu, PtahCrudDetailRow, PtahCrudDetailToggle, PtahCrudFormChanges, PtahCrudFormDraft, PtahCrudSaveAndNew } from './crud/extras';
 export { PtahCrudFilterBadges, PtahCrudFilterPanel, PtahCrudSearchHistory, PtahCrudUrlFilters } from './crud/filters';
 export { PtahCrudImport, PtahCrudImportButton } from './crud/import';
+export { PtahCrudCompare } from './crud/compare';
 export { PtahCrudAttachments, PtahCrudHistory, PtahCrudRecordButtons } from './crud/records';
 export { PtahCrudModal } from './crud/modal';
 export { default as PtahConfirmDialog } from './PtahConfirm.vue';

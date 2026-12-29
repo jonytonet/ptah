@@ -46,6 +46,8 @@ export interface ConfigSettings {
     featureImportKey: string;
     featureFormDraft: boolean;
     featureConflictCheck: boolean;
+    /** Servers before ptah 1.73.0 omit it. */
+    featureCompare?: boolean;
     featureHistory: boolean;
     featureAttachments: boolean;
     kanbanField: string;

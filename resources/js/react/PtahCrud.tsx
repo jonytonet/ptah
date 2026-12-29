@@ -34,9 +34,11 @@ import { PtahCrudColumnResizer, PtahCrudColumnsMenu, PtahCrudDetailRow, PtahCrud
 import { PtahCrudFilterBadges, PtahCrudFilterPanel, PtahCrudUrlFilters } from './crud/filters';
 import { PtahConfirmDialog, PtahCrudFormModal } from './crud/form';
 import { PtahCrudModal } from './crud/modal';
+import { canCompare, COMPARE_MAX, COMPARE_MIN } from '../core/crud/compare';
 import { useDialogDrag } from './drag';
 import { modalButton } from '../core/crud/form';
 import { PtahCrudImport, PtahCrudImportButton } from './crud/import';
+import { PtahCrudCompare } from './crud/compare';
 import { PtahCrudAttachments, PtahCrudHistory } from './crud/records';
 import { useFloating } from './float';
 import { Icon } from './icons';
@@ -227,7 +229,7 @@ export function PtahCrud({ screen, locale, title, toolbar, controller, ...option
             )}
             {/* A board shows every record of the filter: no pages. */}
             {!board && <Pagination crud={crud} state={state} t={t} w={w} />}
-            {state.selection.length > 0 && <BulkBar crud={crud} state={state} t={t} w={w} />}
+            {state.selection.length > 0 && <BulkBar crud={crud} state={state} t={t} w={w} locale={locale} />}
             {(state.form || crud.formOpening === 'create') && <PtahCrudFormModal crud={crud} state={state} t={t} locale={locale} />}
             {/* Editing: a loading over the screen at the click; the modal opens with the record in it. */}
             {!state.form && crud.formOpening === 'edit' && (
@@ -1074,11 +1076,12 @@ function Pagination({ crud, state, w }: PartProps) {
 
 // ── Bulk bar (the floating bar of base-crud.blade.php) ──────────────────────
 
-function BulkBar({ crud, state, w }: PartProps) {
+function BulkBar({ crud, state, w, locale }: PartProps & { locale?: string }) {
     const schema = state.schema!;
     const n = state.selection.length;
     const [asking, setAsking] = useState<'delete' | 'force' | null>(null);
     const [pending, setPending] = useState<{ action: string; text: string } | null>(null);
+    const [comparing, setComparing] = useState(false);
     const run = (action: string, confirm: string | boolean | null) => {
         if (confirm) {
             setPending({ action, text: typeof confirm === 'string' ? confirm : fillWords(w.bulkActionConfirm, { n }) });
@@ -1092,6 +1095,18 @@ function BulkBar({ crud, state, w }: PartProps) {
             <div className="pc-bulkbar" role="region" aria-label={fillWords(w.nSelected, { n })}>
                 <Icon name="clipboard" />
                 <span className="pc-bulkbar-count">{fillWords(w.nSelected, { n })}</span>
+                {schema.features.compare && (
+                    <button
+                        type="button"
+                        className="pc-bulkbar-btn"
+                        disabled={!canCompare(n)}
+                        title={canCompare(n) ? undefined : fillWords(w.compareChoose, { min: COMPARE_MIN, max: COMPARE_MAX })}
+                        onClick={() => setComparing(true)}
+                    >
+                        <Icon name="columns" size={14} />
+                        {w.compare}
+                    </button>
+                )}
                 {state.list.trashed ? (
                     <>
                         {schema.permissions.canDelete && (
@@ -1129,6 +1144,7 @@ function BulkBar({ crud, state, w }: PartProps) {
             </div>
             {/* The floating bar never covers the pagination. */}
             <div className="pc-bulkbar-spacer" aria-hidden="true" />
+            {comparing && <PtahCrudCompare crud={crud} w={w} locale={locale} onClose={() => setComparing(false)} />}
             {asking && (
                 <BulkConfirm
                     w={w}

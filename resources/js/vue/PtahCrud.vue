@@ -32,6 +32,8 @@ import { PtahCrudModal } from './crud/modal';
 import { useDialogDrag } from './drag';
 import { modalButton } from '../core/crud/form';
 import { PtahCrudImport, PtahCrudImportButton } from './crud/import';
+import { canCompare, COMPARE_MAX, COMPARE_MIN } from '../core/crud/compare';
+import { PtahCrudCompare } from './crud/compare';
 import { PtahCrudAttachments, PtahCrudHistory } from './crud/records';
 import { Icon } from './icons';
 import PtahConfirm from './PtahConfirm.vue';
@@ -207,6 +209,7 @@ onBeforeUnmount(() => {
 // ── Bulk and row actions ────────────────────────────────────────────────────
 
 const bulkAsk = ref<'delete' | 'force' | null>(null);
+const comparing = ref(false);
 const pendingBulk = ref<{ action: string; text: string } | null>(null);
 const runBulk = (action: string, confirm: string | boolean | null) => {
     if (confirm) {
@@ -629,6 +632,16 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
             <div class="pc-bulkbar" role="region" :aria-label="fillWords(w.nSelected, { n: state.selection.length })">
                 <Icon name="clipboard" />
                 <span class="pc-bulkbar-count">{{ fillWords(w.nSelected, { n: state.selection.length }) }}</span>
+                <button
+                    v-if="state.schema.features.compare"
+                    type="button"
+                    class="pc-bulkbar-btn"
+                    :disabled="!canCompare(state.selection.length)"
+                    :title="canCompare(state.selection.length) ? undefined : fillWords(w.compareChoose, { min: COMPARE_MIN, max: COMPARE_MAX })"
+                    @click="comparing = true"
+                >
+                    <Icon name="columns" :size="14" />{{ w.compare }}
+                </button>
                 <template v-if="state.list.trashed">
                     <button v-if="state.schema.permissions.canDelete" type="button" class="pc-bulkbar-btn pc-bulkbar-btn--danger" @click="bulkAsk = 'force'">
                         <Icon name="trash" :size="14" />{{ w.bulkForceDelete }}
@@ -650,6 +663,7 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
             <!-- The floating bar never covers the pagination. -->
             <div class="pc-bulkbar-spacer" aria-hidden="true" />
         </template>
+        <PtahCrudCompare v-if="comparing" :crud="crud" :w="w" :locale="locale" @close="comparing = false" />
         <div v-if="bulkAsk" class="pc-dialog-back" @mousedown.self="bulkAsk = null">
             <div
                 class="pc-dialog"

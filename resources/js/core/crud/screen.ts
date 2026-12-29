@@ -56,6 +56,14 @@ const en = {
     bulkForceDelete: 'Empty trash', // bulk_force_delete_btn
     bulkRestore: 'Restore selected', // bulk_restore_btn
     bulkCancel: 'Cancel selection', // bulk_cancel
+    compare: 'Compare', // compare
+    compareTitle: 'Compare records', // compare_title
+    compareChoose: 'Select :min to :max records of the list to compare.', // compare_choose
+    compareSearch: 'Search a field', // compare_search
+    compareOnlyDiff: 'Only differences', // compare_only_diff
+    compareField: 'Field', // compare_field
+    compareNone: 'No field to show.', // compare_none
+    compareDiffers: 'Different', // compare_differs
     bulkDeleteConfirm: 'Delete :n selected record(s)? This action cannot be undone.', // bulk_delete_confirm
     bulkDeleteConfirmUndoable: 'Delete :n selected record(s)? They go to the deleted list and can be restored from “View deleted”.', // bulk_delete_confirm_undoable
     bulkForceConfirm: 'Permanently remove :n record(s)? This action is irreversible.', // bulk_force_delete_confirm
@@ -137,6 +145,14 @@ const ptBR: ScreenWords = {
     bulkForceDelete: 'Limpar lixeira',
     bulkRestore: 'Restaurar selecionados',
     bulkCancel: 'Cancelar seleção',
+    compare: 'Comparar',
+    compareTitle: 'Comparar registros',
+    compareChoose: 'Selecione de :min a :max registros da lista para comparar.',
+    compareSearch: 'Buscar um campo',
+    compareOnlyDiff: 'Só as diferenças',
+    compareField: 'Campo',
+    compareNone: 'Nenhum campo para mostrar.',
+    compareDiffers: 'Diferente',
     bulkDeleteConfirm: 'Excluir :n registro(s) selecionado(s)? Esta ação não pode ser desfeita.',
     bulkDeleteConfirmUndoable: 'Excluir :n registro(s) selecionado(s)? Eles vão para os excluídos e podem ser restaurados em “Ver excluídos”.',
     bulkForceConfirm: 'Remover permanentemente :n registro(s)? Esta ação é irreversível.',

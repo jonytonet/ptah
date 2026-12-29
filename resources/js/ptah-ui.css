@@ -1688,7 +1688,8 @@ button.pl-bell-item:disabled { cursor: default; }
 }
 .pc-bulkbar-count { font-size: .875rem; font-weight: 600; }
 .pc-bulkbar-btn { display: inline-flex; align-items: center; gap: .375rem; padding: .25rem .75rem; border: 1px solid rgba(255, 255, 255, .2); border-radius: .375rem; background: rgba(255, 255, 255, .15); color: var(--pc-on-accent); font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; transition: background-color .12s; }
-.pc-bulkbar-btn:hover { background: rgba(255, 255, 255, .25); }
+.pc-bulkbar-btn:disabled { opacity: .5; cursor: not-allowed; }
+.pc-bulkbar-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .25); }
 .pc-bulkbar-btn--danger { background: #dc2626; border-color: rgba(220, 38, 38, .5); }
 .pc-bulkbar-btn--danger:hover { background: #b91c1c; }
 .pc-bulkbar-spacer { height: 4rem; }
@@ -1996,6 +1997,7 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-fm-panel[data-size='2xl'] { max-width: 42rem; }
 /* The filters dialog (1.62.1): the panel's three-column grid needs the width the Livewire one has. */
 .pc-fm-panel[data-size='4xl'] { max-width: 56rem; }
+.pc-fm-panel[data-size='full'] { max-width: calc(100vw - 2rem); }
 /* The panel takes the focus when a dialog opens (focus trap): no ring around the whole dialog. */
 .pc-fm-panel:focus { outline: none; }
 .pc-fm-panel > form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
@@ -2095,6 +2097,21 @@ button.pl-bell-item:disabled { cursor: default; }
 .ptah-dark .pc-fm .pc-error, .dark .pc-fm .pc-error { color: var(--ptah-danger-lite, var(--pc-danger)); }
 .pc-fm .pc-alert { margin: 0 0 1rem; padding: .75rem 1rem; border-left: 4px solid var(--pc-danger); border-radius: .375rem; background: color-mix(in srgb, var(--pc-danger) 10%, var(--pc-raised)); color: var(--pc-text-strong); }
 /* Two people editing the same record. */
+/* Records side by side (.ptah-cmp of ptah-components.css). */
+.pc-cmp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: .75rem; }
+.pc-cmp-search { flex: 1 1 14rem; min-width: 0; padding: .5rem .75rem; border: 1px solid var(--ptah-line-strong, var(--pc-line)); border-radius: .375rem; background: var(--ptah-surface, var(--pc-bg)); color: var(--ptah-text, var(--pc-text)); font: inherit; font-size: .875rem; }
+.pc-cmp-search:focus-visible { outline: 2px solid var(--pc-accent-ink, var(--pc-primary)); outline-offset: -1px; }
+.pc-cmp-only { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; color: var(--ptah-text, var(--pc-text)); font-size: .8125rem; font-weight: 500; cursor: pointer; }
+.pc-cmp-wrap { max-height: 60vh; overflow: auto; border: 1px solid var(--ptah-line, var(--pc-line)); border-radius: .375rem; }
+.pc-cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .8125rem; color: var(--ptah-text, var(--pc-text)); }
+.pc-cmp th, .pc-cmp td { padding: .5rem .75rem; border-bottom: 1px solid var(--ptah-line, var(--pc-line)); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.pc-cmp td { min-width: 9rem; }
+.pc-cmp thead th { position: sticky; top: 0; z-index: 2; background: var(--ptah-canvas, var(--pc-raised)); color: var(--pc-text-strong); font-weight: 600; }
+.pc-cmp tr > th:first-child { position: sticky; left: 0; z-index: 1; min-width: 8rem; max-width: 14rem; background: var(--ptah-surface, var(--pc-bg)); color: var(--ptah-text-secondary, var(--pc-text-muted)); font-weight: 500; }
+.pc-cmp thead tr > th:first-child { z-index: 3; background: var(--ptah-canvas, var(--pc-raised)); }
+.pc-cmp-diff > td { background: var(--ptah-warn-soft, color-mix(in srgb, var(--pc-warn) 14%, var(--pc-bg))); }
+.pc-cmp-dot { display: inline-block; width: .375rem; height: .375rem; margin-left: .25rem; border-radius: 9999px; background: var(--ptah-warn-strong, var(--pc-warn)); vertical-align: middle; }
+.pc-cmp-none { margin: 0; padding: 1rem; color: var(--ptah-text-secondary, var(--pc-text-muted)); font-size: .8125rem; }
 .pc-conflicts { display: grid; gap: .75rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .pc-conflict { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem 1rem; padding: .75rem; border: 1px solid var(--pc-line); border-radius: .375rem; background: var(--pc-raised); font-size: .875rem; }
 .pc-conflict > strong { grid-column: 1 / -1; color: var(--pc-text-strong); }
