@@ -42,6 +42,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The filters of a link were lost in React and Vue** (`?f[id]=42`), in a screen that the person had already visited: the first
+  answer of the server replaced the filtered listing with the whole one.
+- The round button of the AI chat covered the buttons of a dialog on a phone. It now stays under the dialogs.
 - **The PDF printed the same total twice** when the config declared it twice. The listing already showed it once.
 - **The label of a link filter came from an action button** (`?f[id]=42` said "Open customer: 42") when the
   button used the same field as a column.

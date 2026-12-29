@@ -751,7 +751,7 @@ export function PtahAiChat({ api, locale, stream = true }: AiChatProps) {
     const options = state.providers;
 
     return (
-        <div className="pf pa-ai-chat-root">
+        <div className="pf pa-ai-chat-root" data-open={open ? 'true' : undefined}>
             {open && (
                 <div
                     role="dialog"

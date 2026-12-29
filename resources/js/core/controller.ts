@@ -263,7 +263,9 @@ export class CrudController {
 
     /** The schema and the first page — reopening where the user left. */
     async init(): Promise<void> {
-        const request = ++this.requests;
+        // The page address (`?f[...]`) may have changed the snapshot's listing before this call: that request answers it.
+        const changed = this.fromSnapshot && this.requests > 0;
+        const request = changed ? 0 : ++this.requests;
         // Asked already on the way here (the navigator, a hover on the link): not asked twice.
         const tab = this.addressTab();
         const kept = this.options.instant && this.remember ? takeWarm(this.screen) : null;

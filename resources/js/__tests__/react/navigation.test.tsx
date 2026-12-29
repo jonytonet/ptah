@@ -196,6 +196,19 @@ describe('instant first paint (React)', () => {
         expect(readSnapshot('items')?.rows.map((row) => row.id)).toEqual([3, 2, 1]);
     });
 
+    it('keeps the filters of the address when the kept listing is drawn first', async () => {
+        setSnapshotScope(9, 1);
+        writeSnapshot('items', kept());
+        window.history.replaceState(null, '', '/items?f[status]=archived');
+        const fake = fakeApi();
+        render(<PtahCrud screen="items" api={fake.api} locale="pt_BR" instant />);
+
+        expect(await screen.findByText('Alfa')).toBeTruthy();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(readSnapshot('items')?.list).toMatchObject({ f: { status: 'archived' } });
+        window.history.replaceState(null, '', '/');
+    });
+
     it('a screen the server now refuses drops the kept rows and shows the refusal', async () => {
         setSnapshotScope(9, 1);
         writeSnapshot('closed', kept());

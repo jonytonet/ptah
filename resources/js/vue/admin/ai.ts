@@ -879,7 +879,7 @@ export const PtahAiChat = defineComponent({
                   )
                 : null;
 
-            return h('div', { class: 'pf pa-ai-chat-root' }, [
+            return h('div', { class: 'pf pa-ai-chat-root', 'data-open': open.value ? 'true' : undefined }, [
                 panel,
                 !launcherHidden.value && !(expanded.value && open.value)
                     ? // The round button of ai-chat-widget.blade.php (w-14, bg-primary, bx-bot / bx-x), and the

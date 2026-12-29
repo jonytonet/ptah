@@ -4524,6 +4524,8 @@ html[data-ptah-fontsize="grande"]  { font-size: 112.5%; }
 
 /* Several related records (colsTipo: manytomany, 1.73.0): the cell and the field. */
 .ptah-tags { display: inline-flex; flex-wrap: wrap; gap: .25rem; vertical-align: middle; }
+/* In a table the tags use the width they need instead of one line for each. */
+td .ptah-tags { width: max-content; max-width: 20rem; }
 .ptah-tag { display: inline-block; max-width: 14rem; padding: .0625rem .5rem; border: 1px solid var(--ptah-line); border-radius: 9999px; background-color: var(--ptah-surface-sunken); color: var(--ptah-text); font-size: .75rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ptah-tag--more { color: var(--ptah-text-muted); }
 .ptah-links { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: 2.625rem; padding: .375rem .5rem; border-width: 1px; border-style: solid; border-radius: .375rem; cursor: text; }

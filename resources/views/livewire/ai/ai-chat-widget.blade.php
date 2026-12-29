@@ -281,7 +281,8 @@
     @ai-message-sent.window="scrollToBottom()"
     @ai-draft-clear.window="draft = ''; resetGrow()"
     @keydown.escape.window="if (open) open = false"{!! \Ptah\Support\SpaNavigation::enabled() ? ' x-on:livewire:navigated.document="'.e("document.body.classList.toggle('ptah-has-ai-launcher', !launcherHidden)").'"' : '' !!}
-    class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3"
+    :class="open ? 'z-50' : 'z-40'"
+    class="fixed bottom-6 right-6 flex flex-col items-end gap-3"
 >
 
     {{-- ─── Chat Panel ────────────────────────────────────────────────── --}}

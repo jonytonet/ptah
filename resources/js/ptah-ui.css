@@ -2164,9 +2164,11 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-rich-text a { color: var(--pc-accent-ink, var(--pc-primary)); text-decoration: underline; }
 /* Related records: the tags of a cell, and the chips of the field (.ptah-tags and .ptah-links). */
 .ptah-tags { display: inline-flex; flex-wrap: wrap; gap: .25rem; vertical-align: middle; }
+/* In a table the tags use the width they need instead of one line for each. */
+td .ptah-tags { width: max-content; max-width: 20rem; }
 .ptah-tag { display: inline-block; max-width: 14rem; padding: .0625rem .5rem; border: 1px solid var(--ptah-line, var(--pc-line)); border-radius: 9999px; background-color: var(--ptah-surface-sunken, var(--pc-sunken)); color: var(--ptah-text, var(--pc-text)); font-size: .75rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ptah-tag--more { color: var(--ptah-text-muted, var(--pc-text-muted)); }
-.pc-links { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: 2.625rem; padding: .375rem .5rem; border: 1px solid var(--pc-line); border-radius: .375rem; background: var(--pc-field, var(--pc-bg)); cursor: text; }
+.pc-links { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: 2.625rem; padding: .375rem .5rem; border: 1px solid var(--ptah-line-field, var(--pc-line)); border-radius: .375rem; background: var(--pc-field, var(--pc-bg)); cursor: text; }
 .dark .pc-links, .ptah-dark .pc-links { background: var(--pc-field-muted, var(--pc-bg)); }
 .pc-links:focus-within { border-color: var(--pc-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc-primary) 20%, transparent); }
 .pc-links--error { border-color: var(--ptah-danger-strong, var(--pc-danger)); }
@@ -2503,7 +2505,9 @@ select.pc-fp-select { height: calc(var(--pc-control-h, 2.25rem) + .25rem); paddi
 
 /* AI: models screen and chat widget. */
 .pa-ai-guide-item { padding: .75rem; border: 1px solid var(--pc-line); border-radius: .5rem; background: var(--pc-bg); }
-.pa-ai-chat-root { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
+/* Closed, the button stays under the dialogs (it covered their buttons on a phone). */
+.pa-ai-chat-root[data-open='true'] { z-index: 50; }
+.pa-ai-chat-root { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
 .pa-ai-chat-root .pa-ai-chat-panel { position: relative; display: flex; flex-direction: column; width: 24rem; max-width: calc(100vw - 2rem); max-height: min(35rem, calc(100vh - 6.25rem)); overflow: hidden; border: 1px solid var(--pc-line); border-radius: 1rem; background: var(--pc-bg); color: var(--pc-text); box-shadow: var(--pc-shadow); }
 .pa-ai-chat-root .pa-ai-chat-panel--expanded { position: fixed; inset: 0; width: 100%; max-width: none; max-height: none; border-radius: 0; }
 .pa-ai-chat-head { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: .75rem 1rem; background: var(--pc-primary); color: var(--pc-on-primary); }
