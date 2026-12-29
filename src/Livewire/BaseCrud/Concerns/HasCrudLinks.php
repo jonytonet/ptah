@@ -107,7 +107,7 @@ trait HasCrudLinks
         if ($record->usesTimestamps() && ! $record->wasRecentlyCreated && ! $record->wasChanged()) {
             $record->touch();
         }
-        if ($this->recordsLinkHistory($record)) {
+        if (method_exists($record, 'recordLinkHistory') && $this->recordsLinkHistory($record)) {
             $record->recordLinkHistory($changes, $historyBefore);
         }
     }
