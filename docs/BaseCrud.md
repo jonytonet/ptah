@@ -474,6 +474,7 @@ Value of `colsTipo`:
 |---|---|
 | `text` | Free-text field |
 | `textarea` | Multi-line text |
+| `richtext` | Formatted text (1.73.0): bold, italic, underline, headings, lists, quotes, and links. Use a `text` or `longText` column. Only the tags `p br strong em u s h2 h3 ul ol li blockquote a` are kept, without attributes, both on saving and on opening (`Ptah\Support\RichText`). The listing shows the first 120 characters without tags. To print it with its format in a view of yours: `{!! RichText::clean($value) !!}` |
 | `number` | Numeric field |
 | `date` | Date without time |
 | `datetime` | Date with time |

@@ -122,6 +122,7 @@
                                     @break
 
                                 @case('textarea')
+                                @case('richtext')
                                     <textarea disabled rows="3" class="block w-full rounded-md border border-slate-200 px-3 py-2.5 text-sm bg-slate-50 text-slate-400 cursor-not-allowed resize-none"></textarea>
                                     @break
 

@@ -79,7 +79,7 @@ trait HasCrudCompare
 
         $fields = [];
         foreach ($this->comparableColumns() as $col) {
-            $cells = $records->map(fn ($record): string => $this->listingCell($col, $record))->all();
+            $cells = $records->map(fn ($record): string => $this->listingCell($col + ['_wholeText' => true], $record))->all();
             $field = (string) ($col['colsNomeFisico'] ?? '');
             $fields[] = [
                 'field' => $field,

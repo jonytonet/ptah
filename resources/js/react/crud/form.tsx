@@ -46,6 +46,7 @@ import {
 import { Icon } from '../icons';
 import { PtahCrudFormChanges, PtahCrudFormDraft, PtahCrudSaveAndNew } from './extras';
 import { PtahCrudRecordButtons } from './records';
+import { PtahRichText } from './rich-text';
 
 export { PtahConfirmDialog, PtahCrudModal, PtahModalAlert, PtahModalEmpty } from './modal';
 export type { PtahConfirmDialogProps, PtahCrudModalProps } from './modal';
@@ -111,11 +112,16 @@ export function PtahFormField({ crud, form, field, t, onTouch }: FormFieldProps)
                 {field.label}
             </span>
         );
-        input = (
-            <div className="pc-readonly" id={id} aria-labelledby={`${id}-label`} data-ptah-readonly={field.field}>
-                {readonlyText(field, form, t)}
-            </div>
-        );
+        const shown = { id, 'aria-labelledby': `${id}-label`, 'data-ptah-readonly': field.field };
+        input =
+            control === 'richtext' && value ? (
+                // The server wrote this HTML itself, from a short list of tags.
+                <div className="pc-readonly pc-rich-text" {...shown} dangerouslySetInnerHTML={{ __html: String(value) }} />
+            ) : (
+                <div className="pc-readonly" {...shown}>
+                    {readonlyText(field, form, t)}
+                </div>
+            );
     } else if (control === 'switch') {
         // The label above, the switch alone under it (forge-switch with aria-label), as the Blade.
         input = (
@@ -126,6 +132,8 @@ export function PtahFormField({ crud, form, field, t, onTouch }: FormFieldProps)
         );
     } else if (control === 'textarea') {
         input = <textarea {...common} placeholder={placeholderOf(field, form, t)} value={toInput(field, value)} onChange={(event) => set(event.target.value)} />;
+    } else if (control === 'richtext') {
+        input = <PtahRichText id={id} label={field.label} value={value} placeholder={placeholderOf(field, form, t)} required={required} invalid={Boolean(error)} describedBy={common['aria-describedby']} t={t} onValue={(html) => set(html)} />;
     } else if (control === 'select' || control === 'yesno') {
         const options = control === 'yesno' ? [{ label: t.yes, value: '1' }, { label: t.no, value: '0' }] : (field.options ?? []);
         input = (

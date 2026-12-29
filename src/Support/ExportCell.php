@@ -31,6 +31,10 @@ final class ExportCell
         $path = (string) ($column['path'] ?? '');
         $value = Scalar::of(data_get($row, $path !== '' ? $path : (string) ($column['field'] ?? '')));
 
+        if (($column['type'] ?? '') === 'richtext' && is_string($value)) {
+            return RichText::text($value);
+        }
+
         $options = $column['options'] ?? null;
         if (is_array($options) && $options !== [] && (is_string($value) || is_int($value) || is_float($value))) {
             $label = $options[(string) $value] ?? null;

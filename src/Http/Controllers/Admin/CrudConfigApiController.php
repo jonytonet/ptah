@@ -165,7 +165,7 @@ class CrudConfigApiController extends Controller
      * labels are the client's words; the values are decided here.
      */
     private const CHOICES = [
-        'fieldTypes' => ['text', 'number', 'date', 'datetime', 'select', 'searchdropdown', 'boolean', 'textarea'],
+        'fieldTypes' => ['text', 'number', 'date', 'datetime', 'select', 'searchdropdown', 'boolean', 'textarea', 'richtext'],
         'aligns' => ['text-start', 'text-center', 'text-end'],
         'renderers' => ['', 'badge', 'pill', 'boolean', 'money', 'date', 'datetime', 'link', 'image', 'truncate', 'number', 'filesize', 'duration', 'code', 'color', 'progress', 'rating', 'qrcode'],
         'badgeColors' => ['green', 'yellow', 'red', 'blue', 'indigo', 'purple', 'pink', 'gray'],

@@ -30,6 +30,7 @@ import {
 } from '../../core/crud/form';
 import PtahLookup from '../PtahLookup.vue';
 import { icon } from '../icons';
+import { PtahRichText } from './rich-text';
 
 /** The searchdropdown of the form (the same component the form draws). */
 export const PtahFormLookup = PtahLookup;
@@ -222,7 +223,12 @@ export const PtahFormField = defineComponent({
             if (field.readonly) {
                 // Shown, never written: text, not a disabled input.
                 label = h('span', { class: 'pc-label pc-label--caps', id: `${id}-label` }, field.label);
-                input = h('div', { class: 'pc-readonly', id, 'aria-labelledby': `${id}-label`, 'data-ptah-readonly': field.field }, readonlyText(field, form, t));
+                const shown = { id, 'aria-labelledby': `${id}-label`, 'data-ptah-readonly': field.field };
+                input =
+                    control === 'richtext' && value
+                        ? // The server wrote this HTML itself, from a short list of tags.
+                          h('div', { class: 'pc-readonly pc-rich-text', ...shown, innerHTML: String(value) })
+                        : h('div', { class: 'pc-readonly', ...shown }, readonlyText(field, form, t));
             } else if (control === 'switch') {
                 // The label above, the switch alone under it (forge-switch with aria-label), as the Blade.
                 input = h('label', { class: 'pc-switch' }, [
@@ -237,6 +243,18 @@ export const PtahFormField = defineComponent({
                 ]);
             } else if (control === 'textarea') {
                 input = h('textarea', { ...common, placeholder: placeholderOf(field, form, t), value: toInput(field, value), onInput: (event: Event) => set(target(event).value) });
+            } else if (control === 'richtext') {
+                input = h(PtahRichText, {
+                    id,
+                    label: field.label,
+                    value: toInput(field, value),
+                    placeholder: placeholderOf(field, form, t),
+                    required,
+                    invalid: Boolean(error),
+                    describedBy: common['aria-describedby'],
+                    t,
+                    onValue: (html: string) => set(html),
+                });
             } else if (control === 'select' || control === 'yesno') {
                 const options = control === 'yesno' ? [{ label: t.yes, value: '1' }, { label: t.no, value: '0' }] : (field.options ?? []);
                 input = h('select', { ...common, value: toInput(field, value), onChange: (event: Event) => set(target(event).value) }, [

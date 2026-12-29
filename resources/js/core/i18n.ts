@@ -215,6 +215,18 @@ const en = {
     imageOrUrl: 'or paste a URL',
     colorPick: 'Pick a colour for :field',
     colorClear: 'Clear the colour',
+    richToolbar: 'Formatting of :field',
+    richBold: 'Bold',
+    richItalic: 'Italic',
+    richUnderline: 'Underline',
+    richH2: 'Heading',
+    richH3: 'Smaller heading',
+    richUl: 'Bulleted list',
+    richOl: 'Numbered list',
+    richQuote: 'Quote',
+    richLink: 'Link',
+    richLinkAsk: 'Address of the link (empty removes it)',
+    richClear: 'Clear formatting',
 };
 
 export type Words = typeof en;
@@ -424,6 +436,18 @@ const ptBR: Words = {
     imageOrUrl: 'ou cole uma URL',
     colorPick: 'Escolher uma cor para :field',
     colorClear: 'Limpar a cor',
+    richToolbar: 'Formatação de :field',
+    richBold: 'Negrito',
+    richItalic: 'Itálico',
+    richUnderline: 'Sublinhado',
+    richH2: 'Título',
+    richH3: 'Título menor',
+    richUl: 'Lista com marcadores',
+    richOl: 'Lista numerada',
+    richQuote: 'Citação',
+    richLink: 'Link',
+    richLinkAsk: 'Endereço do link (vazio remove)',
+    richClear: 'Limpar formatação',
 };
 
 const dictionaries: Record<string, Words> = { en, pt: ptBR };

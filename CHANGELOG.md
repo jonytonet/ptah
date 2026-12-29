@@ -11,6 +11,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Formatted text fields.** `colsTipo: richtext` draws an editor with bold, italic, underline, headings,
+  lists, quotes, and links. The server never keeps the HTML that it receives: it writes a new one, with a short
+  list of tags and no attributes. The listing, Excel, PDF, and the history show the text without tags.
 - **Search everything (Ctrl+K).** With `PTAH_GLOBAL_SEARCH=true` the top bar has a button that finds the
   screens of the menu and the records of the screens registered with `CrudScreen::register(...)->globalSearch()`: up to 5 per screen, with
   the search, company, locks, and permissions of that screen. Off by default.
@@ -29,6 +32,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- A `textarea` field was drawn with a single line in the Livewire form. It now has many lines, as in React
+  and Vue.
 - The visual editor of a screen answered a server error when the config had something invalid. It now
   stays open and says what is wrong.
 

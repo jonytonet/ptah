@@ -21,6 +21,7 @@ use Ptah\Support\BroadcastListener;
 use Ptah\Support\GroupSubtotal;
 use Ptah\Support\IconClass;
 use Ptah\Support\PtahMask;
+use Ptah\Support\RichText;
 use Ptah\Support\RowTemplate;
 use Ptah\Support\SafeUrl;
 use Ptah\Support\Scalar;
@@ -666,7 +667,7 @@ final class CrudRuntime extends BaseCrud
                     // A password never reaches the browser: not even its hash in
                     // `value` (the `html` is already ••••••; 1.69.2).
                     'value' => ($col['colsTipo'] ?? '') === 'password' ? null
-                        : (is_scalar($value) || $value === null ? $value : $this->cellDateValue($col, $row, $value)),
+                        : (($col['colsTipo'] ?? '') === 'richtext' && is_string($value) ? RichText::text($value) : (is_scalar($value) || $value === null ? $value : $this->cellDateValue($col, $row, $value))),
                     'html' => $this->listingCell($col, $row),
                 ];
             }

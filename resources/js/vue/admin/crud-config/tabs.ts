@@ -517,7 +517,7 @@ export function previewModal(preview: PreviewResult, t: CrudConfigWords, onClose
                                       { id, class: 'pf-control pa-cc-inert', disabled: true },
                                       field.type === 'boolean' ? [h('option', t.bool_yes), h('option', t.bool_no)] : [h('option', t.select_placeholder), ...field.options.map((option) => h('option', { key: option.value }, option.label))],
                                   );
-                              } else if (field.type === 'textarea') {
+                              } else if (field.type === 'textarea' || field.type === 'richtext') {
                                   control = h('textarea', { id, class: 'pf-control pa-cc-inert', rows: 3, disabled: true });
                               } else if (field.type === 'image') {
                                   control = h('div', { id, class: 'pa-cc-dropzone' });

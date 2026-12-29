@@ -12,6 +12,7 @@ use Ptah\Support\ExportCell;
 use Ptah\Support\IconClass;
 use Ptah\Support\MenuAccess;
 use Ptah\Support\PtahMask;
+use Ptah\Support\RichText;
 use Ptah\Support\RowTemplate;
 use Ptah\Support\SafeUrl;
 use Ptah\Support\Scalar;
@@ -110,6 +111,13 @@ trait HasCrudRenderers
         if (($col['colsTipo'] ?? '') === 'select' && ! empty($col['colsSelect']) && ! $rendererOwnsLabel) {
             $flip = array_flip($col['colsSelect']);
             $value = $flip[(string) $value] ?? $value;
+        }
+
+        // The list shows the text of a formatted one, never its tags (1.73.0).
+        if (($col['colsTipo'] ?? '') === 'richtext' && is_scalar($value)) {
+            $value = empty($col['colsRenderer']) && empty($col['_wholeText'])
+                ? RichText::excerpt((string) $value)
+                : RichText::text((string) $value);
         }
 
         $rendered = $this->applyCellRenderer($col, $value, $row);

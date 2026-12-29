@@ -390,7 +390,7 @@ class FilterService
             if (array_key_exists('_searchTargets', $col)) {
                 $targets = $col['_searchTargets'];
                 $isRelation = ! empty($col['colsRelacao']) && ! empty($col['colsRelacaoExibe']);
-                if ($targets !== [] && ($isRelation || in_array($tipo, ['text', 'select', 'textarea', 'email', 'tel', 'url'], true))) {
+                if ($targets !== [] && ($isRelation || in_array($tipo, ['text', 'select', 'textarea', 'richtext', 'email', 'tel', 'url'], true))) {
                     $filters[] = new FilterDTO(
                         field: (string) $targets[0]['column'],
                         value: (string) ($col['_searchValue'] ?? $term),

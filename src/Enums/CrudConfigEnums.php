@@ -12,6 +12,8 @@ class CrudConfigEnums
     public const COLUMN_TYPES = [
         'text',
         'textarea',
+        // Bold, lists, links… kept as clean HTML (Ptah\Support\RichText, 1.73.0).
+        'richtext',
         'number',
         'date',
         'datetime',

@@ -45,7 +45,7 @@ export function needsDiscardConfirm(crud: CrudController, dirty: boolean): boole
 }
 
 /** What the modal focuses when it opens (the Livewire `_focusFirst`). */
-export const FIRST_FIELD = 'input:not([type=hidden]):not([type=checkbox]):not([type=file]):not([readonly]):not([disabled]), textarea:not([disabled]), select:not([disabled])';
+export const FIRST_FIELD = 'input:not([type=hidden]):not([type=checkbox]):not([type=file]):not([readonly]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable=true]';
 
 export function focusFirstField(root: ParentNode | null | undefined): void {
     const field = root?.querySelector<HTMLElement>(FIRST_FIELD);

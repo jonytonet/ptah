@@ -78,7 +78,7 @@
             this._formLoading = false;
             this._restorePending = false;
             $nextTick(() => {
-                const f = $el.querySelector('input:not([type=hidden]):not([type=checkbox]):not([readonly]), textarea, select');
+                const f = $el.querySelector('input:not([type=hidden]):not([type=checkbox]):not([readonly]), textarea, select, [contenteditable=true]');
                 if (f && this.open) f.focus();
             });
         },
@@ -203,7 +203,7 @@
             this._dirty = false;
             $nextTick(() => {
                 const f = $el.querySelector(
-                    'input:not([type=hidden]):not([type=checkbox]):not([readonly]), textarea, select'
+                    'input:not([type=hidden]):not([type=checkbox]):not([readonly]), textarea, select, [contenteditable=true]'
                 );
                 if (f) f.focus();
             });
@@ -404,7 +404,11 @@
                                 @endphp
                                 <div class="w-full">
                                     <span class="block mb-1.5 text-xs font-medium ptah-c-form_lbl">{{ $fLabel }}</span>
-                                    <div class="text-sm whitespace-pre-wrap break-words ptah-c-form_ro" data-ptah-readonly="{{ $fField }}">{{ $roText !== '' ? $roText : '—' }}</div>
+                                    @if ($fTipo === 'richtext' && $roText !== '')
+                                        <div class="text-sm break-words ptah-c-form_ro ptah-rich-text" data-ptah-readonly="{{ $fField }}">{!! \Ptah\Support\RichText::clean($roText) !!}</div>
+                                    @else
+                                        <div class="text-sm whitespace-pre-wrap break-words ptah-c-form_ro" data-ptah-readonly="{{ $fField }}">{{ $roText !== '' ? $roText : '—' }}</div>
+                                    @endif
                                 </div>
 
                             @elseif ($fToggle)
@@ -796,6 +800,26 @@
                                             </div>
                                         </div>
                                     </div>
+                                    @if ($fError)
+                                        <p id="ptah-form-err-{{ $fField }}" class="mt-1 text-xs ptah-c-field_err">{{ $fError }}</p>
+                                    @endif
+                                </div>
+
+                            @elseif ($fTipo === 'richtext')
+                                @include('ptah::livewire.base-crud.partials._rich-text')
+
+                            @elseif ($fTipo === 'textarea' && ! $fMask)
+                                {{-- ── Texto longo: era desenhado como um campo de uma linha ate a 1.73.0 ── --}}
+                                <div class="w-full">
+                                    <label for="ptah-field-{{ $fField }}" class="block mb-1.5 text-xs font-medium ptah-c-form_lbl">
+                                        {{ $fLabel }}@if ($fRequired)<span class="ptah-c-field_err ml-0.5">*</span>@endif
+                                    </label>
+                                    <textarea id="ptah-field-{{ $fField }}" rows="3"
+                                        @if (! empty($col['colsOnChange'])) wire:model.live.debounce.600ms="formData.{{ $fField }}" @else wire:model="formData.{{ $fField }}" @endif
+                                        placeholder="{{ $fPlaceholder }}"
+                                        @if ($fRequired) required @endif
+                                        @if ($fError) aria-invalid="true" aria-describedby="ptah-form-err-{{ $fField }}" @endif
+                                        class="block w-full rounded-md border outline-none px-3 py-2.5 text-sm resize-y transition-colors duration-150 focus:ring-2 ptah-c-form_in"></textarea>
                                     @if ($fError)
                                         <p id="ptah-form-err-{{ $fField }}" class="mt-1 text-xs ptah-c-field_err">{{ $fError }}</p>
                                     @endif

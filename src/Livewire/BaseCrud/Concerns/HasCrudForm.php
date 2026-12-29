@@ -18,6 +18,7 @@ use Ptah\Exceptions\CrudHookAbort;
 use Ptah\Support\CrudHookTarget;
 use Ptah\Support\CrudPermission;
 use Ptah\Support\PtahMask;
+use Ptah\Support\RichText;
 use Ptah\Support\Scalar;
 use Ptah\Support\SearchDropdownMask;
 use Ptah\Support\ServerOnly;
@@ -166,6 +167,7 @@ trait HasCrudForm
         }
 
         $this->temporalFormValues($record);
+        $this->cleanRichText();
 
         // A password field opens EMPTY: the stored hash never goes to the
         // browser, and empty on save means "keep it" (1.48.0).
@@ -253,6 +255,7 @@ trait HasCrudForm
 
         $this->creating = true;
         $this->formErrors = [];
+        $this->cleanRichText();
 
         // What another person changed since the form opened comes first: the
         // rules below must see the record as it will be (1.72.0).
@@ -1404,6 +1407,21 @@ trait HasCrudForm
         }
 
         return $typed;
+    }
+
+    /**
+     * The formatted texts of the form as RichText writes them (1.73.0): on
+     * opening, since another person or an import wrote the record, and on
+     * saving, since the browser wrote the field.
+     */
+    private function cleanRichText(): void
+    {
+        foreach ($this->crudConfig['cols'] ?? [] as $col) {
+            $field = (string) ($col['colsNomeFisico'] ?? '');
+            if (($col['colsTipo'] ?? '') === 'richtext' && is_scalar($this->formData[$field] ?? null)) {
+                $this->formData[$field] = RichText::clean((string) $this->formData[$field]);
+            }
+        }
     }
 
     protected function temporalFormValues(Model $record): void

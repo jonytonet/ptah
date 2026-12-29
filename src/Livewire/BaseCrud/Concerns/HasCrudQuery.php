@@ -1237,7 +1237,7 @@ trait HasCrudQuery
             $isSelect = $colTipo === 'select';
             // Coluna de TEXTO e texto, mesmo que o valor pareca numero: "529982"
             // num CPF virava `cpf = '529982'` e nao achava nada (1.46.1).
-            $isTextCol = in_array($colTipo, ['text', 'textarea', 'email', 'tel', 'url'], true);
+            $isTextCol = in_array($colTipo, ['text', 'textarea', 'richtext', 'email', 'tel', 'url'], true);
             // A number column is a number filter (1.67.6): "4,5" was inferred
             // as text and compared raw — an SQL error on PostgreSQL.
             $type = $isTextCol ? 'text' : ($colTipo === 'number' ? 'number' : FilterDTO::inferType($field, $value));

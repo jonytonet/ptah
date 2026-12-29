@@ -2,12 +2,14 @@ import { applyMask } from './mask';
 import type { Field } from './types';
 
 /** How a field is drawn — one answer for the React and the Vue form. */
-export type Control = 'input' | 'textarea' | 'select' | 'yesno' | 'switch' | 'file' | 'lookup';
+export type Control = 'input' | 'textarea' | 'select' | 'yesno' | 'switch' | 'file' | 'lookup' | 'richtext';
 
 export function controlOf(field: Pick<Field, 'type' | 'options'>): Control {
     switch (field.type) {
         case 'textarea':
             return 'textarea';
+        case 'richtext':
+            return 'richtext';
         case 'select':
             return 'select';
         case 'boolean':
@@ -42,9 +44,9 @@ export function inputType(field: Pick<Field, 'type'>): string {
     return INPUT_TYPES[field.type] ?? 'text';
 }
 
-/** A textarea, a file and an image take the whole row of the form. */
+/** A long or formatted text, a file and an image take the whole row of the form. */
 export function isWide(field: Pick<Field, 'type'>): boolean {
-    return ['textarea', 'image', 'file'].includes(field.type);
+    return ['textarea', 'richtext', 'image', 'file'].includes(field.type);
 }
 
 /**

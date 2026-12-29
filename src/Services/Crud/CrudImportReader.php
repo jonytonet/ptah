@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToArray;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use Ptah\Support\RichText;
 use Ptah\Support\Scalar;
 use RuntimeException;
 
@@ -125,6 +126,12 @@ final class CrudImportReader
             }
 
             return [null, trans('ptah::ui.import_not_option', ['value' => Scalar::text($value), 'label' => $label])];
+        }
+
+        if ($type === 'richtext') {
+            $text = RichText::clean(Scalar::text($value));
+
+            return [$text === '' ? null : $text, null];
         }
 
         if ($type === 'boolean') {
