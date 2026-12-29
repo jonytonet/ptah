@@ -723,7 +723,10 @@ trait HasCrudFilters
             }
         }
 
-        return array_values(array_diff(array_unique($fields), $this->hiddenModelAttributes()));
+        // The record itself: what a relation link opens (1.73.0, colsRelacaoLink).
+        $fields[] = 'id';
+
+        return array_values(array_diff(array_unique($fields), $this->deniedColumns, $this->hiddenModelAttributes()));
     }
 
     /**

@@ -642,7 +642,7 @@ final class CrudRuntime extends BaseCrud
                     // `value` (the `html` is already ••••••; 1.69.2).
                     'value' => ($col['colsTipo'] ?? '') === 'password' ? null
                         : (is_scalar($value) || $value === null ? $value : $this->cellDateValue($col, $row, $value)),
-                    'html' => $this->formatCell($col, $row),
+                    'html' => $this->listingCell($col, $row),
                 ];
             }
 

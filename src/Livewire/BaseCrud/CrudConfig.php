@@ -565,6 +565,7 @@ class CrudConfig extends Component
             'colsMaskTransform' => '',
             // Nested relation (dot notation)
             'colsRelacaoNested' => '',
+            'colsRelacaoLink' => '',
             // Validations
             'colsValidations' => [],
             // SearchDropdown

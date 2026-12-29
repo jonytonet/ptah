@@ -25,7 +25,7 @@ final class ColumnKeys
         'colsMask', 'colsMaskEmpty', 'colsMaskTransform', 'colsMetodoCustom', 'colsMetodoRaw', 'colsMinWidth',
         'colsNomeFisico', 'colsNomeLogico', 'colsOnChange', 'colsOperator', 'colsOrderBy',
         'colsPermission', 'colsPlaceholder', 'colsReadonly', 'colsRelacao', 'colsRelacaoBusca', 'colsRelacaoExibe',
-        'colsRelacaoNested', 'colsRenderer', 'colsRendererBadges',
+        'colsRelacaoLink', 'colsRelacaoNested', 'colsRenderer', 'colsRendererBadges',
         'colsRendererBoolFalse', 'colsRendererBoolTrue', 'colsRendererColor',
         'colsRendererCents', 'colsRendererCurrency', 'colsRendererDecimals', 'colsRendererDurationUnit',
         'colsRendererFormat', 'colsRendererImageHeight', 'colsRendererImageWidth',

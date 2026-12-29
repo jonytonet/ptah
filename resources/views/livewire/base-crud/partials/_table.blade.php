@@ -261,7 +261,7 @@
                             <td class="px-3 py-(--ptah-row-py) whitespace-nowrap {{ $cellAlign }} {{ in_array($cellAlign, ['text-end', 'text-right'], true) ? 'tabular-nums' : '' }} {{ $reverse ? 'font-medium' : '' }}"
                                 @if($cellMinWidth) style="{{ $cellMinWidth }}" @endif
                                 @if(in_array($col['colsIsFilterable'] ?? false, [true, 'S', 1, '1'], true)) data-ptah-filter-field="{{ $cellField }}" @endif>
-                                {!! $this->formatCell($col, $row) !!}
+                                {!! $this->listingCell($col, $row) !!}
                             </td>
                         @endif
                     @endforeach

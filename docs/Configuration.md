@@ -901,7 +901,7 @@ The modal has **9 main tabs**:
 | **Display** | `colsRenderer` and its options (`colsRendererCurrency`, `colsRendererDecimals`, `colsRendererMaxChars`, link, image, boolean, duration, QR options…), `colsRendererBadges` | How the column is rendered in the table. For the `badge`/`pill` renderer the same sub-tab holds the badge list (value, label, colour with hex picker + quick swatches, icon) |
 | **Mask** | `colsMask`, `colsMaskTransform` | Input mask and the transform applied on save |
 | **Validation** | `colsValidations` | Form validation rules (toggles for the common ones + a custom list) |
-| **Relation** | `colsRelacao`, `colsRelacaoExibe`, `colsRelacaoNested` | Eloquent relationship shown in the listing |
+| **Relation** | `colsRelacao`, `colsRelacaoExibe`, `colsRelacaoLink`, `colsRelacaoNested` | Eloquent relationship shown in the listing |
 | **SearchDropdown** | `colsSDModel`, `colsSDTipo`, `colsSDLabel`, `colsSDValor`, `colsSDOrder`, `colsSDLimit`, `colsSDInitWithData`, and the rest of the SD surface | Only shown for `searchdropdown` columns |
 | **Totalizer** | `totalizadorEnabled`, `totalizadorType`, `totalizadorFormat`, `totalizadorLabel` | Writes `totalizador*` keys into the column, which the runtime does not read — footer totals come from the screen-level `totalizadores` (see [Totalizer](#totalizer)) |
 
@@ -1834,7 +1834,9 @@ field:type:modifier:option=value:option=value...
 | `options` | `colsSelect` | string | `options=yes:Yes,no:No` |
 | `relation` | `colsRelacao` | string | `relation=category` |
 | `relation_display` | `colsRelacaoExibe` | string | `relation_display=name` |
-| `relation_nested` | `colsRelacaoNested` | string | `relation_nested=category.parent.name` |
+| `relation_link` | `colsRelacaoLink` | string | `relation_link=clients` |
+| `relation_nested` | `colsRelacaoLink` | string | `''` | Path of the related screen's page: the text links to that record (since 1.73.0) |
+| `colsRelacaoNested` | string | `relation_nested=category.parent.name` |
 | `sd_model` | `colsSDModel` | string | `sd_model=App\Models\Category` |
 | `sd_value` | `colsSDValor` | string | `sd_value=id` |
 | `sd_label` | `colsSDLabel` | string | `sd_label=name` — see the caveat in [Commands.md](Commands.md#ptahconfig) about the keys the SearchDropdown renderer actually reads (`colsSDValor`/`colsSDLabel`) |

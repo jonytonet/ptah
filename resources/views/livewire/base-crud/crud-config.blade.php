@@ -1278,6 +1278,13 @@
                                                 placeholder="{{ __('ptah::ui.cfg_eg') }} name" class="font-mono cfg-input" />
                                         </div>
                                     </div>
+                                    <div>
+                                        <label class="cfg-label">{{ __('ptah::ui.cfg_col_rel_link') }}</label>
+                                        <input type="text" wire:model="formDataField.colsRelacaoLink"
+                                            title="{{ __('ptah::ui.cfg_col_rel_link_hint') }}"
+                                            placeholder="{{ __('ptah::ui.cfg_eg') }} suppliers" class="font-mono cfg-input" />
+                                        <p class="text-[11px] text-slate-400 mt-1">{{ __('ptah::ui.cfg_col_rel_link_hint') }}</p>
+                                    </div>
                                     <div
                                         class="p-4 space-y-3 border-2 border-primary border-dashed rounded-md bg-primary-light/50">
                                         <div>

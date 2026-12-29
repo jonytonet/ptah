@@ -1480,6 +1480,8 @@ return [
 
     // Columns > Relation inline hints
     'cfg_col_rel_name_hint' => 'Relation method name on the Model',
+    'cfg_col_rel_link' => 'Opens the screen',
+    'cfg_col_rel_link_hint' => 'The address of the related screen. In the listing, the text becomes a link that opens it on that record, for whoever may see that screen.',
     'cfg_col_rel_nested_title' => '🔗 Nested Relation (Dot Notation)',
     'cfg_col_rel_nested_desc' => 'Use when data is at multiple levels:',
     'cfg_col_rel_nested_auto' => 'Eager loading is automatic. The last segment is the field; the previous ones are the relations.',

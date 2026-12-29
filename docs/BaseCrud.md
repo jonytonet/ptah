@@ -437,6 +437,7 @@ The `CrudConfig` is retrieved from the database (`crud_configs` table) by the `C
 | `colsRelacao` | `string\|null` | Eloquent relation name. A **nested dotted path** is supported (e.g. `invoice.receivingStatus` + `colsRelacaoExibe: name`): the cell descends the chain, the searchdropdown filter applies `whereHas` against the related key (numeric id) or display column (text), and sorting by this column orders by the foreign key, not by the displayed value (nested can't JOIN). Eager-loaded automatically |
 | `colsRelacaoExibe` | `string\|null` | Relation field to display — a column or an accessor (`full_name`). The search and the column's text filter use it only when it is a real column of the related table |
 | `colsRelacaoBusca` | `string\|array\|null` | Where to search/filter this relation by text, as real columns — needed when `colsRelacaoExibe` is an accessor: `["company_name", "user.name"]` (dotted paths go deeper). Since 1.46.1 |
+| `colsRelacaoLink` | `string\|null` | Page of the related screen, as a local path (`clients`): the relation's text becomes a link that opens that record. See [Link to the related record](#link-to-the-related-record). Since 1.73.0 |
 | `colsSearchable` | `bool` | `false` takes the column out of the global search (default: searched) |
 | `colsRelacaoNested` | `string\|null` | Dot notation for nested relations: `category.parent.name` |
 | `colsOrderBy` | `string\|null` | Actual column for ORDER BY |
@@ -1050,6 +1051,26 @@ Defined in CrudConfig, processed separately via `FilterService::processCustomFil
 
 To activate in the template, use `wire:model="filters.{field}"`.
 
+### Link to the related record
+
+Since 1.73.0. With `colsRelacaoLink` a relation column opens the related record in its own
+screen, already filtered:
+
+```json
+{
+  "colsNomeFisico": "client_id",
+  "colsRelacao": "client",
+  "colsRelacaoExibe": "name",
+  "colsRelacaoLink": "clients"
+}
+```
+
+The cell links to `/clients?f[id]=42`. The value is the path of the page, not a route name or an
+external address. The text stays plain when the record has no relation, when the person has no
+read permission on the related screen, and when the cell already has a link of its own. Excel, PDF and
+print never get the link. From the command line: `relation_link=clients`; in the visual editor, the
+**Relation** tab of the column.
+
 ### URL filters (`?f[...]`) — since v1.6.0
 
 Open a BaseCrud screen already filtered from a link — useful for cross-screen
@@ -1066,6 +1087,9 @@ does nothing).
 /route?f[name][op]=LIKE&f[name][val]=ACME       # explicit operator
 /route?f[status][]=1&f[status][]=2              # list → IN
 ```
+
+Since 1.73.0 `f[id]` works on every screen, even without an `id` column in the
+config (a column denied to the person still never filters).
 
 Accepted operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `LIKE`, `NOT LIKE`, `IN`,
 `NOT IN`, `BETWEEN` (as `?f[price][op]=BETWEEN&f[price][val]=10,50`). Anything outside the

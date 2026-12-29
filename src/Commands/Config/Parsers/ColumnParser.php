@@ -57,6 +57,7 @@ class ColumnParser
         'relation' => 'colsRelacao',
         'relation_display' => 'colsRelacaoExibe',
         'relation_nested' => 'colsRelacaoNested',
+        'relation_link' => 'colsRelacaoLink',
         'min_width' => 'colsMinWidth',
         'cell_style' => 'colsCellStyle',
         'cell_class' => 'colsCellClass',

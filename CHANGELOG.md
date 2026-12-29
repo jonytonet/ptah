@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **A relation links to its record.** With `colsRelacaoLink` (`relation_link=` in `ptah:config`, and a
+  field in the visual editor), the text of a relation column opens the related screen filtered by that
+  record (`/clients?f[id]=42`). It stays plain text for a person who may not read that screen, and in
+  Excel, PDF, and print.
+
+### Changed
+
+- `?f[id]=` filters every screen, even when the config has no `id` column. A denied column still never
+  filters.
+
 ## [1.72.0] - 2026-12-28
 
 ### Added

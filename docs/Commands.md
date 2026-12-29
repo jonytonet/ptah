@@ -735,6 +735,7 @@ value is DISPLAYED in the listing table. See [KnownLimitations.md §5](KnownLimi
 | `mask` | `colsMask` | `mask=money_brl` |
 | `relation` | `colsRelacao` | `relation=category` |
 | `relation_display` | `colsRelacaoExibe` | `relation_display=name` |
+| `relation_link` | `colsRelacaoLink` | `relation_link=clients` |
 | `relation_nested` | `colsRelacaoNested` | `relation_nested=category.parent.name` |
 | `min_width` | `colsMinWidth` | `min_width=120px` (there is no `width=`) |
 | `cell_style` | `colsCellStyle` | `cell_style=background:#FEE;` |

@@ -214,6 +214,9 @@
                             "colsRelacaoExibe": {
                                 "description": "Read by the runtime — see docs/Configuration.md"
                             },
+                            "colsRelacaoLink": {
+                                "description": "Read by the runtime — see docs/Configuration.md"
+                            },
                             "colsRelacaoNested": {
                                 "description": "Read by the runtime — see docs/Configuration.md"
                             },
@@ -509,6 +512,7 @@
                                         "colsRelacao",
                                         "colsRelacaoBusca",
                                         "colsRelacaoExibe",
+                                        "colsRelacaoLink",
                                         "colsRelacaoNested",
                                         "colsRenderer",
                                         "colsRendererBadges",

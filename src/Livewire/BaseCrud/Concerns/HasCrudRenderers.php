@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Ptah\Support\ActionVisibility;
 use Ptah\Support\ExportCell;
 use Ptah\Support\IconClass;
+use Ptah\Support\MenuAccess;
 use Ptah\Support\PtahMask;
 use Ptah\Support\RowTemplate;
 use Ptah\Support\SafeUrl;
@@ -136,6 +137,51 @@ trait HasCrudRenderers
         }
 
         return $rendered;
+    }
+
+    /** @var array<string, string|null> colsRelacaoLink => the page it opens, or null when this user may not */
+    private array $relationPages = [];
+
+    /**
+     * The cell as the listing draws it: formatCell(), as a link to the related
+     * record when the column names its screen (1.73.0, `colsRelacaoLink`).
+     *
+     *   {"colsNomeFisico": "client_id", "colsRelacao": "client",
+     *    "colsRelacaoExibe": "name", "colsRelacaoLink": "clients"}
+     *
+     * The page opens filtered on that record (`?f[id]=`). It stays plain text
+     * with no key, without permission on that screen, and when the cell already
+     * has a link of its own. Exports and print call formatCell(): no link.
+     */
+    #[ServerOnly]
+    public function listingCell(array $col, mixed $row): string
+    {
+        $html = $this->formatCell($col, $row);
+        $target = $col['colsRelacaoLink'] ?? '';
+
+        if (! is_string($target) || trim($target) === '' || trim(strip_tags($html)) === '' || stripos($html, '<a ') !== false) {
+            return $html;
+        }
+
+        $key = Scalar::of($this->getCellValue($col, $row));
+        if ((! is_int($key) && ! is_string($key)) || ! preg_match('/^[A-Za-z0-9_-]+$/', (string) $key) || (string) $key === '0') {
+            return $html;
+        }
+
+        $page = $this->relationPages[$target] ??= $this->relationPage($target) ?? '';
+
+        return $page === '' ? $html : '<a href="'.e($page.'?f[id]='.$key).'" class="ptah-rel-link" onclick="event.stopPropagation()">'.$html.'</a>';
+    }
+
+    /** The URL of a related screen, or null when it is not a page of this application this user may open. */
+    private function relationPage(string $target): ?string
+    {
+        $path = trim(trim($target), '/');
+
+        // A path of this application only: a scheme or a host is not one.
+        return preg_match('#^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$#', $path) && app(MenuAccess::class)->allowsUrl('/'.$path)
+            ? url($path)
+            : null;
     }
 
     // ── Row style ──────────────────────────────────────────────────────────────

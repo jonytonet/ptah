@@ -1481,6 +1481,8 @@ return [
 
     // Columns > Relation inline hints
     'cfg_col_rel_name_hint' => 'Nome do método de relação no Model',
+    'cfg_col_rel_link' => 'Abre a tela',
+    'cfg_col_rel_link_hint' => 'O endereço da tela relacionada. Na listagem, o texto vira um link que abre essa tela naquele registro, para quem pode vê-la.',
     'cfg_col_rel_nested_title' => '🔗 Relação Aninhada (Dot Notation)',
     'cfg_col_rel_nested_desc' => 'Use quando o dado está em múltiplos níveis:',
     'cfg_col_rel_nested_auto' => 'O eager loading é automático. O último segmento é o campo; os anteriores são as relações.',

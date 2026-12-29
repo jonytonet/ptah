@@ -4490,3 +4490,7 @@ html[data-ptah-fontsize="grande"]  { font-size: 112.5%; }
    background (RowStyle::readable). Same rule as @ptah-ui/kit's ptah-ui.css. */
 .pc-hexbadge { background: color-mix(in srgb, var(--pb) 8%, transparent); color: color-mix(in srgb, var(--pb) 45%, var(--pc-hexbadge-ink, #000)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pb) 25%, transparent); }
 .ptah-dark { --pc-hexbadge-ink: #fff; }
+
+/* The text of a relation that opens its screen (colsRelacaoLink, 1.73.0). */
+.ptah-rel-link { color: var(--ptah-primary-strong); font-weight: 500; }
+.ptah-rel-link:hover, .ptah-rel-link:focus-visible { text-decoration: underline; }

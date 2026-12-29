@@ -74,6 +74,15 @@ final class MenuAccess
         }
     }
 
+    /**
+     * Whether the signed-in user may open the screen behind this URL (the
+     * `colsRelacaoLink` of a column, 1.73.0): the same answer the menu gives.
+     */
+    public function allowsUrl(string $url): bool
+    {
+        return $this->filter([['url' => $url]]) !== [];
+    }
+
     private function enforced(): bool
     {
         if (! CrudPermission::active() || ! auth()->check()) {

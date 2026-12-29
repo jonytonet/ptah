@@ -42,7 +42,7 @@
                 <div class="min-w-0 flex-1">
                     @if ($titleCol)
                         <p class="text-sm font-semibold truncate ptah-c-card_ttl">
-                            {!! $this->formatCell($titleCol, $row) !!}
+                            {!! $this->listingCell($titleCol, $row) !!}
                         </p>
                     @endif
                     <p class="text-[11px] ptah-c-card_id">#{{ $row->id ?? '—' }}</p>
@@ -57,7 +57,7 @@
                             {{ $col['colsNomeLogico'] ?? $col['colsNomeFisico'] }}
                         </dt>
                         <dd class="truncate text-right ptah-c-card_val">
-                            {!! $this->formatCell($col, $row) !!}
+                            {!! $this->listingCell($col, $row) !!}
                         </dd>
                     </div>
                 @endforeach
