@@ -2844,7 +2844,7 @@ The `FormValidatorService` (injected into `BaseCrud`) validates form fields usin
 | `alphanum` | `"alphanum"` | Letters and digits |
 | `ncm` | `"ncm"` | Valid NCM (8 digits; accepts `0000.00.00` or `00000000`) |
 | `cpf` | `"cpf"` | Validates Brazilian CPF |
-| `cnpj` | `"cnpj"` | Validates Brazilian CNPJ |
+| `cnpj` | `"cnpj"` | Validates Brazilian CNPJ, also the format with letters (July 2026) |
 | `phone` | `"phone"` | Validates phone number (10–11 digits, area code included) |
 | `min:X` | `"min:0"` | Minimum value (**numeric** only — for text length use `minLength`) |
 | `max:X` | `"max:9999"` | Maximum value (**numeric** only — for text length use `maxLength`) |

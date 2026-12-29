@@ -59,18 +59,18 @@ final class SearchDropdownMask
 
     private static function cnpj(string $v): string
     {
-        $digits = preg_replace('/\D/', '', $v);
-        if (strlen($digits) !== 14) {
+        $bare = Cnpj::bare($v);
+        if ($bare === null) {
             return $v;
         }
 
         return sprintf(
             '%s.%s.%s/%s-%s',
-            substr($digits, 0, 2),
-            substr($digits, 2, 3),
-            substr($digits, 5, 3),
-            substr($digits, 8, 4),
-            substr($digits, 12, 2)
+            substr($bare, 0, 2),
+            substr($bare, 2, 3),
+            substr($bare, 5, 3),
+            substr($bare, 8, 4),
+            substr($bare, 12, 2)
         );
     }
 

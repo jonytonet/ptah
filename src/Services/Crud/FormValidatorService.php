@@ -9,6 +9,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Ptah\Support\Cnpj;
 use Ptah\Support\SqlIdentifier;
 
 /**
@@ -230,9 +231,9 @@ class FormValidatorService
 
     protected function validateCnpj(string $cnpj): bool
     {
-        $cnpj = preg_replace('/\D/', '', $cnpj);
+        $cnpj = Cnpj::bare($cnpj);
 
-        if (strlen($cnpj) !== 14 || preg_match('/^(\d)\1+$/', $cnpj)) {
+        if ($cnpj === null || preg_match('/^(\d)\1+$/', $cnpj)) {
             return false;
         }
 
@@ -240,7 +241,8 @@ class FormValidatorService
             $sum = 0;
             $pos = $length - 7;
             for ($i = $length; $i >= 1; $i--) {
-                $sum += (int) $cnpj[$length - $i] * $pos--;
+                // A letter counts as its ASCII code less 48, so "0" to "9" keep their value.
+                $sum += (ord($cnpj[$length - $i]) - 48) * $pos--;
                 if ($pos < 2) {
                     $pos = 9;
                 }

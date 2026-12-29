@@ -65,6 +65,16 @@ class JsonSchemaBuilder
                 'uiPreferences' => $this->buildUiPreferencesSchema(),
                 'exportConfig' => $this->buildExportConfigSchema(),
                 'bulkActions' => $this->buildBulkActionsSchema(),
+                'compare' => [
+                    'type' => 'object',
+                    'description' => 'Compare the selected records side by side (without it: PTAH_CRUD_COMPARE)',
+                    'properties' => ['enabled' => ['type' => 'boolean', 'default' => false]],
+                ],
+                'conflictCheck' => [
+                    'type' => 'object',
+                    'description' => 'Check whether another person changed the record while its form was open (without it: PTAH_CRUD_CONFLICT_CHECK)',
+                    'properties' => ['enabled' => ['type' => 'boolean', 'default' => true]],
+                ],
                 'tabs' => $this->buildTabsSchema(),
                 'displayName' => ['type' => 'string', 'description' => 'Screen title'],
                 'actions' => $this->buildActionsSchema(),

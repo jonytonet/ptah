@@ -10,6 +10,7 @@ use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Livewire\BaseCrud\BaseCrud;
 use Ptah\Models\CrudConfig;
+use Ptah\Support\SearchDropdownMask;
 use Ptah\Tests\TestCase;
 
 // ── Stub model on the `items` table ──────────────────────────────────────────
@@ -149,6 +150,8 @@ class CrudSearchDropdownSurfaceTest extends TestCase
         $results = $this->crud()->call('searchDropdown', 'category_id', '1122')->get('sdResults')['category_id'];
 
         $this->assertSame('11.222.333/0001-81', $results[0]['label']);
+        $this->assertSame('12.ABC.345/01DE-35', SearchDropdownMask::format('12ABC34501DE35', 'cnpj'));
+        $this->assertSame('12ABC', SearchDropdownMask::format('12ABC', 'cnpj'));
     }
 
     #[Test]

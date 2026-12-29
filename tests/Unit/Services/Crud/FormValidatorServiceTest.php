@@ -138,6 +138,20 @@ class FormValidatorServiceTest extends TestCase
     }
 
     #[Test]
+    public function cnpj_rule_accepts_the_format_with_letters(): void
+    {
+        $rule = ['colsValidations' => ['cnpj']];
+
+        // The second one is the example of the Receita Federal (July 2026).
+        foreach (['11.444.777/0001-61', '12.ABC.345/01DE-35', '12abc34501de35'] as $valid) {
+            $this->assertSame([], $this->errorsFor($valid, $rule), $valid);
+        }
+        foreach (['11.444.777/0001-62', '12.ABC.345/01DE-36', '12ABC34501DEA5', '00000000000000', '12ABC'] as $invalid) {
+            $this->assertArrayHasKey('field', $this->errorsFor($invalid, $rule), $invalid);
+        }
+    }
+
+    #[Test]
     public function only_the_first_failing_rule_is_reported_per_field(): void
     {
         $errors = $this->errorsFor('x', ['colsValidations' => ['minLength:5', 'email']]);

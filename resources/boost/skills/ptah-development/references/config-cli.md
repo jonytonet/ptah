@@ -18,3 +18,12 @@ Format: `key=value`, repeatable. `create`, `edit`, `delete`, `restore`, `export`
 ## Custom bulk actions
 
 `bulkActions` entries (`{label, action, method}`) with `"method": "Class@key"`: the class MUST implement `Ptah\Contracts\BulkActionHandler` (`handleBulkAction(array $ids, string $model, string $key): void`); the part after `@` is only a key handed to it, never a method name ptah calls. Without the interface the action does not run (`ptah:config:doctor` reports it). Since 1.55.0 the selection bar draws one button per action; optional `permission` (a Gate ability — without it the action needs the edit permission), `confirm` (true or the text) and `icon`. The row checkboxes appear when the user may delete or run any bulk action.
+
+## Since 1.72
+
+- `repeater=product=Product,required;qty=Quantity,number`: lines in one JSON column.
+- `pivot=`, `pivot_foreign=`, `pivot_related=`: many-to-many.
+- `relation_link=clients`: the relation links to `/clients?f[id]=<key>`.
+- `--tab="late:label=Late:color=danger:where=due_date < {today}"`: a tab with its count.
+- `--set="compare.enabled=true"`: compare the selected rows.
+- `.env`: `PTAH_GLOBAL_SEARCH` (Ctrl+K; a screen opts in with `CrudScreen::register(...)->globalSearch()`), `PTAH_IMPERSONATION` (enter as another user; the middleware `ptah.own-account` locks a sensitive page), `PTAH_CRUD_CONFLICT_CHECK` (on by default: two people on the same record do not erase each other's changes).

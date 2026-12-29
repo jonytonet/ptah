@@ -333,7 +333,7 @@ Applied when displaying labels in the results list:
 | Mask | Format |
 |---|---|
 | `defaultMask` | No transformation |
-| `cnpj` | `00.000.000/0000-00` |
+| `cnpj` | `00.000.000/0000-00`, also with letters (`12.ABC.345/01DE-35`) |
 | `cpf` | `000.000.000-00` |
 | `money` | `R$ 1.234,56` |
 | `phone` | `(11) 9 9999-9999` or `(11) 9999-9999` |
