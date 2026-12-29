@@ -126,7 +126,7 @@ class PtahServiceProvider extends ServiceProvider
      */
     public const FILLED_NESTED_CONFIG = [
         'forge' => ['spa_navigation', 'spa_navigation_except'],
-        'crud' => ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions', 'conflict_check'],
+        'crud' => ['form_draft', 'filter_panel', 'modal_draggable', 'row_actions', 'conflict_check', 'compare'],
         'menu' => ['personal'],
         'export' => ['pdf_driver'],
     ];

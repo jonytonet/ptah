@@ -11,6 +11,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Compare records.** With `compare.enabled` (gear → General → Features, or `PTAH_CRUD_COMPARE=true` for
+  every screen), the bar of the selected rows has "Compare": 2 to 10 records side by side, one line per
+  field, with a search and "Only differences". Columns that the person may not read stay out. Off by
+  default. In the API: `POST {screen}/compare`.
 - **Tabs with a count over the listing.** `tabs` in the config (`--tab=` in `ptah:config`, a field in the
   visual editor): "All 40, Open 12, Late 3". The numbers follow the company, permissions, search and
   filters, in one query. The active tab goes to the address (`?tab=late`), and the totals, boards, print

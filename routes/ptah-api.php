@@ -28,6 +28,7 @@ Route::middleware((array) config('ptah.crud_api.middleware', ['web', 'auth']))
         Route::get('{screen}/create', [CrudApiController::class, 'create'])->name('create');
         Route::match(['get', 'post'], '{screen}/lookup/{field}', [CrudApiController::class, 'lookup'])->name('lookup');
         Route::post('{screen}/bulk', [CrudApiController::class, 'bulk'])->name('bulk');
+        Route::post('{screen}/compare', [CrudApiController::class, 'compare'])->name('compare');
         Route::post('{screen}/export', [CrudApiController::class, 'export'])->name('export');
         Route::get('{screen}', [CrudApiController::class, 'index'])->name('index');
         Route::post('{screen}', [CrudApiController::class, 'store'])->name('store');

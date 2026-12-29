@@ -133,6 +133,6 @@ class CrudFormDraftHostDefaultTest extends TestCase
         $source = (string) file_get_contents(dirname(__DIR__, 3).'/src/PtahServiceProvider.php');
         // The provider fills every key of FILLED_NESTED_CONFIG (1.66.0: one list).
         $this->assertStringContainsString('foreach (self::FILLED_NESTED_CONFIG as $block => $keys)', $source);
-        $this->assertSame(['form_draft', 'filter_panel', 'modal_draggable', 'row_actions', 'conflict_check'], PtahServiceProvider::FILLED_NESTED_CONFIG['crud']);
+        $this->assertSame(['form_draft', 'filter_panel', 'modal_draggable', 'row_actions', 'conflict_check', 'compare'], PtahServiceProvider::FILLED_NESTED_CONFIG['crud']);
     }
 }

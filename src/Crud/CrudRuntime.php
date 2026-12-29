@@ -626,6 +626,8 @@ final class CrudRuntime extends BaseCrud
             'filterModal' => $this->filterPanelIsModal(),
             // PTAH_CRUD_ROW_ACTIONS (1.64.0): custom actions in the fixed column.
             'rowActionsMerged' => $this->rowActionsMerged(),
+            // Off by default: a screen without it has no such key (1.73.0).
+            ...($this->compareEnabled() ? ['compare' => true] : []),
         ];
     }
 

@@ -121,6 +121,20 @@ class CrudApiController extends Controller
         return response()->json($result, $result['ok'] ? 200 : 422);
     }
 
+    /** 2 to 10 records of the listing side by side (1.73.0): POST {ids, state}. */
+    public function compare(Request $request, string $screen): JsonResponse
+    {
+        $crud = $this->runtime($request, $screen);
+        abort_unless($crud->compareEnabled(), 403, trans('ptah::ui.crud_permission_denied'));
+
+        $ids = $request->input('ids', []);
+        $comparison = $crud->applyState((array) $request->input('state', []))->comparison(is_array($ids) ? $ids : []);
+
+        return $comparison === null
+            ? response()->json(['message' => trans('ptah::ui.compare_choose', ['min' => $crud::COMPARE_MIN, 'max' => $crud::COMPARE_MAX])], 422)
+            : response()->json($comparison);
+    }
+
     public function export(Request $request, string $screen): JsonResponse
     {
         $crud = $this->runtime($request, $screen, 'canExport');

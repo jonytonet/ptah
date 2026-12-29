@@ -246,7 +246,21 @@
                     <span class="text-xs opacity-80">{{ __('ptah::ui.bulk_all_matching_selected', ['n' => count($selectedRows)]) }}</span>
                 @endif
 
-                @if ($showTrashed)
+                @if ($compareEnabled)
+                    @php
+                        $canCompare = count($selectedRows) >= $this::COMPARE_MIN && count($selectedRows) <= $this::COMPARE_MAX;
+                    @endphp
+                    <button type="button" wire:click="openCompare" wire:loading.attr="disabled" @disabled(! $canCompare)
+                        @unless ($canCompare) title="{{ __('ptah::ui.compare_choose', ['min' => $this::COMPARE_MIN, 'max' => $this::COMPARE_MAX]) }}" @endunless
+                        class="ptah-c-bulk_cancel_btn inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="bx bx-columns" aria-hidden="true"></i>
+                        {{ __('ptah::ui.compare') }}
+                    </button>
+                @endif
+
+                @if ($showTrashed && ! $effectivePerms['canDelete'])
+                    {{-- Selected only to compare: no delete, no restore. --}}
+                @elseif ($showTrashed)
                     {{-- Modo lixeira: limpar permanentemente + restaurar --}}
                     <button wire:loading.attr="disabled"
                         @click="_bulkConfirm = 'force'"
@@ -423,6 +437,8 @@
     @include('ptah::livewire.base-crud.partials._modal-import')
 
     @include('ptah::livewire.base-crud.partials._modal-history')
+
+    @include('ptah::livewire.base-crud.partials._modal-compare')
 
     @include('ptah::livewire.base-crud.partials._modal-attachments')
 

@@ -62,6 +62,7 @@ final class ScreenSummary
                 'import' => ! empty($config['importConfig']['enabled']) ? ($config['importConfig']['mode'] ?? 'create') : null,
                 'kanban' => $config['kanbanConfig']['field'] ?? null,
                 'calendar' => $config['calendarConfig']['start'] ?? null,
+                'compare' => ! empty($config['compare']['enabled']) ? true : null,
                 'groupBy' => $config['groupBy'] ?? null,
                 'companyField' => $config['companyField'] ?? null,
                 'rowLink' => $config['configLinkLinha'] ?? null,

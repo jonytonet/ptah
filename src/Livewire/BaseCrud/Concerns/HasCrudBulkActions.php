@@ -263,8 +263,8 @@ trait HasCrudBulkActions
     }
 
     /**
-     * Whether the row checkboxes are drawn: delete or restore in bulk, or any
-     * bulk action this user may run. They were tied to the delete permission
+     * Whether the row checkboxes are drawn: delete or restore in bulk, comparing
+     * records, or any bulk action this user may run. They were tied to the delete permission
      * alone, so a screen whose only bulk action was "activate" had to allow
      * deleting to show them (1.55.0).
      *
@@ -272,7 +272,7 @@ trait HasCrudBulkActions
      */
     protected function canSelectRows(array $effectivePerms): bool
     {
-        return ($effectivePerms['canDelete'] ?? false) || $this->availableBulkActions() !== [];
+        return ($effectivePerms['canDelete'] ?? false) || $this->availableBulkActions() !== [] || $this->compareEnabled();
     }
 
     /**

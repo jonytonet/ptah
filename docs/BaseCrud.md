@@ -1093,6 +1093,26 @@ php artisan ptah:config Order --tab="late:label=Late:color=danger:where=due_date
 In the headless API, the schema brings `tabs`, the listing takes `tab=late` and answers `tabCounts`
 (`""` is "All") and `state.tab`. Without `tabs` in the config, none of these keys exists.
 
+### Compare records
+
+Since 1.73.0. Off by default. With it on, the bar of the selected rows has **Compare**, for 2 to 10
+records: one line per field, one column per record, each value as the listing draws it. The fields that
+differ are marked, "Only differences" hides the rest, and a search finds a field.
+
+```json
+"compare": { "enabled": true }
+```
+
+Editor: gear → General → Features → "Compare the selected records side by side". CLI:
+`--set="compare.enabled=true"`. For every screen that does not say: `PTAH_CRUD_COMPARE=true` (config
+`ptah.crud.compare`).
+
+- All the columns the person may read are compared, in their order, with the ones they took off the
+  listing. A denied column, an attribute the model hides, and a password stay out.
+- Only records of the listing on screen are read: company, locked filters, search, and filters count.
+- The row checkboxes show for whoever may read the screen, even without the delete permission.
+- A listing with `groupBy` has no records to compare.
+
 ### Link to the related record
 
 Since 1.73.0. With `colsRelacaoLink` a relation column opens the related record in its own

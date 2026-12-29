@@ -115,6 +115,9 @@ class CrudConfig extends Component
     /** Two people editing the same record (conflictCheck.enabled). */
     public bool $featureConflictCheck = true;
 
+    /** Comparing the selected records (compare.enabled). */
+    public bool $featureCompare = false;
+
     public bool $featureAttachments = true;
 
     public string $kanbanField = '';
@@ -468,6 +471,7 @@ class CrudConfig extends Component
         $this->featureHistory = ($cfg['history']['enabled'] ?? true) !== false;
         $this->featureFormDraft = ($cfg['formDraft']['enabled'] ?? (bool) config('ptah.crud.form_draft', false)) === true;
         $this->featureConflictCheck = (bool) ($cfg['conflictCheck']['enabled'] ?? config('ptah.crud.conflict_check', true));
+        $this->featureCompare = (bool) ($cfg['compare']['enabled'] ?? config('ptah.crud.compare', false));
         $this->featureAttachments = ($cfg['attachments']['enabled'] ?? true) !== false;
         $this->kanbanField = (string) ($cfg['kanbanConfig']['field'] ?? '');
         $this->calendarStart = (string) ($cfg['calendarConfig']['start'] ?? '');
@@ -1399,6 +1403,10 @@ class CrudConfig extends Component
             'conflictCheck' => (array_key_exists('enabled', (array) ($existing['conflictCheck'] ?? []))
                     || $this->featureConflictCheck !== (bool) config('ptah.crud.conflict_check', true))
                 ? ['enabled' => $this->featureConflictCheck]
+                : null,
+            'compare' => (array_key_exists('enabled', (array) ($existing['compare'] ?? []))
+                    || $this->featureCompare !== (bool) config('ptah.crud.compare', false))
+                ? ['enabled' => $this->featureCompare]
                 : null,
             'attachments' => ['enabled' => $this->featureAttachments],
             'kanbanConfig' => $this->kanbanField !== '' ? array_merge($existing['kanbanConfig'] ?? [], ['field' => $this->kanbanField]) : null,

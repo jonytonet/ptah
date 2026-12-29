@@ -15,6 +15,7 @@ use Ptah\Livewire\BaseCrud\Concerns\HasCrudAttachments;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudBoards;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudBulkActions;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudColumns;
+use Ptah\Livewire\BaseCrud\Concerns\HasCrudCompare;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudConflicts;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudDeletion;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudExport;
@@ -72,6 +73,7 @@ class BaseCrud extends Component
 
     // Column visibility and ordering
     use HasCrudColumns;
+    use HasCrudCompare;
 
     // Two people editing the same record
     use HasCrudConflicts;
@@ -593,6 +595,7 @@ class BaseCrud extends Component
             // Only the actions this user may run (1.55.0) — same shape as the
             // raw config it replaced, so a host view reading it still works.
             'bulkActions' => $this->availableBulkActions(),
+            'compareEnabled' => $this->compareEnabled(),
             'canSelectRows' => $this->canSelectRows($effectivePerms),
             'listingTabs' => $this->listingTabs(),
             'tabCounts' => $this->tabCounts(),

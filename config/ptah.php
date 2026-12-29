@@ -454,6 +454,13 @@ return [
         'conflict_check' => env('PTAH_CRUD_CONFLICT_CHECK', true),
 
         /*
+         | "Compare" in the bar of the selected rows (1.73.0): 2 to 10 records
+         | side by side. false (default) shows it only on the screens that ask
+         | for it. A screen's own `compare.enabled` always wins.
+         */
+        'compare' => env('PTAH_CRUD_COMPARE', false),
+
+        /*
          | Where the filters open (1.62.0): 'accordion' (default) unfolds the
          | panel above the listing, as every release before; 'modal' opens the
          | same panel in a dialog over the screen. Livewire, React and Vue.
