@@ -1420,7 +1420,7 @@ button.pl-bell-item:disabled { cursor: default; }
 
 /* ── Toolbar (.ptah-c-toolbar, _toolbar.blade.php) ── */
 /* Tabs over the listing (`tabs`), each with its count. */
-.pc-tabs { display: flex; gap: .25rem; margin-bottom: .75rem; overflow-x: auto; border-bottom: 1px solid var(--pc-line); scrollbar-width: thin; }
+.pc-tabs { display: flex; gap: .25rem; margin-bottom: .75rem; overflow: auto hidden; border-bottom: 1px solid var(--pc-line); scrollbar-width: thin; }
 .pc-tab { display: inline-flex; flex: none; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 .875rem; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--pc-text-muted); font: inherit; font-size: .8125rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .12s, border-color .12s; }
 .pc-tab:hover { color: var(--pc-on-ink); }
 .pc-tab:focus-visible { outline: 2px solid var(--pc-on-ink); outline-offset: -2px; border-radius: .375rem; }
@@ -1436,8 +1436,14 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-tb-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .75rem 1rem; }
 .pc-tb-title { margin: 0 .25rem 0 0; font-size: 1rem; font-weight: 600; color: var(--pc-text-strong); order: 0; }
 .pc-tb-new { order: 1; }
-.pc-tb-search { position: relative; width: 15rem; flex-shrink: 1; order: 2; }
-@media (min-width: 768px) { .pc-tb-search { width: 18rem; } }
+/* The search gives up room before the toolbar breaks in two lines. With the labels on it
+   keeps its width, so that the labels are the first to go. */
+.pc-tb-search { position: relative; flex: 1 1 10rem; min-width: 0; max-width: 15rem; order: 2; }
+.pc-tb-row--labels .pc-tb-search { flex-basis: 15rem; }
+@media (min-width: 768px) {
+    .pc-tb-search { max-width: 18rem; }
+    .pc-tb-row--labels .pc-tb-search { flex-basis: 18rem; }
+}
 .pc-tb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-left: auto; order: 3; }
 /* The search box (forge-input with iconBefore + .ptah-c-search). */
 .pc-search-box { position: relative; display: block; }
@@ -1500,7 +1506,7 @@ button.pl-bell-item:disabled { cursor: default; }
 /* `⋯` — below 640px the secondary controls fold behind it (.ptah-c-toolbar_more_*). */
 .pc-tb-more { display: none; }
 @media (max-width: 639px) {
-    .pc-tb-search { width: 100%; order: 1; }
+    .pc-tb-search { flex-basis: 100%; max-width: none; order: 1; }
     .pc-tb-new { order: 2; }
     .pc-tb-more { display: inline-flex; }
     .pc-tb-row:not(.pc-tb-row--more) .pc-tb-secondary { display: none; }

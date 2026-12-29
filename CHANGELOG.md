@@ -22,6 +22,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The gear of the top bar opened an empty panel** for a person without any administration screen. It is now
+  hidden, except on a phone for who has more than one company, because the company is changed there.
 - **The toolbar of the listing broke in two lines with room to spare.** The search now gets narrower first. The
   tabs over the listing no longer show a vertical scroll bar.
 - **The search of the permission audit on PostgreSQL.** A text, such as the name of an object, gave an error

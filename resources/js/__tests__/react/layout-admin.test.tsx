@@ -44,6 +44,18 @@ describe('<PtahLayout> administration menu (React)', () => {
         expect(screen.queryByRole('button', { name: 'Administração' })).toBeNull();
     });
 
+    it('keeps the gear only on a phone, for the companies, when there is no link', async () => {
+        const api = fakeApiWithShell({ company_switcher: true, notifications: false, admin: [] }).api;
+        render(<PtahLayout api={api} locale="pt_BR" path="/items"><p>conteúdo</p></PtahLayout>);
+        expect((await screen.findByRole('button', { name: 'Administração' })).parentElement?.className).toContain('pl-hide-md');
+        cleanup();
+
+        const boot = { switcher: { companies: [{ id: 1, name: 'A', label: 'A' }], active_id: 1 } } as never;
+        render(<PtahLayout api={api} boot={boot} locale="pt_BR" path="/items"><p>conteúdo</p></PtahLayout>);
+        await screen.findByRole('button', { name: 'Conta: Ana' });
+        expect(screen.queryByRole('button', { name: 'Administração' })).toBeNull();
+    });
+
     it('draws the plain bell of the navbar when the server asks for it', async () => {
         render(
             <PtahLayout api={fakeApiWithShell({ ...adminLinks, static_bell: true }).api} locale="pt_BR" path="/items">

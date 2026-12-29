@@ -174,7 +174,8 @@ export function PtahLayout({ children, brand, topbar, api, locale, path, onNavig
     const iconOnly = iconOnlyOf({ hovered, peek, open, collapsed, md, lg });
     const personal = usePersonalMenu(shell, client, setShell, t, iconOnly);
     const extras = shell.shell;
-    const hasAdmin = extras.admin.length > 0 || extras.company_switcher;
+    // Without a link the gear is only the place of the switcher on a phone, for who has more than one company.
+    const hasAdmin = extras.admin.length > 0 || (extras.company_switcher && (boot?.switcher?.companies.length ?? 2) > 1);
 
     useEffect(() => {
         let alive = true;
@@ -752,7 +753,7 @@ function AdminMenu({ t, links, current, switcher }: { t: Words; links: Shell['sh
     useDismiss(ref, open, close);
 
     return (
-        <div className="pl-dropdown-root" ref={ref}>
+        <div className={`pl-dropdown-root${links.length > 0 ? '' : ' pl-hide-md'}`} ref={ref}>
             <button type="button" className="pl-icon-btn" aria-haspopup="true" aria-expanded={open} aria-label={t.administration} title={t.administration} onClick={() => setOpen(!open)}>
                 <Icon name="cog" size={20} className="pl-svg" />
             </button>

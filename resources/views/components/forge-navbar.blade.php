@@ -102,9 +102,12 @@
                 'ai' => $ptahAuth && config('ptah.modules.ai_agent') && \Illuminate\Support\Facades\Route::has('ptah.ai.models')
                     && ((function_exists('ptah_can') && ptah_can('ai.config', 'read')) || (function_exists('ptah_is_master') && ptah_is_master())),
             ];
-            // O menu existe se ha algum link — ou, com empresas, para hospedar
-            // o seletor no celular (sem ele o usuario comum perderia a troca).
-            $ptahHasAdminMenu = $ptahAuth && (config('ptah.modules.company') || in_array(true, $ptahAdminLinks, true));
+            // O menu existe se ha algum link — ou, so no celular, para hospedar o
+            // seletor de quem tem mais de uma empresa. Sem link nenhum, no
+            // computador a engrenagem abria um painel vazio (1.74.0).
+            $ptahAnyAdminLink = in_array(true, $ptahAdminLinks, true);
+            $ptahHasAdminMenu = $ptahAuth && ($ptahAnyAdminLink
+                || (config('ptah.modules.company') && app(\Ptah\Services\Company\CompanyService::class)->switchableCompanies()->count() > 1));
         @endphp
 
         {{-- Company Switcher (centralizado).
@@ -170,7 +173,7 @@
                      No celular acumula o papel de menu unico da direita: ele
                      tambem hospeda o seletor de empresas. --}}
                 @if($ptahHasAdminMenu)
-                <div x-data="{ openAdmin: false }" class="relative">
+                <div x-data="{ openAdmin: false }" class="relative {{ $ptahAnyAdminLink ? '' : 'md:hidden' }}">
                     <button
                         @click="openAdmin = !openAdmin"
                         :class="openAdmin ? 'ptah-navbar-icon-btn--open' : 'hover:text-primary'"

@@ -87,7 +87,8 @@ const current = computed(() => props.path ?? (typeof window !== 'undefined' ? wi
 const iconOnly = computed(() => iconOnlyOf({ hovered: hovered.value, peek: peek.value, open: open.value, collapsed: collapsed.value, md: md.value, lg: lg.value }));
 const name = computed(() => shell.value?.brand.name || props.brand || '');
 const extras = computed(() => shell.value?.shell ?? { company_switcher: false, notifications: false, admin: [] });
-const hasAdmin = computed(() => extras.value.admin.length > 0 || extras.value.company_switcher);
+// Without a link the gear is only the place of the switcher on a phone, for who has more than one company.
+const hasAdmin = computed(() => extras.value.admin.length > 0 || (extras.value.company_switcher && (props.boot?.switcher?.companies.length ?? 2) > 1));
 const adminLinks = computed(() => adminEntries(extras.value.admin, adminIcons));
 const results = computed<MenuLink[]>(() => searchMenu(shell.value?.flat ?? [], query.value));
 const bellTitle = computed(() => shellWords(lang.value).bellTitle);
@@ -422,7 +423,7 @@ onBeforeUnmount(() => {
                     <Icon :name="dark ? 'moon' : 'sun'" :size="20" class-name="pl-svg" />
                 </button>
 
-                <div v-if="me?.user && hasAdmin" ref="admin" class="pl-dropdown-root">
+                <div v-if="me?.user && hasAdmin" ref="admin" :class="['pl-dropdown-root', { 'pl-hide-md': adminLinks.length === 0 }]">
                     <button type="button" class="pl-icon-btn" aria-haspopup="true" :aria-expanded="adminOpen" :aria-label="t.administration" :title="t.administration" @click="adminOpen = !adminOpen">
                         <Icon name="cog" :size="20" class-name="pl-svg" />
                     </button>

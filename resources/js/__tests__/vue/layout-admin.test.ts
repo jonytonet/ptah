@@ -39,6 +39,18 @@ describe('PtahLayout administration menu (Vue)', () => {
         expect(screen.queryByRole('button', { name: 'Administração' })).toBeNull();
     });
 
+    it('keeps the gear only on a phone, for the companies, when there is no link', async () => {
+        const api = fakeApiWithShell({ company_switcher: true, notifications: false, admin: [] }).api;
+        mount(api, '/items');
+        expect((await screen.findByRole('button', { name: 'Administração' })).parentElement?.className).toContain('pl-hide-md');
+        cleanup();
+
+        const boot = { switcher: { companies: [{ id: 1, name: 'A', label: 'A' }], active_id: 1 } } as never;
+        render(PtahLayout, { props: { api, boot, locale: 'pt_BR', path: '/items' } });
+        await screen.findByRole('button', { name: 'Conta: Ana' });
+        expect(screen.queryByRole('button', { name: 'Administração' })).toBeNull();
+    });
+
     it('draws the plain bell of the navbar when the server asks for it', async () => {
         mount(fakeApiWithShell({ ...adminLinks, static_bell: true }).api, '/items');
 

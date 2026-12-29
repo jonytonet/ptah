@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
+use Ptah\Models\Company;
+use Ptah\Models\Role;
+use Ptah\Models\UserRole;
 use Ptah\Tests\Support\ActsAsPtahUser;
 use Ptah\Tests\TestCase;
 
@@ -45,8 +48,24 @@ class AdminMenuGatingTest extends TestCase
         foreach (['navbar_admin_company', 'navbar_admin_roles', 'navbar_admin_audit', 'navbar_admin_menu'] as $key) {
             $this->assertStringNotContainsString(__('ptah::ui.'.$key), $html, "{$key} apareceu para quem leva 403.");
         }
-        // O menu continua existindo para hospedar o seletor de empresas no celular.
-        $this->assertStringContainsString('ptah-company-switcher-mobile', $html);
+        // Sem link e sem empresa para trocar, a engrenagem abriria um painel vazio (1.74.0).
+        $this->assertStringNotContainsString('title="'.__('ptah::ui.navbar_admin_title').'"', $html);
+    }
+
+    #[Test]
+    public function without_a_link_the_gear_stays_only_on_a_phone_for_the_companies(): void
+    {
+        $role = Role::create(['name' => 'Seller', 'is_active' => true]);
+        foreach (['A', 'B'] as $name) {
+            $company = Company::create(['name' => $name, 'label' => $name, 'is_active' => true]);
+            UserRole::create(['user_id' => auth()->id(), 'role_id' => $role->id, 'company_id' => $company->id, 'is_active' => true]);
+        }
+
+        $html = Blade::render('<x-forge-navbar />');
+        $this->assertStringContainsString('x-data="{ openAdmin: false }" class="relative md:hidden"', $html);
+
+        $this->actAsMaster();
+        $this->assertStringNotContainsString('class="relative md:hidden"', Blade::render('<x-forge-navbar />'));
     }
 
     #[Test]
