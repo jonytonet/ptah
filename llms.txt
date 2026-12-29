@@ -14,6 +14,15 @@ When it does not fit: applications that are not built on one of these three fram
 
 The three answer the same HTTP contract and read the same screen configuration.
 
+## What a screen has, by configuration
+
+- Listing with filters, tabs with a count, totals, grouping, inline editing, kanban, calendar, print, Excel and PDF
+- Form with masks, validation, search fields, many-to-many, lists of lines, formatted text, images and attachments
+- Search everything with Ctrl+K, comparison of records side by side, and links between related records
+- A warning when two people change the same record, history of changes, and a trash with restore
+- Users, roles and permissions, audit, companies, entering as another user, notifications, and an AI assistant
+- A dashboard with numbers, bars over time, totals per category, and the newest records
+
 ## Install in PHP
 
 ```bash
