@@ -2758,5 +2758,6 @@
     "td .ptah-tags|light|max-width": "20rem",
     "td .ptah-tags|light|width": "max-content",
     "th .ptah-drag-grip:hover|light|color": "#475569",
-    "th .ptah-drag-grip|light|color": "#5a5f65"
+    "th .ptah-drag-grip|light|color": "#5a5f65",
+    "th:last-child > .ptah-resize-handle|light|right": "0"
 }

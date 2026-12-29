@@ -823,6 +823,8 @@ th .ptah-drag-grip:hover           { color: var(--ptah-text-secondary); }
 
 .ptah-c-th_text            { color: var(--ptah-text-muted); }
 .ptah-dark .ptah-c-th_text { color: var(--ptah-text-muted); }
+/* The handle of the last column stays inside: 4px out of the table were a scroll bar with nothing to show. */
+th:last-child > .ptah-resize-handle { right: 0; }
 
 /* ── Table row ── */
 /* Neutral hover; brand color is reserved for the SELECTED state below. */

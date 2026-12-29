@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.74.2] - 2026-12-29
+
+### Fixed
+
+- **A scroll bar under a listing that fits.** In a listing without the column of actions, the handle that resizes the
+  last column was 4px out of the table. In Livewire, React, and Vue.
+
+### Changed
+
+- `resources/js` is the one of `@ptah-ui/kit` 0.6.0. Its new `PtahPanel` has no use in this package yet.
+
 ## [1.74.1] - 2026-12-29
 
 ### Fixed

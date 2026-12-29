@@ -166,4 +166,15 @@ class PtahCssDistTest extends TestCase
         }
         $this->assertMatchesRegularExpression('/@keyframes ptah-more-x \{\s*from, 96% \{\s*opacity: 1;\s*\}\s*to \{\s*opacity: 0;/', $css);
     }
+
+    /** The handle of the last column, 4px out of the table, was a scroll bar with nothing to show. */
+    #[Test]
+    public function the_handle_of_the_last_column_stays_inside_the_table(): void
+    {
+        $source = (string) file_get_contents(self::root().'/resources/css/ptah-components.css');
+
+        foreach ([$source, self::dist()] as $css) {
+            $this->assertMatchesRegularExpression('/th:last-child > \.ptah-resize-handle \{\s*right: 0;/', $css);
+        }
+    }
 }

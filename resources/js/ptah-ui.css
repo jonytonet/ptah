@@ -803,6 +803,45 @@ textarea.pf-control { min-height: 5.25rem; resize: vertical; }
     .pd-grid, .pd-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* Panel: a screen of cards that a plugin fills (PtahPanel). --pn-c: the solid colour of the tone, --pn-t: its text. */
+.pn { display: flex; flex-direction: column; gap: 1rem; }
+.pn-card, .pn-hero, .pn-mark { --pn-c: var(--ptah-line-strong, #e2e8f0); --pn-t: var(--ptah-text-strong, #0f172a); }
+[data-tone="success"]:is(.pn-card, .pn-hero, .pn-mark) { --pn-c: var(--color-success, #10b981); --pn-t: var(--ptah-success-strong, #0a6f4d); }
+[data-tone="danger"]:is(.pn-card, .pn-hero, .pn-mark) { --pn-c: var(--color-danger, #ef4444); --pn-t: var(--ptah-danger-strong, #b91c1c); }
+[data-tone="warn"]:is(.pn-card, .pn-hero, .pn-mark) { --pn-c: var(--color-warn, #f59e0b); --pn-t: var(--ptah-warn-strong, #7c4a03); }
+[data-tone="primary"]:is(.pn-card, .pn-hero, .pn-mark) { --pn-c: var(--ptah-primary, #5b21b6); --pn-t: var(--ptah-primary, #5b21b6); }
+.pn-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid color-mix(in srgb, var(--pn-c) 45%, transparent); border-radius: 0.5rem; background: color-mix(in srgb, var(--pn-c) 10%, var(--ptah-surface, #ffffff)); }
+.pn-hero-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 3rem; height: 3rem; border-radius: 9999px; background: color-mix(in srgb, var(--pn-c) 22%, transparent); color: var(--pn-t); }
+.pn-hero-text { flex: 1 1 12rem; min-width: 0; }
+.pn-title { margin: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: var(--ptah-text-strong, #0f172a); }
+.pn-text { margin: 0; font-size: 0.8125rem; line-height: 1.25rem; color: var(--ptah-text-muted, #5a6473); overflow-wrap: anywhere; }
+.pn-since { margin-top: 0.125rem; }
+.pn-urgent, .pn-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.pn-card { display: flex; flex-direction: column; min-width: 0; padding: 1rem; border: 1px solid var(--ptah-line-strong, #e2e8f0); border-radius: 0.5rem; background: var(--ptah-surface, #ffffff); }
+.pn-card--large { border-color: color-mix(in srgb, var(--pn-c) 55%, transparent); }
+.pn-card-head { display: flex; align-items: center; gap: 0.5rem; }
+.pn-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 0.375rem; background: color-mix(in srgb, var(--pn-c) 14%, transparent); color: var(--pn-t); font-size: 1.125rem; }
+.pn-label { flex: 1; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ptah-text, #374151); overflow-wrap: anywhere; }
+.pn-state { display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; font-size: 0.75rem; font-weight: 600; color: var(--pn-t); }
+.pn-value { margin: 0.75rem 0 0.125rem; font-size: 1.5rem; line-height: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ptah-text-strong, #0f172a); overflow-wrap: anywhere; }
+.pn-card--large .pn-value { font-size: 1.875rem; line-height: 2.25rem; color: var(--pn-t); }
+.pn-history { margin-top: auto; padding-top: 1rem; }
+/* The height says it too, for who does not tell the colours apart. */
+.pn-marks { display: flex; align-items: flex-end; gap: 2px; height: 1.75rem; }
+.pn-mark { flex: 1 1 0; min-width: 0; height: 55%; border-radius: 1px; background: var(--pn-c); }
+.pn-mark[data-tone="danger"] { height: 100%; }
+.pn-mark[data-tone="warn"] { height: 78%; }
+.pn-mark[data-tone="none"] { height: 15%; }
+.pn-axis { display: flex; justify-content: space-between; margin-top: 0.25rem; font-size: 0.6875rem; line-height: 1rem; color: var(--ptah-text-muted, #5a6473); }
+.pn-retry { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+@media (min-width: 640px) {
+    .pn-urgent, .pn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pn-urgent > :only-child { grid-column: 1 / -1; }
+}
+@media (min-width: 1280px) {
+    .pn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    Layout — sidebar (collapse, hover-expand, jump search, mobile overlay)
    and top bar. The behaviours of forge-sidebar / forge-navbar.
@@ -1560,6 +1599,8 @@ button.pl-bell-item:disabled { cursor: default; }
     color: var(--pc-text-muted); font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; text-align: start; white-space: nowrap;
 }
 .pc-grid th.pc-th-narrow { width: 2rem; min-width: 0; }
+/* The handle of the last column stays inside: 4px out of the table were a scroll bar with nothing to show. */
+.pc-grid th:last-child > [role='separator'] { right: 0 !important; }
 .pc-th-in { position: relative; display: flex; align-items: center; gap: .375rem; }
 /* The grip sits in the th's left padding, out of the flow (1.68.0): in the flow
    its 12px + the gap pushed every label ~18px off its column and widened the

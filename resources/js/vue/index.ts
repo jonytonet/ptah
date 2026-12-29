@@ -9,6 +9,7 @@ export * from './forge';
 export { default as ForgeDashboardLayout } from './PtahLayout.vue';
 export { PtahForgotPassword, PtahLogin, PtahProfile, PtahResetPassword, PtahTwoFactor } from './auth';
 export { PtahDashboard, PtahWidgets } from './dashboard';
+export { PtahPanel } from './panel';
 export { PtahAudit, PtahUserPermissions } from './admin/access';
 export { PtahAiChat, PtahAiModels } from './admin/ai';
 export { PtahCrudConfig, PtahCrudConfigButton } from './admin/crud-config';

@@ -10,6 +10,8 @@ export { PtahLayout as ForgeDashboardLayout } from './PtahLayout';
 export { PtahForgotPassword, PtahLogin, PtahProfile, PtahResetPassword, PtahTwoFactor } from './auth';
 export type { AuthPageProps } from './auth';
 export { PtahDashboard, PtahWidgets } from './dashboard';
+export { PtahPanel } from './panel';
+export type { PtahPanelProps } from './panel';
 export { PtahAudit, PtahUserPermissions } from './admin/access';
 export { PtahAiChat, PtahAiModels } from './admin/ai';
 export { PtahCrudConfig, PtahCrudConfigButton } from './admin/crud-config';
