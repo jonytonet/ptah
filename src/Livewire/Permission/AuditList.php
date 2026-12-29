@@ -11,6 +11,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Ptah\Livewire\Permission\Concerns\RequiresMasterAccess;
 use Ptah\Models\PermissionAudit;
+use Ptah\Support\LikePattern;
 
 #[Layout('ptah::layouts.forge-dashboard')]
 class AuditList extends Component
@@ -61,15 +62,19 @@ class AuditList extends Component
     {
         return PermissionAudit::query()
             ->when($this->search, fn ($q) => $q->where(function ($q2) {
-                $q2->where('resource_key', 'like', "%{$this->search}%")
-                    ->orWhere('user_id', $this->search)
-                    ->orWhere('ip_address', 'like', "%{$this->search}%");
+                $q2->where('resource_key', LikePattern::operator($q2), "%{$this->search}%")
+                    ->orWhere('ip_address', LikePattern::operator($q2), "%{$this->search}%");
+                // PostgreSQL refuses a text, or a number too big, in a bigint column.
+                if (preg_match('/^\d{1,18}$/', $this->search)) {
+                    $q2->orWhere('user_id', (int) $this->search);
+                }
             }))
             ->when($this->filterResult, fn ($q) => $q->where('result', $this->filterResult))
             ->when($this->filterAction, fn ($q) => $q->where('action', $this->filterAction))
             ->when($this->dateFrom, fn ($q) => $q->where('created_at', '>=', $this->dateFrom))
             ->when($this->dateTo, fn ($q) => $q->where('created_at', '<=', $this->dateTo.' 23:59:59'))
             ->latest('created_at')
+            ->latest('id')
             ->paginate($this->perPage);
     }
 

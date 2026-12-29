@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ptah\Support;
 
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Grammars\PostgresGrammar;
 
@@ -29,6 +30,15 @@ final class LikePattern
     public static function literal(string $value): string
     {
         return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($value));
+    }
+
+    /**
+     * The LIKE that ignores upper and lower case: the plain one in MySQL and
+     * SQLite, ILIKE on PostgreSQL (1.74.0, the searches of the admin screens).
+     */
+    public static function operator(EloquentBuilder|Builder $query): string
+    {
+        return ($query instanceof EloquentBuilder ? $query->getQuery() : $query)->getGrammar() instanceof PostgresGrammar ? 'ilike' : 'like';
     }
 
     /** `LOWER(col)`, with the cast PostgreSQL needs for a column that is not text. */

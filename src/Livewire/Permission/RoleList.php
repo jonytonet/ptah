@@ -17,6 +17,7 @@ use Ptah\Models\PageObject;
 use Ptah\Models\Role;
 use Ptah\Models\RolePermission;
 use Ptah\Services\Permission\RoleService;
+use Ptah\Support\LikePattern;
 
 /**
  * @property-read Collection<int, Department> $departments
@@ -265,7 +266,7 @@ class RoleList extends Component
     {
         return Role::query()
             ->with('department')
-            ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
+            ->when($this->search, fn ($q) => $q->where('name', LikePattern::operator($q), "%{$this->search}%"))
             ->withCount('permissions')
             ->orderByRaw('is_master DESC')
             ->orderBy($this->sort, $this->direction)

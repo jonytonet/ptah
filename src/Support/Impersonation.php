@@ -175,7 +175,12 @@ final class Impersonation
      */
     public static function find(int|string $id): (Model&Authenticatable)|null
     {
-        $user = self::users()?->find($id);
+        $users = self::users();
+        // PostgreSQL refuses a text in a bigint column: such an id is nobody.
+        if ($users === null || ($users->getModel()->getKeyType() === 'int' && ! preg_match('/^\d{1,18}$/', (string) $id))) {
+            return null;
+        }
+        $user = $users->find($id);
 
         return $user instanceof Authenticatable ? $user : null;
     }

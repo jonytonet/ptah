@@ -11,6 +11,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Ptah\Livewire\Permission\Concerns\RequiresMasterAccess;
 use Ptah\Models\Department;
+use Ptah\Support\LikePattern;
 
 #[Layout('ptah::layouts.forge-dashboard')]
 class DepartmentList extends Component
@@ -134,7 +135,7 @@ class DepartmentList extends Component
     public function rows(): LengthAwarePaginator
     {
         return Department::query()
-            ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
+            ->when($this->search, fn ($q) => $q->where('name', LikePattern::operator($q), "%{$this->search}%"))
             ->withCount('roles')
             ->orderBy($this->sort, $this->direction)
             ->paginate(20);

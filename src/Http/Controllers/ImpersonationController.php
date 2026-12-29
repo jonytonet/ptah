@@ -23,10 +23,11 @@ class ImpersonationController extends Controller
         abort_unless(Impersonation::enabled(), 404);
         abort_unless(Impersonation::allowed(), 403, trans('ptah::ui.permission_denied'));
 
-        $user = Impersonation::find((string) $request->input('user_id', ''));
+        [$id, $reason] = array_map(fn (string $key): string => is_scalar($value = $request->input($key)) ? trim((string) $value) : '', ['user_id', 'reason']);
+
+        $user = Impersonation::find($id);
         abort_if($user === null, 404);
 
-        $reason = trim((string) $request->input('reason', ''));
         if ($reason === '' || mb_strlen($reason) > Impersonation::REASON_MAX) {
             return $this->refused($request, trans('ptah::ui.impersonate_reason_required', ['max' => Impersonation::REASON_MAX]));
         }

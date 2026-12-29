@@ -10,12 +10,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Ptah\Livewire\Auth\ProfilePage;
+use Ptah\Livewire\Permission\AuditList;
 use Ptah\Livewire\Permission\UserPermissionList;
 use Ptah\Models\PageObject;
 use Ptah\Models\PermissionAudit;
@@ -88,6 +90,33 @@ class ImpersonationTest extends TestCase
     private function enter(EnteredUser $user, string $reason = 'She cannot see the orders')
     {
         return $this->postJson('/ptah-impersonation', ['user_id' => $user->id, 'reason' => $reason]);
+    }
+
+    #[Test]
+    public function a_wrong_body_is_an_answer_and_not_an_error(): void
+    {
+        foreach (['', 'x', '1 or 1=1', '99999999999999999999', ['1']] as $id) {
+            $this->postJson('/ptah-impersonation', ['user_id' => $id, 'reason' => 'x'])->assertNotFound();
+        }
+        $this->postJson('/ptah-impersonation', ['user_id' => $this->maria->id, 'reason' => ['x']])->assertUnprocessable()->assertJsonStructure(['errors' => ['reason']]);
+        $this->assertSame($this->admin->id, Auth::id());
+    }
+
+    #[Test]
+    public function the_audit_search_compares_the_user_only_with_a_number(): void
+    {
+        $this->enter($this->maria);
+        $this->postJson('/ptah-impersonation/stop');
+
+        $queries = [];
+        DB::listen(function ($query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+        $rows = Livewire::test(AuditList::class)->set('search', 'ptah.impersonate')->instance()->rows();
+        $this->assertSame(['impersonate_stop', 'impersonate_start'], $rows->pluck('action')->all(), 'The newest of the same second comes first.');
+        $this->assertStringNotContainsString('"user_id" =', implode("\n", array_filter($queries, fn ($sql) => str_contains($sql, 'like'))));
+
+        $this->assertCount(2, Livewire::test(AuditList::class)->set('search', (string) $this->admin->id)->instance()->rows());
     }
 
     #[Test]

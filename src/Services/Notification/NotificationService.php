@@ -13,6 +13,7 @@ use Ptah\Events\PtahNotificationCreated;
 use Ptah\Models\Notification;
 use Ptah\Models\UserRole;
 use Ptah\Services\Permission\PermissionService;
+use Ptah\Support\LikePattern;
 use Ptah\Support\SafeUrl;
 use Ptah\Traits\ResolvesUser;
 use Throwable;
@@ -316,7 +317,7 @@ class NotificationService
         }
 
         if (! empty($filters['search'])) {
-            $query->where('title', 'like', '%'.$filters['search'].'%');
+            $query->where('title', LikePattern::operator($query), '%'.$filters['search'].'%');
         }
 
         return $query->latest()->paginate($perPage);

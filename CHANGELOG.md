@@ -20,6 +20,14 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   sessions of the person stay locked meanwhile, and the new middleware `ptah.own-account` locks pages of your
   application the same way. See [Entering as another user](docs/Permissions.md#entering-as-another-user).
 
+### Fixed
+
+- **The search of the permission audit on PostgreSQL.** A text, such as the name of an object, gave an error
+  500, because it was compared with the number of the user. Entries of the same second are now in order.
+- **Upper and lower case in the admin searches on PostgreSQL.** Users, roles, departments, pages, companies, the
+  audit, the AI models, and the notifications only found the exact case: `maria` did not find `Maria`. MySQL and
+  SQLite already ignored it.
+
 ## [1.73.0] - 2026-12-29
 
 ### Added

@@ -24,6 +24,7 @@ use Ptah\Models\Role;
 use Ptah\Models\UserRole;
 use Ptah\Services\Permission\PermissionService;
 use Ptah\Support\Impersonation;
+use Ptah\Support\LikePattern;
 use Ptah\Support\PtahPasswordReset;
 
 #[Layout('ptah::layouts.forge-dashboard')]
@@ -364,8 +365,8 @@ class UserPermissionList extends Component
 
         return $query
             ->when($this->search, fn ($q) => $q->where(function ($q2) {
-                $q2->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('email', 'like', "%{$this->search}%");
+                $q2->where('name', LikePattern::operator($q2), "%{$this->search}%")
+                    ->orWhere('email', LikePattern::operator($q2), "%{$this->search}%");
             }))
             // By the package's own table: `whereHas('ptahUserRoles')` asked the
             // host's User model for a relation ptah never defined (500 there).

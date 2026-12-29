@@ -13,6 +13,7 @@ use Livewire\WithPagination;
 use Ptah\Livewire\Concerns\RequiresStructureAccess;
 use Ptah\Models\Company;
 use Ptah\Services\Company\CompanyService;
+use Ptah\Support\LikePattern;
 
 #[Layout('ptah::layouts.forge-dashboard')]
 class CompanyList extends Component
@@ -229,9 +230,9 @@ class CompanyList extends Component
     {
         return Company::query()
             ->when($this->search, fn ($q) => $q->where(function ($q2) {
-                $q2->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('email', 'like', "%{$this->search}%")
-                    ->orWhere('tax_id', 'like', "%{$this->search}%");
+                $q2->where('name', LikePattern::operator($q2), "%{$this->search}%")
+                    ->orWhere('email', LikePattern::operator($q2), "%{$this->search}%")
+                    ->orWhere('tax_id', LikePattern::operator($q2), "%{$this->search}%");
             }))
             ->orderBy($this->sort, $this->direction)
             ->paginate($this->perPage);

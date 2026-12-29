@@ -12,6 +12,7 @@ use Livewire\WithPagination;
 use Ptah\Livewire\Permission\Concerns\RequiresMasterAccess;
 use Ptah\Models\PageObject;
 use Ptah\Models\PtahPage;
+use Ptah\Support\LikePattern;
 
 #[Layout('ptah::layouts.forge-dashboard')]
 class PageList extends Component
@@ -286,8 +287,8 @@ class PageList extends Component
     {
         return PtahPage::query()
             ->when($this->search, fn ($q) => $q->where(function ($q2) {
-                $q2->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('slug', 'like', "%{$this->search}%");
+                $q2->where('name', LikePattern::operator($q2), "%{$this->search}%")
+                    ->orWhere('slug', LikePattern::operator($q2), "%{$this->search}%");
             }))
             ->withCount('pageObjects')
             ->orderBy($this->sort, $this->direction)
@@ -300,8 +301,8 @@ class PageList extends Component
         return PageObject::query()
             ->where('page_id', $this->selectedPageId)
             ->when($this->objSearch, fn ($q) => $q->where(function ($q2) {
-                $q2->where('obj_key', 'like', "%{$this->objSearch}%")
-                    ->orWhere('obj_label', 'like', "%{$this->objSearch}%");
+                $q2->where('obj_key', LikePattern::operator($q2), "%{$this->objSearch}%")
+                    ->orWhere('obj_label', LikePattern::operator($q2), "%{$this->objSearch}%");
             }))
             ->orderBy('obj_order')
             // Nome de pagina proprio: esta tela tem DUAS listagens paginadas

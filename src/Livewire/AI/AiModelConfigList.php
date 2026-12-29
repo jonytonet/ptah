@@ -11,6 +11,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Ptah\Models\AiModelConfig;
 use Ptah\Services\AI\AiProviderConfigService;
+use Ptah\Support\LikePattern;
 
 #[Layout('ptah::layouts.forge-dashboard')]
 class AiModelConfigList extends Component
@@ -312,9 +313,9 @@ class AiModelConfigList extends Component
     {
         return AiModelConfig::query()
             ->when($this->search, fn ($q) => $q->where(function ($q2) {
-                $q2->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('provider', 'like', "%{$this->search}%")
-                    ->orWhere('model', 'like', "%{$this->search}%");
+                $q2->where('name', LikePattern::operator($q2), "%{$this->search}%")
+                    ->orWhere('provider', LikePattern::operator($q2), "%{$this->search}%")
+                    ->orWhere('model', LikePattern::operator($q2), "%{$this->search}%");
             }))
             ->orderBy($this->sort, $this->direction)
             ->paginate(20);
