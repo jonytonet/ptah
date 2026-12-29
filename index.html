@@ -98,7 +98,7 @@
    "name": "laravel-rust-ptah",
    "description": "CRUD generator and admin panel for Laravel for Rust, with screens in React or Vue. Beta. Install: cargo add laravel-rust-ptah",
    "programmingLanguage": "Rust",
-   "runtimePlatform": "Laravel for Rust 0.7 or newer; Rust 1.99 or newer; PostgreSQL",
+   "runtimePlatform": "Laravel for Rust 0.7 or newer; Rust 1.99 or newer; PostgreSQL or MySQL 8",
    "codeRepository": "https://github.com/jonytonet/laravel-rust-ptah",
    "license": "https://opensource.org/license/mit",
    "author": {
@@ -117,7 +117,7 @@
    "name": "laravel-go-ptah",
    "description": "CRUD generator and admin panel for Laravel for Go, with screens in React or Vue. Beta. Install: go get github.com/jonytonet/laravel-go-ptah",
    "programmingLanguage": "Go",
-   "runtimePlatform": "Laravel for Go 0.7; Go 1.27; PostgreSQL",
+   "runtimePlatform": "Laravel for Go 0.7; Go 1.27; PostgreSQL or MySQL 8",
    "codeRepository": "https://github.com/jonytonet/laravel-go-ptah",
    "license": "https://opensource.org/license/mit",
    "author": {
@@ -736,15 +736,15 @@
         <span>PHP 8.2+</span>
         <span>Livewire · React · Vue</span>
         <span>Tailwind · Bootstrap</span>
-        <span lang="en">3,901 tests</span>
-        <span lang="pt">3.901 testes</span>
+        <span lang="en">3,910 tests</span>
+        <span lang="pt">3.910 testes</span>
         <span>MIT</span>
       </div>
       <div class="badges" data-for="rust">
         <span>Laravel for Rust 0.7 or newer</span>
         <span>Rust 1.99+</span>
         <span>React 19 · Vue 3.5</span>
-        <span>PostgreSQL</span>
+        <span>PostgreSQL · MySQL 8</span>
         <span>beta</span>
         <span>MIT</span>
       </div>
@@ -752,7 +752,7 @@
         <span>Laravel for Go 0.7</span>
         <span>Go 1.27</span>
         <span>React 19 · Vue 3.5</span>
-        <span>PostgreSQL</span>
+        <span>PostgreSQL · MySQL 8</span>
         <span>beta</span>
         <span>MIT</span>
       </div>
@@ -934,9 +934,9 @@ laravel ptah:config <span class="k">products</span> \
           </tr>
           <tr>
             <th scope="row"><span lang="en">Version</span><span lang="pt">Versão</span></th>
-            <td>1.71.3</td>
-            <td>0.4.0 (beta)</td>
-            <td>0.1.4 (beta)</td>
+            <td>1.74.0</td>
+            <td>0.8.0 (beta)</td>
+            <td>0.5.0 (beta)</td>
           </tr>
           <tr>
             <th scope="row">Framework</th>
@@ -959,12 +959,12 @@ laravel ptah:config <span class="k">products</span> \
           <tr>
             <th scope="row"><span lang="en">Database</span><span lang="pt">Banco</span></th>
             <td>MySQL, PostgreSQL, SQLite</td>
-            <td>PostgreSQL</td>
-            <td>PostgreSQL</td>
+            <td>PostgreSQL, MySQL 8</td>
+            <td>PostgreSQL, MySQL 8</td>
           </tr>
           <tr>
             <th scope="row"><span lang="en">Pick it when</span><span lang="pt">Escolha quando</span></th>
-            <td><span lang="en">you want the stable one, Livewire, or a database other than PostgreSQL</span><span lang="pt">você quer a versão estável, Livewire ou um banco que não seja PostgreSQL</span></td>
+            <td><span lang="en">you want the stable one, Livewire, Bootstrap, or SQLite</span><span lang="pt">você quer a versão estável, Livewire, Bootstrap ou SQLite</span></td>
             <td><span lang="en">your application is in Laravel for Rust</span><span lang="pt">sua aplicação é em Laravel for Rust</span></td>
             <td><span lang="en">your application is in Laravel for Go</span><span lang="pt">sua aplicação é em Laravel for Go</span></td>
           </tr>
@@ -1312,6 +1312,8 @@ laravel ptah:config <span class="k">products</span> \
 
     <div class="caps" lang="en">
       <p><strong>Search</strong> global and per column</p>
+      <p><strong>Ctrl+K</strong> across screens and records</p>
+      <p><strong>Tabs</strong> with a count: Open 12, Late 3</p>
       <p><strong>Filters</strong> with operators, date ranges and shortcuts</p>
       <p><strong>Saved filters</strong> per user</p>
       <p><strong>Sorting</strong> in the table and in the cards</p>
@@ -1320,10 +1322,14 @@ laravel ptah:config <span class="k">products</span> \
       <p><strong>Import</strong> CSV and XLSX, with a review</p>
       <p><strong>Kanban and calendar</strong></p>
       <p><strong>History and attachments</strong> per record</p>
+      <p><strong>Simultaneous editing</strong> that warns, and keeps both changes</p>
+      <p><strong>Compare records</strong> side by side</p>
       <p><strong>Bulk actions</strong>, permission-gated</p>
       <p><strong>Row styles</strong> by condition</p>
       <p><strong>Badges</strong> with value→colour maps</p>
       <p><strong>Relation columns</strong> via JOIN</p>
+      <p><strong>Links</strong> from a relation to its record</p>
+      <p><strong>Many-to-many</strong> fields, lists inside a record, and formatted text</p>
       <p><strong>SearchDropdown</strong> with masks and filters</p>
       <p><strong>Master-detail</strong>, nested</p>
       <p><strong>Group breaks</strong> with subtotals</p>
@@ -1332,6 +1338,7 @@ laravel ptah:config <span class="k">products</span> \
       <p><strong>Audit</strong> of who created, changed and deleted</p>
       <p><strong>Column-level permissions</strong></p>
       <p><strong>ACL</strong> with roles, pages and objects</p>
+      <p><strong>Enter as another user</strong>, with a reason and on record</p>
       <p><strong>Notifications</strong> per CRUD event</p>
       <p><strong>Cards</strong> automatically on mobile</p>
       <p><strong>Preferences</strong> per user and per screen</p>
@@ -1347,6 +1354,8 @@ laravel ptah:config <span class="k">products</span> \
 
     <div class="caps" lang="pt">
       <p><strong>Busca</strong> global e por coluna</p>
+      <p><strong>Ctrl+K</strong> em telas e registros</p>
+      <p><strong>Abas</strong> com contagem: Aberto 12, Atrasado 3</p>
       <p><strong>Filtros</strong> com operadores, faixas de data e atalhos</p>
       <p><strong>Filtros salvos</strong> por usuário</p>
       <p><strong>Ordenação</strong> na tabela e nos cards</p>
@@ -1355,10 +1364,14 @@ laravel ptah:config <span class="k">products</span> \
       <p><strong>Import</strong> CSV e XLSX, com revisão</p>
       <p><strong>Kanban e calendário</strong></p>
       <p><strong>Histórico e anexos</strong> por registro</p>
+      <p><strong>Edição simultânea</strong> que avisa e guarda as duas mudanças</p>
+      <p><strong>Comparar registros</strong> lado a lado</p>
       <p><strong>Ações em massa</strong> com permissão</p>
       <p><strong>Estilo de linha</strong> por condição</p>
       <p><strong>Badges</strong> com mapa valor→cor</p>
       <p><strong>Colunas de relação</strong> via JOIN</p>
+      <p><strong>Link</strong> da relação para o registro</p>
+      <p><strong>Muitos para muitos</strong>, listas dentro do registro e texto formatado</p>
       <p><strong>SearchDropdown</strong> com máscaras e filtros</p>
       <p><strong>Master-detail</strong> aninhado</p>
       <p><strong>Quebra de grupo</strong> com subtotais</p>
@@ -1367,6 +1380,7 @@ laravel ptah:config <span class="k">products</span> \
       <p><strong>Auditoria</strong> de quem criou, alterou e excluiu</p>
       <p><strong>Permissão por coluna</strong></p>
       <p><strong>ACL</strong> com papéis, páginas e objetos</p>
+      <p><strong>Entrar como outro usuário</strong>, com motivo e registro</p>
       <p><strong>Notificações</strong> por evento do CRUD</p>
       <p><strong>Cards</strong> automáticos no celular</p>
       <p><strong>Preferências</strong> por usuário e por tela</p>
