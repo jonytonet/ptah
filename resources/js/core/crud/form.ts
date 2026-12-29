@@ -8,6 +8,7 @@
 import type { CrudController, FormState } from '../controller';
 import { controlOf } from '../form';
 import type { Words } from '../i18n';
+import { linksText } from '../links';
 import { repeaterLine, repeaterRows } from '../repeater';
 import type { Field, FieldConflict, Repeater, Schema } from '../types';
 
@@ -141,6 +142,8 @@ export function readonlyText(field: Field, form: FormState, t: Words): string {
         text = '';
     } else if (field.repeater) {
         text = repeaterRows(value).map((row) => repeaterLine(field.repeater as Repeater, row)).join('\n');
+    } else if (field.type === 'manytomany') {
+        text = linksText(value);
     } else if (field.type === 'switch') {
         text = isEmpty(raw) ? '' : [true, 1, '1', 'true'].includes(raw as never) ? t.yes : t.no;
     } else if (field.type === 'searchdropdown') {

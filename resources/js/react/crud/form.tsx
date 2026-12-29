@@ -46,6 +46,7 @@ import {
 import { Icon } from '../icons';
 import { PtahCrudFormChanges, PtahCrudFormDraft, PtahCrudSaveAndNew } from './extras';
 import { PtahCrudRecordButtons } from './records';
+import { PtahLinks } from './links';
 import { PtahRepeater } from './repeater';
 import { PtahRichText } from './rich-text';
 
@@ -193,6 +194,25 @@ export function PtahFormField({ crud, form, field, t, onTouch }: FormFieldProps)
                 onPick={(item) => {
                     onTouch?.();
                     set(item?.value ?? '', item?.label ?? '');
+                }}
+            />
+        );
+    } else if (control === 'links') {
+        input = (
+            <PtahLinks
+                id={id}
+                value={value}
+                disabled={lookupLocked(field, form)}
+                required={required}
+                placeholder={lookupPlaceholder(field, form, t)}
+                opensUp={lookupOpensUp(field)}
+                invalid={Boolean(error)}
+                describedBy={common['aria-describedby']}
+                t={t}
+                search={(query) => crud.lookup(field.field, query)}
+                onValue={(items) => {
+                    onTouch?.();
+                    set(items);
                 }}
             />
         );

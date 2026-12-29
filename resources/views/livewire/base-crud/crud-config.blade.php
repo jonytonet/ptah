@@ -1381,6 +1381,7 @@
                                     </div>
 
                                     <div class="grid grid-cols-2 gap-4">
+                                        @if (($formDataField['colsTipo'] ?? '') !== 'manytomany')
                                         <div class="col-span-2">
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_search_mode') }}</label>
                                             <div class="flex gap-3">
@@ -1397,7 +1398,8 @@
                                                 </label>
                                             </div>
                                         </div>
-                                        @if (($formDataField['colsSDTipo'] ?? 'model') === 'model')
+                                        @endif
+                                        @if (($formDataField['colsSDTipo'] ?? 'model') === 'model' || ($formDataField['colsTipo'] ?? '') === 'manytomany')
                                         <div class="col-span-2">
                                             <label class="cfg-label">{{ __('ptah::ui.cfg_col_sd_model') }}</label>
                                             <input type="text" wire:model="formDataField.colsSDModel"

@@ -28,9 +28,11 @@ import {
     specialOf,
     stepOf,
 } from '../../core/crud/form';
+import { linkItems, type LinkItem } from '../../core/links';
 import { repeaterRows, type RepeaterRow } from '../../core/repeater';
 import PtahLookup from '../PtahLookup.vue';
 import { icon } from '../icons';
+import { PtahLinks } from './links';
 import { PtahRepeater } from './repeater';
 import { PtahRichText } from './rich-text';
 
@@ -290,6 +292,23 @@ export const PtahFormField = defineComponent({
                     onPick: (item: LookupItem | null) => {
                         emit('touch');
                         set(item?.value ?? '', item?.label ?? '');
+                    },
+                });
+            } else if (control === 'links') {
+                input = h(PtahLinks, {
+                    id,
+                    value: linkItems(value),
+                    disabled: lookupLocked(field, form),
+                    required,
+                    placeholder: lookupPlaceholder(field, form, t),
+                    opensUp: lookupOpensUp(field),
+                    invalid: Boolean(error),
+                    describedBy: common['aria-describedby'],
+                    t,
+                    search: (query: string) => crud.lookup(field.field, query),
+                    onValue: (items: LinkItem[]) => {
+                        emit('touch');
+                        set(items);
                     },
                 });
             } else if (special === 'color') {

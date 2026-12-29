@@ -2,7 +2,7 @@ import { applyMask } from './mask';
 import type { Field } from './types';
 
 /** How a field is drawn — one answer for the React and the Vue form. */
-export type Control = 'input' | 'textarea' | 'select' | 'yesno' | 'switch' | 'file' | 'lookup' | 'richtext' | 'repeater';
+export type Control = 'input' | 'textarea' | 'select' | 'yesno' | 'switch' | 'file' | 'lookup' | 'richtext' | 'repeater' | 'links';
 
 export function controlOf(field: Pick<Field, 'type' | 'options' | 'repeater'>): Control {
     switch (field.type) {
@@ -24,6 +24,8 @@ export function controlOf(field: Pick<Field, 'type' | 'options' | 'repeater'>): 
             return 'file';
         case 'searchdropdown':
             return 'lookup';
+        case 'manytomany':
+            return 'links';
         default:
             return 'input';
     }
@@ -49,7 +51,7 @@ export function inputType(field: Pick<Field, 'type'>): string {
 
 /** A long or formatted text, a list, a file and an image take the whole row of the form. */
 export function isWide(field: Pick<Field, 'type'>): boolean {
-    return ['textarea', 'richtext', 'repeater', 'image', 'file'].includes(field.type);
+    return ['textarea', 'richtext', 'repeater', 'manytomany', 'image', 'file'].includes(field.type);
 }
 
 /**

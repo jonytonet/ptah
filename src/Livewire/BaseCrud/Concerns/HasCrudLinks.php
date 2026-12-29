@@ -129,6 +129,11 @@ trait HasCrudLinks
             $url = $this->urlFilters[$field] ?? null;
             $operator = strtoupper(trim((string) ($url['op'] ?? (is_string($this->filterOperators[$field] ?? null) ? $this->filterOperators[$field] : ''))));
             $value = $url !== null ? ($url['val'] ?? null) : ($this->filters[$field] ?? null);
+            $operator = match ($value) {
+                self::FILTER_EMPTY => 'IS NULL',
+                self::FILTER_FILLED => 'IS NOT NULL',
+                default => $operator,
+            };
             $values = $this->filterValueList(is_array($value) ? $value : [$value]);
             $none = FilterService::isNullOperator($operator);
             $relation = $values === [] && ! $none ? null : ManyToMany::relation($query->getModel(), $col);

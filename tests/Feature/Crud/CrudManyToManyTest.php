@@ -210,6 +210,7 @@ class CrudManyToManyTest extends TestCase
         $this->assertSame([$c], $ids(['operators' => ['tags' => 'IS NULL']]));
         $this->assertSame([$a, $b], $ids(['operators' => ['tags' => 'IS NOT NULL']]));
         $this->assertSame([], $ids(['filters' => ['tags' => 'abc']]));
+        $this->assertSame([$c], $ids(['filters' => ['tags' => '__ptah_empty__']]));
         $this->assertSame([$a], $ids(['f' => ['tags' => 2]]));
         $this->assertSame([$a, $b, $c], $ids(['sort' => 'tags']));
 

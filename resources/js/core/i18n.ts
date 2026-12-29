@@ -232,6 +232,7 @@ const en = {
     repeaterUp: 'Move line :line up',
     repeaterDown: 'Move line :line down',
     repeaterNone: 'No lines yet.',
+    linksRemove: 'Remove :name',
 };
 
 export type Words = typeof en;
@@ -458,6 +459,7 @@ const ptBR: Words = {
     repeaterUp: 'Mover linha :line para cima',
     repeaterDown: 'Mover linha :line para baixo',
     repeaterNone: 'Nenhuma linha ainda.',
+    linksRemove: 'Remover :name',
 };
 
 const dictionaries: Record<string, Words> = { en, pt: ptBR };

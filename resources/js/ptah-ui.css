@@ -2162,6 +2162,19 @@ button.pl-bell-item:disabled { cursor: default; }
 .pc-rich-text ol { list-style: decimal; padding-left: 1.5rem; }
 .pc-rich-text blockquote { padding-left: .75rem; border-left: 3px solid var(--ptah-line-strong, var(--pc-line)); color: var(--ptah-text-secondary, var(--pc-text-muted)); }
 .pc-rich-text a { color: var(--pc-accent-ink, var(--pc-primary)); text-decoration: underline; }
+/* Related records: the tags of a cell, and the chips of the field (.ptah-tags and .ptah-links). */
+.ptah-tags { display: inline-flex; flex-wrap: wrap; gap: .25rem; vertical-align: middle; }
+.ptah-tag { display: inline-block; max-width: 14rem; padding: .0625rem .5rem; border: 1px solid var(--ptah-line, var(--pc-line)); border-radius: 9999px; background-color: var(--ptah-surface-sunken, var(--pc-sunken)); color: var(--ptah-text, var(--pc-text)); font-size: .75rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptah-tag--more { color: var(--ptah-text-muted, var(--pc-text-muted)); }
+.pc-links { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: 2.625rem; padding: .375rem .5rem; border: 1px solid var(--pc-line); border-radius: .375rem; background: var(--pc-field, var(--pc-bg)); cursor: text; }
+.dark .pc-links, .ptah-dark .pc-links { background: var(--pc-field-muted, var(--pc-bg)); }
+.pc-links:focus-within { border-color: var(--pc-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc-primary) 20%, transparent); }
+.pc-links--error { border-color: var(--ptah-danger-strong, var(--pc-danger)); }
+.pc-links .pc-chip { max-width: 100%; }
+.pc-links-name { overflow: hidden; text-overflow: ellipsis; }
+.pc-links .pc-chip button { align-items: center; justify-content: center; min-width: 1.25rem; min-height: 1.25rem; padding: 0; line-height: 1; }
+.pc-links input { flex: 1 1 8rem; min-width: 0; padding: .125rem .25rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: .875rem; outline: none; box-shadow: none; }
+.pc-links input::placeholder { color: var(--pc-text-muted); }
 /* A list of lines (.ptah-rep of ptah-components.css). */
 .pc-rep-lines { display: grid; gap: .5rem; }
 .pc-rep-line { display: flex; align-items: flex-start; gap: .5rem; padding: .625rem; border: 1px solid var(--ptah-line, var(--pc-line)); border-radius: .375rem; background: var(--ptah-surface-sunken, var(--pc-sunken)); }

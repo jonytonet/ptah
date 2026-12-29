@@ -283,7 +283,7 @@ export function columnSubTabs(form: ConfigEntry, t: CrudConfigWords): Opt[] {
         { value: 'validation', label: t.cfg_col_subtab_validation },
         { value: 'relation', label: t.cfg_col_subtab_relation },
     ];
-    if (form.colsTipo === 'searchdropdown') {
+    if (form.colsTipo === 'searchdropdown' || form.colsTipo === 'manytomany') {
         tabs.push({ value: 'sd', label: t.cfg_col_subtab_sd });
     }
     tabs.push({ value: 'total', label: t.cfg_col_subtab_totalizer });
@@ -487,6 +487,13 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
             if (form.colsTipo === 'select') {
                 nodes.push({ kind: 'text', key: 'colsSelect', label: t.cfg_col_select_opts, tip: tip('cols_select'), placeholder: t.cfg_col_select_opts_ph, mono: true, hint: t.cfg_col_select_fmt_hint, wide: true });
             }
+            if (form.colsTipo === 'manytomany') {
+                nodes.push(
+                    { kind: 'text', key: 'colsPivotTable', label: t.cfg_col_pivot_table, placeholder: 'product_tag', mono: true, hint: t.cfg_col_pivot_hint, wide: true },
+                    { kind: 'text', key: 'colsPivotForeign', label: t.cfg_col_pivot_foreign, placeholder: 'product_id', mono: true },
+                    { kind: 'text', key: 'colsPivotRelated', label: t.cfg_col_pivot_related, placeholder: 'tag_id', mono: true },
+                );
+            }
             if (form.colsTipo === 'repeater') {
                 nodes.push(
                     { kind: 'textarea', key: 'colsRepeater', label: t.cfg_col_repeater, placeholder: 'product=Product,required\nqty=Quantity,number\nunit=Unit,select(Box=box|Can=can)', rows: 4, mono: true, hint: t.cfg_col_repeater_hint },
@@ -640,7 +647,9 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
         }
 
         case 'sd': {
-            const service = text(form.colsSDTipo || 'model') !== 'model';
+            // The links always come from a model: a service has no table to save them.
+            const links = form.colsTipo === 'manytomany';
+            const service = !links && text(form.colsSDTipo || 'model') !== 'model';
             const sdMask = (key: string, label: string, tipKey: string): FormNode => ({ kind: 'select', key, label, tip: tip(tipKey), options: optionsFor('sdMasks', ctx) });
 
             return [
@@ -649,7 +658,7 @@ export function columnBlocks(sub: string, form: ConfigEntry, ctx: BuildContext):
                         { kind: 'note', tone: 'info', text: t.cfg_col_sd_type_hint },
                         { kind: 'check', key: 'colsSDInitWithData', label: t.cfg_col_sd_init_with_data, tip: tip('sd_init_with_data'), hint: t.cfg_col_sd_init_with_data_hint, wide: true },
                         { kind: 'number', key: 'colsSDLimit', label: t.cfg_col_sd_limit, tip: tip('sd_limit'), placeholder: '10', min: 1, max: 100 },
-                        { kind: 'radio', key: 'colsSDTipo', label: t.cfg_col_sd_search_mode, options: optionsFor('sdModes', ctx) },
+                        ...(links ? [] : ([{ kind: 'radio', key: 'colsSDTipo', label: t.cfg_col_sd_search_mode, options: optionsFor('sdModes', ctx) }] as FormNode[])),
                         ...(service
                             ? ([
                                   { kind: 'text', key: 'colsSDService', label: t.cfg_col_sd_service, tip: tip('sd_service'), placeholder: eg(t, 'Entrie/ShippingCompaniesService'), mono: true },
