@@ -88,7 +88,7 @@ trait HasCrudDeletion
             return;
         }
 
-        $this->cacheService->invalidateModel($this->model);
+        $this->recordsChanged();
         $this->updateTrashedCount();
 
         $this->dispatch('crud-deleted', model: $this->model);

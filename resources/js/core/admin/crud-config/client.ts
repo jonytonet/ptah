@@ -20,6 +20,7 @@ export interface ConfigSettings {
     urlFiltersTitle: string;
     /** The tabs over the listing, one per line; servers before 1.73 omit it. */
     tabsText?: string;
+    chartsText?: string;
     tableClass: string;
     theadClass: string;
     uiCompactMode: boolean;

@@ -64,6 +64,7 @@ class CrudConfigApiController extends Controller
         'configLinkLinha' => 'string',
         'urlFiltersTitle' => 'string',
         'tabsText' => 'string',
+        'chartsText' => 'string',
         'tableClass' => 'string',
         'theadClass' => 'string',
         'uiCompactMode' => 'bool',

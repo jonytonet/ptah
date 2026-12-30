@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { PtahApi, PtahPanel } from '../../vue';
-import { panelServer } from '../panel.fake';
+import { detailServer, panelServer } from '../panel.fake';
 
 const open = (fetch: ReturnType<typeof panelServer>) => mount(PtahPanel, { props: { screen: 'ptah-health', locale: 'pt_BR', api: new PtahApi({ fetch: fetch as unknown as typeof globalThis.fetch }) } });
 
@@ -22,6 +22,43 @@ describe('PtahPanel (Vue)', () => {
         expect(panel.get('h2').text()).toBe('Tudo certo');
         expect(fetch.mock.calls.at(-1)?.[0]).toBe('/ptah/api/panels/ptah-health/run');
         expect(panel.find('.pn-urgent').exists()).toBe(false);
+        panel.unmount();
+    });
+
+    it('opens a card: the reason, the failures, the bars, and the problems', async () => {
+        const fetch = detailServer();
+        const panel = open(fetch);
+        await flushPromises();
+
+        await panel.get('[aria-label="ERP: Ver o motivo e o histórico"]').trigger('click');
+        await flushPromises();
+        const dialog = panel.get('[role=dialog]');
+        expect(dialog.attributes('data-size')).toBe('side');
+        expect(dialog.get('.pn-reason').text()).toContain('dial tcp: refused');
+        for (const text of ['Tarefas que falharam', 'Ligue para o suporte do ERP.', 'em andamento', 'durou 50 min']) {
+            expect(dialog.text()).toContain(text);
+        }
+
+        await dialog.get('.pn-mark[data-tone=danger]').trigger('click');
+        expect(dialog.get('.pn-picked').text()).toMatch(/6 com problema · connection refused$/);
+
+        await dialog.findAll('button').find((button) => button.text() === 'Verificar só este item')!.trigger('click');
+        await flushPromises();
+        expect(dialog.get('.pn-reason').text()).toContain('Conectado.');
+        expect(fetch.mock.calls.some(([url, init]) => url === '/ptah/api/panels/ptah-health/cards/erp/run' && init?.method === 'POST')).toBe(true);
+        panel.unmount();
+    });
+
+    it('says when the detail does not load, and closes with Escape', async () => {
+        const panel = open(detailServer({ refuse: true }));
+        await flushPromises();
+
+        await panel.get('[aria-label="Banco de dados: Ver o histórico"]').trigger('click');
+        await flushPromises();
+        expect(panel.get('[role=alert]').text()).toContain('O histórico não carregou');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await flushPromises();
+        expect(panel.find('[role=dialog]').exists()).toBe(false);
         panel.unmount();
     });
 

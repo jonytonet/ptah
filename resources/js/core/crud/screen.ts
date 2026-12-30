@@ -5,6 +5,7 @@
  * toolbar labels; the markup is in react/PtahCrud.tsx and vue/PtahCrud.vue.
  */
 
+import { hasChartFilters } from './charts';
 import type { ListState, Permissions, Row, RowAction } from '../types';
 
 const en = {
@@ -24,6 +25,11 @@ const en = {
     moreHide: 'Fewer actions', // toolbar_more_hide
     tabAll: 'All', // tab_all
     tabsLabel: 'Views of the list', // tabs_label
+    charts: 'Charts', // charts
+    chartsNumbers: 'See numbers', // charts_numbers
+    chartsBars: 'See charts', // charts_bars
+    chartsEmpty: 'No records', // charts_empty
+    chartsClear: 'Remove the filter :label', // charts_clear
     refresh: 'Refresh', // btn_refresh
     clearFilters: 'Clear filters', // btn_clear_filters
     perPageLabel: 'Rows per page', // per_page_label
@@ -113,6 +119,11 @@ const ptBR: ScreenWords = {
     moreHide: 'Menos ações',
     tabAll: 'Todos',
     tabsLabel: 'Visões da lista',
+    charts: 'Gráficos',
+    chartsNumbers: 'Ver números',
+    chartsBars: 'Ver gráficos',
+    chartsEmpty: 'Nenhum registro',
+    chartsClear: 'Tirar o filtro :label',
     refresh: 'Atualizar',
     clearFilters: 'Limpar filtros',
     perPageLabel: 'Linhas por página',
@@ -230,7 +241,7 @@ export function pageElements(page: number, last: number): (number | '…')[] {
 
 // ── What the screen shows, from the state ───────────────────────────────────
 
-type ListLike = Pick<ListState, 'search' | 'filters' | 'date_ranges' | 'quick_date' | 'trashed'>;
+type ListLike = Pick<ListState, 'search' | 'filters' | 'date_ranges' | 'quick_date' | 'trashed' | 'charts'>;
 
 const filled = (value: unknown) => value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0);
 
@@ -241,12 +252,12 @@ export function activeFilterCount(list: ListLike): number {
 
 /** A filtered listing (the empty state offers to clear): search, filters, date ranges or quick date. */
 export function isFiltered(list: ListLike): boolean {
-    return list.search !== '' || activeFilterCount(list) > 0;
+    return list.search !== '' || activeFilterCount(list) > 0 || hasChartFilters(list);
 }
 
 /** The toolbar's ✕ "Clear filters": a search, a filter, or the trash on. */
 export function toolbarClearable(list: ListLike): boolean {
-    return list.search !== '' || Object.values(list.filters ?? {}).some(filled) || list.trashed;
+    return list.search !== '' || Object.values(list.filters ?? {}).some(filled) || hasChartFilters(list) || list.trashed;
 }
 
 /** The sticky actions column: edit, delete, or duplicate outside the trash. */

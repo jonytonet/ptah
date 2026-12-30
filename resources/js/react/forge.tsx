@@ -617,7 +617,8 @@ export interface ForgeModalProps {
     onClose: () => void;
     title?: ReactNode;
     subtitle?: ReactNode;
-    size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
+    /** `side` is a panel from top to bottom, on the right. */
+    size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | 'side';
     footer?: ReactNode;
     children?: ReactNode;
 }
@@ -629,7 +630,8 @@ export function ForgeModal({ open, onClose, title = '', subtitle, size = 'md', f
     // The Tab key stays inside, and the focus goes back on close (forge-modal's x-trap).
     useEffect(() => (open && panel.current ? trapFocus(panel.current) : undefined), [open]);
     // Drags by its header (1.63.2, PTAH_MODAL_DRAGGABLE).
-    const { className: dragClass, ...dragHandlers } = useDialogDrag(panel, open);
+    const drag = useDialogDrag(panel, open);
+    const { className: dragClass, ...dragHandlers } = size === 'side' ? { className: undefined } : drag;
 
     useEffect(() => {
         if (!open) {

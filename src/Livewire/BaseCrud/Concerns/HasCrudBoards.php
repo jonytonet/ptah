@@ -277,7 +277,7 @@ trait HasCrudBoards
             return;
         }
 
-        $this->cacheService->invalidateModel($this->model);
+        $this->recordsChanged();
         $this->dispatch('ptah-toast', title: trans('ptah::ui.toast_saved'), color: 'success');
     }
 

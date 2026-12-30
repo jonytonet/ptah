@@ -17,7 +17,7 @@ const TONE: Record<string, string> = {
     danger: 'var(--ptah-danger-strong, var(--pc-danger))',
     warn: 'var(--ptah-warn-strong, var(--pc-warn))',
 };
-const tone = (color: string) => TONE[color] ?? TONE.primary;
+export const tone = (color: string) => TONE[color] ?? TONE.primary;
 
 function body(widget: Widget): (VNode | null)[] {
     const color = tone(widget.color);

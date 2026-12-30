@@ -2684,6 +2684,14 @@
                                         class="cfg-input font-mono text-[11px]"></textarea>
                                     <p class="text-[11px] ptah-c-muted mt-1">{{ __('ptah::ui.cfg_gen_tabs_hint') }}</p>
                                 </div>
+                                <div class="col-span-full">
+                                    <label class="cfg-label" for="cfg-charts-text">{{ __('ptah::ui.cfg_gen_charts') }}</label>
+                                    <textarea id="cfg-charts-text" wire:model="chartsText" rows="3" spellcheck="false"
+                                        placeholder="status:type=breakdown:label=By status:group_by=status"
+                                        title="{{ __('ptah::ui.cfg_tip_gen_charts') }}"
+                                        class="cfg-input font-mono text-[11px]"></textarea>
+                                    <p class="text-[11px] ptah-c-muted mt-1">{{ __('ptah::ui.cfg_gen_charts_hint') }}</p>
+                                </div>
                                 <div>
                                     <label class="cfg-label">{{ __('ptah::ui.cfg_gen_table_class') }}</label>
                                     <input type="text" wire:model="tableClass" placeholder="table table-hover"

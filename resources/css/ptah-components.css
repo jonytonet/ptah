@@ -23,6 +23,8 @@
        "-soft/-softer/-border" tints below mix against --ptah-surface (not a
        literal #ffffff) so they land on the correct opaque surface if a host
        ever overrides that token — see the Fase 1 neutral tokens below. */
+    /* The bars of a chart; each chart may set its own color. */
+    --ptah-chart:          var(--ptah-primary);
     --ptah-primary-ring:   color-mix(in srgb, var(--ptah-primary) 15%, transparent);
     --ptah-primary-soft:   color-mix(in srgb, var(--ptah-primary) 7%, var(--ptah-surface));
     --ptah-primary-softer: color-mix(in srgb, var(--ptah-primary) 5%, var(--ptah-surface));
@@ -4519,6 +4521,51 @@ html[data-ptah-fontsize="grande"]  { font-size: 112.5%; }
 .ptah-tab-count[data-color="success"] { background-color: var(--ptah-success-soft); color: var(--ptah-success-strong); }
 .ptah-tab-count[data-color="danger"]  { background-color: var(--ptah-danger-soft); color: var(--ptah-danger-strong); }
 .ptah-tab-count[data-color="warning"] { background-color: var(--ptah-warn-soft); color: var(--ptah-warn-strong); }
+
+/* ── Charts over the listing (_charts.blade.php) ── */
+.ptah-charts { container-type: inline-size; }
+.ptah-charts-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 1.75rem; margin-bottom: 0.5rem; }
+.ptah-charts-numbers { margin-left: auto; padding: 0.25rem 0.375rem; border: 0; border-radius: 0.375rem; background: none; color: var(--ptah-text-muted); font: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer; }
+.ptah-charts-numbers:hover { color: var(--ptah-primary-strong); text-decoration: underline; text-underline-offset: 2px; }
+.ptah-charts-chip { display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; padding: 0.1875rem 0.5rem 0.1875rem 0.625rem; border: 0; border-radius: 9999px; background: var(--ptah-primary-softer); color: var(--ptah-primary-strong); font: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer; }
+.ptah-charts-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptah-charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; }
+.ptah-chart { display: flex; flex-direction: column; min-width: 0; min-height: 11.5rem; padding: 0.875rem 1rem; border: 1px solid var(--ptah-line-strong); border-radius: 0.375rem; background: var(--ptah-surface); }
+.ptah-chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.625rem; }
+.ptah-chart-head h3 { margin: 0; overflow: hidden; color: var(--ptah-text-muted); font-size: 0.8125rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ptah-chart-head strong { flex: none; color: var(--ptah-text-strong); font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ptah-chart-error { margin: 0; color: var(--ptah-danger-strong); font-size: 0.75rem; overflow-wrap: anywhere; }
+.ptah-chart-empty { margin: auto; color: var(--ptah-text-muted); font-size: 0.8125rem; }
+.ptah-chart-wait { flex: 1; min-height: 7rem; border-radius: 0.25rem; background: var(--ptah-line); }
+.ptah-chart-time { display: flex; flex: 1; flex-direction: column; }
+.ptah-chart-bars { display: flex; flex: 1; align-items: stretch; min-height: 6.5rem; border-bottom: 1px solid var(--ptah-line-strong); }
+.ptah-chart-bars button { display: flex; flex: 1 1 0; align-items: flex-end; min-width: 0; padding: 0 min(12%, 2px); border: 0; background: none; cursor: pointer; }
+.ptah-chart-bars button > span { width: 100%; max-width: 2.75rem; margin: 0 auto; border-radius: 0.1875rem 0.1875rem 0 0; background: var(--ptah-chart); transition: opacity 0.12s; }
+.ptah-chart-bars button:hover { background: color-mix(in srgb, var(--ptah-chart) 10%, transparent); }
+.ptah-chart-bars button:focus-visible, .ptah-chart-row:focus-visible, .ptah-charts-chip:focus-visible, .ptah-charts-numbers:focus-visible { outline: 2px solid var(--ptah-primary-strong); outline-offset: 1px; }
+.ptah-chart-axis { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.375rem; color: var(--ptah-text-muted); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
+.ptah-chart-axis > span:last-child { margin-left: auto; }
+.ptah-chart-read { margin: 0 auto; overflow: hidden; color: var(--ptah-text-strong); text-overflow: ellipsis; white-space: nowrap; }
+.ptah-chart-rows { display: flex; flex-direction: column; gap: 0.125rem; margin: 0 -0.375rem; padding: 0; list-style: none; }
+.ptah-chart-row { display: block; width: 100%; padding: 0.25rem 0.375rem; border: 0; border-radius: 0.375rem; background: none; color: var(--ptah-text); font: inherit; font-size: 0.8125rem; text-align: left; }
+button.ptah-chart-row { cursor: pointer; }
+button.ptah-chart-row:hover { background: var(--ptah-line); }
+.ptah-chart-row[aria-pressed="true"] { color: var(--ptah-text-strong); font-weight: 600; }
+.ptah-chart-row--others { color: var(--ptah-text-muted); --ptah-chart: var(--ptah-line-strong); }
+.ptah-chart-row-head { display: flex; justify-content: space-between; gap: 0.75rem; font-variant-numeric: tabular-nums; }
+.ptah-chart-row-head > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptah-chart-row-head > span:last-child { flex: none; }
+.ptah-chart-track { display: block; height: 0.375rem; margin-top: 0.1875rem; border-radius: 9999px; background: var(--ptah-line); }
+.ptah-chart-track > span { display: block; height: 100%; border-radius: inherit; background: var(--ptah-chart); transition: opacity 0.12s; }
+.ptah-chart [data-faded="true"] .ptah-chart-track > span, .ptah-chart-bars [data-faded="true"] > span { opacity: 0.35; }
+.ptah-chart-table { max-height: 11rem; overflow: auto; }
+.ptah-chart-table table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.ptah-chart-table tr + tr { border-top: 1px solid var(--ptah-line-strong); }
+.ptah-chart-table th { padding: 0.25rem 0.5rem 0.25rem 0; color: var(--ptah-text); font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+.ptah-chart-table td { padding: 0.25rem 0; color: var(--ptah-text-strong); text-align: right; white-space: nowrap; }
+.ptah-chart-table tr[aria-selected="true"] th { color: var(--ptah-text-strong); font-weight: 600; }
+@container (min-width: 40rem) { .ptah-chart-wide { grid-column: span 2; } }
+@media (forced-colors: active) { .ptah-chart-bars button > span, .ptah-chart-track > span { background: CanvasText; } }
 
 /* Compare records (1.73.0): the field names stay in view when the records scroll. */
 .ptah-cmp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.75rem; }

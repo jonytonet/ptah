@@ -25,5 +25,6 @@ Format: `key=value`, repeatable. `create`, `edit`, `delete`, `restore`, `export`
 - `pivot=`, `pivot_foreign=`, `pivot_related=`: many-to-many.
 - `relation_link=clients`: the relation links to `/clients?f[id]=<key>`.
 - `--tab="late:label=Late:color=danger:where=due_date < {today}"`: a tab with its count.
+- `--chart="status:type=breakdown:label=By status:group_by=status"` or `--chart="month:type=trend:aggregate=sum:field=total:format=money:date_field=issued_at:group=month:days=365"`: a chart over the listing (since 1.75); a click on a bar filters it. `group_by` also takes `relation.column` of a belongsTo.
 - `--set="compare.enabled=true"`: compare the selected rows.
 - `.env`: `PTAH_GLOBAL_SEARCH` (Ctrl+K; a screen opts in with `CrudScreen::register(...)->globalSearch()`), `PTAH_IMPERSONATION` (enter as another user; the middleware `ptah.own-account` locks a sensitive page), `PTAH_CRUD_CONFLICT_CHECK` (on by default: two people on the same record do not erase each other's changes).

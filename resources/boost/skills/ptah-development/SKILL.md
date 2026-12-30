@@ -502,7 +502,7 @@ Format: `field:type:modifier:modifier:option=value:option=value` (`ColumnParser`
 
 A `boolean` column on a NOT NULL database column is drawn as an on/off switch; a nullable one keeps the Yes/No select.
 
-**Since 1.72:** `repeater=` (lines in one JSON column), `pivot=` (many-to-many), `relation_link=`, `--tab=` (tabs with a count), `compare.enabled`, `PTAH_GLOBAL_SEARCH` (Ctrl+K) and `PTAH_IMPERSONATION`: formats in `references/config-cli.md`.
+**Since 1.72:** `repeater=` (lines in one JSON column), `pivot=` (many-to-many), `relation_link=`, `--tab=` (tabs with a count), `--chart=` (charts over the listing, 1.75), `compare.enabled`, `PTAH_GLOBAL_SEARCH` (Ctrl+K) and `PTAH_IMPERSONATION`: formats in `references/config-cli.md`.
 
 **Bare modifiers** (no `=value` — presence alone flips the flag, never `sortable=true`):
 `required` (→ `colsRequired=true`), `nullable` (→ `colsRequired=false`), `readonly` (→ `colsGravar=false`: the field is NOT shown in the form and NOT saved), `hidden` (→ `colsVisibleList=false`), `sortable` (→ `colsOrderBy=<field>`), `filterable`, `not_filterable`

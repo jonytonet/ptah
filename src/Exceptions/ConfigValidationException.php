@@ -141,6 +141,15 @@ class ConfigValidationException extends PtahException
             ->withSection('tabs');
     }
 
+    /** A chart of the listing that would not show. */
+    public static function invalidChart(int $position, string $key, string $problem): static
+    {
+        return static::withContext(trim(sprintf('Chart %d %s', $position, $key !== '' ? "\"{$key}\"" : '')).": {$problem}")
+            ->withField('charts')
+            ->withActualValue($key)
+            ->withSection('charts');
+    }
+
     /** A mistake in the fields of a repeater column. */
     public static function invalidRepeater(string $field, string $problem): static
     {

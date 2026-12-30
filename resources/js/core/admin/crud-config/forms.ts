@@ -1034,6 +1034,7 @@ export function generalBlocks(ctx: BuildContext): FormBlock[] {
                 { kind: 'text', key: 'configLinkLinha', label: t.cfg_gen_link_linha, tip: tip('gen_link_linha'), placeholder: t.phRoute, mono: true },
                 { kind: 'text', key: 'urlFiltersTitle', label: t.cfg_gen_url_filters_title, tip: tip('gen_url_filters_title'), placeholder: t.urlFiltersDefault },
                 { kind: 'textarea', key: 'tabsText', label: t.cfg_gen_tabs, tip: tip('gen_tabs'), placeholder: 'late:label=Late:color=danger:where=due_date < {today};status IN open,partial', rows: 3, mono: true, hint: t.cfg_gen_tabs_hint },
+                { kind: 'textarea', key: 'chartsText', label: t.cfg_gen_charts, tip: tip('gen_charts'), placeholder: 'status:type=breakdown:label=By status:group_by=status', rows: 3, mono: true, hint: t.cfg_gen_charts_hint },
                 { kind: 'text', key: 'tableClass', label: t.cfg_gen_table_class, tip: tip('gen_table_class'), placeholder: 'table table-hover', mono: true },
                 { kind: 'text', key: 'theadClass', label: t.cfg_gen_thead_class, tip: tip('gen_thead_class'), mono: true },
                 { kind: 'check', key: 'uiCompactMode', label: t.cfg_gen_compact, tip: tip('gen_compact') },

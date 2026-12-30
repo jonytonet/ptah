@@ -1096,6 +1096,54 @@ php artisan ptah:config Order --tab="late:label=Late:color=danger:where=due_date
 In the headless API, the schema brings `tabs`, the listing takes `tab=late` and answers `tabCounts`
 (`""` is "All") and `state.tab`. Without `tabs` in the config, none of these keys exists.
 
+### Charts over the listing
+
+Since 1.75.0. `charts` draws charts over the listing. They count what the listing shows, and a click on a bar filters it:
+
+```json
+"charts": [
+  {"key": "month", "type": "trend", "label": "Revenue", "aggregate": "sum", "field": "total",
+   "format": "money", "date_field": "issued_at", "group": "month", "days": 365},
+  {"key": "status", "type": "breakdown", "label": "By status", "group_by": "status"},
+  {"key": "customer", "type": "breakdown", "label": "Best customers", "aggregate": "sum", "field": "total",
+   "format": "money", "group_by": "customer.name", "limit": 5}
+]
+```
+
+| Key | What it takes |
+|---|---|
+| `key` | Letters, digits, `-` and `_` |
+| `type` | `trend` (one bar per day, week, or month) or `breakdown` (one bar per value of a column) |
+| `label` | The title |
+| `aggregate`, `field` | `count` (default), or `sum` and `avg` of a column. A money column in cents is shown in reais |
+| `format` | `number` (default), `money`, `percent` |
+| `color` | `primary` (default), `success`, `danger`, `warn` |
+| `date_field`, `group`, `days` | Of a `trend`: the date (default `created_at`), `day` (default), `week`, or `month`, and how far back it goes (default 30, up to 366) |
+| `group_by`, `limit` | Of a `breakdown`: a column, or `relation.column` of a `belongsTo`; and how many bars come before "Others" (default 5, up to 20) |
+| `labels` | Of a `breakdown`: `{"open": "Open"}`. Without it, the options of the column name the bars |
+
+- They follow the search, the filters, the tab, the trash, the company, and the scope of the screen.
+- A click on a bar filters the listing and the other charts. Another click takes the filter off, and so does
+  "Clear filters". Totals, exports, kanban, and calendar follow it too. It is not kept for the next visit.
+- They are asked after the records, so a slow chart does not hold the listing. On a large table, an index on the
+  column of `group_by` or `date_field` helps.
+- "Charts" in the toolbar hides them, and the choice is kept for that person and screen. "See numbers" shows a table.
+- A chart over a column the person may not read, or that the table does not have, does not show. One with anything
+  wrong in the configuration is left out, and `ptah:config:doctor` says why.
+
+From the command line, one `--chart=` per chart (the same key again replaces it). In the visual editor,
+**General → Charts over the list** takes the same lines:
+
+```bash
+php artisan ptah:config Order \
+  --chart="month:type=trend:label=Revenue:aggregate=sum:field=total:format=money:date_field=issued_at:group=month:days=365" \
+  --chart="status:type=breakdown:label=By status:group_by=status:labels=open=Open;paid=Paid"
+```
+
+In the headless API, the schema brings `charts` (`key`, `type`, `label`), and `GET /crud/{screen}/charts` takes the
+state of the listing and answers the bars. Each has a `filter`, which goes back as `charts[status]==open`.
+Without `charts` in the config, none of these keys exists.
+
 ### Compare records
 
 Since 1.73.0. Off by default. With it on, the bar of the selected rows has **Compare**, for 2 to 10

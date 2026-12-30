@@ -455,7 +455,7 @@ trait HasCrudForm
             }
 
             // Invalidate cache
-            $this->cacheService->invalidateModel($this->model);
+            $this->recordsChanged();
 
             $this->forgetFormDraftAfterSave();
             $this->dispatch('crud-saved', model: $this->model);

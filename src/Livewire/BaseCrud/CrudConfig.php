@@ -20,6 +20,7 @@ use Ptah\Services\Permission\PermissionService;
 use Ptah\Support\ActionVisibility;
 use Ptah\Support\BroadcastListener;
 use Ptah\Support\CrudScreenRoute;
+use Ptah\Support\ListingCharts;
 use Ptah\Support\ListingTabs;
 use Ptah\Support\Scalar;
 use Ptah\Support\SelectOptions;
@@ -133,6 +134,9 @@ class CrudConfig extends Component
 
     /** Tabs over the listing (1.73.0), one per line — see ListingTabs::fromLine(). */
     public string $tabsText = '';
+
+    /** Charts over the listing (1.75.0), one per line — see ListingCharts::fromLine(). */
+    public string $chartsText = '';
 
     public string $tableClass = '';
 
@@ -478,6 +482,7 @@ class CrudConfig extends Component
         $this->calendarEnd = (string) ($cfg['calendarConfig']['end'] ?? '');
         $this->configLinkLinha = $cfg['configLinkLinha'] ?? '';
         $this->tabsText = ListingTabs::toText($cfg['tabs'] ?? null);
+        $this->chartsText = ListingCharts::toText($cfg['charts'] ?? null);
         $this->urlFiltersTitle = is_string($cfg['urlFiltersTitle'] ?? null) ? $cfg['urlFiltersTitle'] : '';
         $this->tableClass = $cfg['tableClass'] ?? '';
         $this->theadClass = $cfg['theadClass'] ?? '';
@@ -1363,17 +1368,16 @@ class CrudConfig extends Component
     }
 
     /**
-     * The tabs, only when there is something to write: a text nobody touched
+     * The tabs and the charts, only when there is something to write: a text nobody touched
      * keeps what is stored, whatever the text cannot say of it.
      *
      * @param  array<string, mixed>  $existing
-     * @return array{tabs?: array<mixed>}
+     * @return array{tabs?: array<mixed>, charts?: array<mixed>}
      */
     private function tabsForDb(array $existing): array
     {
-        $stored = $existing['tabs'] ?? null;
-
-        return trim($this->tabsText) === trim(ListingTabs::toText($stored)) ? [] : ['tabs' => ListingTabs::fromText($this->tabsText)];
+        return (trim($this->tabsText) === trim(ListingTabs::toText($existing['tabs'] ?? null)) ? [] : ['tabs' => ListingTabs::fromText($this->tabsText)])
+            + (trim($this->chartsText) === trim(ListingCharts::toText($existing['charts'] ?? null)) ? [] : ['charts' => ListingCharts::fromText($this->chartsText)]);
     }
 
     /** What the validator refused, told on the open editor. */

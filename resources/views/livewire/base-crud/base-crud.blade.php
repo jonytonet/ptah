@@ -134,6 +134,10 @@
 
         @include('ptah::livewire.base-crud.partials._filter-panel')
 
+        @if ($listingCharts !== [] && ! $chartsHidden)
+            @include('ptah::livewire.base-crud.partials._charts')
+        @endif
+
         {{-- Barra de loading fina: aparece apenas para busca/filtros/paginação, sem mover o layout --}}
         <div class="relative h-0.5 -mt-px">
             <div wire:loading.flex wire:target="search,updatedSearch,gotoPage,nextPage,previousPage,sortBy,setPerPage,updatedFormDataColumns,clearFilters,removeTextFilterBadge,toggleTrashed,selectTab"

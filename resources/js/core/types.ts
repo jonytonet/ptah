@@ -99,6 +99,8 @@ export interface Preferences {
     search_history: string[];
     /** The fixed actions column folded to a strip (1.64.0). */
     actions_collapsed?: boolean;
+    /** The charts over the listing are hidden on this screen. */
+    charts_hidden?: boolean;
 }
 
 export interface Schema {
@@ -119,6 +121,8 @@ export interface Schema {
     features: Features;
     /** Tabs over the listing (`tabs` in the config); servers and screens without them omit it. */
     tabs?: ListingTab[];
+    /** Charts over the listing (`charts` in the config); servers and screens without them omit it. */
+    charts?: Pick<ListingChart, 'key' | 'type' | 'label'>[];
     /** The websocket listener of the screen, when its config has `broadcast` on. */
     broadcast?: import('./realtime').BroadcastSpec | null;
 }
@@ -235,6 +239,38 @@ export interface ListState {
     trashed: boolean;
     /** The key of the active tab, empty for "All"; only on a screen with tabs. */
     tab?: string;
+    /** What each chart filters by, by its key; only on a screen with charts. */
+    charts?: Record<string, string>;
+}
+
+/** A bar of a chart over the listing: a day, week, or month, or a group. */
+export interface ChartPoint {
+    label: string;
+    value: number;
+    display: string;
+    /** What a click sends in `state.charts`; null or absent: the bar is no filter. */
+    filter?: string | null;
+    date?: string;
+    count?: number;
+    /** The bar of all the groups that did not fit. */
+    others?: boolean;
+}
+
+/** A chart over the listing, as `GET /crud/{screen}/charts` answers it. */
+export interface ListingChart {
+    key: string;
+    type: 'trend' | 'breakdown';
+    label: string;
+    color?: string;
+    error?: string | null;
+    total?: number;
+    display_total?: string;
+    max?: number;
+    group?: string;
+    points?: ChartPoint[];
+    items?: ChartPoint[];
+    /** What it filters by now. Its own bars do not follow it, so that another can be chosen. */
+    selected?: { value: string; label: string } | null;
 }
 
 export interface Meta {

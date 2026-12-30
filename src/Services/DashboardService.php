@@ -124,6 +124,33 @@ final class DashboardService
     }
 
     /**
+     * A trend or a breakdown over a query that is ready: the charts of a
+     * listing (1.75.0). Each bar brings the `filter` a click on it sends.
+     * Nothing is kept, since the listing changes with every filter.
+     *
+     * @param  array<string, mixed>  $w  the keys of a widget; `group_column` is `group_by` already resolved, and `cents` divides the sums by 100
+     * @return array<string, mixed>
+     */
+    public function chart(Builder $query, array $w): array
+    {
+        $base = [
+            'type' => (string) $w['type'],
+            'label' => (string) $w['label'],
+            'color' => in_array($w['color'] ?? null, ['primary', 'success', 'danger', 'warn'], true) ? $w['color'] : 'primary',
+            'error' => null,
+        ];
+
+        try {
+            return $base + ($w['type'] === 'trend' ? $this->trend($w, $query) : $this->breakdown($w, $query));
+        } catch (\Throwable $e) {
+            Log::warning('[ptah] chart of a listing failed', ['chart' => $w['key'] ?? $w['label'], 'error' => $e->getMessage()]);
+            $error = trans('ptah::ui.dashboard_widget_error');
+
+            return array_merge($base, ['error' => config('app.debug') ? $error.' ('.$e->getMessage().')' : $error]);
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $w
      * @return array<string, mixed>
      */
@@ -171,7 +198,7 @@ final class DashboardService
      * @param  array<string, mixed>  $w
      * @return array<string, mixed>
      */
-    private function trend(array $w): array
+    private function trend(array $w, ?Builder $listing = null): array
     {
         $group = (string) ($w['group'] ?? 'day');
         $days = max(2, min(366, (int) ($w['days'] ?? 30)));
@@ -186,7 +213,7 @@ final class DashboardService
             default => throw new \InvalidArgumentException("Unknown group \"{$group}\" (day, week, month)."),
         };
 
-        $query = $this->query($w);
+        $query = $listing ?? $this->query($w);
         $dateCol = $this->column($query, (string) ($w['date_field'] ?? 'created_at'));
         [$aggregate, $field] = $this->aggregateOf($query, $w);
 
@@ -208,7 +235,7 @@ final class DashboardService
                 continue;
             }
             $n[$key] = ($n[$key] ?? 0) + (int) $row->ptah_n;
-            $s[$key] = ($s[$key] ?? 0) + (float) ($row->ptah_s ?? 0);
+            $s[$key] = ($s[$key] ?? 0) + (float) ($row->ptah_s ?? 0) / (empty($w['cents']) ? 1 : 100);
         }
 
         $format = (string) ($w['format'] ?? 'number');
@@ -216,7 +243,8 @@ final class DashboardService
         for ($d = $from; $d <= $today; $d = $step($d)) {
             $key = $d->format('Y-m-d');
             $value = $this->fold($aggregate, $n[$key] ?? 0, $s[$key] ?? 0.0);
-            $points[] = ['date' => $key, 'label' => $d->format($label), 'count' => $n[$key] ?? 0, 'value' => $value, 'display' => $this->format($value, $format)];
+            $points[] = ['date' => $key, 'label' => $d->format($label), 'count' => $n[$key] ?? 0, 'value' => $value, 'display' => $this->format($value, $format)]
+                + ($listing === null ? [] : ['filter' => '='.$key]);
         }
 
         $total = $this->fold($aggregate, array_sum($n), (float) array_sum($s));
@@ -233,12 +261,15 @@ final class DashboardService
      * @param  array<string, mixed>  $w
      * @return array<string, mixed>
      */
-    private function breakdown(array $w): array
+    private function breakdown(array $w, ?Builder $listing = null): array
     {
-        $query = $this->query($w);
-        $this->period($query, $w, (string) ($w['period'] ?? 'all'));
+        $query = $listing ?? $this->query($w);
+        if ($listing === null) {
+            $this->period($query, $w, (string) ($w['period'] ?? 'all'));
+        }
         [$aggregate, $field] = $this->aggregateOf($query, $w);
-        $groupCol = $this->groupColumn($query, (string) ($w['group_by'] ?? ''));
+        $groupCol = $w['group_column'] ?? $this->groupColumn($query, (string) ($w['group_by'] ?? ''));
+        $cents = empty($w['cents']) ? 1 : 100;
         $limit = max(1, min(20, (int) ($w['limit'] ?? 5)));
         $format = (string) ($w['format'] ?? 'number');
 
@@ -252,33 +283,34 @@ final class DashboardService
         };
         $base->columns = null;
         $rows = $base->reorder()->selectRaw($grammar->wrap($groupCol).' as ptah_g, COUNT(*) as ptah_n, '.$sum.' as ptah_s')
-            ->groupBy($groupCol)->orderByRaw($order.' desc')->limit($limit)->get();
+            ->groupBy($groupCol)->orderByRaw($order.' desc')->orderBy($groupCol)->limit($limit)->get();
 
         $all = (clone $query)->toBase();
         $all->columns = null;
         $totals = $all->reorder()->selectRaw('COUNT(*) as ptah_n, '.$sum.' as ptah_s')->first();
         $totalN = (int) ($totals->ptah_n ?? 0);
-        $totalS = (float) ($totals->ptah_s ?? 0);
+        $totalS = (float) ($totals->ptah_s ?? 0) / $cents;
 
         $labels = (array) ($w['labels'] ?? []);
         $items = [];
         $topN = 0;
         $topS = 0.0;
         foreach ($rows as $row) {
-            $raw = $row->ptah_g;
-            $value = $this->fold($aggregate, (int) $row->ptah_n, (float) $row->ptah_s);
+            // PostgreSQL answers false, which as text is empty: a group without a name.
+            $raw = is_bool($row->ptah_g) ? (int) $row->ptah_g : $row->ptah_g;
+            $value = $this->fold($aggregate, (int) $row->ptah_n, (float) $row->ptah_s / $cents);
             $items[] = [
                 'label' => $raw === null || $raw === '' ? trans('ptah::ui.dashboard_no_value') : (string) ($labels[(string) $raw] ?? $raw),
                 'value' => $value,
                 'display' => $this->format($value, $format),
-            ];
+            ] + ($listing === null ? [] : ['filter' => $raw === null ? 'null' : '='.$raw]);
             $topN += (int) $row->ptah_n;
-            $topS += (float) $row->ptah_s;
+            $topS += (float) $row->ptah_s / $cents;
         }
 
         if ($totalN > $topN) {
             $value = $this->fold($aggregate, $totalN - $topN, $totalS - $topS);
-            $items[] = ['label' => trans('ptah::ui.dashboard_others'), 'value' => $value, 'display' => $this->format($value, $format), 'others' => true];
+            $items[] = ['label' => trans('ptah::ui.dashboard_others'), 'value' => $value, 'display' => $this->format($value, $format), 'others' => true] + ($listing === null ? [] : ['filter' => null]);
         }
 
         $total = $this->fold($aggregate, $totalN, $totalS);

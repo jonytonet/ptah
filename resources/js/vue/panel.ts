@@ -3,18 +3,18 @@ import { computed, defineComponent, h, ref, watch } from 'vue';
 import type { PropType, VNode } from 'vue';
 import { PtahApi } from '../core';
 import { startPolling } from '../core/admin/shell';
-import { fetchPanel, historyStart, historyText, localTime, markText, panelWords, runPanel, splitCards, timeAgo } from '../core/panel';
-import type { PanelCard, PanelView } from '../core/panel';
-import { ForgeAlert, ForgeButton } from './forge';
+import { eventText, fetchPanel, fetchPanelCard, historyStart, historyText, localTime, markReason, markText, panelWords, runPanel, runPanelCard, splitCards, timeAgo } from '../core/panel';
+import type { PanelCard, PanelDetail, PanelView } from '../core/panel';
+import { ForgeAlert, ForgeButton, ForgeModal } from './forge';
 import { icon } from './icons';
 
 const TONE_ICON: Record<string, string> = { success: 'check', danger: 'warning', warn: 'warning' };
 
-function drawCard(card: PanelCard, locale: string | undefined, large: boolean): VNode {
+function drawCard(card: PanelCard, locale: string | undefined, large: boolean, onOpen?: () => void): VNode {
     const t = panelWords(locale);
     const marks = card.history ?? [];
 
-    return h('article', { key: card.key, class: large ? 'pn-card pn-card--large' : 'pn-card', 'data-tone': card.tone }, [
+    return h('article', { key: card.key, class: ['pn-card', { 'pn-card--large': large, 'pn-card--open': onOpen }], 'data-tone': card.tone }, [
         h('header', { class: 'pn-card-head' }, [
             card.icon ? h('span', { class: 'pn-icon', 'aria-hidden': 'true' }, [h('i', { class: card.icon })]) : null,
             h('h3', { class: 'pn-label' }, card.label),
@@ -27,14 +27,149 @@ function drawCard(card: PanelCard, locale: string | undefined, large: boolean): 
             ? h('div', { class: 'pn-history' }, [
                   h(
                       'div',
-                      { class: 'pn-marks', role: 'img', 'aria-label': historyText(marks, locale) },
+                      { class: 'pn-marks', role: 'img', 'aria-label': historyText(marks, locale), onClick: onOpen },
                       marks.map((mark) => h('span', { key: mark.from, class: 'pn-mark', 'data-tone': mark.tone, title: markText(mark, locale) })),
                   ),
                   h('div', { class: 'pn-axis', 'aria-hidden': 'true' }, [h('span', historyStart(marks, locale)), h('span', t.now)]),
               ])
             : null,
+        onOpen
+            ? h('button', { type: 'button', class: 'pn-open', 'aria-label': `${card.label}: ${large ? t.openProblem : t.open}`, onClick: onOpen }, [large ? t.openProblem : t.open, icon('chevron-right', 14)])
+            : null,
     ]);
 }
+
+const code = (text?: string) => (text ? h('code', { class: 'pn-code' }, text) : null);
+const section = (title: string, ...content: (VNode | null)[]) => h('section', { key: title }, [h('h3', { class: 'pn-subtitle' }, title), ...content]);
+
+/** The reason of a card, what to do, and its history, on the side of the screen. */
+const CardDetail = defineComponent({
+    name: 'PtahPanelCard',
+    props: {
+        client: { type: Object as PropType<PtahApi>, required: true },
+        screen: { type: String, required: true },
+        card: { type: Object as PropType<PanelCard>, required: true },
+        version: { type: String as PropType<string | null>, default: null },
+        locale: { type: String, default: undefined },
+    },
+    emits: ['close', 'run'],
+    setup(props, { emit }) {
+        const t = computed(() => panelWords(props.locale));
+        const detail = ref<PanelDetail | null>(null);
+        const error = ref('');
+        const running = ref(false);
+        const picked = ref<string | null>(null);
+        let last = 0;
+
+        // Only the last answer counts.
+        const read = async (call: () => Promise<PanelDetail>, message: string) => {
+            const turn = ++last;
+            try {
+                const found = await call();
+                if (turn === last) {
+                    detail.value = found;
+                    error.value = '';
+                }
+
+                return true;
+            } catch {
+                if (turn === last) {
+                    error.value = message;
+                }
+
+                return false;
+            }
+        };
+        const load = () => read(() => fetchPanelCard(props.client, props.screen, props.card.key), t.value.cardError);
+        const run = async () => {
+            running.value = true;
+            if (await read(() => runPanelCard(props.client, props.screen, props.card.key), t.value.actionFailed)) {
+                emit('run');
+            }
+            running.value = false;
+        };
+        watch([() => props.card.key, () => props.version], load, { immediate: true });
+
+        return () => {
+            const words = t.value;
+            const { locale } = props;
+            const found = detail.value;
+            const now = found?.card ?? props.card;
+            const bad = now.tone === 'danger' || now.tone === 'warn';
+            const events = found?.events ?? [];
+            const current = bad ? events.find((event) => !event.to) : undefined;
+            const marks = now.history ?? [];
+            const mark = marks.find((one) => one.from === picked.value);
+
+            return h(
+                ForgeModal,
+                { modelValue: true, title: now.label, size: 'side', 'onUpdate:modelValue': () => emit('close') },
+                {
+                    default: () =>
+                        h('div', { class: 'pn-detail' }, [
+                            h('div', { class: 'pn-reason', 'data-tone': now.tone }, [
+                                h('p', { class: 'pn-reason-text' }, now.text || now.value),
+                                h('p', { class: 'pn-text' }, words.tones[now.tone] + (bad && now.since ? ` · ${words.since.replace(':when', timeAgo(now.since, locale))} (${localTime(now.since, locale)})` : '')),
+                                code(current?.detail),
+                            ]),
+                            error.value
+                                ? h(ForgeAlert, { color: 'danger' }, { default: () => [error.value, ' ', h('button', { type: 'button', class: 'pn-retry', onClick: () => void load() }, words.retry)] })
+                                : null,
+                            !found && !error.value ? h('p', { class: 'pn-text', role: 'status' }, words.loading) : null,
+                            ...(found?.lists ?? []).map((list) =>
+                                section(
+                                    list.title,
+                                    h(
+                                        'ul',
+                                        { class: 'pn-list' },
+                                        list.items.map((item, index) =>
+                                            h('li', { key: index }, [h('p', { class: 'pn-line' }, [h('strong', item.title), item.at ? h('span', localTime(item.at, locale)) : null]), code(item.detail)]),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                            found?.help ? section(bad ? words.solve : words.prevent, h('p', { class: 'pn-help' }, found.help)) : null,
+                            marks.length > 0
+                                ? section(
+                                      words.day,
+                                      h(
+                                          'div',
+                                          { class: 'pn-marks pn-marks--pick', role: 'group', 'aria-label': historyText(marks, locale) },
+                                          marks.map((one) =>
+                                              h('button', {
+                                                  key: one.from,
+                                                  type: 'button',
+                                                  class: 'pn-mark',
+                                                  'data-tone': one.tone,
+                                                  title: markText(one, locale),
+                                                  'aria-label': markText(one, locale),
+                                                  'aria-pressed': one.from === picked.value,
+                                                  onClick: () => (picked.value = one.from),
+                                              }),
+                                          ),
+                                      ),
+                                      h('div', { class: 'pn-axis', 'aria-hidden': 'true' }, [h('span', historyStart(marks, locale)), h('span', words.now)]),
+                                      h('p', { class: 'pn-picked', role: 'status' }, mark ? markReason(mark, events, locale) : words.pick),
+                                  )
+                                : null,
+                            found
+                                ? section(
+                                      words.events.replace(':days', String(found.days)),
+                                      events.length === 0 ? h('p', { class: 'pn-text' }, words.noEvents) : null,
+                                      h(
+                                          'ul',
+                                          { class: 'pn-list' },
+                                          events.map((event) => h('li', { key: event.from }, [h('p', { class: 'pn-line' }, [h('strong', event.text)]), h('p', { class: 'pn-text' }, eventText(event, locale)), code(event.detail)])),
+                                      ),
+                                  )
+                                : null,
+                            found?.runs ? h('div', [h(ForgeButton, { flat: true, loading: running.value, onClick: () => void run() }, { default: () => words.runCard })]) : null,
+                        ]),
+                },
+            );
+        };
+    },
+});
 
 export const PtahPanel = defineComponent({
     name: 'PtahPanel',
@@ -52,6 +187,7 @@ export const PtahPanel = defineComponent({
         const view = ref<PanelView | null>(null);
         const error = ref('');
         const running = ref(false);
+        const opened = ref<string | null>(null);
 
         const load = async () => {
             try {
@@ -107,6 +243,8 @@ export const PtahPanel = defineComponent({
             }
 
             const { urgent, others } = splitCards(now.cards);
+            const card = now.cards.find((one) => one.key === opened.value);
+            const draw = (one: PanelCard, large: boolean) => drawCard(one, props.locale, large, now.details ? () => (opened.value = one.key) : undefined);
 
             return h('div', { class: 'pf pn' }, [
                 alert,
@@ -122,9 +260,12 @@ export const PtahPanel = defineComponent({
                     ]),
                     now.action ? h(ForgeButton, { loading: running.value, onClick: () => void run() }, { default: () => now.action }) : null,
                 ]),
-                urgent.length > 0 ? h('div', { class: 'pn-urgent' }, urgent.map((card) => drawCard(card, props.locale, true))) : null,
-                others.length > 0 ? h('div', { class: 'pn-grid' }, others.map((card) => drawCard(card, props.locale, false))) : null,
+                urgent.length > 0 ? h('div', { class: 'pn-urgent' }, urgent.map((one) => draw(one, true))) : null,
+                others.length > 0 ? h('div', { class: 'pn-grid' }, others.map((one) => draw(one, false))) : null,
                 now.cards.length === 0 ? h('p', { class: 'pn-text' }, t.value.empty) : null,
+                card
+                    ? h(CardDetail, { key: card.key, client, screen: props.screen, card, version: now.checked_at, locale: props.locale, onClose: () => (opened.value = null), onRun: () => void load() })
+                    : null,
             ]);
         };
     },

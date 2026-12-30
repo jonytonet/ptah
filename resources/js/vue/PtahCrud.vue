@@ -33,6 +33,7 @@ import { useDialogDrag } from './drag';
 import { modalButton } from '../core/crud/form';
 import { PtahCrudImport, PtahCrudImportButton } from './crud/import';
 import { canCompare, COMPARE_MAX, COMPARE_MIN } from '../core/crud/compare';
+import { PtahCrudCharts, PtahCrudChartsButton } from './crud/charts';
 import { PtahCrudCompare } from './crud/compare';
 import { PtahCrudAttachments, PtahCrudHistory } from './crud/records';
 import { Icon } from './icons';
@@ -395,6 +396,7 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
                         <Icon :name="state.list.trashed ? 'arrowLeft' : 'trash'" />
                         <span class="pc-tbtn-label">{{ state.list.trashed ? w.back : w.trash }}</span>
                     </button>
+                    <PtahCrudChartsButton :crud="crud" :state="state" :w="w" />
                     <PtahCrudImportButton :crud="crud" :locale="locale" />
                     <!-- Exportar ▾ — one entry per format, then Print. -->
                     <div v-if="state.schema.export.enabled" ref="exportRef" class="pc-dd-wrap pc-tb-secondary">
@@ -440,6 +442,7 @@ const TOAST_ICONS: Record<string, string> = { success: 'checkCircle', warn: 'ale
             </template>
         </PtahCrudModal>
         <PtahCrudFilterPanel v-else-if="showFilters" :crud="crud" :locale="locale" />
+        <PtahCrudCharts :crud="crud" :state="state" :w="w" />
         <div class="pc-loadbar" aria-hidden="true"><span v-if="state.busy" /></div>
 
         <PtahCrudKanban v-if="view === 'kanban'" :crud="crud" :locale="locale" />

@@ -246,7 +246,8 @@ Set in the config of the screen (visual editor, `ptah:config`, or JSON), the sam
 
 - **Fields:** formatted text (`richtext`), a list of lines inside a record (`repeater`), and several related
   records (`manytomany`), next to the usual text, date, money, options, and searchable relations.
-- **Listing:** tabs with a count ("Open 12, Late 3"), relations that link to their record, records compared
+- **Listing:** charts that count the records of the listing and filter it with a click, tabs with a count
+  ("Open 12, Late 3"), relations that link to their record, records compared
   side by side, filters, groups with subtotals, and Excel and PDF exports.
 - **Work in a team:** when two people edit the same record, both changes are kept, and the form asks when they
   changed the same field.

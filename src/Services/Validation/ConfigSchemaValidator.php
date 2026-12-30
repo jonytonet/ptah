@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Ptah\Enums\CrudConfigEnums;
 use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingCharts;
 use Ptah\Support\ListingTabs;
 use Ptah\Support\ManyToMany;
 use Ptah\Support\Repeater;
@@ -77,6 +78,16 @@ class ConfigSchemaValidator
                     ->withJsonPath("\$.tabs[{$index}]");
             }
             $keys[] = $tab['key'];
+        }
+
+        $keys = [];
+        foreach (is_array($config['charts'] ?? null) ? array_values($config['charts']) : [] as $index => $chart) {
+            $problem = ListingCharts::problem($chart) ?? (in_array($chart['key'], $keys, true) ? 'another chart has the same key' : null);
+            if ($problem !== null) {
+                throw ConfigValidationException::invalidChart($index + 1, is_array($chart) && is_string($chart['key'] ?? null) ? $chart['key'] : '', $problem)
+                    ->withJsonPath("\$.charts[{$index}]");
+            }
+            $keys[] = $chart['key'];
         }
 
         // Validate general settings

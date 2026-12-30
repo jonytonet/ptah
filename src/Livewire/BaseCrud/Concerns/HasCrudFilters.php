@@ -197,6 +197,7 @@ trait HasCrudFilters
         $this->textFilter = [];
         $this->advancedSearchActive = false;
         $this->search = '';
+        $this->chartFilters = [];
         $this->resetPage();
         $this->savePreferences();
     }

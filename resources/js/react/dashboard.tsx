@@ -16,7 +16,7 @@ const TONE: Record<string, string> = {
     danger: 'var(--ptah-danger-strong, var(--pc-danger))',
     warn: 'var(--ptah-warn-strong, var(--pc-warn))',
 };
-const tone = (color: string) => TONE[color] ?? TONE.primary;
+export const tone = (color: string) => TONE[color] ?? TONE.primary;
 
 /** The widgets of a group (default: the dashboard's), anywhere in a page. */
 export function PtahWidgets({ api, group, onLoad }: { api?: PtahApi; group?: string; onLoad?: (widgets: Widget[], page: DashboardPage) => void }) {

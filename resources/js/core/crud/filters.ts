@@ -13,6 +13,7 @@
  */
 import { toQuery } from '../api';
 import { words } from '../i18n';
+import { hasChartFilters } from './charts';
 import type { CrudController } from '../controller';
 import type { ListState, LookupItem, Option } from '../types';
 
@@ -563,6 +564,7 @@ export async function clearAllFilters(crud: CrudController, session: FilterSessi
         date_operators: {},
         quick_date: '',
         ...(advancedRows(list).length ? { advanced: [] } : {}),
+        ...(hasChartFilters(list) ? { charts: {} } : {}),
         ...dropLinks(list),
     };
 

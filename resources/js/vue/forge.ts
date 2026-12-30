@@ -654,7 +654,7 @@ export const ForgeModal = defineComponent({
             props.modelValue
                 ? h('div', { class: 'pf pf-overlay', onMousedown: (event: MouseEvent) => event.target === event.currentTarget && close() }, [
                       h('div', { class: 'pf-modal', ref: panel, 'data-size': props.size, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId }, [
-                          h('div', { class: ['pf-modal-head', drag.className], ...drag.props }, [
+                          h('div', { class: ['pf-modal-head', props.size !== 'side' && drag.className], ...(props.size === 'side' ? {} : drag.props) }, [
                               h('div', [h('h2', { class: 'pf-modal-title', id: titleId }, props.title), props.subtitle ? h('p', { class: 'pf-modal-subtitle' }, props.subtitle) : null]),
                               h('button', { type: 'button', class: 'pf-modal-close', 'aria-label': forgeWords().close, title: forgeWords().close, onClick: close }, icon('x', 20)),
                           ]),

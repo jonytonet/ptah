@@ -121,6 +121,15 @@ class CrudApiController extends Controller
         return response()->json($result, $result['ok'] ? 200 : 422);
     }
 
+    /** The charts over the listing (1.75.0), for the state of the query: asked after the records. */
+    public function charts(Request $request, string $screen): JsonResponse
+    {
+        $crud = $this->runtime($request, $screen);
+        abort_if($crud->listingCharts() === [], 404);
+
+        return response()->json(['data' => $crud->applyState($request->query())->chartsData()]);
+    }
+
     /** 2 to 10 records of the listing side by side (1.73.0): POST {ids, state}. */
     public function compare(Request $request, string $screen): JsonResponse
     {

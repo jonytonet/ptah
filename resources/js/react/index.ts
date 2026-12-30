@@ -24,6 +24,7 @@ export { PtahCrudCalendar, PtahCrudCards, PtahCrudKanban, PtahCrudViewSwitch, us
 export { PtahCrudColumnResizer, PtahCrudColumnsMenu, PtahCrudDetailRow, PtahCrudDetailToggle, PtahCrudFormChanges, PtahCrudFormDraft, PtahCrudSaveAndNew } from './crud/extras';
 export { PtahCrudFilterBadges, PtahCrudFilterPanel, PtahCrudSearchHistory, PtahCrudUrlFilters } from './crud/filters';
 export { PtahCrudImport, PtahCrudImportButton } from './crud/import';
+export { PtahCrudCharts, PtahCrudChartsButton } from './crud/charts';
 export { PtahCrudCompare } from './crud/compare';
 export { PtahCrudAttachments, PtahCrudHistory, PtahCrudRecordButtons } from './crud/records';
 export { PtahConfirmDialog, PtahCrudModal } from './crud/modal';

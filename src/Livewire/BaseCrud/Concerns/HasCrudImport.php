@@ -234,7 +234,7 @@ trait HasCrudImport
 
         $this->importResult = ['created' => $created, 'updated' => $updated];
         $this->importStep = 4;
-        $this->cacheService->invalidateModel($this->model);
+        $this->recordsChanged();
         $this->dispatch('ptah-toast', title: trans('ptah::ui.import_done', ['created' => $created, 'updated' => $updated]), color: 'success');
     }
 

@@ -45,6 +45,7 @@ class ServerOnlyMethodTest extends TestCase
         'getPage', 'previousPage', 'nextPage', 'gotoPage', 'resetPage', 'setPage', // WithPagination
         'downloadAttachment',                                             // a download response
         'search',                                                         // SearchDropdown: its job, scoped by its own config
+        'chartsHtml',                                                     // the charts of the listing: takes nothing, and asks for the read permission
     ];
 
     #[Test]

@@ -20,6 +20,7 @@ import type {
     DashboardPage,
     Widget,
     Comparison,
+    ListingChart,
 } from './types';
 import { words } from './i18n';
 
@@ -304,6 +305,13 @@ export class PtahApi {
 
     compare(screen: string, ids: RowId[], state: Partial<ListState> = {}): Promise<Comparison> {
         return this.request('POST', this.crud(screen, '/compare'), { ids, state });
+    }
+
+    /** The charts over the listing, with its search and filters. */
+    async charts(screen: string, state: Partial<ListState> = {}): Promise<ListingChart[]> {
+        const query = toQuery({ ...state });
+
+        return (await this.request<{ data: ListingChart[] }>('GET', this.crud(screen, `/charts${query ? `?${query}` : ''}`))).data ?? [];
     }
 
     export(screen: string, format: string, state: Partial<ListState> = {}, ids: RowId[] = []): Promise<ActionResult> {

@@ -9,6 +9,7 @@ use Ptah\Enums\CrudConfigEnums;
 use Ptah\Support\ActionVisibility;
 use Ptah\Support\ColumnKeys;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingCharts;
 use Ptah\Support\ListingTabs;
 use Ptah\Support\StyleRule;
 
@@ -76,6 +77,7 @@ class JsonSchemaBuilder
                     'properties' => ['enabled' => ['type' => 'boolean', 'default' => true]],
                 ],
                 'tabs' => $this->buildTabsSchema(),
+                'charts' => $this->buildChartsSchema(),
                 'displayName' => ['type' => 'string', 'description' => 'Screen title'],
                 'actions' => $this->buildActionsSchema(),
                 'filters' => $this->buildFiltersSchema(),
@@ -490,6 +492,38 @@ class JsonSchemaBuilder
                             ],
                         ],
                     ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Build schema for the charts over the listing (1.75.0).
+     *
+     * @return array<string, mixed>
+     */
+    protected function buildChartsSchema(): array
+    {
+        return [
+            'type' => 'array',
+            'description' => 'Charts over the listing: they count its records, and a click on a bar filters it',
+            'items' => [
+                'type' => 'object',
+                'required' => ['key', 'type', 'label'],
+                'properties' => [
+                    'key' => ['type' => 'string', 'pattern' => '^[A-Za-z0-9_-]{1,40}$'],
+                    'type' => ['type' => 'string', 'enum' => ListingCharts::TYPES],
+                    'label' => ['type' => 'string'],
+                    'aggregate' => ['type' => 'string', 'enum' => ListingCharts::AGGREGATES, 'default' => 'count'],
+                    'field' => ['type' => 'string', 'description' => 'The column of sum and avg'],
+                    'format' => ['type' => 'string', 'enum' => ListingCharts::FORMATS, 'default' => 'number'],
+                    'color' => ['type' => 'string', 'enum' => ListingCharts::COLORS, 'default' => 'primary'],
+                    'date_field' => ['type' => 'string', 'description' => 'trend: the date of the bars', 'default' => 'created_at'],
+                    'group' => ['type' => 'string', 'enum' => ListingCharts::GROUPS, 'default' => 'day', 'description' => 'trend: one bar per day, week or month'],
+                    'days' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 366, 'default' => 30, 'description' => 'trend: how far back it goes'],
+                    'group_by' => ['type' => 'string', 'description' => 'breakdown: a column, or relation.column of a belongsTo'],
+                    'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 20, 'default' => 5, 'description' => 'breakdown: how many bars before "Others"'],
+                    'labels' => ['type' => 'object', 'description' => 'breakdown: value => name; without it, the options of the column'],
                 ],
             ],
         ];

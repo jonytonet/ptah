@@ -69,6 +69,7 @@ final class ScreenSummary
                 'masterDetail' => ! empty($config['masterDetail']) ? count((array) $config['masterDetail']) : null,
                 'bulkActions' => ! empty($config['bulkActions']) ? count((array) $config['bulkActions']) : null,
                 'tabs' => ! empty($config['tabs']) ? count((array) $config['tabs']) : null,
+                'charts' => ! empty($config['charts']) ? count((array) $config['charts']) : null,
                 'notifications' => ! empty($config['notifications']['rules']) ? count((array) $config['notifications']['rules']) : null,
             ], fn ($v) => $v !== null && $v !== ''),
         ];

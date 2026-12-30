@@ -14,6 +14,7 @@ use Livewire\WithPagination;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudAttachments;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudBoards;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudBulkActions;
+use Ptah\Livewire\BaseCrud\Concerns\HasCrudCharts;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudColumns;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudCompare;
 use Ptah\Livewire\BaseCrud\Concerns\HasCrudConflicts;
@@ -72,6 +73,9 @@ class BaseCrud extends Component
 
     // Bulk actions (select-all, bulk-delete, custom actions)
     use HasCrudBulkActions;
+
+    // Charts over the listing
+    use HasCrudCharts;
 
     // Column visibility and ordering
     use HasCrudColumns;
@@ -488,6 +492,7 @@ class BaseCrud extends Component
     public function handleBaseCrudUpdate(): void
     {
         // Silent refresh — no extra visual feedback
+        $this->chartsRevision++;
     }
 
     // ── Render ────────────────────────────────────────────────────────────────
@@ -605,6 +610,8 @@ class BaseCrud extends Component
             'canSelectRows' => $this->canSelectRows($effectivePerms),
             'listingTabs' => $this->listingTabs(),
             'tabCounts' => $this->tabCounts(),
+            'listingCharts' => $listingCharts = $this->listingCharts(),
+            'chartsSignature' => $listingCharts === [] || $this->chartsHidden ? '' : $this->chartsSignature(),
             'exportCfg' => $this->crudConfig['exportConfig'] ?? [],
             // Uma consulta por total: os itens (todos, para o rodape) e o mapa
             // por campo (subtotal da quebra, views do host) saem da mesma lista.
@@ -618,7 +625,8 @@ class BaseCrud extends Component
             'crudTitleSingular' => $this->humanTitle(singular: true),
             'hasActiveFilters' => ! empty($this->textFilter)
                                     || $this->search !== ''
-                                    || $this->quickDateFilter !== '',
+                                    || $this->quickDateFilter !== ''
+                                    || $this->chartFilters !== [],
             'exportOverLimit' => ! $hasGroupBy && $rows->total() > $maxExportRows,
         ]);
     }

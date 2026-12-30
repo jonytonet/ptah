@@ -71,7 +71,7 @@ trait HasCrudPreferences
                 'active' => $this->advancedSearchActive,
                 'fields' => $this->advancedSearchFields,
             ],
-            'ui' => ['actionsCollapsed' => $this->actionsCollapsed],
+            'ui' => ['actionsCollapsed' => $this->actionsCollapsed] + ($this->chartsHidden ? ['chartsHidden' => true] : []),
             'export' => null,
         ];
 
@@ -133,6 +133,7 @@ trait HasCrudPreferences
 
         // The fixed actions column folded (1.64.0).
         $this->actionsCollapsed = (bool) ($prefs['ui']['actionsCollapsed'] ?? false);
+        $this->chartsHidden = (bool) ($prefs['ui']['chartsHidden'] ?? false);
 
         // Columns
         $this->columnOrder = $prefs['columnOrder'] ?? [];

@@ -235,6 +235,7 @@ final class CrudRuntime extends BaseCrud
         $this->dateRanges = [];
         $this->dateRangeOperators = [];
         $this->quickDateFilter = '';
+        $this->chartFilters = [];
         $this->textFilter = [];
         $this->showTrashed = false;
         $this->advancedSearchActive = false;
@@ -313,6 +314,10 @@ final class CrudRuntime extends BaseCrud
             $this->selectTab($input['tab']);
         }
 
+        if (array_key_exists('charts', $input)) {
+            $this->setChartFilters(is_array($input['charts']) ? $input['charts'] : []);
+        }
+
         // toggleTrashed() refuses where the screen does not offer the trash.
         if (filter_var($input['trashed'] ?? false, FILTER_VALIDATE_BOOLEAN) && ! $this->showTrashed) {
             $this->toggleTrashed();
@@ -350,7 +355,8 @@ final class CrudRuntime extends BaseCrud
             'date_operators' => (object) $this->dateRangeOperators,
             'quick_date' => $this->quickDateFilter,
             'trashed' => $this->showTrashed,
-        ] + ($this->listingTabs() === [] ? [] : ['tab' => $this->tab]) + $this->filtersState();
+        ] + ($this->listingTabs() === [] ? [] : ['tab' => $this->tab])
+            + ($this->listingCharts() === [] ? [] : ['charts' => (object) $this->chartFilters]) + $this->filtersState();
     }
 
     /**
@@ -376,6 +382,7 @@ final class CrudRuntime extends BaseCrud
             'actions_collapsed' => $this->actionsCollapsed,
             'saved_filters' => (object) $this->savedFilters,
             'search_history' => array_values($this->searchHistory),
+            ...($this->listingCharts() === [] ? [] : ['charts_hidden' => $this->chartsHidden]),
         ];
     }
 
@@ -426,6 +433,10 @@ final class CrudRuntime extends BaseCrud
 
             if (is_bool($input['actions_collapsed'] ?? null)) {
                 $this->actionsCollapsed = $input['actions_collapsed'];
+            }
+
+            if (is_bool($input['charts_hidden'] ?? null)) {
+                $this->chartsHidden = $input['charts_hidden'];
             }
 
             if (($input['clear_search_history'] ?? false) === true) {
@@ -554,6 +565,8 @@ final class CrudRuntime extends BaseCrud
                 'confirm' => $ba['confirm'] ?? null,
             ], $this->availableBulkActions()),
             ...$this->tabsSchema(),
+            // The charts over the listing (1.75.0); their numbers come apart, after the records.
+            ...(($charts = $this->listingCharts()) === [] ? [] : ['charts' => array_map(static fn (array $chart): array => ['key' => $chart['key'], 'type' => $chart['type'], 'label' => $chart['label']], $charts)]),
             'selectable' => $this->canSelectRows($this->permissions()),
             'export' => [
                 'enabled' => ! empty($this->crudConfig['exportConfig']['enabled']) && $this->permissions()['canExport'],

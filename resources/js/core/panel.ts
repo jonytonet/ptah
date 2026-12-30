@@ -39,7 +39,37 @@ export interface PanelView {
     poll_ms?: number | null;
     /** The text of the button that runs it now. */
     action?: string | null;
+    /** The cards open: {@link fetchPanelCard}. */
+    details?: boolean;
     cards: PanelCard[];
+}
+
+/** A line of a list of a card. `detail` is technical, such as an error. */
+export interface PanelItem {
+    title: string;
+    detail?: string;
+    at?: string | null;
+}
+
+/** A time with a problem. `to` is null while it goes on. */
+export interface PanelEvent {
+    from: string;
+    to?: string | null;
+    text: string;
+    detail?: string;
+}
+
+/** What a click on a card opens. */
+export interface PanelDetail {
+    card: PanelCard;
+    /** What to do about a problem. */
+    help?: string;
+    lists: { title: string; items: PanelItem[] }[];
+    /** The problems of the last `days`, from the newest. */
+    events: PanelEvent[];
+    days: number;
+    /** The card can run by itself. */
+    runs?: boolean;
 }
 
 const path = (screen: string) => `/panels/${encodeURIComponent(screen)}`;
@@ -47,6 +77,14 @@ const path = (screen: string) => `/panels/${encodeURIComponent(screen)}`;
 export const fetchPanel = async (api: PtahApi, screen: string): Promise<PanelView> => (await api.call<{ data: PanelView }>('GET', path(screen))).data;
 
 export const runPanel = async (api: PtahApi, screen: string): Promise<PanelView> => (await api.call<{ data: PanelView }>('POST', `${path(screen)}/run`, {})).data;
+
+const cardPath = (screen: string, card: string) => `${path(screen)}/cards/${encodeURIComponent(card)}`;
+
+export const fetchPanelCard = async (api: PtahApi, screen: string, card: string): Promise<PanelDetail> =>
+    (await api.call<{ data: PanelDetail }>('GET', cardPath(screen, card))).data;
+
+export const runPanelCard = async (api: PtahApi, screen: string, card: string): Promise<PanelDetail> =>
+    (await api.call<{ data: PanelDetail }>('POST', `${cardPath(screen, card)}/run`, {})).data;
 
 /** The cards that need somebody, which come first and larger, and the others. */
 export function splitCards(cards: PanelCard[]): { urgent: PanelCard[]; others: PanelCard[] } {
@@ -67,6 +105,20 @@ const en = {
     retry: 'Try again',
     noAnswer: 'Not checked',
     history: 'History: :total periods, :bad with a problem',
+    open: 'See the history',
+    openProblem: 'See the reason and the history',
+    loading: 'Loading…',
+    cardError: 'The history did not load. Try again.',
+    solve: 'What to do',
+    prevent: 'If there is a problem',
+    day: 'Last 24 hours',
+    pick: 'Choose a bar to see what happened in that half hour.',
+    events: 'Problems in the last :days days',
+    noEvents: 'No problem in this period.',
+    ongoing: 'still going on',
+    lasted: 'lasted :time',
+    solved: 'solved :when',
+    runCard: 'Check only this',
     tones: { success: 'Well', warn: 'Attention', danger: 'Problem', primary: 'Information', none: 'Not checked' } as Record<PanelTone, string>,
 };
 
@@ -84,6 +136,20 @@ const ptBR: PanelWords = {
     retry: 'Tentar de novo',
     noAnswer: 'Sem verificação',
     history: 'Histórico: :total períodos, :bad com problema',
+    open: 'Ver o histórico',
+    openProblem: 'Ver o motivo e o histórico',
+    loading: 'Carregando…',
+    cardError: 'O histórico não carregou. Tente de novo.',
+    solve: 'Como resolver',
+    prevent: 'Se der problema',
+    day: 'Últimas 24 horas',
+    pick: 'Escolha uma barra para ver o que aconteceu naquela meia hora.',
+    events: 'Problemas nos últimos :days dias',
+    noEvents: 'Nenhum problema nesse período.',
+    ongoing: 'em andamento',
+    lasted: 'durou :time',
+    solved: 'resolvido em :when',
+    runCard: 'Verificar só este item',
     tones: { success: 'Tudo certo', warn: 'Atenção', danger: 'Problema', primary: 'Informação', none: 'Sem verificação' },
 };
 
@@ -130,3 +196,28 @@ export function historyText(marks: PanelMark[], locale?: string | null): string 
 
 /** The left end of the history: "24 hours ago". */
 export const historyStart = (marks: PanelMark[], locale?: string | null, now = Date.now()): string => (marks.length > 0 ? timeAgo(marks[0].from, locale, now) : '');
+
+/** For how long: "40 min", "3 h 10 min", "2 d 4 h". */
+export function lasted(from: string, to: string): string {
+    const minutes = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
+    const [days, hours, rest] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];
+    const parts = days > 0 ? [`${days} d`, hours && `${hours} h`] : [hours && `${hours} h`, rest && `${rest} min`];
+
+    return parts.filter(Boolean).join(' ');
+}
+
+/** When an event was: "12/30/26, 5:34 AM · lasted 40 min". */
+export function eventText(event: PanelEvent, locale?: string | null): string {
+    const t = panelWords(locale);
+    const when = localTime(event.from, locale);
+
+    return event.to ? `${when} · ${t.lasted.replace(':time', lasted(event.from, event.to))} · ${t.solved.replace(':when', localTime(event.to, locale))}` : `${when} · ${t.ongoing}`;
+}
+
+/** What a mark says, with the reasons of the problems of that time. */
+export function markReason(mark: PanelMark, events: PanelEvent[], locale?: string | null): string {
+    const bad = mark.tone === 'danger' || mark.tone === 'warn';
+    const reasons = bad ? events.filter((event) => event.from < mark.to && (!event.to || event.to >= mark.from)).map((event) => event.text) : [];
+
+    return [markText(mark, locale), ...new Set(reasons)].filter(Boolean).join(' · ');
+}

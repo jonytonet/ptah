@@ -2,6 +2,7 @@
 
 namespace Ptah\Commands\Config\Formatters;
 
+use Ptah\Support\ListingCharts;
 use Ptah\Support\ListingTabs;
 use Ptah\Support\StyleRule;
 use Symfony\Component\Console\Formatter\OutputFormatter;
@@ -40,7 +41,8 @@ class TableFormatter
         $this->formatFilters($fields, (array) ($config['customFilters'] ?? []));
         $this->formatStyles((array) ($config['contitionStyles'] ?? $config['conditionStyles'] ?? $config['customRowStyles'] ?? []));
         $this->formatJoins((array) ($config['joins'] ?? $config['leftJoins'] ?? []));
-        $this->formatTabs($config['tabs'] ?? null);
+        $this->formatLines('TABS', ListingTabs::toText($config['tabs'] ?? null));
+        $this->formatLines('CHARTS', ListingCharts::toText($config['charts'] ?? null));
         $this->formatPermissions($config);
     }
 
@@ -211,15 +213,15 @@ class TableFormatter
         $table->render();
     }
 
-    /** The tabs, each as `--tab=` takes it. */
-    protected function formatTabs(mixed $tabs): void
+    /** The tabs and the charts, each as `--tab=` and `--chart=` take it. */
+    private function formatLines(string $title, string $text): void
     {
-        if (($text = ListingTabs::toText($tabs)) === '') {
+        if ($text === '') {
             return;
         }
 
         $lines = explode("\n", $text);
-        $this->output->writeln("\n<fg=green;options=bold>=== TABS (".count($lines).') ===</>');
+        $this->output->writeln("\n<fg=green;options=bold>=== {$title} (".count($lines).') ===</>');
         foreach ($lines as $line) {
             $this->output->writeln('  '.OutputFormatter::escape($line));
         }

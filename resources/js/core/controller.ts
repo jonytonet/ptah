@@ -9,6 +9,7 @@ import type {
     Field,
     FieldConflict,
     FormPayload,
+    ListingChart,
     ListState,
     LookupItem,
     Message,
@@ -78,6 +79,8 @@ export interface CrudState {
     breaks: GroupBreak[];
     /** How many records each tab lists (`tabs`); "All" is the empty key. */
     tabCounts: Record<string, number>;
+    /** The charts over the listing; null until they arrive, which is after the records. */
+    charts: ListingChart[] | null;
     list: ListState;
     preferences: Preferences | null;
     /** A listing request is in flight (the first load is `status: loading`). */
@@ -171,6 +174,7 @@ export class CrudController {
             totals: [],
             breaks: [],
             tabCounts: {},
+            charts: null,
             list: emptyList(),
             preferences: null,
             busy: false,
@@ -283,6 +287,7 @@ export class CrudController {
             if (this.fromSnapshot && request !== this.requests) {
                 this.fromSnapshot = false;
                 this.set({ schema, preferences: schema.preferences });
+                void this.loadCharts();
 
                 return;
             }
@@ -301,6 +306,7 @@ export class CrudController {
             });
             this.keep();
             this.say(listing.messages);
+            void this.loadCharts();
         } catch (error) {
             if (this.fromSnapshot) {
                 // Never the kept rows of a screen the server now refuses.
@@ -309,7 +315,7 @@ export class CrudController {
                 if ([401, 403, 404, 419].includes(status)) {
                     dropSnapshot(this.screen);
                 }
-                this.set({ status: 'loading', schema: null, preferences: null, rows: [], meta: null, totals: [], breaks: [], tabCounts: {}, list: emptyList(), selection: [] });
+                this.set({ status: 'loading', schema: null, preferences: null, rows: [], meta: null, totals: [], breaks: [], tabCounts: {}, charts: null, list: emptyList(), selection: [] });
             }
             this.fail(error);
         }
@@ -332,6 +338,7 @@ export class CrudController {
             operators: map<string>(state.operators),
             date_ranges: map<string>(state.date_ranges),
             date_operators: map<string>(state.date_operators),
+            ...(state.charts === undefined ? {} : { charts: map<string>(state.charts) }),
         };
     }
 
@@ -349,8 +356,10 @@ export class CrudController {
     }
 
     /** Fetches the listing for the current state. Only the last request in flight counts. */
-    async reload(options: { silent?: boolean } = {}): Promise<void> {
+    /** `charts: false`: the records are the same, in another order or on another page. */
+    async reload(options: { silent?: boolean; charts?: boolean } = {}): Promise<void> {
         const request = ++this.requests;
+        this.chartsStale ||= options.charts !== false;
         // Silent: a refresh nobody asked for (a websocket event) does not dim the screen.
         if (!options.silent) {
             this.set({ busy: true });
@@ -376,6 +385,9 @@ export class CrudController {
             });
             this.keep();
             this.say(listing.messages);
+            if (this.chartsStale) {
+                void this.loadCharts();
+            }
         } catch (error) {
             if (request === this.requests) {
                 this.fail(error);
@@ -386,7 +398,72 @@ export class CrudController {
     private change(patch: Partial<ListState>, keepPage = false): Promise<void> {
         this.set({ list: { ...this.state.list, ...patch, ...(keepPage ? {} : { page: patch.page ?? 1 }) } });
 
-        return this.reload();
+        return this.reload({ charts: Object.keys(patch).some((key) => !['page', 'per_page', 'sort', 'direction'].includes(key)) });
+    }
+
+    // ── Charts over the listing ─────────────────────────────────────────────
+
+    private chartRequests = 0;
+    /** The records changed since the charts were asked: a click on a page may answer before the filter that came first. */
+    private chartsStale = false;
+
+    /** Whether the charts are on the screen: the config has some, and the person did not hide them. */
+    get chartsShown(): boolean {
+        return (this.state.schema?.charts?.length ?? 0) > 0 && this.state.preferences?.charts_hidden !== true;
+    }
+
+    /** Asked after the records, so that a slow chart does not hold them. */
+    private async loadCharts(): Promise<void> {
+        if (!this.chartsShown) {
+            return;
+        }
+        const request = ++this.chartRequests;
+        this.chartsStale = false;
+        try {
+            const charts = await this.api.charts(this.screen, this.state.list);
+            if (request === this.chartRequests) {
+                this.set({ charts });
+            }
+        } catch {
+            // Without the charts the listing still works: the names stay, and no numbers of another filter.
+            if (request === this.chartRequests) {
+                this.set({ charts: (this.state.schema?.charts ?? []).map((chart) => ({ ...chart, error: words().error })) });
+            }
+        }
+    }
+
+    /** A click on a bar: filters by it, or takes the filter off when it is the one on. */
+    selectChart(key: string, value: string): Promise<void> {
+        const charts = { ...(this.state.list.charts ?? {}) };
+        if (charts[key] === value) {
+            delete charts[key];
+        } else {
+            charts[key] = value;
+        }
+        this.set({ selection: [] });
+
+        return this.change({ charts });
+    }
+
+    /** Shows or hides the charts, and keeps the choice. A filter of a chart nobody sees goes off. */
+    async setChartsHidden(hidden: boolean): Promise<void> {
+        const before = this.state.preferences;
+        if (before) {
+            this.set({ preferences: { ...before, charts_hidden: hidden } });
+        }
+        if (hidden && Object.keys(this.state.list.charts ?? {}).length > 0) {
+            void this.change({ charts: {} });
+        } else if (!hidden) {
+            void this.loadCharts();
+        }
+        try {
+            await this.api.updatePreferences(this.screen, { charts_hidden: hidden });
+        } catch (error) {
+            if (before) {
+                this.set({ preferences: before });
+            }
+            this.fail(error);
+        }
     }
 
     // ── Listing ─────────────────────────────────────────────────────────────
@@ -464,7 +541,7 @@ export class CrudController {
     }
 
     clearFilters(): Promise<void> {
-        return this.change({ search: '', filters: {}, operators: {}, date_ranges: {}, date_operators: {}, quick_date: '' });
+        return this.change({ search: '', filters: {}, operators: {}, date_ranges: {}, date_operators: {}, quick_date: '', ...(this.state.list.charts ? { charts: {} } : {}) });
     }
 
     /** Opens a tab of the listing ('' is "All"). The address keeps it, so the page can be shared or reloaded. */
@@ -509,7 +586,8 @@ export class CrudController {
             Object.keys(date_ranges).length > 0 ||
             quick_date !== '' ||
             (extra.advanced?.length ?? 0) > 0 ||
-            Object.keys(extra.f ?? {}).length > 0
+            Object.keys(extra.f ?? {}).length > 0 ||
+            Object.keys(this.state.list.charts ?? {}).length > 0
         );
     }
 

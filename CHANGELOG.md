@@ -9,6 +9,20 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Charts over the listing.** `charts` in the configuration of a screen draws bars per day, week, or month (`trend`), or
+  per value of a column (`breakdown`), with a count, a sum, or an average. They count what the listing shows, with its
+  search, filters, tab, company, and permissions. A click on a bar filters the listing and the other charts, and
+  another click takes the filter off. They load after the records, and each person may hide them. In Livewire, React,
+  and Vue. From the command line: `ptah:config Order --chart="status:type=breakdown:label=By status:group_by=status"`.
+  See [Charts over the listing](docs/BaseCrud.md#charts-over-the-listing).
+
+### Fixed
+
+- **A `breakdown` of the dashboard over a true or false column** had a bar without a name on PostgreSQL.
+- Two bars of a `breakdown` with the same value could change places at each visit.
+
 ## [1.74.4] - 2026-12-30
 
 ### Changed

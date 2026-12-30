@@ -120,7 +120,7 @@ trait HasCrudBulkActions
                     ->whereIn($keyName, $this->selectedRows)
                     ->each(fn ($record) => $record->restore());
             });
-            $this->cacheService->invalidateModel($this->model);
+            $this->recordsChanged();
             $this->updateTrashedCount();
         }
 
@@ -190,7 +190,7 @@ trait HasCrudBulkActions
             }
 
             if ($deleted > 0) {
-                $this->cacheService->invalidateModel($this->model);
+                $this->recordsChanged();
                 $this->updateTrashedCount();
             }
         }
@@ -350,6 +350,6 @@ trait HasCrudBulkActions
         $this->selectedRows = [];
         $this->selectAll = false;
         $this->bulkActionInProgress = false;
-        $this->cacheService->invalidateModel($this->model);
+        $this->recordsChanged();
     }
 }

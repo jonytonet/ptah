@@ -22,6 +22,7 @@ use Ptah\Exceptions\ConfigValidationException;
 use Ptah\Services\Validation\ConfigSchemaValidator;
 use Ptah\Services\Validation\Formatters\CliErrorFormatter;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingCharts;
 use Ptah\Support\ListingTabs;
 use Ptah\Support\ModelKey;
 use Ptah\Support\SelectOptions;
@@ -40,6 +41,7 @@ class ConfigCommand extends Command
                             {--style=* : Add style rule: field:operator:value:css}
                             {--join=* : Add table join: type:table:on:select=field1,field2}
                             {--tab=* : Add/replace a tab over the listing: key:label=Label:color=danger:where=field = value;other IN a,b}
+                            {--chart=* : Add/replace a chart over the listing: key:type=breakdown:label=Label:group_by=field, or key:type=trend:aggregate=sum:field=total:group=month:days=365}
                             {--set=* : Set general config: key=value}
                             {--permission=* : Set permission: action=permission}
                             {--list : List current configuration}
@@ -50,7 +52,7 @@ class ConfigCommand extends Command
                             {--route= : Route path to scope this config (empty = global/default)}
                             {--force : No effect (kept so existing scripts do not break)}
                             {--dry-run : Show what would be changed without saving}
-                            {--only=* : Process only these sections, comma-separated or repeated (columns,actions,filters,styles,joins,tabs,general,permissions)}
+                            {--only=* : Process only these sections, comma-separated or repeated (columns,actions,filters,styles,joins,tabs,charts,general,permissions)}
                             {--skip=* : Skip these sections, comma-separated or repeated}';
 
     /**
@@ -157,6 +159,7 @@ class ConfigCommand extends Command
             || $this->option('style')
             || $this->option('join')
             || $this->option('tab')
+            || $this->option('chart')
             || $this->option('set')
             || $this->option('permission');
 
@@ -442,6 +445,20 @@ class ConfigCommand extends Command
             }
         }
 
+        // Process charts: the same key again replaces the chart
+        if (in_array('charts', $sections) && $this->option('chart')) {
+            $this->info('Processing charts...');
+            foreach ($this->option('chart') as $line) {
+                $chart = ListingCharts::fromLine($line);
+                if (($problem = ListingCharts::problem($chart)) !== null) {
+                    throw new \InvalidArgumentException("--chart \"{$line}\": {$problem}.");
+                }
+                $charts = array_column(is_array($this->config['charts'] ?? null) ? $this->config['charts'] : [], null, 'key');
+                $charts[$chart['key']] = $chart;
+                $this->config['charts'] = array_values($charts);
+            }
+        }
+
         // Process general settings
         if (in_array('general', $sections) && $this->option('set')) {
             $this->info('Processing general settings...');
@@ -666,7 +683,7 @@ class ConfigCommand extends Command
      */
     protected function getSectionsToProcess(): array
     {
-        $all = ['columns', 'actions', 'filters', 'styles', 'joins', 'tabs', 'general', 'permissions'];
+        $all = ['columns', 'actions', 'filters', 'styles', 'joins', 'tabs', 'charts', 'general', 'permissions'];
 
         // 1.50.0: `--only=columns,actions` was one value, 'columns,actions',
         // that matched no section — nothing was processed and the command still
@@ -909,6 +926,9 @@ class ConfigCommand extends Command
         $this->line('- Joins: '.count($this->config['joins'] ?? []));
         if (! empty($this->config['tabs'])) {
             $this->line('- Tabs: '.count($this->config['tabs']));
+        }
+        if (! empty($this->config['charts'])) {
+            $this->line('- Charts: '.count($this->config['charts']));
         }
         $this->newLine();
     }

@@ -22,6 +22,7 @@ use Ptah\Services\Validation\ConfigSchemaValidator;
 use Ptah\Support\ColumnKeys;
 use Ptah\Support\CrudHookTarget;
 use Ptah\Support\FilterRule;
+use Ptah\Support\ListingCharts;
 use Ptah\Support\ListingTabs;
 use Ptah\Support\ModelKey;
 use Ptah\Support\SearchDropdownMask;
@@ -292,6 +293,15 @@ class ConfigDoctorCommand extends Command
                 if (($problem = ListingTabs::problem($tab)) !== null) {
                     $key = is_array($tab) && is_string($tab['key'] ?? null) ? $tab['key'] : '?';
                     $this->line("🔴 <fg=red>tab not shown</> [{$label}] '{$key}': {$problem}");
+                    $errors++;
+                }
+            }
+
+            // 4e. So is a chart.
+            foreach (is_array($config['charts'] ?? null) ? $config['charts'] : [] as $chart) {
+                if (($problem = ListingCharts::problem($chart)) !== null) {
+                    $key = is_array($chart) && is_string($chart['key'] ?? null) ? $chart['key'] : '?';
+                    $this->line("🔴 <fg=red>chart not shown</> [{$label}] '{$key}': {$problem}");
                     $errors++;
                 }
             }

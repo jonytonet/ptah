@@ -85,6 +85,7 @@ All under `/{prefix}/crud`, named `ptah.api.crud.*`.
 | `POST` | `/{screen}/{id}/duplicate` | A record copied into a new form — nothing is saved |
 | `GET`/`POST` | `/{screen}/lookup/{field}` | Options of a searchdropdown — `q`, `context` (the form so far, for cascades), `filter=1` for the filter panel |
 | `POST` | `/{screen}/bulk` | A bulk action — body `{"action", "ids", "state"}`; `delete`, `restore`, `force-delete` or a configured action |
+| `GET` | `/{screen}/charts` | The charts over the listing (1.75.0), for the state in the query; answers `data`, one entry per chart, with `points` or `items`. Each bar has a `filter`, which goes back as `charts[key]`. 404 on a screen without charts |
 | `POST` | `/{screen}/compare` | 2 to 10 records side by side (1.73.0) — body `{"ids", "state"}`; answers `records` and `fields` (`field`, `label`, `same`, `cells`). 403 unless the screen has `compare` on, 422 when the ids are not 2 to 10 records of the listing |
 | `POST` | `/{screen}/export` | Export or print — body `{"format": "excel"\|"pdf"\|"print", "state", "ids"?}`; answers a one-time `url` |
 | `GET` | `/{screen}/preferences` | The user's choices for this screen |

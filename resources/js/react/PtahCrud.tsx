@@ -38,6 +38,7 @@ import { canCompare, COMPARE_MAX, COMPARE_MIN } from '../core/crud/compare';
 import { useDialogDrag } from './drag';
 import { modalButton } from '../core/crud/form';
 import { PtahCrudImport, PtahCrudImportButton } from './crud/import';
+import { PtahCrudCharts, PtahCrudChartsButton } from './crud/charts';
 import { PtahCrudCompare } from './crud/compare';
 import { PtahCrudAttachments, PtahCrudHistory } from './crud/records';
 import { useFloating } from './float';
@@ -215,6 +216,7 @@ export function PtahCrud({ screen, locale, title, toolbar, controller, ...option
                 ) : (
                     <PtahCrudFilterPanel crud={crud} locale={locale} />
                 ))}
+            <PtahCrudCharts crud={crud} state={state} w={w} />
             <div className="pc-loadbar" aria-hidden="true">
                 {state.busy && <span />}
             </div>
@@ -371,6 +373,7 @@ function Toolbar({ crud, state, w, title, extra, locale, searchRef, showFilters,
                             <span className="pc-tbtn-label">{trashed ? w.back : w.trash}</span>
                         </button>
                     )}
+                    <PtahCrudChartsButton crud={crud} state={state} w={w} />
                     <PtahCrudImportButton crud={crud} locale={locale} />
                     {schema.export.enabled && <ExportMenu crud={crud} w={w} formats={schema.export.formats} />}
                     <PtahCrudColumnsMenu crud={crud} locale={locale} />
