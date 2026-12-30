@@ -6,7 +6,7 @@
 import { defineComponent, h, ref } from 'vue';
 import type { PropType, VNode } from 'vue';
 import type { CrudController, CrudState, ListingChart } from '../../core';
-import { barAt, barSize, chartBars, chartChips, chartColor, chartFilter } from '../../core/crud/charts';
+import { areaPoints, barAt, barSize, chartBars, chartChips, chartColor, chartFilter, chartSlices, linePoints } from '../../core/crud/charts';
 import type { ChartBar } from '../../core/crud/charts';
 import { fillWords } from '../../core/crud/screen';
 import type { ScreenWords } from '../../core/crud/screen';
@@ -58,8 +58,7 @@ const Trend = defineComponent({
             const stop = Math.min(at.value ?? (on >= 0 ? on : bars.length - 1), bars.length - 1);
             const read = at.value ?? (on >= 0 ? on : null);
 
-            return [
-                h(
+            const columns = h(
                     'div',
                     { class: 'pc-chart-bars', onMouseleave: () => (at.value = null) },
                     bars.map((bar, index) =>
@@ -87,7 +86,18 @@ const Trend = defineComponent({
                             [h('span', { style: { height: `${barSize(bar.value, chart.max)}%` } })],
                         ),
                     ),
-                ),
+                );
+
+            return [
+                chart.style === 'line' || chart.style === 'area'
+                    ? h('div', { class: 'pc-chart-plot', 'data-dots': bars.length <= 14 }, [
+                          h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', 'data-faded': selected !== null }, [
+                              chart.style === 'area' ? h('polygon', { points: areaPoints(bars, chart.max) }) : null,
+                              h('polyline', { points: linePoints(bars, chart.max) }),
+                          ]),
+                          columns,
+                      ])
+                    : columns,
                 h('div', { class: 'pc-chart-axis' }, [
                     h('span', bars[0]?.label),
                     read !== null && bars[read] ? h('span', { class: 'pc-chart-read' }, [`${bars[read].label}: `, h('b', bars[read].display)]) : null,
@@ -104,15 +114,40 @@ export const PtahCrudCharts = defineComponent({
     setup(props) {
         const numbers = ref(false);
 
-        const row = (bar: ChartBar, chart: ListingChart, selected: string | null, pick: (bar: ChartBar) => void): VNode => {
-            const body = [
-                h('span', { class: 'pc-chart-row-head' }, [h('span', bar.label), h('span', bar.display)]),
-                h('span', { class: 'pc-chart-track', 'aria-hidden': 'true' }, [h('span', { style: { width: `${barSize(bar.value, chart.max)}%` } })]),
-            ];
+        const track = (bar: ChartBar, chart: ListingChart): VNode[] => [
+            h('span', { class: 'pc-chart-row-head' }, [h('span', bar.label), h('span', bar.display)]),
+            h('span', { class: 'pc-chart-track', 'aria-hidden': 'true' }, [h('span', { style: { width: `${barSize(bar.value, chart.max)}%` } })]),
+        ];
 
+        const row = (bar: ChartBar, selected: string | null, pick: (bar: ChartBar) => void, body: VNode[]): VNode => {
             return bar.filter === null
                 ? h('div', { class: 'pc-chart-row pc-chart-row--others', 'data-faded': selected !== null }, body)
                 : h('button', { type: 'button', class: 'pc-chart-row', 'aria-pressed': bar.filter === selected, 'data-faded': selected !== null && bar.filter !== selected, onClick: () => pick(bar) }, body);
+        };
+
+        /** The parts of the whole. The mouse may use the slices; the keyboard and a screen reader use the list. */
+        const donut = (bars: ChartBar[], selected: string | null, pick: (bar: ChartBar) => void): VNode => {
+            const slices = chartSlices(bars);
+
+            return h('div', { class: 'pc-chart-donut' }, [
+                h('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' }, [
+                    h('circle', { class: 'pc-chart-ring', cx: 20, cy: 20, r: 15.9155 }),
+                    slices.map(({ bar, share, dash, offset, color }, at) =>
+                        bar.value > 0
+                            ? h(
+                                  'circle',
+                                  { key: at, cx: 20, cy: 20, r: 15.9155, pathLength: 100, 'stroke-dasharray': dash, 'stroke-dashoffset': offset, style: { stroke: color }, 'data-pick': bar.filter !== null, 'data-faded': selected !== null && bar.filter !== selected, onClick: () => pick(bar) },
+                                  [h('title', `${bar.label}: ${bar.display} (${share})`)],
+                              )
+                            : null,
+                    ),
+                ]),
+                h(
+                    'ul',
+                    { class: 'pc-chart-rows' },
+                    slices.map(({ bar, share, color }, at) => h('li', { key: at }, [row(bar, selected, pick, [h('span', { class: 'pc-chart-row-head' }, [h('i', { style: { background: color } }), h('span', bar.label), h('span', bar.display), h('small', share)])])])),
+                ),
+            ]);
         };
 
         const card = (chart: ListingChart, index: number): VNode => {
@@ -147,10 +182,12 @@ export const PtahCrudCharts = defineComponent({
 
                 return trend
                     ? h(Trend, { chart, bars, selected, onPick: pick })
-                    : h(
+                    : chart.style === 'donut'
+                      ? donut(bars, selected, pick)
+                      : h(
                           'ul',
                           { class: 'pc-chart-rows' },
-                          bars.map((bar, at) => h('li', { key: at }, [row(bar, chart, selected, pick)])),
+                          bars.map((bar, at) => h('li', { key: at }, [row(bar, selected, pick, track(bar, chart))])),
                       );
             };
 

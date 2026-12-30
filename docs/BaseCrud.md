@@ -1104,7 +1104,7 @@ Since 1.75.0. `charts` draws charts over the listing. They count what the listin
 "charts": [
   {"key": "month", "type": "trend", "label": "Revenue", "aggregate": "sum", "field": "total",
    "format": "money", "date_field": "issued_at", "group": "month", "days": 365},
-  {"key": "status", "type": "breakdown", "label": "By status", "group_by": "status"},
+  {"key": "status", "type": "breakdown", "style": "donut", "label": "By status", "group_by": "status"},
   {"key": "customer", "type": "breakdown", "label": "Best customers", "aggregate": "sum", "field": "total",
    "format": "money", "group_by": "customer.name", "limit": 5}
 ]
@@ -1114,6 +1114,7 @@ Since 1.75.0. `charts` draws charts over the listing. They count what the listin
 |---|---|
 | `key` | Letters, digits, `-` and `_` |
 | `type` | `trend` (one bar per day, week, or month) or `breakdown` (one bar per value of a column) |
+| `style` | How it is drawn. A `trend`: `bar` (default), `line`, or `area`. A `breakdown`: `bar` (default) or `donut` |
 | `label` | The title |
 | `aggregate`, `field` | `count` (default), or `sum` and `avg` of a column. A money column in cents is shown in reais |
 | `format` | `number` (default), `money`, `percent` |
@@ -1122,6 +1123,9 @@ Since 1.75.0. `charts` draws charts over the listing. They count what the listin
 | `group_by`, `limit` | Of a `breakdown`: a column, or `relation.column` of a `belongsTo`; and how many bars come before "Others" (default 5, up to 20) |
 | `labels` | Of a `breakdown`: `{"open": "Open"}`. Without it, the options of the column name the bars |
 
+- `line` and `area` read better than bars with many days. A `donut` shows the part of each in the whole, with the
+  percentage, so it takes `count` or `sum`, never `avg`; above 6 slices, bars are easier to read. The click, "See
+  numbers", and the keyboard work the same in every style.
 - They follow the search, the filters, the tab, the trash, the company, and the scope of the screen.
 - A click on a bar filters the listing and the other charts. Another click takes the filter off, and so does
   "Clear filters". Totals, exports, kanban, and calendar follow it too. It is not kept for the next visit.
@@ -1136,11 +1140,11 @@ From the command line, one `--chart=` per chart (the same key again replaces it)
 
 ```bash
 php artisan ptah:config Order \
-  --chart="month:type=trend:label=Revenue:aggregate=sum:field=total:format=money:date_field=issued_at:group=month:days=365" \
+  --chart="month:type=trend:style=area:label=Revenue:aggregate=sum:field=total:format=money:date_field=issued_at:group=month:days=365" \
   --chart="status:type=breakdown:label=By status:group_by=status:labels=open=Open;paid=Paid"
 ```
 
-In the headless API, the schema brings `charts` (`key`, `type`, `label`), and `GET /crud/{screen}/charts` takes the
+In the headless API, the schema brings `charts` (`key`, `type`, `style`, `label`), and `GET /crud/{screen}/charts` takes the
 state of the listing and answers the bars. Each has a `filter`, which goes back as `charts[status]==open`.
 Without `charts` in the config, none of these keys exists.
 

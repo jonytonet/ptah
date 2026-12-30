@@ -61,3 +61,50 @@ export function chartChips(charts: ListingChart[], list: Pick<ListState, 'charts
 
 /** The dark amber of the texts reads as brown in a bar: a bar takes a lighter one. Undefined: the colour of the widgets. */
 export const chartColor = (color?: string): string | undefined => (color === 'warn' ? 'color-mix(in srgb, var(--color-warn, #f59e0b) 60%, var(--ptah-warn-strong))' : undefined);
+
+/** The points of a line, each over the middle of its bar, in a box of 100 by 100. */
+export const linePoints = (bars: ChartBar[], max: unknown): string => bars.map((bar, index) => `${round((100 * (index + 0.5)) / bars.length)},${round(100 - barSize(bar.value, max))}`).join(' ');
+
+/** The same line, closed on the base: what an area fills. */
+export function areaPoints(bars: ChartBar[], max: unknown): string {
+    const half = round(50 / bars.length);
+
+    return `${half},100 ${linePoints(bars, max)} ${round(100 - half)},100`;
+}
+
+/** A slice of a donut: `dash` and `offset` are of a circle with 100 of length. */
+export interface ChartSlice {
+    bar: ChartBar;
+    /** Its part of the whole, as text. */
+    share: string;
+    dash: string;
+    offset: number;
+    color: string;
+}
+
+/** From the colour of the chart to a lighter one, in the order of the bars; "Others" is grey. A negative value has no slice. */
+export function chartSlices(bars: ChartBar[]): ChartSlice[] {
+    const sum = bars.reduce((total, bar) => total + Math.max(0, bar.value), 0);
+    const named = bars.filter((bar) => !bar.others).length;
+    const gap = bars.filter((bar) => bar.value > 0).length > 1 ? 0.8 : 0;
+    let start = 0;
+
+    return bars.map((bar, index) => {
+        const size = sum > 0 ? (100 * Math.max(0, bar.value)) / sum : 0;
+        const drawn = Math.max(size - gap, size / 2);
+        const slice = {
+            bar,
+            share: size > 0 && size < 1 ? '<1%' : `${Math.round(size)}%`,
+            dash: `${round(drawn)} ${round(100 - drawn)}`,
+            offset: round(25 - start),
+            color: bar.others ? 'var(--pc-line-field)' : `color-mix(in srgb, var(--pc-chart) ${Math.round(100 - (60 * index) / Math.max(1, named - 1))}%, var(--pc-bg))`,
+        };
+        start += size;
+
+        return slice;
+    });
+}
+
+function round(value: number): number {
+    return Math.round(value * 100) / 100;
+}

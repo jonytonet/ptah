@@ -4,7 +4,7 @@
  */
 import { useId, useState } from 'react';
 import type { CrudController, CrudState, ListingChart } from '../../core';
-import { barAt, barSize, chartBars, chartChips, chartColor, chartFilter } from '../../core/crud/charts';
+import { areaPoints, barAt, barSize, chartBars, chartChips, chartColor, chartFilter, chartSlices, linePoints } from '../../core/crud/charts';
 import type { ChartBar } from '../../core/crud/charts';
 import { fillWords } from '../../core/crud/screen';
 import type { ScreenWords } from '../../core/crud/screen';
@@ -101,6 +101,8 @@ function Chart({ crud, chart, loading, numbers, selected, w }: { crud: CrudContr
                 </div>
             ) : trend ? (
                 <Trend chart={chart} bars={bars} selected={selected} pick={pick} />
+            ) : chart.style === 'donut' ? (
+                <Donut bars={bars} selected={selected} pick={pick} />
             ) : (
                 <ul className="pc-chart-rows">
                     {bars.map((bar, index) => {
@@ -136,6 +138,52 @@ function Chart({ crud, chart, loading, numbers, selected, w }: { crud: CrudContr
     );
 }
 
+/** The parts of the whole. The mouse may use the slices; the keyboard and a screen reader use the list. */
+function Donut({ bars, selected, pick }: { bars: ChartBar[]; selected: string | null; pick: (bar: ChartBar) => void }) {
+    const slices = chartSlices(bars);
+
+    return (
+        <div className="pc-chart-donut">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+                <circle className="pc-chart-ring" cx="20" cy="20" r="15.9155" />
+                {slices.map(({ bar, share, dash, offset, color }, index) =>
+                    bar.value > 0 ? (
+                        <circle key={index} cx="20" cy="20" r="15.9155" pathLength={100} strokeDasharray={dash} strokeDashoffset={offset} style={{ stroke: color }} data-pick={bar.filter !== null} data-faded={selected !== null && bar.filter !== selected} onClick={() => pick(bar)}>
+                            <title>{`${bar.label}: ${bar.display} (${share})`}</title>
+                        </circle>
+                    ) : null,
+                )}
+            </svg>
+            <ul className="pc-chart-rows">
+                {slices.map(({ bar, share, color }, index) => {
+                    const body = (
+                        <span className="pc-chart-row-head">
+                            <i style={{ background: color }} />
+                            <span>{bar.label}</span>
+                            <span>{bar.display}</span>
+                            <small>{share}</small>
+                        </span>
+                    );
+
+                    return (
+                        <li key={index}>
+                            {bar.filter === null ? (
+                                <div className="pc-chart-row pc-chart-row--others" data-faded={selected !== null}>
+                                    {body}
+                                </div>
+                            ) : (
+                                <button type="button" className="pc-chart-row" aria-pressed={bar.filter === selected} data-faded={selected !== null && bar.filter !== selected} onClick={() => pick(bar)}>
+                                    {body}
+                                </button>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+}
+
 /** The bars over the time. One stop of Tab, and the arrows move between them. */
 function Trend({ chart, bars, selected, pick }: { chart: ListingChart; bars: ChartBar[]; selected: string | null; pick: (bar: ChartBar) => void }) {
     const on = bars.findIndex((bar) => bar.filter === selected);
@@ -143,33 +191,48 @@ function Trend({ chart, bars, selected, pick }: { chart: ListingChart; bars: Cha
     const stop = Math.min(at ?? (on >= 0 ? on : bars.length - 1), bars.length - 1);
     const read = at ?? (on >= 0 ? on : null);
 
+    const line = chart.style === 'line' || chart.style === 'area';
+    const columns = (
+        <div className="pc-chart-bars" onMouseLeave={() => setAt(null)}>
+            {bars.map((bar, index) => (
+                <button
+                    key={index}
+                    type="button"
+                    tabIndex={index === stop ? 0 : -1}
+                    aria-label={`${bar.label}: ${bar.display}`}
+                    aria-pressed={bar.filter !== null && bar.filter === selected}
+                    data-faded={selected !== null && bar.filter !== selected}
+                    onMouseEnter={() => setAt(index)}
+                    onFocus={() => setAt(index)}
+                    onBlur={() => setAt(null)}
+                    onClick={() => pick(bar)}
+                    onKeyDown={(event) => {
+                        const next = barAt(event.key, index, bars.length);
+                        if (next !== null) {
+                            event.preventDefault();
+                            (event.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+                        }
+                    }}
+                >
+                    <span style={{ height: `${barSize(bar.value, chart.max)}%` }} />
+                </button>
+            ))}
+        </div>
+    );
+
     return (
         <>
-            <div className="pc-chart-bars" onMouseLeave={() => setAt(null)}>
-                {bars.map((bar, index) => (
-                    <button
-                        key={index}
-                        type="button"
-                        tabIndex={index === stop ? 0 : -1}
-                        aria-label={`${bar.label}: ${bar.display}`}
-                        aria-pressed={bar.filter !== null && bar.filter === selected}
-                        data-faded={selected !== null && bar.filter !== selected}
-                        onMouseEnter={() => setAt(index)}
-                        onFocus={() => setAt(index)}
-                        onBlur={() => setAt(null)}
-                        onClick={() => pick(bar)}
-                        onKeyDown={(event) => {
-                            const next = barAt(event.key, index, bars.length);
-                            if (next !== null) {
-                                event.preventDefault();
-                                (event.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
-                            }
-                        }}
-                    >
-                        <span style={{ height: `${barSize(bar.value, chart.max)}%` }} />
-                    </button>
-                ))}
-            </div>
+            {line ? (
+                <div className="pc-chart-plot" data-dots={bars.length <= 14}>
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" data-faded={selected !== null}>
+                        {chart.style === 'area' && <polygon points={areaPoints(bars, chart.max)} />}
+                        <polyline points={linePoints(bars, chart.max)} />
+                    </svg>
+                    {columns}
+                </div>
+            ) : (
+                columns
+            )}
             <div className="pc-chart-axis">
                 <span>{bars[0]?.label}</span>
                 {read !== null && bars[read] && (

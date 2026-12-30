@@ -2,18 +2,19 @@ import { PtahApi } from '../../core/api';
 import type { ListingChart } from '../../core/types';
 import { fakeApi, schema } from '../fake-api';
 
-const definitions = [
+const definitions: Pick<ListingChart, 'key' | 'type' | 'style' | 'label'>[] = [
     { key: 'month', type: 'trend' as const, label: 'Revenue' },
     { key: 'status', type: 'breakdown' as const, label: 'By status' },
 ];
 
-const answer = (selected: Record<string, string>): ListingChart[] => {
+const answer = (selected: Record<string, string>, styles: ChartsFake['styles']): ListingChart[] => {
     const month = selected.month ? { value: selected.month, label: selected.month === '=2026-02-01' ? '02/2026' : '01/2026' } : null;
     const status = selected.status ? { value: selected.status, label: selected.status === '=active' ? 'Active' : 'Archived' } : null;
 
     return [
         {
             ...definitions[0],
+            style: styles?.[0],
             color: 'primary',
             error: null,
             total: 540,
@@ -28,6 +29,7 @@ const answer = (selected: Record<string, string>): ListingChart[] => {
         },
         {
             ...definitions[1],
+            style: styles?.[1],
             color: 'success',
             error: null,
             total: 3,
@@ -46,6 +48,8 @@ const answer = (selected: Record<string, string>): ListingChart[] => {
 export interface ChartsFake {
     hidden?: boolean;
     without?: boolean;
+    /** How the two are drawn; without it, the answer of a server that knows only bars. */
+    styles?: [ListingChart['style'], ListingChart['style']];
     fails?: boolean;
     /** Holds the answer of the charts until it resolves. */
     wait?: Promise<void>;
@@ -76,7 +80,7 @@ export function chartsApi(options: ChartsFake = {}) {
             if (path === '/crud/items/charts') {
                 await options.wait;
 
-                return options.fails ? json({ message: 'Server Error' }, 500) : json({ data: answer(charts) });
+                return options.fails ? json({ message: 'Server Error' }, 500) : json({ data: answer(charts, options.styles) });
             }
             const preferences = () => ({ ...schema.preferences, charts_hidden: hidden });
             if (path === '/crud/items/preferences' && method === 'PUT') {

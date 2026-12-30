@@ -154,7 +154,7 @@ class CrudChartsTest extends TestCase
         $this->screen();
 
         $this->getJson('/ptah/api/crud/chart-items/schema')
-            ->assertJsonPath('charts', [['key' => 'status', 'type' => 'breakdown', 'label' => 'By status'], ['key' => 'month', 'type' => 'trend', 'label' => 'Amount']])
+            ->assertJsonPath('charts', [['key' => 'status', 'type' => 'breakdown', 'style' => 'bar', 'label' => 'By status'], ['key' => 'month', 'type' => 'trend', 'style' => 'bar', 'label' => 'Amount']])
             ->assertJsonPath('preferences.charts_hidden', false);
         $this->putJson('/ptah/api/crud/chart-items/preferences', ['charts_hidden' => true])->assertJsonPath('charts_hidden', true);
         $this->getJson('/ptah/api/crud/chart-items/preferences')->assertJsonPath('charts_hidden', true);
@@ -299,6 +299,29 @@ class CrudChartsTest extends TestCase
     }
 
     #[Test]
+    public function a_line_an_area_and_a_donut(): void
+    {
+        $this->screen([['style' => 'donut'] + self::STATUS, ['style' => 'area'] + self::MONTH, ['key' => 'line', 'style' => 'line'] + self::MONTH]);
+
+        $this->assertSame(['donut', 'area', 'line'], array_column($this->getJson('/ptah/api/crud/chart-items/schema')->json('charts'), 'style'));
+        $charts = $this->charts();
+        $this->assertSame(['donut', 'area', 'line'], array_column($charts, 'style'));
+        $bars = count($charts['month']['points']);
+
+        $component = Livewire::test(BaseCrud::class, ['model' => ChartsStub::class])->call('selectChart', 'status', '=open');
+        $html = $component->instance()->chartsHtml();
+        $this->assertSame(1, substr_count($html, '<polygon points="'));
+        $this->assertSame(2, preg_match_all('/<polyline points="([^"]+)"/', $html, $lines));
+        $this->assertCount($bars, explode(' ', $lines[1][0]));
+        // Two of the five are open: 40%, less the gap between the slices.
+        $this->assertStringContainsString('stroke-dasharray="39.2 60.8" stroke-dashoffset="25"', $html);
+        $this->assertStringContainsString('<small>40%</small>', $html);
+        $this->assertMatchesRegularExpression('/<button[^>]+data-chart="status" data-value="=open"[^>]*aria-pressed="true"/', $html);
+        // The bars of both trends and the slices are the filters they were.
+        $this->assertSame(2 * $bars, substr_count($html, 'data-chart="month"') + substr_count($html, 'data-chart="line"'));
+    }
+
+    #[Test]
     public function a_change_of_a_record_asks_for_them_again(): void
     {
         $this->screen();
@@ -323,9 +346,13 @@ class CrudChartsTest extends TestCase
         $line = 'by_status:type=breakdown:label=By Status:group_by=status:limit=3:labels=open=Aberto;paid=Pago';
         $this->assertSame(['open' => 'Aberto', 'paid' => 'Pago'], ListingCharts::fromLine($line)['labels']);
         $this->assertSame($line, ListingCharts::toLine(ListingCharts::fromLine('by_status:type=breakdown:group_by=status:limit=3:labels=open=Aberto; paid=Pago')));
+        $line = 'a:type=breakdown:style=donut:label=A:aggregate=sum:field=amount:group_by=status';
+        $this->assertNull(ListingCharts::problem(ListingCharts::fromLine($line)));
+        $this->assertSame($line, ListingCharts::toLine(ListingCharts::fromLine($line)));
 
         foreach (['x', 'x:type=pie:group_by=a', 'x y:type=breakdown:group_by=a', 'x:type=breakdown', 'x:type=breakdown:group_by=a.b.c', 'x:type=breakdown:group_by=a;b', 'x:type=trend:aggregate=sum',
-            'x:type=trend:aggregate=max:field=a', 'x:type=trend:group=year', 'x:type=trend:days=900', 'x:type=trend:days=ten', 'x:type=trend:date_field=a.b', 'x:type=trend:format=hex', 'x:type=trend:color=pink'] as $wrong) {
+            'x:type=trend:aggregate=max:field=a', 'x:type=trend:group=year', 'x:type=trend:days=900', 'x:type=trend:days=ten', 'x:type=trend:date_field=a.b', 'x:type=trend:format=hex', 'x:type=trend:color=pink',
+            'x:type=trend:style=donut', 'x:type=breakdown:group_by=a:style=line', 'x:type=breakdown:group_by=a:style=donut:aggregate=avg:field=b'] as $wrong) {
             $this->assertNotNull(ListingCharts::problem(ListingCharts::fromLine($wrong)), $wrong);
         }
     }

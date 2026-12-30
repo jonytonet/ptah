@@ -513,6 +513,7 @@ class JsonSchemaBuilder
                 'properties' => [
                     'key' => ['type' => 'string', 'pattern' => '^[A-Za-z0-9_-]{1,40}$'],
                     'type' => ['type' => 'string', 'enum' => ListingCharts::TYPES],
+                    'style' => ['type' => 'string', 'enum' => array_values(array_unique(array_merge(...array_values(ListingCharts::STYLES)))), 'default' => 'bar', 'description' => 'trend: bar, line or area; breakdown: bar or donut (count and sum)'],
                     'label' => ['type' => 'string'],
                     'aggregate' => ['type' => 'string', 'enum' => ListingCharts::AGGREGATES, 'default' => 'count'],
                     'field' => ['type' => 'string', 'description' => 'The column of sum and avg'],

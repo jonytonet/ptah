@@ -2243,7 +2243,7 @@ return [
     'cfg_tip_gen_display_name' => "Name shown in the modal header and toolbar. Defaults to the model's own name when left blank.",
     'cfg_tip_gen_link_linha' => 'URL pattern for the row-click link, e.g. /route/%id% — %id% or %field% are replaced with the record values.',
     'cfg_tip_gen_tabs' => 'Each tab filters the list and shows how many records it has. "All" always comes first. Colors: primary, success, danger, warning.',
-    'cfg_tip_gen_charts' => 'They count the records of the list, and a click on a bar filters it. group_by takes a column or relation.column. group: day, week, month. aggregate: count, sum, avg. format: number, money, percent. Colors: primary, success, danger, warn.',
+    'cfg_tip_gen_charts' => 'They count the records of the list, and a click on a bar filters it. group_by takes a column or relation.column. group: day, week, month. aggregate: count, sum, avg. format: number, money, percent. style: bar, line, area over time; bar, donut by group. Colors: primary, success, danger, warn.',
     'cfg_tip_gen_url_filters_title' => 'Title of the banner shown when the page opens with ?f[...] filters from a link, e.g. "Pending titles". Empty: "Filters from link".',
     'cfg_tip_gen_table_class' => 'Extra CSS classes applied to the <table> element (e.g. table table-hover).',
     'cfg_tip_gen_thead_class' => 'Extra CSS classes applied to the <thead> element.',

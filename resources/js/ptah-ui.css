@@ -2814,6 +2814,26 @@ button.pc-chart-row:hover { background: var(--pc-bg-soft); }
 .pc-chart-track { display: block; height: .375rem; margin-top: .1875rem; border-radius: 9999px; background: var(--pc-bg-soft); }
 .pc-chart-track > span { display: block; height: 100%; border-radius: inherit; background: var(--pc-chart); transition: opacity .12s; }
 .pc-chart [data-faded="true"] .pc-chart-track > span, .pc-chart-bars [data-faded="true"] > span { opacity: .35; }
+.pc-chart-plot { position: relative; display: flex; flex: 1; }
+.pc-chart-plot svg { position: absolute; inset: 0 0 1px; width: 100%; height: calc(100% - 1px); overflow: visible; pointer-events: none; }
+.pc-chart-plot polyline { fill: none; stroke: var(--pc-chart); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pc-chart-plot polygon { fill: color-mix(in srgb, var(--pc-chart) 16%, transparent); }
+.pc-chart-plot svg[data-faded="true"] { opacity: .5; }
+.pc-chart-plot .pc-chart-bars button > span { position: relative; background: none; }
+.pc-chart-plot .pc-chart-bars button > span::before { content: ""; position: absolute; top: -4px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 9999px; background: var(--pc-chart); box-shadow: 0 0 0 2px var(--pc-bg); opacity: 0; }
+.pc-chart-plot[data-dots="true"] .pc-chart-bars button > span::before, .pc-chart-plot .pc-chart-bars button:is(:hover, :focus-visible, [aria-pressed="true"]) > span::before { opacity: 1; }
+.pc-chart-donut { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.pc-chart-donut svg { flex: none; width: 7.5rem; height: 7.5rem; margin: 0 auto; }
+.pc-chart-donut circle { fill: none; stroke-width: 7; pointer-events: stroke; }
+.pc-chart-donut .pc-chart-ring { stroke: var(--pc-bg-soft); }
+.pc-chart-donut circle[data-pick="true"] { cursor: pointer; }
+.pc-chart-donut circle[data-pick="true"]:hover { stroke-width: 8; }
+.pc-chart-donut circle[data-faded="true"], .pc-chart-donut [data-faded="true"] i { opacity: .35; }
+.pc-chart-donut .pc-chart-rows { flex: 1 1 10rem; min-width: 0; margin: 0; }
+.pc-chart-donut .pc-chart-row-head { align-items: center; gap: .5rem; }
+.pc-chart-donut .pc-chart-row-head i { flex: none; width: .625rem; height: .625rem; border-radius: .1875rem; }
+.pc-chart-donut .pc-chart-row-head > span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-chart-donut .pc-chart-row-head small { flex: none; min-width: 2.25rem; color: var(--pc-text-muted); font-size: .75rem; font-weight: 400; text-align: right; }
 .pc-chart-table { max-height: 11rem; overflow: auto; }
 .pc-chart-table table { width: 100%; border-collapse: collapse; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .pc-chart-table tr + tr { border-top: 1px solid var(--pc-line); }

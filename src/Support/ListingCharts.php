@@ -20,6 +20,9 @@ final class ListingCharts
 {
     public const TYPES = ['trend', 'breakdown'];
 
+    /** How each type can be drawn; the first is the default. */
+    public const STYLES = ['trend' => ['bar', 'line', 'area'], 'breakdown' => ['bar', 'donut']];
+
     public const AGGREGATES = ['count', 'sum', 'avg'];
 
     public const GROUPS = ['day', 'week', 'month'];
@@ -29,7 +32,7 @@ final class ListingCharts
     public const COLORS = ['primary', 'success', 'danger', 'warn'];
 
     /** The options of a line, in the order toLine() writes them. */
-    private const OPTIONS = ['type', 'label', 'aggregate', 'field', 'format', 'date_field', 'group', 'days', 'group_by', 'limit', 'color', 'labels'];
+    private const OPTIONS = ['type', 'style', 'label', 'aggregate', 'field', 'format', 'date_field', 'group', 'days', 'group_by', 'limit', 'color', 'labels'];
 
     /** @return list<array<string, mixed>> */
     public static function parse(mixed $charts): array
@@ -38,7 +41,7 @@ final class ListingCharts
 
         foreach (is_array($charts) ? $charts : [] as $chart) {
             if (self::problem($chart) === null && ! isset($out[$chart['key']])) {
-                $out[$chart['key']] = ['label' => trim((string) $chart['label'])] + $chart;
+                $out[$chart['key']] = ['label' => trim((string) $chart['label']), 'style' => $chart['style'] ?? 'bar'] + $chart;
             }
         }
 
@@ -59,6 +62,14 @@ final class ListingCharts
         }
         if (! in_array($chart['type'] ?? null, self::TYPES, true)) {
             return 'the type is not one of '.implode(', ', self::TYPES);
+        }
+
+        $known = self::STYLES[$chart['type']];
+        if (isset($chart['style']) && ! in_array($chart['style'], $known, true)) {
+            return "the style of a {$chart['type']} is not one of ".implode(', ', $known);
+        }
+        if (($chart['style'] ?? '') === 'donut' && ($chart['aggregate'] ?? '') === 'avg') {
+            return 'a donut takes count or sum: averages do not add up to a whole';
         }
 
         foreach (['aggregate' => self::AGGREGATES, 'group' => self::GROUPS, 'format' => self::FORMATS, 'color' => self::COLORS] as $name => $known) {

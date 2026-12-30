@@ -128,6 +128,34 @@ describe('Charts over the listing (Vue)', () => {
         await waitFor(() => expect(chart('Revenue').querySelector('.pc-chart-read')?.textContent).toBe('01/2026: R$ 500,00'));
     });
 
+    it('a line, an area, and a donut keep the buttons of the bars', async () => {
+        const { charts } = await mount({ styles: ['area', 'donut'] });
+        await screen.findByText('R$ 540,00');
+
+        expect(chart('Revenue').querySelector('polyline')?.getAttribute('points')).toBe('25,0 75,92');
+        expect(chart('Revenue').querySelector('polygon')?.getAttribute('points')).toBe('25,100 25,0 75,92 75,100');
+        expect(within(chart('Revenue')).getAllByRole('button').length).toBe(2);
+        expect(within(chart('By status')).getAllByRole('button').map((bar) => bar.textContent)).toEqual(['Active250%', 'Archived125%']);
+
+        // A slice filters as its line does, and "Others" does not.
+        const slices = [...chart('By status').querySelectorAll('circle[stroke-dasharray]')];
+        expect(slices.map((slice) => slice.getAttribute('stroke-dasharray'))).toEqual(['49.2 50.8', '24.2 75.8', '24.2 75.8']);
+        await fireEvent.click(slices[2]);
+        await fireEvent.click(slices[0]);
+        await waitFor(() => expect(charts()).toEqual([{}, { status: '=active' }]));
+        expect(button(/^Active/).getAttribute('aria-pressed')).toBe('true');
+        expect(slices[1].getAttribute('data-faded')).toBe('true');
+    });
+
+    it('a line has no fill', async () => {
+        await mount({ styles: ['line', 'bar'] });
+        await screen.findByText('R$ 540,00');
+
+        expect(chart('Revenue').querySelector('polyline')).toBeTruthy();
+        expect(chart('Revenue').querySelector('polygon')).toBeNull();
+        expect(chart('By status').querySelector('svg')).toBeNull();
+    });
+
     it('a failure stays in the charts: the records are there', async () => {
         await mount({ fails: true });
 

@@ -2245,7 +2245,7 @@ return [
     'cfg_tip_gen_display_name' => 'Nome exibido no cabeçalho do modal e na toolbar. Usa o nome do próprio model quando deixado em branco.',
     'cfg_tip_gen_link_linha' => 'Padrão de URL para o link ao clicar na linha, ex: /rota/%id% — %id% ou %campo% são substituídos pelos valores do registro.',
     'cfg_tip_gen_tabs' => 'Cada aba filtra a lista e mostra quantos registros tem. "Todos" vem sempre primeiro. Cores: primary, success, danger, warning.',
-    'cfg_tip_gen_charts' => 'Contam os registros da lista, e o clique em uma barra filtra a lista. group_by aceita uma coluna ou relacao.coluna. group: day, week, month. aggregate: count, sum, avg. format: number, money, percent. Cores: primary, success, danger, warn.',
+    'cfg_tip_gen_charts' => 'Contam os registros da lista, e o clique em uma barra filtra a lista. group_by aceita uma coluna ou relacao.coluna. group: day, week, month. aggregate: count, sum, avg. format: number, money, percent. style: bar, line, area ao longo do tempo; bar, donut por grupo. Cores: primary, success, danger, warn.',
     'cfg_tip_gen_url_filters_title' => 'Título da faixa mostrada quando a tela abre com filtros ?f[...] vindos de um link, ex: "Títulos em aberto". Vazio: "Filtros do link".',
     'cfg_tip_gen_table_class' => 'Classes CSS extras aplicadas ao elemento <table> (ex: table table-hover).',
     'cfg_tip_gen_thead_class' => 'Classes CSS extras aplicadas ao elemento <thead>.',

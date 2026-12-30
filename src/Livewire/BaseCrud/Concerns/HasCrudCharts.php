@@ -160,7 +160,7 @@ trait HasCrudCharts
 
             $value = $this->chartFilters[$chart['key']] ?? null;
 
-            return ['key' => $chart['key']]
+            return ['key' => $chart['key'], 'style' => $chart['style']]
                 + app(DashboardService::class)->chart($this->chartQuery($query, $model), $definition)
                 + ['selected' => $value === null ? null : ['value' => $value, 'label' => $this->chartValueLabel($chart, $value)]];
         }, $this->listingCharts());

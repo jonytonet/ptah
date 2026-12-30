@@ -122,7 +122,7 @@ export interface Schema {
     /** Tabs over the listing (`tabs` in the config); servers and screens without them omit it. */
     tabs?: ListingTab[];
     /** Charts over the listing (`charts` in the config); servers and screens without them omit it. */
-    charts?: Pick<ListingChart, 'key' | 'type' | 'label'>[];
+    charts?: Pick<ListingChart, 'key' | 'type' | 'style' | 'label'>[];
     /** The websocket listener of the screen, when its config has `broadcast` on. */
     broadcast?: import('./realtime').BroadcastSpec | null;
 }
@@ -260,6 +260,8 @@ export interface ChartPoint {
 export interface ListingChart {
     key: string;
     type: 'trend' | 'breakdown';
+    /** `line` and `area` of a trend, `donut` of a breakdown. Without it, bars. */
+    style?: 'bar' | 'line' | 'area' | 'donut';
     label: string;
     color?: string;
     error?: string | null;
