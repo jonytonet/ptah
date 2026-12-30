@@ -58,3 +58,6 @@ export function chartChips(charts: ListingChart[], list: Pick<ListState, 'charts
         return [{ key: chart.key, text: label === '' ? chart.label : `${chart.label}: ${label}` }];
     });
 }
+
+/** The dark amber of the texts reads as brown in a bar: a bar takes a lighter one. Undefined: the colour of the widgets. */
+export const chartColor = (color?: string): string | undefined => (color === 'warn' ? 'color-mix(in srgb, var(--color-warn, #f59e0b) 60%, var(--ptah-warn-strong))' : undefined);

@@ -239,6 +239,16 @@ class CrudChartsTest extends TestCase
     }
 
     #[Test]
+    public function a_group_without_a_value_is_the_last_of_a_tie(): void
+    {
+        $this->screen([['key' => 'sum', 'aggregate' => 'sum', 'field' => 'owner_id', 'group_by' => 'category_id', 'limit' => 5] + self::STATUS]);
+        ChartsStub::query()->where('name', 'Ana')->update(['category_id' => 2, 'owner_id' => 5]);
+        ChartsStub::query()->where('name', 'Bia')->update(['category_id' => 1]);
+
+        $this->assertSame(['=2', '=1', 'null'], array_column($this->charts()['sum']['items'], 'filter'));
+    }
+
+    #[Test]
     public function a_column_in_cents_is_summed_in_reais(): void
     {
         $this->screen([['key' => 'sum', 'aggregate' => 'sum', 'field' => 'amount', 'format' => 'money'] + self::STATUS, self::MONTH], ['colsRenderer' => 'money', 'colsRendererCents' => true]);

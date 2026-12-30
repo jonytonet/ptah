@@ -4551,7 +4551,7 @@ html[data-ptah-fontsize="grande"]  { font-size: 112.5%; }
 button.ptah-chart-row { cursor: pointer; }
 button.ptah-chart-row:hover { background: var(--ptah-line); }
 .ptah-chart-row[aria-pressed="true"] { color: var(--ptah-text-strong); font-weight: 600; }
-.ptah-chart-row--others { color: var(--ptah-text-muted); --ptah-chart: var(--ptah-line-strong); }
+.ptah-chart-row-others { color: var(--ptah-text-muted); --ptah-chart: var(--ptah-line-field); }
 .ptah-chart-row-head { display: flex; justify-content: space-between; gap: 0.75rem; font-variant-numeric: tabular-nums; }
 .ptah-chart-row-head > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ptah-chart-row-head > span:last-child { flex: none; }

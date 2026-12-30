@@ -32,7 +32,7 @@
             if (html === null) return;
             const on = this.$root.contains(document.activeElement) ? document.activeElement.dataset : null;
             this.html = html;
-            if (on?.chart) this.$nextTick(() => [...this.$root.querySelectorAll('[data-chart]')].find(b => b.dataset.chart === on.chart && b.dataset.value === on.value)?.focus());
+            if (on?.chart) this.$nextTick(() => [...this.$root.querySelectorAll('[data-chart]:not(.ptah-charts-chip)')].find(b => b.dataset.chart === on.chart && b.dataset.value === on.value)?.focus());
         },
         read(event) {
             const bar = event.target.closest('.ptah-chart-bars button');

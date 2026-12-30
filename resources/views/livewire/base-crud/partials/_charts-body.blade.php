@@ -1,7 +1,7 @@
 {{-- What chartsHtml() answers: the charts with their numbers. `numbers` is of
      the x-data in _charts.blade.php, which also listens to the clicks. --}}
 @php
-    $tones = ['primary' => 'var(--ptah-primary-strong)', 'success' => 'var(--ptah-success-strong)', 'danger' => 'var(--ptah-danger-strong)', 'warn' => 'var(--ptah-warn-strong)'];
+    $tones = ['primary' => 'var(--ptah-primary-strong)', 'success' => 'var(--ptah-success-strong)', 'danger' => 'var(--ptah-danger-strong)', 'warn' => 'color-mix(in srgb, var(--color-warn, #f59e0b) 60%, var(--ptah-warn-strong))'];
     $size = static fn (float|int $value, float|int $max): float => $value > 0 ? max(2, round(100 * $value / max(1, $max), 1)) : 0;
 @endphp
 <div class="ptah-charts-head">

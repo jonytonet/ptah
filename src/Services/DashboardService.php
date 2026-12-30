@@ -284,7 +284,9 @@ final class DashboardService
         };
         $base->columns = null;
         $rows = $base->reorder()->selectRaw($grammar->wrap($groupCol).' as ptah_g, COUNT(*) as ptah_n, '.$sum.' as ptah_s')
-            ->groupBy($groupCol)->orderByRaw($order.' desc')->orderBy($groupCol)->limit($limit)->get();
+            // A sum of nothing counts as 0, and the group without a value is the last of a tie, on every database.
+            ->groupBy($groupCol)->orderByRaw('COALESCE('.$order.', 0) desc')
+            ->orderByRaw('CASE WHEN '.$grammar->wrap($groupCol).' IS NULL THEN 1 ELSE 0 END')->orderBy($groupCol)->limit($limit)->get();
 
         $all = (clone $query)->toBase();
         $all->columns = null;

@@ -4,7 +4,7 @@
  */
 import { useId, useState } from 'react';
 import type { CrudController, CrudState, ListingChart } from '../../core';
-import { barAt, barSize, chartBars, chartChips, chartFilter } from '../../core/crud/charts';
+import { barAt, barSize, chartBars, chartChips, chartColor, chartFilter } from '../../core/crud/charts';
 import type { ChartBar } from '../../core/crud/charts';
 import { fillWords } from '../../core/crud/screen';
 import type { ScreenWords } from '../../core/crud/screen';
@@ -71,7 +71,7 @@ function Chart({ crud, chart, loading, numbers, selected, w }: { crud: CrudContr
     const trend = chart.type === 'trend';
 
     return (
-        <div className={`pc-chart${trend ? ' pc-chart--wide' : ''}`} role="group" aria-labelledby={title} style={{ '--pc-chart': tone(chart.color ?? '') } as React.CSSProperties}>
+        <div className={`pc-chart${trend ? ' pc-chart--wide' : ''}`} role="group" aria-labelledby={title} style={{ '--pc-chart': chartColor(chart.color) ?? tone(chart.color ?? '') } as React.CSSProperties}>
             <div className="pc-chart-head">
                 <h3 id={title}>{chart.label}</h3>
                 {!loading && !chart.error && <strong>{chart.display_total}</strong>}

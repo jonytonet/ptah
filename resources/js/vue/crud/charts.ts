@@ -6,7 +6,7 @@
 import { defineComponent, h, ref } from 'vue';
 import type { PropType, VNode } from 'vue';
 import type { CrudController, CrudState, ListingChart } from '../../core';
-import { barAt, barSize, chartBars, chartChips, chartFilter } from '../../core/crud/charts';
+import { barAt, barSize, chartBars, chartChips, chartColor, chartFilter } from '../../core/crud/charts';
 import type { ChartBar } from '../../core/crud/charts';
 import { fillWords } from '../../core/crud/screen';
 import type { ScreenWords } from '../../core/crud/screen';
@@ -154,7 +154,7 @@ export const PtahCrudCharts = defineComponent({
                       );
             };
 
-            return h('div', { key: chart.key, class: ['pc-chart', { 'pc-chart--wide': trend }], role: 'group', 'aria-labelledby': title, style: { '--pc-chart': tone(chart.color ?? '') } }, [
+            return h('div', { key: chart.key, class: ['pc-chart', { 'pc-chart--wide': trend }], role: 'group', 'aria-labelledby': title, style: { '--pc-chart': chartColor(chart.color) ?? tone(chart.color ?? '') } }, [
                 h('div', { class: 'pc-chart-head' }, [h('h3', { id: title }, chart.label), !loading && !chart.error ? h('strong', chart.display_total) : null]),
                 body(),
             ]);

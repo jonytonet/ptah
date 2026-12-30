@@ -22,6 +22,7 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **A `breakdown` of the dashboard over a true or false column** had a bar without a name on PostgreSQL.
 - Two bars of a `breakdown` with the same value could change places at each visit.
+- On PostgreSQL, a group of a `breakdown` with nothing to sum came first, with 0, and took the place of a real bar.
 - A `breakdown` over a date showed it as the database writes it (`2026-10-08 10:00:00`), not as `08/10/2026 10:00`.
 
 ### Documentation
