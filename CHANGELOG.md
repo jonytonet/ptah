@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.74.3] - 2026-12-30
+
 ### Fixed
 
 - **`php artisan route:cache` broke the sign-in of the React and Vue stacks.** With cached routes, the pages of the
