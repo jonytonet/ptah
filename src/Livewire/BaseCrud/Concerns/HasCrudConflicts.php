@@ -164,7 +164,7 @@ trait HasCrudConflicts
 
         $name = $this->formChangedBy['name'] ?? null;
         $this->formErrors['_general'] = match (true) {
-            $this->formChangedBy['self'] ?? false => trans('ptah::ui.crud_conflict_self'),
+            $this->formChangedBy['self'] => trans('ptah::ui.crud_conflict_self'),
             $name !== null => trans('ptah::ui.crud_conflict_by', ['name' => $name]),
             default => trans('ptah::ui.crud_conflict_someone'),
         }.' '.trans('ptah::ui.crud_conflict_choose');

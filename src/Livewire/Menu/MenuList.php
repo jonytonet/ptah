@@ -281,7 +281,7 @@ class MenuList extends Component
      * um deles fecharia um ciclo, e o ramo inteiro sumiria do menu
      * (Menu::nestItems parte da raiz e nunca chega a ele).
      *
-     * @return Collection<int, array{id: int, text: non-falsy-string}>
+     * @return Collection<int, array{id: int, text: string}>
      */
     #[Computed]
     public function groups(): Collection
@@ -292,21 +292,30 @@ class MenuList extends Component
 
         return $all
             ->reject(fn (Menu $g) => in_array((int) $g->id, $blocked, true))
-            ->map(function (Menu $g) use ($byId): array {
-                $names = [$g->text];
-                $seen = [(int) $g->id => true];
-                $parent = $g->parent_id;
-                // `seen` corta um ciclo que ja exista no banco.
-                while ($parent !== null && isset($byId[$parent]) && ! isset($seen[(int) $parent])) {
-                    $seen[(int) $parent] = true;
-                    array_unshift($names, $byId[$parent]->text);
-                    $parent = $byId[$parent]->parent_id;
-                }
-
-                return ['id' => (int) $g->id, 'text' => implode(' > ', $names)];
-            })
+            ->map(fn (Menu $g): array => $this->groupOption($g, $byId))
             ->sortBy('text', SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
+    }
+
+    /**
+     * Uma opcao do select de grupos: o rotulo e o caminho ate a raiz.
+     *
+     * @param  Collection<array-key, Menu>  $byId
+     * @return array{id: int, text: string}
+     */
+    private function groupOption(Menu $group, Collection $byId): array
+    {
+        $names = [$group->text];
+        $seen = [(int) $group->id => true];
+        $parent = $group->parent_id;
+        // `seen` corta um ciclo que ja exista no banco.
+        while ($parent !== null && isset($byId[$parent]) && ! isset($seen[(int) $parent])) {
+            $seen[(int) $parent] = true;
+            array_unshift($names, $byId[$parent]->text);
+            $parent = $byId[$parent]->parent_id;
+        }
+
+        return ['id' => (int) $group->id, 'text' => implode(' > ', $names)];
     }
 
     /**

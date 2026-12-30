@@ -9,12 +9,16 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.74.4] - 2026-12-30
+
 ### Changed
 
 - **A listing makes fewer queries.** A screen reads its configuration in one query. With the database cache of
   Laravel, a screen without a configuration of its own made five for it on every request. In Livewire, React, and Vue.
 - The cache of a screen (`cacheStrategy`, `ptah.crud.cache_enabled`, `ptah.crud.cache_ttl`) has no effect now: it kept
   only the id of that configuration, never the data. The settings are still accepted.
+- The package is tested with `laravel/mcp` 1.x as well. Every 0.8 release has security advisories: a project that has
+  `laravel/mcp`, directly or through Laravel Boost, should update it to 1.2.1 or later (Laravel 12 and 13).
 
 ## [1.74.3] - 2026-12-30
 
