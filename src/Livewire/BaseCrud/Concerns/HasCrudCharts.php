@@ -19,7 +19,7 @@ use Ptah\Support\SelectOptions;
 use Ptah\Support\ServerOnly;
 
 /**
- * Charts over the listing (`charts`, 1.75.0). They count the records the
+ * Charts over the listing (`charts`, 1.75.1). They count the records the
  * listing shows: each is built on buildBaseQuery(). A click on a bar is one
  * more filter of the listing, and of the other charts; the chart itself keeps
  * all of its bars, so that another can be chosen.

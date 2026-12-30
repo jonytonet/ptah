@@ -565,7 +565,7 @@ final class CrudRuntime extends BaseCrud
                 'confirm' => $ba['confirm'] ?? null,
             ], $this->availableBulkActions()),
             ...$this->tabsSchema(),
-            // The charts over the listing (1.75.0); their numbers come apart, after the records.
+            // The charts over the listing (1.75.1); their numbers come apart, after the records.
             ...(($charts = $this->listingCharts()) === [] ? [] : ['charts' => array_map(static fn (array $chart): array => ['key' => $chart['key'], 'type' => $chart['type'], 'style' => $chart['style'], 'label' => $chart['label']], $charts)]),
             'selectable' => $this->canSelectRows($this->permissions()),
             'export' => [

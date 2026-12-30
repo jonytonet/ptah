@@ -182,7 +182,7 @@
             </button>
         @endif
 
-        {{-- Gráficos sobre a lista (`charts`, 1.75.0) --}}
+        {{-- Gráficos sobre a lista (`charts`, 1.75.1) --}}
         @if ($listingCharts !== [])
             <button type="button" wire:click="setChartsHidden({{ $chartsHidden ? 'false' : 'true' }})"
                 class="ptah-c-toolbar_more_item inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-all duration-150 focus:outline-none ptah-c-control

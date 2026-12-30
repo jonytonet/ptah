@@ -39,7 +39,7 @@ class LimitedCharts extends BaseCrud
     }
 }
 
-/** 1.75.0: `charts`, the charts over the listing. */
+/** 1.75.1: `charts`, the charts over the listing. */
 class CrudChartsTest extends TestCase
 {
     private const STATUS = ['key' => 'status', 'type' => 'breakdown', 'label' => 'By status', 'group_by' => 'status', 'limit' => 2];

@@ -126,7 +126,7 @@ final class DashboardService
 
     /**
      * A trend or a breakdown over a query that is ready: the charts of a
-     * listing (1.75.0). Each bar brings the `filter` a click on it sends.
+     * listing (1.75.1). Each bar brings the `filter` a click on it sends.
      * Nothing is kept, since the listing changes with every filter.
      *
      * @param  array<string, mixed>  $w  the keys of a widget; `group_column` is `group_by` already resolved, and `cents` divides the sums by 100

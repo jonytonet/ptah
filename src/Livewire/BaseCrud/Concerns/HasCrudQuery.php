@@ -442,7 +442,7 @@ trait HasCrudQuery
         // The active tab (1.73.0)
         $this->applyTab($query);
 
-        // The bars of the charts that are on (1.75.0)
+        // The bars of the charts that are on (1.75.1)
         $this->applyCharts($query);
 
         return [$query, $joinedTables];

@@ -498,7 +498,7 @@ class JsonSchemaBuilder
     }
 
     /**
-     * Build schema for the charts over the listing (1.75.0).
+     * Build schema for the charts over the listing (1.75.1).
      *
      * @return array<string, mixed>
      */

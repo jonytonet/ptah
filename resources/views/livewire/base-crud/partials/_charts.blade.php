@@ -1,4 +1,4 @@
-{{-- ── Charts over the listing (`charts`, 1.75.0) ─────────────────────────────
+{{-- ── Charts over the listing (`charts`, 1.75.1) ─────────────────────────────
      The page does not wait for them: this draws their shape, and the browser
      asks for the numbers after the records (chartsHtml()). The signature is the
      listing they are of; when it changes, they are asked again. --}}

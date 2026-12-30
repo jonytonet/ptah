@@ -9,7 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.75.0] - 2026-12-30
+## [1.75.1] - 2026-12-30
+
+The tag `v1.75.0` was created by mistake on the code of 1.74.4, without anything below. Use 1.75.1.
 
 ### Added
 

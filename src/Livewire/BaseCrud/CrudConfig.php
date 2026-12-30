@@ -135,7 +135,7 @@ class CrudConfig extends Component
     /** Tabs over the listing (1.73.0), one per line — see ListingTabs::fromLine(). */
     public string $tabsText = '';
 
-    /** Charts over the listing (1.75.0), one per line — see ListingCharts::fromLine(). */
+    /** Charts over the listing (1.75.1), one per line — see ListingCharts::fromLine(). */
     public string $chartsText = '';
 
     public string $tableClass = '';

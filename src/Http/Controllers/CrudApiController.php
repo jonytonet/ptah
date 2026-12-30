@@ -121,7 +121,7 @@ class CrudApiController extends Controller
         return response()->json($result, $result['ok'] ? 200 : 422);
     }
 
-    /** The charts over the listing (1.75.0), for the state of the query: asked after the records. */
+    /** The charts over the listing (1.75.1), for the state of the query: asked after the records. */
     public function charts(Request $request, string $screen): JsonResponse
     {
         $crud = $this->runtime($request, $screen);

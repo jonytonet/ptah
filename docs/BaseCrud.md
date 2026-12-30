@@ -1098,7 +1098,7 @@ In the headless API, the schema brings `tabs`, the listing takes `tab=late` and 
 
 ### Charts over the listing
 
-Since 1.75.0. `charts` draws charts over the listing. They count what the listing shows, and a click on a bar filters it:
+Since 1.75.1. `charts` draws charts over the listing. They count what the listing shows, and a click on a bar filters it:
 
 ```json
 "charts": [
