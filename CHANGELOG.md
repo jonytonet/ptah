@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.75.0] - 2026-12-30
+
 ### Added
 
 - **Charts over the listing.** `charts` in the configuration of a screen draws bars per day, week, or month (`trend`), or
