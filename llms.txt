@@ -21,6 +21,7 @@ The three answer the same HTTP contract and read the same screen configuration.
 - Search everything with Ctrl+K, comparison of records side by side, and links between related records
 - A warning when two people change the same record, history of changes, and a trash with restore
 - Users, roles and permissions, audit, companies, entering as another user, notifications, and an AI assistant
+- Charts over the listing (bars, line, area, donut) by configuration; a click on one filters the records
 - A dashboard with numbers, bars over time, totals per category, and the newest records
 
 ## Plugins, in Rust and Go
