@@ -22,6 +22,13 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **A `breakdown` of the dashboard over a true or false column** had a bar without a name on PostgreSQL.
 - Two bars of a `breakdown` with the same value could change places at each visit.
+- A `breakdown` over a date showed it as the database writes it (`2026-10-08 10:00:00`), not as `08/10/2026 10:00`.
+
+### Documentation
+
+- [HeadlessApi.md](docs/HeadlessApi.md) lists every endpoint: filters, form, import, attachments, boards, the config
+  editor, the sign-in, and the administration. It also said that React and Vue never export through the queue: a large
+  export does.
 
 ## [1.74.4] - 2026-12-30
 

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Ptah\Support\CrudPermission;
 use Ptah\Support\ExportCell;
+use Ptah\Support\ListingCharts;
 use Ptah\Support\SafeUrl;
 use Ptah\Support\SqlIdentifier;
 
@@ -298,9 +299,11 @@ final class DashboardService
         foreach ($rows as $row) {
             // PostgreSQL answers false, which as text is empty: a group without a name.
             $raw = is_bool($row->ptah_g) ? (int) $row->ptah_g : $row->ptah_g;
+            $moment = is_string($raw) ? ListingCharts::moment($raw) : null;
+            $raw = $moment['value'] ?? $raw;
             $value = $this->fold($aggregate, (int) $row->ptah_n, (float) $row->ptah_s / $cents);
             $items[] = [
-                'label' => $raw === null || $raw === '' ? trans('ptah::ui.dashboard_no_value') : (string) ($labels[(string) $raw] ?? $raw),
+                'label' => $raw === null || $raw === '' ? trans('ptah::ui.dashboard_no_value') : (string) ($labels[(string) $raw] ?? $moment['label'] ?? $raw),
                 'value' => $value,
                 'display' => $this->format($value, $format),
             ] + ($listing === null ? [] : ['filter' => $raw === null ? 'null' : '='.$raw]);

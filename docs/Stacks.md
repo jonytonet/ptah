@@ -276,8 +276,8 @@ is exported for screens of your own.
 Every feature of the Livewire screens is in the React and Vue stacks. Known
 differences:
 
-- Background export (`asyncExport`) and its "Limit" badge are not in the
-  export menu.
+- "Export in the background" and its "Limit" badge are not in the export menu.
+  A large export still goes to the queue on its own (`asyncThreshold`).
 - An image field uploads with the save, not when the file is picked.
 - The global toast host of the Livewire layout has no single equivalent: each
   screen draws its own toasts.

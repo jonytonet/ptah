@@ -150,7 +150,8 @@ between the two screens finds the same search, filters, page and columns.
 ```
 
 `PUT /{screen}/preferences` takes any of `columns`, `column_order`,
-`column_widths`, `view_mode`, `view_density` and `clear_search_history: true`.
+`column_widths`, `view_mode`, `view_density`, `charts_hidden` (screens with charts,
+1.75.0) and `clear_search_history: true`.
 A key that is not a column of the screen is ignored. The schema and the
 listing follow the column choices: a hidden column is in neither. The same
 object comes in `schema.preferences`, so one call draws the screen.
@@ -245,8 +246,46 @@ the config: its name, for your own handler) or `javascript`; with `icon`,
 `color` and `confirm`.
 
 **Export.** `state` is the listing state (search, filters, sort): the export
-holds the rows the user is looking at. Open the returned `url` in the browser;
-a large export that goes to the queue answers a message instead.
+holds the rows the user is looking at. Open the returned `url` in the browser. Above
+`exportConfig.asyncThreshold` rows, with `asyncExport.enabled` and a real queue,
+the export goes to the queue: `url` is null and a message says so. The finished
+file is in `GET /{prefix}/exports`.
+
+### Other endpoints of a screen
+
+What the React and Vue screens use for the rest. Same prefix, `/{prefix}/crud`, and
+the same checks. The ones of a feature that is off for the screen, or that this user
+may not use, are refused.
+
+| Method | Path | What |
+|---|---|---|
+| `GET` | `/{screen}/columns` | The columns the person may show, hide and reorder |
+| `POST` | `/{screen}/columns/reset` | Back to the columns of the config |
+| `GET` | `/{screen}/filters/meta` | Operators and options of the filter panel |
+| `GET` | `/{screen}/filters/url` | The filters of a link (`?f[...]`) that the screen accepts |
+| `POST` | `/{screen}/filters/by-cell` | The filter for the value of a cell of a record |
+| `PUT` | `/{screen}/filters/labels` | Remember the label of a searchdropdown filter |
+| `GET` | `/{screen}/form/triggers` | The fields that recalculate the form |
+| `POST` | `/{screen}/form/change` | Run a field change (formulas, cascades) |
+| `POST` | `/{screen}/form/draft` | What the browser needs to keep a draft of the form; with `draft` in the body, restores it |
+| `GET` | `/{screen}/{id}/details` | The master/detail grids of a record |
+| `GET` | `/{screen}/{id}/history` | The history of a record |
+| `GET` | `/{screen}/kanban` | The board |
+| `POST` | `/{screen}/{id}/move` | Move a card to another column |
+| `GET` | `/{screen}/calendar` | One month (`month=2026-12`; empty for the current one) |
+| `GET` | `/{screen}/attachments/counts` | How many attachments each record has |
+| `GET`, `POST` | `/{screen}/{id}/attachments` | List, or upload (multipart) |
+| `GET` | `/{screen}/{id}/attachments/{attachment}/download` | Download one |
+| `DELETE` | `/{screen}/{id}/attachments/{attachment}` | Remove one |
+| `GET`, `POST` | `/{screen}/import` | What the import accepts, or upload the spreadsheet |
+| `POST` | `/{screen}/import/preview` | Check the rows with the chosen columns |
+| `POST` | `/{screen}/import/run` | Import them |
+| `DELETE` | `/{screen}/import/{token}` | Discard an upload |
+| `GET` | `/{screen}/config/can` | May this user edit the config of the screen? |
+| `GET`, `PUT` | `/{screen}/config` | Read or save the config, as the visual editor does |
+| `POST` | `/{screen}/config/preview` | The form with a config that is not saved yet; it saves nothing |
+| `POST` | `/{screen}/config/audience-count` | How many people a notification rule reaches |
+| `POST` | `/{screen}/config/actions/{action}` | The other buttons of the editor |
 
 ## The layout
 
@@ -254,7 +293,32 @@ a large export that goes to the queue answers a message instead.
 |---|---|---|
 | `GET` | `/{prefix}/menu` | The menu tree the Livewire sidebar draws |
 | `GET` | `/ptah/search?q=` | The records of the [search of the top bar](Configuration.md#search-everything-forgeglobal_search) (1.73.0), by screen; 404 while it is off |
+| `GET` | `/{prefix}/dashboard` | The widgets of the [dashboard](Dashboard.md) |
+| `GET` | `/{prefix}/notifications` | The bell; `enabled` is false while the module is off |
+| `POST` | `/{prefix}/notifications/read-all` | Mark all as read |
+| `POST` | `/{prefix}/notifications/{id}/open` | Mark one as read and answer where it leads |
+| `POST` | `/{prefix}/notifications/{id}/dismiss` | Take one off the list |
+| `GET` | `/{prefix}/exports` | The queued exports of this user |
+| `DELETE` | `/{prefix}/exports/{id}` | Remove one |
 | `GET` | `/{prefix}/me` | The signed-in user, the active company, the locale and the registered screens |
+
+## Sign-in and administration
+
+They exist with their [module](Modules.md) on, for the React and Vue pages of
+`ptah:install`. Those under `admin/` check the same permission as the Livewire
+screen: `access`, `departments`, `roles` and `pages` are for a master.
+
+| Prefix | Paths |
+|---|---|
+| `/{prefix}/auth` | `GET config`; `POST login`, `logout`, `two-factor`, `two-factor/email`, `forgot-password`, `reset-password`. Signed in: `GET`/`PUT profile`; `PUT password`, `appearance`; `POST`/`DELETE photo`; `POST two-factor/totp`, `two-factor/totp/confirm`, `two-factor/email-method`, `two-factor/disable`, `two-factor/recovery-codes`; `GET`/`DELETE sessions`, `DELETE sessions/{session}` |
+| `/{prefix}/admin/access` | `GET`/`POST users`, `GET`/`PUT users/{user}`, `POST users/{user}/password-link`, `GET`/`POST users/{user}/roles`, `DELETE users/{user}/roles/{userRole}`, `GET audit` |
+| `/{prefix}/admin` | `GET`/`POST roles`, `GET`/`PUT`/`DELETE roles/{role}`, `GET`/`PUT roles/{role}/permissions`, `GET`/`POST pages`, `PUT`/`DELETE pages/{ptahPage}`, `GET`/`POST pages/{ptahPage}/objects`, `PUT`/`DELETE pages/{ptahPage}/objects/{object}`, `GET permission-guide` |
+| `/{prefix}/admin` | `GET`/`POST companies`, `GET`/`PUT`/`DELETE companies/{company}`, `GET`/`POST company-switcher`, `GET`/`POST departments`, `GET`/`PUT`/`DELETE departments/{department}` |
+| `/{prefix}/admin/menu` | `GET`/`POST` the items, `GET`/`PUT`/`DELETE {id}`, `POST {id}/toggle` |
+| `/{prefix}/admin/settings` | `GET`/`PUT` the [settings](Settings.md), `POST {key}/reset` |
+| `/{prefix}/admin/ai` | `GET`/`POST models`, `GET`/`PUT`/`DELETE models/{model}`, `POST models/{model}/default`, `GET chat`, `GET`/`POST chat/conversations`, `GET chat/conversations/{conversation}`, `POST chat/messages`, `POST chat/confirmations` |
+
+## Answers
 
 | Status | Meaning |
 |---|---|
@@ -278,6 +342,6 @@ a large export that goes to the queue answers a message instead.
 
 Everything the Livewire screen does has an endpoint here, including spreadsheet
 import, kanban/calendar, record history, attachments, form drafts,
-master/detail grids and advanced search. The one exception is the queued
-(asynchronous) export: React and Vue export synchronously — see
+master/detail grids and advanced search. The one exception is asking for an
+export in the background: a large one still goes to the queue on its own — see
 [Stacks.md](Stacks.md) and [KnownLimitations.md](KnownLimitations.md).

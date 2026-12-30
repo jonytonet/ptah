@@ -224,6 +224,21 @@ class CrudChartsTest extends TestCase
     }
 
     #[Test]
+    public function a_group_of_dates_reads_as_a_date(): void
+    {
+        $this->screen([['key' => 'at', 'group_by' => 'created_at', 'limit' => 1] + self::STATUS]);
+
+        $bar = $this->charts()['at']['items'][0];
+        $this->assertSame(['01/10/2025 09:00', '=2025-10-01 09:00:00'], [$bar['label'], $bar['filter']]);
+        $this->assertSame(['Eva'], $this->names('?charts[at]='.urlencode($bar['filter'])));
+        $this->assertSame('01/10/2025 09:00', $this->charts('?charts[at]='.urlencode($bar['filter']))['at']['selected']['label']);
+
+        $this->assertSame(['value' => '2026-02-01', 'label' => '01/02/2026'], ListingCharts::moment('2026-02-01'));
+        $this->assertSame(['value' => '2026-02-01 10:00:00.5', 'label' => '01/02/2026 10:00'], ListingCharts::moment('2026-02-01T10:00:00.500000+00:00'));
+        $this->assertNull(ListingCharts::moment('2026-02'));
+    }
+
+    #[Test]
     public function a_column_in_cents_is_summed_in_reais(): void
     {
         $this->screen([['key' => 'sum', 'aggregate' => 'sum', 'field' => 'amount', 'format' => 'money'] + self::STATUS, self::MONTH], ['colsRenderer' => 'money', 'colsRendererCents' => true]);

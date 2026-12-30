@@ -321,7 +321,7 @@ trait HasCrudCharts
         }
         $raw = substr($value, 1);
 
-        return $value === 'null' || $raw === '' ? (string) trans('ptah::ui.dashboard_no_value') : (string) ($this->chartLabels($chart)[$raw] ?? $raw);
+        return $value === 'null' || $raw === '' ? (string) trans('ptah::ui.dashboard_no_value') : (string) ($this->chartLabels($chart)[$raw] ?? ListingCharts::moment($raw)['label'] ?? $raw);
     }
 
     /**

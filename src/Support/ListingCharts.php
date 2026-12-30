@@ -159,6 +159,26 @@ final class ListingCharts
         return implode("\n", array_map(self::toLine(...), array_values(array_filter(is_array($charts) ? $charts : [], is_array(...)))));
     }
 
+    /**
+     * A date or a date and time as each database writes it: the value a filter
+     * takes, and how a person reads it. Null for any other text.
+     *
+     * @return array{value: string, label: string}|null
+     */
+    public static function moment(string $text): ?array
+    {
+        if (! preg_match('/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d)(:\d\d)(?:\.(\d+))?(?:Z|[+-]\d\d(?::?\d\d)?)?)?$/D', $text, $m)) {
+            return null;
+        }
+        $day = "{$m[3]}/{$m[2]}/{$m[1]}";
+        if (! isset($m[4])) {
+            return ['value' => $text, 'label' => $day];
+        }
+        $fraction = rtrim($m[6] ?? '', '0');
+
+        return ['value' => "{$m[1]}-{$m[2]}-{$m[3]} {$m[4]}{$m[5]}".($fraction === '' ? '' : ".{$fraction}"), 'label' => "{$day} {$m[4]}"];
+    }
+
     private static function column(mixed $name): bool
     {
         return is_string($name) && SqlIdentifier::isSafe($name) && ! str_contains($name, '.');

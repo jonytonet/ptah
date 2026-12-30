@@ -577,8 +577,8 @@ a 1.00:1 chart title and a 1.9:1 switch track ship with a green suite.
 ## 7. React and Vue stacks — known differences (1.59.0)
 
 The React and Vue stacks have every feature of the Livewire screens, with
-these differences: background export (`asyncExport`) and its "Limit" badge
-are not in the export menu; an image field uploads with the save, not when
+these differences: "Export in the background" and its "Limit" badge
+are not in the export menu (a large export still goes to the queue on its own); an image field uploads with the save, not when
 the file is picked; each screen draws its own toasts (there is no global
 toast host); and the AI chat panel and a few administration fields are
 plainer. Realtime needs Laravel Echo on `window.Echo`, provided by the app.

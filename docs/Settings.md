@@ -11,7 +11,7 @@ php artisan migrate
 ```php
 // config/ptah-settings.php
 return [
-    'per_company' => true,
+    'per_company' => env('PTAH_SETTINGS_PER_COMPANY', true),
     'definitions' => [
         'invoice_due_days' => ['label' => 'Vencimento (dias)', 'type' => 'integer', 'group' => 'Financeiro',
             'default' => 30, 'rules' => 'min:0|max:365'],
@@ -33,7 +33,7 @@ if (ptah_setting('orders_require_approval')) { … } // bool
   back with their type. `rules` adds Laravel validation rules; a select only
   accepts its options.
 - **Resolution:** the active company's value → the global value → `default`.
-  With `per_company` off there is only the global value. On the screen a
+  With `per_company` off (`PTAH_SETTINGS_PER_COMPANY=false`) there is only the global value. On the screen a
   company value shows "Use the global value" to drop it.
 - **Saving writes only what changed.** The form posts every field, inherited
   ones included; a key is stored in the scope being saved only if its value
