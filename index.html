@@ -935,7 +935,7 @@ laravel ptah:config <span class="k">products</span> \
           </tr>
           <tr>
             <th scope="row"><span lang="en">Version</span><span lang="pt">Versão</span></th>
-            <td>1.74.2</td>
+            <td>1.74.4</td>
             <td>0.9.0 (beta)</td>
             <td>0.6.0 (beta)</td>
           </tr>
@@ -1260,38 +1260,46 @@ laravel ptah:config <span class="k">products</span> \
       <table>
         <caption lang="en">The three packages — the same listing, the same data, whole HTTP requests, one at a time — December 2026</caption>
         <caption lang="pt">Os três pacotes — a mesma listagem, os mesmos dados, requisições HTTP inteiras, uma por vez — dezembro de 2026</caption>
-        <thead><tr><th scope="col"><span lang="en">Operation</span><span lang="pt">Operação</span></th><th scope="col">PHP</th><th scope="col">Rust</th><th scope="col">Go</th></tr></thead>
+        <thead><tr><th scope="col"><span lang="en">Operation</span><span lang="pt">Operação</span></th><th scope="col">PHP<br>php-fpm</th><th scope="col">PHP Octane<br>FrankenPHP</th><th scope="col">Rust</th><th scope="col">Go</th></tr></thead>
         <tbody>
-        <tr><td><span lang="en">Listing with totals, 1,000 rows</span><span lang="pt">Listagem com totais, 1.000 linhas</span></td><td class="n">60 ms</td><td class="n"><span lang="en">9.6</span><span lang="pt">9,6</span> ms</td><td class="n">14 ms</td></tr>
-<tr><td><span lang="en">Listing with totals, 100,000 rows</span><span lang="pt">Listagem com totais, 100.000 linhas</span></td><td class="n">130 ms</td><td class="n">57 ms</td><td class="n">78 ms</td></tr>
-<tr><td><span lang="en">Listing with totals, 1,000,000 rows</span><span lang="pt">Listagem com totais, 1.000.000 linhas</span></td><td class="n">622 ms</td><td class="n">477 ms</td><td class="n">391 ms</td></tr>
-<tr><td><span lang="en">Search in 8 columns, 1,000 rows</span><span lang="pt">Busca em 8 colunas, 1.000 linhas</span></td><td class="n">79 ms</td><td class="n">13 ms</td><td class="n">16 ms</td></tr>
-<tr><td><span lang="en">Search in 8 columns, 100,000 rows</span><span lang="pt">Busca em 8 colunas, 100.000 linhas</span></td><td class="n">341 ms</td><td class="n">205 ms</td><td class="n">199 ms</td></tr>
-<tr><td><span lang="en">Search in 8 columns, 1,000,000 rows</span><span lang="pt">Busca em 8 colunas, 1.000.000 linhas</span></td><td class="n"><span lang="en">2.6</span><span lang="pt">2,6</span> s</td><td class="n"><span lang="en">1.7</span><span lang="pt">1,7</span> s</td><td class="n"><span lang="en">1.7</span><span lang="pt">1,7</span> s</td></tr>
-<tr><td><span lang="en">16 people at once, 1,000 rows: answers per second</span><span lang="pt">16 pessoas ao mesmo tempo, 1.000 linhas: respostas por segundo</span></td><td class="n">63</td><td class="n">367</td><td class="n">206</td></tr>
-<tr><td><span lang="en">Answer without the database</span><span lang="pt">Resposta sem banco</span></td><td class="n"><span lang="en">7.9</span><span lang="pt">7,9</span> ms</td><td class="n"><span lang="en">0.2</span><span lang="pt">0,2</span> ms</td><td class="n"><span lang="en">0.5</span><span lang="pt">0,5</span> ms</td></tr>
-<tr><td><span lang="en">Memory after the load</span><span lang="pt">Memória depois da carga</span></td><td class="n">96 MB</td><td class="n">70 MB</td><td class="n">40 MB</td></tr>
+        <tr><td><span lang="en">Listing with totals, 1,000 rows</span><span lang="pt">Listagem com totais, 1.000 linhas</span></td><td class="n">51 ms</td><td class="n">26 ms</td><td class="n"><span lang="en">8.8</span><span lang="pt">8,8</span> ms</td><td class="n">13 ms</td></tr>
+<tr><td><span lang="en">Listing with totals, 100,000 rows</span><span lang="pt">Listagem com totais, 100.000 linhas</span></td><td class="n">103 ms</td><td class="n">87 ms</td><td class="n">55 ms</td><td class="n">60 ms</td></tr>
+<tr><td><span lang="en">Listing with totals, 1,000,000 rows</span><span lang="pt">Listagem com totais, 1.000.000 linhas</span></td><td class="n">441 ms</td><td class="n">418 ms</td><td class="n">312 ms</td><td class="n">331 ms</td></tr>
+<tr><td><span lang="en">Search in 8 columns, 1,000 rows</span><span lang="pt">Busca em 8 colunas, 1.000 linhas</span></td><td class="n">62 ms</td><td class="n">29 ms</td><td class="n">13 ms</td><td class="n">14 ms</td></tr>
+<tr><td><span lang="en">Search in 8 columns, 100,000 rows</span><span lang="pt">Busca em 8 colunas, 100.000 linhas</span></td><td class="n">332 ms</td><td class="n">289 ms</td><td class="n">207 ms</td><td class="n">181 ms</td></tr>
+<tr><td><span lang="en">Search in 8 columns, 1,000,000 rows</span><span lang="pt">Busca em 8 colunas, 1.000.000 linhas</span></td><td class="n"><span lang="en">2.4</span><span lang="pt">2,4</span> s</td><td class="n"><span lang="en">2.4</span><span lang="pt">2,4</span> s</td><td class="n"><span lang="en">1.5</span><span lang="pt">1,5</span> s</td><td class="n"><span lang="en">1.6</span><span lang="pt">1,6</span> s</td></tr>
+<tr><td><span lang="en">Answer without the database</span><span lang="pt">Resposta sem banco</span></td><td class="n"><span lang="en">5.6</span><span lang="pt">5,6</span> ms</td><td class="n"><span lang="en">2.2</span><span lang="pt">2,2</span> ms</td><td class="n"><span lang="en">0.2</span><span lang="pt">0,2</span> ms</td><td class="n"><span lang="en">0.4</span><span lang="pt">0,4</span> ms</td></tr>
+<tr><td><span lang="en">Memory after the load</span><span lang="pt">Memória depois da carga</span></td><td class="n">98 MB</td><td class="n">256 MB</td><td class="n">69 MB</td><td class="n">42 MB</td></tr>
+<tr><td><span lang="en">16 people at once, 1,000 rows: answers per second (higher is better)</span><span lang="pt">16 pessoas ao mesmo tempo, 1.000 linhas: respostas por segundo (quanto maior, melhor)</span></td><td class="n">50</td><td class="n">99</td><td class="n">241</td><td class="n">166</td></tr>
 </tbody>
       </table>
     </div>
 
     <p class="method" lang="en">
-      <strong>How to read it.</strong> On a small table, what counts is the start of
-      the request: PHP starts the framework every time, Rust and Go do not. As the
-      table grows, the database takes over and the three get closer. The search has no index to use: it looks for a piece of
-      text in eight columns, three of them in other tables. Measured in Linux
-      containers on a laptop, with PostgreSQL 17, medians of 5 to 7 rounds: PHP 8.3
-      with php-fpm, nginx and opcache, Rust and Go built for release. Your numbers
-      will differ; the proportions are what matters.
+      <strong>How to read it.</strong> Times and memory: lower is better. With
+      php-fpm, PHP starts the framework on every request. Octane with FrankenPHP keeps
+      it loaded, which cuts the time of a small listing by about half, for more
+      memory. What is left is the code itself: PHP runs it in an interpreter, Rust and
+      Go are compiled. As the table grows, the database takes over and the four get
+      closer. The search has no index to use: it looks for a piece of text in eight
+      columns, three of them in other tables. Measured in Linux containers on a laptop,
+      with PostgreSQL 17, medians of 7 to 11 rounds: Ptah 1.74.4 on PHP 8.3 with
+      opcache, under nginx and php-fpm and under Octane, 16 workers each; Rust 0.9.0
+      and Go 0.6.0 built for release. Your numbers will differ; the proportions are
+      what matters.
     </p>
     <p class="method" lang="pt">
-      <strong>Como ler.</strong> Em tabela pequena, o que pesa é o início da
-      requisição: o PHP inicia o framework toda vez, Rust e Go não. Conforme a tabela
-      cresce, o banco passa a mandar e os três se aproximam. A busca não tem índice para usar: procura um pedaço de
-      texto em oito colunas, três delas em outras tabelas. Medido em containers Linux
-      em um notebook, com PostgreSQL 17, medianas de 5 a 7 rodadas: PHP 8.3 com
-      php-fpm, nginx e opcache, Rust e Go compilados para produção. Os seus números
-      serão outros; o que importa são as proporções.
+      <strong>Como ler.</strong> Tempo e memória: quanto menor, melhor. Com php-fpm, o
+      PHP inicia o framework a cada requisição. O Octane com FrankenPHP o mantém
+      carregado, o que corta cerca de metade do tempo de uma listagem pequena, em troca
+      de mais memória. O que sobra é o próprio código: o PHP o executa em um
+      interpretador, Rust e Go são compilados. Conforme a tabela cresce, o banco passa a
+      mandar e os quatro se aproximam. A busca não tem índice para usar: procura um
+      pedaço de texto em oito colunas, três delas em outras tabelas. Medido em
+      containers Linux em um notebook, com PostgreSQL 17, medianas de 7 a 11 rodadas:
+      Ptah 1.74.4 no PHP 8.3 com opcache, com nginx e php-fpm e com Octane, 16 processos
+      cada; Rust 0.9.0 e Go 0.6.0 compilados para produção. Os seus números serão
+      outros; o que importa são as proporções.
     </p>
   </div>
 </section>
