@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`php artisan route:cache` broke the sign-in of the React and Vue stacks.** With cached routes, the pages of the
+  sign-in, the passwords, the two-factor code, the dashboard, and the profile answered 500, since 1.59.0. Livewire was
+  not affected.
+
 ## [1.74.2] - 2026-12-29
 
 ### Fixed

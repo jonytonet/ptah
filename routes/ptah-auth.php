@@ -30,7 +30,11 @@ $middleware = config('ptah.auth.middleware', ['web']);
 // is the front end's (ptah::stack.app) over the auth API — the Livewire pages
 // stay the engine behind it.
 $appStack = ViewGenerator::usesAppStack() && config('ptah.crud_api.enabled');
-$page = fn (string $name, array $props = []) => fn () => view('ptah::stack.app', ['page' => $name, 'props' => $props + request()->route()->parameters() + request()->only('email')]);
+// Two closures in one line are the same one for route:cache, which finds a
+// closure by its line: every page here answered 500 with cached routes.
+$page = function (string $name, array $props = []) {
+    return fn () => view('ptah::stack.app', ['page' => $name, 'props' => $props + request()->route()->parameters() + request()->only('email')]);
+};
 
 Route::middleware($middleware)->group(function () use ($prefix, $guard, $appStack, $page) {
 
