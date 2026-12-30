@@ -39,6 +39,19 @@ class CrudConfigFindQueryCountTest extends TestCase
         $this->assertSame('QcItem', $service->find('QcItem')?->model);
     }
 
+    /** With the database cache, every read of it was a query too: five for this one. */
+    #[Test]
+    public function a_screen_without_its_own_config_is_one_query_with_the_database_cache(): void
+    {
+        config(['cache.default' => 'database']);
+        CrudConfig::create(['model' => 'QcItem', 'route' => '', 'config' => ['cols' => []]]);
+        $service = app(CrudConfigService::class);
+
+        foreach (['first', 'second'] as $time) {
+            $this->assertSame(1, $this->queriesFor(fn () => $this->assertSame('', $service->find('QcItem', 'qc/screen')?->route)), $time);
+        }
+    }
+
     #[Test]
     public function a_deleted_row_behind_a_cached_id_falls_back_to_the_lookup(): void
     {

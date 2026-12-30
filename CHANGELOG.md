@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **A listing makes fewer queries.** A screen reads its configuration in one query. With the database cache of
+  Laravel, a screen without a configuration of its own made five for it on every request. In Livewire, React, and Vue.
+- The cache of a screen (`cacheStrategy`, `ptah.crud.cache_enabled`, `ptah.crud.cache_ttl`) has no effect now: it kept
+  only the id of that configuration, never the data. The settings are still accepted.
+
 ## [1.74.3] - 2026-12-30
 
 ### Fixed

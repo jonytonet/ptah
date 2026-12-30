@@ -65,12 +65,11 @@ SELECT * FROM crud_configs WHERE model = 'Product';
 
 ### Cache and Invalidation
 
-Configurations are cached automatically:
-- Cache key: `ptah.crud.{model}` with `/` and `\` replaced by `.` (e.g. `ptah.crud.Product`, `ptah.crud.Product.ProductStock`), plus `.{route}` for a screen-specific config
-- Enabled by `cacheStrategy.enabled`, falling back to `ptah.crud.cache_enabled` (default `true`)
-- TTL: `cacheStrategy.ttl`, falling back to `ptah.crud.cache_ttl` (default: 3600s)
-- What is cached is the config **lookup** (the row id), not the screen's data
-- Automatic invalidation when saving via modal or CLI
+Since 1.74.4 the configuration is not cached: a screen reads it in one query, by the unique index
+`(model, route)`, and a change shows at once. The cache of before kept only the id of the row, so it saved
+nothing, and with the database cache it cost a query more.
+
+`cacheStrategy`, `ptah.crud.cache_enabled`, and `ptah.crud.cache_ttl` are still accepted, and change nothing.
 
 ---
 
@@ -1079,10 +1078,8 @@ never read) — filter the screen with a custom filter instead.
    - `companyField` is **not** in this tab: set it in the JSON (`companyField`, default `company_id`)
 
 3. **Cache:**
-   - Stored in `cacheStrategy.enabled` / `cacheStrategy.ttl`. Read by
-     `CrudConfigService` for the cache of the **config lookup** (see
-     [Cache and Invalidation](#cache-and-invalidation)) — not for the screen's
-     data, which is never cached by it.
+   - Stored in `cacheStrategy.enabled` / `cacheStrategy.ttl`. No effect since 1.74.4 (see
+     [Cache and Invalidation](#cache-and-invalidation)). The screen's data is never cached.
 
 4. **Export:**
    - `exportConfig.maxRows` — Maximum exportable rows

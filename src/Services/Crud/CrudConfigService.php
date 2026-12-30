@@ -15,9 +15,6 @@ use Ptah\Services\Validation\ConfigSchemaValidator;
  *
  * Responsible for reading, saving, and invalidating the JSON configuration
  * of entities stored in the `crud_configs` table.
- *
- * Cache: by default uses `ptah.crud.{model}` as the key.
- * TTL is read from `config['cacheStrategy']['ttl']` or from the fallback `config('ptah.crud.cache_ttl')`.
  */
 class CrudConfigService
 {
@@ -29,7 +26,7 @@ class CrudConfigService
     ) {}
 
     /**
-     * Fetches the configuration of a model (with automatic cache).
+     * Fetches the configuration of a model.
      *
      * Lookup order when $route != '':
      *  1. (model, route) — screen-specific config
@@ -40,56 +37,14 @@ class CrudConfigService
      */
     public function find(string $model, string $route = ''): ?CrudConfig
     {
-        // 1.50.1: the cache is read FIRST. It used to query by model/route and
-        // only then ask the cache for the id it had just found, and query
-        // again by that id — two queries on every screen, the cache saving
-        // nothing. A hit is one query by primary key; a row deleted since, or
-        // one that no longer matches, falls through to the lookup below.
-        $cachedId = $this->cache->peekConfig($model, $route);
-        if ($cachedId !== null) {
-            $hit = CrudConfig::find($cachedId);
-            if ($hit && $hit->model === $model && (string) $hit->route === $route) {
-                return $hit;
-            }
-            $this->cache->forgetConfig($model, $route);
-        }
-
-        // Try screen-specific first, then fall back to global
-        $config = CrudConfig::where('model', $model)
-            ->where('route', $route)
+        // 1.74.4: one query, and no cache. The cache kept the id of the row, so
+        // a hit was a read of the cache and a query by the id: never less than
+        // this, and with the database cache, a query more. A screen without a
+        // config of its own cost five.
+        return CrudConfig::where('model', $model)
+            ->whereIn('route', array_unique([$route, '']))
+            ->orderByDesc('route')
             ->first();
-
-        if (! $config && $route !== '') {
-            $config = CrudConfig::where('model', $model)
-                ->where('route', '')
-                ->first();
-
-            // Found only the global fallback — return it without caching under the specific route key
-            if ($config) {
-                if (! $this->isCacheEnabled($config)) {
-                    return $config;
-                }
-                $id = $config->id;
-                $this->cache->rememberConfig($model, '', fn () => $id, $this->ttlFor($config));
-
-                return CrudConfig::find($id);
-            }
-
-            return null;
-        }
-
-        if (! $config) {
-            return null;
-        }
-
-        if (! $this->isCacheEnabled($config)) {
-            return $config;
-        }
-
-        $id = $config->id;
-        $this->cache->rememberConfig($model, $route, fn () => $id, $this->ttlFor($config));
-
-        return $config;
     }
 
     /**
@@ -199,15 +154,5 @@ class CrudConfigService
     protected function cacheKey(string $model): string
     {
         return $this->cachePrefix.str_replace(['/', '\\'], '.', $model);
-    }
-
-    protected function isCacheEnabled(CrudConfig $config): bool
-    {
-        return (bool) ($config->config['cacheStrategy']['enabled'] ?? config('ptah.crud.cache_enabled', true));
-    }
-
-    protected function ttlFor(CrudConfig $config): int
-    {
-        return (int) ($config->config['cacheStrategy']['ttl'] ?? config('ptah.crud.cache_ttl', 3600));
     }
 }

@@ -369,10 +369,9 @@ are not importable.
 
 ### Settings the screen does not apply
 
-`cacheStrategy` (the editor's cache toggle and TTL) only governs the cache
-of the screen-config lookup (`CrudConfigService`) — there is no cache of the
-listing's DATA. `ptah:config --set` refuses the flat cache/pagination names for
-that reason. (`uiPreferences.stickyHeader` and `highlightOnHover` are applied
+`cacheStrategy` (the editor's cache toggle and TTL) has no effect since 1.74.4:
+the screen config is one query, and there is no cache of the listing's DATA.
+`ptah:config --set` refuses the flat cache/pagination names for that reason. (`uiPreferences.stickyHeader` and `highlightOnHover` are applied
 since 1.50.1; `showTotalizador` was removed — configured totals always show,
 in the listing and in the PDF.)
 
